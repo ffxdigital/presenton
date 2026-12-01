@@ -1,12 +1,12 @@
-# Producao no VPS da Hostinger: Presenton + Caddy (HTTPS automatico).
+# Producao no VPS da Hostinger: Presenton atras do nginx do host (HTTPS via certbot).
+# O nginx do VPS usa as portas 80/443; ver slides.nginx.conf.
 # Uso: cp env.example .env && editar .env && docker compose up -d
 services:
   presenton:
     image: ${PRESENTON_IMAGE:-ghcr.io/presenton/presenton:latest}
     platform: linux/amd64
     restart: unless-stopped
-    # Nao expoe nada na internet: so o Caddy acessa (rede interna).
-    # A porta abaixo e so para diagnostico local no proprio VPS.
+    # Nao expoe nada na internet: so o nginx do host acessa, via 127.0.0.1.
     ports:
       - "127.0.0.1:5001:80"
     volumes:
@@ -46,23 +46,3 @@ services:
       timeout: 10s
       retries: 5
       start_period: 120s
-
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    depends_on:
-      - presenton
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      - DOMAIN=${DOMAIN}
-      - ACME_EMAIL=${ACME_EMAIL}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
