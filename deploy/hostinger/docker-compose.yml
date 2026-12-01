@@ -1,0 +1,68 @@
+# Producao no VPS da Hostinger: Presenton + Caddy (HTTPS automatico).
+# Uso: cp env.example .env && editar .env && docker compose up -d
+services:
+  presenton:
+    image: ${PRESENTON_IMAGE:-ghcr.io/presenton/presenton:latest}
+    platform: linux/amd64
+    restart: unless-stopped
+    # Nao expoe nada na internet: so o Caddy acessa (rede interna).
+    # A porta abaixo e so para diagnostico local no proprio VPS.
+    ports:
+      - "127.0.0.1:5001:80"
+    volumes:
+      - ./app_data:/app_data
+    environment:
+      - PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+      - PRESENTON_PUBLIC_URL=https://${DOMAIN}
+      - MIGRATE_DATABASE_ON_STARTUP=true
+      - PRESENTATION_GENERATION_MODE=${PRESENTATION_GENERATION_MODE:-both}
+      - PRESENTON_COMMUNITY_ENABLED=${PRESENTON_COMMUNITY_ENABLED:-true}
+      - DISABLE_ANONYMOUS_TRACKING=${DISABLE_ANONYMOUS_TRACKING:-true}
+      # Login do administrador (criado no primeiro boot)
+      - AUTH_USERNAME=${AUTH_USERNAME}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      - AUTH_OVERRIDE_FROM_ENV=${AUTH_OVERRIDE_FROM_ENV:-}
+      - RESET_AUTH=${RESET_AUTH:-}
+      # LLM
+      - LLM=${LLM}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - GOOGLE_MODEL=${GOOGLE_MODEL:-}
+      # Imagens
+      - DISABLE_IMAGE_GENERATION=${DISABLE_IMAGE_GENERATION:-}
+      - IMAGE_PROVIDER=${IMAGE_PROVIDER:-}
+      - PEXELS_API_KEY=${PEXELS_API_KEY:-}
+      - PIXABAY_API_KEY=${PIXABAY_API_KEY:-}
+      # Memoria (mem0). Por padrao o app aponta para um Ollama inexistente no VPS.
+      - MEM0_ENABLED=${MEM0_ENABLED:-false}
+      # Banco: vazio = SQLite em /app_data
+      - DATABASE_URL=${DATABASE_URL:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:80/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - presenton
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+      - ACME_EMAIL=${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
