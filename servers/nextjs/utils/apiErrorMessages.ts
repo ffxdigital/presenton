@@ -146,7 +146,7 @@ export function statusErrorMessage(status: number, fallback: string): string {
     case 428: return "Esta instalação precisa de configuração inicial. Peça à administração para concluí-la.";
     case 429: return "Muitas solicitações. Aguarde um instante e tente novamente.";
     case 500: return "O servidor não conseguiu concluir esta solicitação. Tente novamente.";
-    case 502: return "O Presenton recebeu uma resposta inválida de um serviço. Tente novamente em instantes.";
+    case 502: return "A Rainha do PPT recebeu uma resposta inválida de um serviço. Tente novamente em instantes.";
     case 503: return "O serviço está temporariamente indisponível. Tente novamente em instantes.";
     case 408:
     case 504: return "A solicitação demorou demais para ser concluída. Tente novamente.";

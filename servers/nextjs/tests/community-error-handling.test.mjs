@@ -92,7 +92,7 @@ test("Community requests turn browser network failures into actionable errors", 
       communityErrors.CommunityPresentationApi.list(),
       (error) => {
         assert.ok(error instanceof communityErrors.ApiResponseError);
-        assert.match(error.message, /Não foi possível acessar o servidor do Presenton/);
+        assert.match(error.message, /Não foi possível acessar o servidor da Rainha do PPT/);
         assert.equal(error.code, "community_backend_unreachable");
         assert.equal(error.retryable, true);
         return true;

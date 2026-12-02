@@ -84,7 +84,7 @@ async function fetchCommunity<T>(
       throw error;
     }
     throw new ApiResponseError(
-      "Não foi possível acessar o servidor do Presenton ao carregar a Comunidade. Verifique sua conexão e tente novamente.",
+      "Não foi possível acessar o servidor da Rainha do PPT ao carregar a Comunidade. Verifique sua conexão e tente novamente.",
       {
         status: 0,
         code: "community_backend_unreachable",

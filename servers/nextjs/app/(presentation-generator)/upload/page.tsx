@@ -7,7 +7,7 @@ import { normalizePresentationGenerationMode } from "@/utils/presentationGenerat
 import { isCommunityEnabled } from "@/utils/community";
 
 export const metadata: Metadata = {
-  title: "Presenton | Gerador de apresentações com IA de código aberto",
+  title: "Rainha do PPT | Gerador de apresentações com IA de código aberto",
   description:
     "Gerador de apresentações com IA de código aberto, com layouts personalizados, suporte a vários modelos (OpenAI, Gemini, Ollama) e exportação para PDF/PPTX. Uma alternativa gratuita ao Gamma.",
   alternates: {

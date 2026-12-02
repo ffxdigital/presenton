@@ -180,7 +180,7 @@ const SettingsPage = () => {
       const isConnected = await checkPresentonAuthStatus();
       if (!isConnected) {
         notify.warning(
-          "Conecte o Presenton primeiro",
+          "Conecte a Rainha do PPT primeiro",
           "Entre no Presenton Cloud antes de selecioná-lo como provedor de texto."
         );
         setSelectedProvider("text-provider");

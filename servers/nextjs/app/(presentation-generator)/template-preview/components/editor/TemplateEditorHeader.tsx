@@ -87,7 +87,7 @@ export function TemplateEditorHeader({
         <button onClick={onBack} aria-label="Painel" type="button">
           <img
             src="/logo-with-bg.png"
-            alt="Presenton"
+            alt="Rainha do PPT"
             className="h-10 w-10 cursor-pointer object-contain"
           />
         </button>

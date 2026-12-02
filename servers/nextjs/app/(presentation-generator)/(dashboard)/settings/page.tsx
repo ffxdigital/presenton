@@ -5,7 +5,7 @@ import { getServerAuthStatus } from '@/utils/serverAuth'
 import { getSettingsView } from '@/utils/settingsAccess'
 
 export const metadata = {
-  title: 'Configurações | Presenton',
+  title: 'Configurações | Rainha do PPT',
   description: 'Página de configurações',
 }
 const page = async () => {

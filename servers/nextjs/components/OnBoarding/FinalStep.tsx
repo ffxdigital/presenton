@@ -103,7 +103,7 @@ const FinalStep = () => {
                     <div className='flex items-center gap-3 mt-8 px-5 py-3.5 rounded-[10px] border border-[#EDEEEF] bg-white'>
                         <div>
                             <p className='text-sm font-medium text-[#191919] font-syne'>Análises de uso</p>
-                            <p className='text-[11px] text-[#9CA3AF] font-syne leading-tight mt-0.5'>Ajude a melhorar o Presenton compartilhando dados de uso anônimos.</p>
+                            <p className='text-[11px] text-[#9CA3AF] font-syne leading-tight mt-0.5'>Ajude a melhorar a Rainha do PPT compartilhando dados de uso anônimos.</p>
                         </div>
                         <Switch
                             checked={trackingEnabled}

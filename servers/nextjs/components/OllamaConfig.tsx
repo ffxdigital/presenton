@@ -148,7 +148,7 @@ export default function OllamaConfig({
         notify.success(
           "Usando o Ollama do contêiner",
           requestedUrl
-            ? "host.docker.internal não respondeu, então o Presenton trocou a URL do Ollama para localhost."
+            ? "host.docker.internal não respondeu, então a Rainha do PPT trocou a URL do Ollama para localhost."
             : "host.docker.internal não respondeu, então esta verificação usou localhost."
         );
       }

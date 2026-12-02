@@ -72,7 +72,7 @@ const PrivacySettings = () => {
           Análise de uso
         </h4>
         <p className="text-xs text-[#6B7280] mb-6 leading-relaxed max-w-lg">
-          Compartilhe dados de uso anônimos para nos ajudar a melhorar o Presenton. Nenhuma informação pessoal ou conteúdo de apresentação é coletado.
+          Compartilhe dados de uso anônimos para nos ajudar a melhorar a Rainha do PPT. Nenhuma informação pessoal ou conteúdo de apresentação é coletado.
         </p>
 
         <div className="flex items-center justify-between gap-4 rounded-[10px] bg-white border border-[#EDEEEF] p-4">

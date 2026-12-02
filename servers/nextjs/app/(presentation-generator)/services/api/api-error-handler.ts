@@ -41,7 +41,7 @@ export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Pr
     throw new ApiResponseError(
       timeout
         ? "A solicitação demorou demais para ser concluída. Tente novamente."
-        : "Não foi possível acessar o Presenton. Verifique sua conexão e se o servidor está em execução e tente novamente.",
+        : "Não foi possível acessar a Rainha do PPT. Verifique sua conexão e se o servidor está em execução e tente novamente.",
       { status: timeout ? 504 : 0, code: timeout ? "request_timeout" : "backend_unreachable", retryable: true },
     );
   }
@@ -58,7 +58,7 @@ export class ApiResponseHandler {
         // Invalid JSON must not become an empty successful object that causes
         // an unrelated rendering failure later.
         throw new ApiResponseError(
-          "O Presenton retornou uma resposta incompleta ou inválida. Tente novamente.",
+          "A Rainha do PPT retornou uma resposta incompleta ou inválida. Tente novamente.",
           { status: 502, code: "invalid_response", retryable: true },
         );
       }

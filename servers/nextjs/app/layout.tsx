@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import TailwindBrowserRuntime from "@/components/runtime/TailwindBrowserRuntime";
 export const metadata: Metadata = {
   metadataBase: new URL("https://presenton.ai"),
-  title: "Presenton - Gerador de apresentações com IA de código aberto",
+  title: "Rainha do PPT - Gerador de apresentações com IA de código aberto",
   description:
     "Gerador de apresentações com IA de código aberto, com layouts personalizados, suporte a vários modelos (OpenAI, Gemini, Ollama) e exportação para PDF/PPTX. Uma alternativa gratuita ao Gamma.",
   keywords: [
@@ -22,17 +22,17 @@ export const metadata: Metadata = {
     "professional slides",
   ],
   openGraph: {
-    title: "Presenton - Gerador de apresentações com IA de código aberto",
+    title: "Rainha do PPT - Gerador de apresentações com IA de código aberto",
     description:
       "Gerador de apresentações com IA de código aberto, com layouts personalizados, suporte a vários modelos (OpenAI, Gemini, Ollama) e exportação para PDF/PPTX. Uma alternativa gratuita ao Gamma.",
     url: "https://presenton.ai",
-    siteName: "Presenton",
+    siteName: "Rainha do PPT",
     images: [
       {
         url: "https://presenton.ai/presenton-feature-graphics.png",
         width: 1200,
         height: 630,
-        alt: "Logo do Presenton",
+        alt: "Logo da Rainha do PPT",
       },
     ],
     type: "website",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Presenton - Gerador de apresentações com IA de código aberto",
+    title: "Rainha do PPT - Gerador de apresentações com IA de código aberto",
     description:
       "Gerador de apresentações com IA de código aberto, com layouts personalizados, suporte a vários modelos (OpenAI, Gemini, Ollama) e exportação para PDF/PPTX. Uma alternativa gratuita ao Gamma.",
     images: ["https://presenton.ai/presenton-feature-graphics.png"],

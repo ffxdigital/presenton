@@ -7,7 +7,7 @@ import CommunityPage from "./components/CommunityPage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Comunidade | Presenton",
+  title: "Comunidade | Rainha do PPT",
   description: "Explore designs de apresentações e prompts da comunidade.",
 };
 

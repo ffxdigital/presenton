@@ -354,8 +354,8 @@ function DashboardHeader() {
               href={APP_UPDATE_URL}
               target="_blank"
               rel="noreferrer"
-              aria-label="Atualizar o Presenton"
-              title="Atualizar o Presenton"
+              aria-label="Atualizar a Rainha do PPT"
+              title="Atualizar a Rainha do PPT"
               className="relative flex h-[42.24px] w-[42.24px] shrink-0 items-center justify-center rounded-full border-[1.32px] border-[#D6EDFE] bg-[#FAFDFF] transition-colors hover:bg-[#F0F8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2"
               onClick={() =>
                 trackEvent(MixpanelEvent.Navigation, {

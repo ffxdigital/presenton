@@ -125,7 +125,7 @@ export default function OnboardingPresentonAccount({
     approvalWindowRef.current = approvalWindow;
     if (approvalWindow) {
       approvalWindow.opener = null;
-      approvalWindow.document.title = "Conectando ao Presenton…";
+      approvalWindow.document.title = "Conectando à Rainha do PPT…";
     }
 
     try {
@@ -146,7 +146,7 @@ export default function OnboardingPresentonAccount({
       const payload: unknown = await response.json().catch(() => ({}));
       if (!response.ok || !payload || typeof payload !== "object") {
         throw new Error(
-          getErrorMessage(payload, "Não foi possível iniciar a autorização do Presenton."),
+          getErrorMessage(payload, "Não foi possível iniciar a autorização da Rainha do PPT."),
         );
       }
 
@@ -174,7 +174,7 @@ export default function OnboardingPresentonAccount({
     } catch (error) {
       approvalWindow?.close();
       notify.error(
-        "Não foi possível conectar ao Presenton",
+        "Não foi possível conectar à Rainha do PPT",
         error instanceof Error ? error.message : "Tente novamente.",
       );
     } finally {
@@ -200,7 +200,7 @@ export default function OnboardingPresentonAccount({
       const payload: unknown = await response.json().catch(() => ({}));
       if (!response.ok) {
         throw new Error(
-          getErrorMessage(payload, "Não foi possível desconectar o Presenton."),
+          getErrorMessage(payload, "Não foi possível desconectar a Rainha do PPT."),
         );
       }
 
@@ -225,7 +225,7 @@ export default function OnboardingPresentonAccount({
         "Falha ao desconectar",
         error instanceof Error
           ? error.message
-          : "Não foi possível desconectar do Presenton. Tente novamente.",
+          : "Não foi possível desconectar da Rainha do PPT. Tente novamente.",
       );
     } finally {
       setIsLoggingOut(false);
@@ -236,7 +236,7 @@ export default function OnboardingPresentonAccount({
     if (!flow) return;
     try {
       await navigator.clipboard.writeText(flow.userCode);
-      notify.success("Código copiado", "Cole-o na página de aprovação do Presenton.");
+      notify.success("Código copiado", "Cole-o na página de aprovação da Rainha do PPT.");
     } catch {
       notify.error("Não foi possível copiar o código", "Selecione e copie o código manualmente.");
     }
@@ -250,7 +250,7 @@ export default function OnboardingPresentonAccount({
         setFlow(null);
         notify.error(
           "Autorização expirada",
-          "Comece novamente para conectar sua conta do Presenton.",
+          "Comece novamente para conectar sua conta da Rainha do PPT.",
         );
         return;
       }
@@ -298,7 +298,7 @@ export default function OnboardingPresentonAccount({
         await loadStatus();
         notify.success(
           "Presenton Cloud conectado",
-          "O Presenton agora está disponível como provedor do espaço de trabalho.",
+          "A Rainha do PPT agora está disponível como provedor do espaço de trabalho.",
         );
         if (variant === "onboarding") {
           await onContinueRef.current?.();
@@ -306,7 +306,7 @@ export default function OnboardingPresentonAccount({
       } catch (error) {
         setFlow(null);
         notify.error(
-          "Falha na conexão com o Presenton",
+          "Falha na conexão com a Rainha do PPT",
           error instanceof Error ? error.message : "Tente novamente.",
         );
       }
@@ -318,7 +318,7 @@ export default function OnboardingPresentonAccount({
   if (isLoading) {
     return (
       <section
-        aria-label="Carregando conexão da conta do Presenton"
+        aria-label="Carregando conexão da conta da Rainha do PPT"
         className="h-[82px] animate-pulse rounded-[12px] border border-[#EDEEEF] bg-[#FAFBFC]"
       />
     );
@@ -366,7 +366,7 @@ export default function OnboardingPresentonAccount({
                 {status.linked
                   ? status.email || "O Presenton Cloud está pronto para este espaço de trabalho."
                   : status.canManage
-                    ? "Use o Presenton como provedor para apresentações com IA"
+                    ? "Use a Rainha do PPT como provedor para apresentações com IA"
                     : "Um administrador do espaço de trabalho precisa conectar o Presenton Cloud."}
               </span>
             </span>
@@ -402,7 +402,7 @@ export default function OnboardingPresentonAccount({
                   onClick={() => void onContinue()}
                   className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0064B0]"
                 >
-                  Continuar com o Presenton
+                  Continuar com a Rainha do PPT
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               ) : (
@@ -432,7 +432,7 @@ export default function OnboardingPresentonAccount({
           <div className="relative z-0 -mt-[10px] rounded-b-[12px] border border-[#EDEEEF] bg-white px-5 pb-5 pt-[30px]">
             <div className="flex items-end justify-between gap-3">
               <p className="min-w-0 truncate font-manrope text-[14px] font-normal leading-normal tracking-[-0.14px] text-[#333333]">
-                Aprove este código na janela do Presenton
+                Aprove este código na janela da Rainha do PPT
               </p>
               <a
                 href={flow.verificationUri}

@@ -901,7 +901,7 @@ const PresentonMode = ({
                 : null;
             if (!statusPayload?.linked) {
                 notify.warning(
-                    "Conecte o Presenton primeiro",
+                    "Conecte a Rainha do PPT primeiro",
                     "Entre no Presenton Cloud antes de continuar."
                 );
                 return;
@@ -920,7 +920,7 @@ const PresentonMode = ({
             router.push('/upload');
         } catch (error) {
             notify.error(
-                "Não foi possível selecionar o Presenton",
+                "Não foi possível selecionar a Rainha do PPT",
                 error instanceof Error ? error.message : "Tente novamente."
             );
         } finally {
@@ -947,7 +947,7 @@ const PresentonMode = ({
                 <div className="space-y-4">
                     {selectedWebProvider.value === "auto" && (
                         <div className="rounded-lg border border-[#D6EDFE] bg-[#F3FAFF] p-3 text-xs leading-5 text-[#0064B0]">
-                            O Presenton usará a busca na web nativa do modelo, quando disponível. Se o modelo de texto selecionado não oferecer esse recurso, a busca na web permanece desativada até você escolher um provedor externo.
+                            A Rainha do PPT usará a busca na web nativa do modelo, quando disponível. Se o modelo de texto selecionado não oferecer esse recurso, a busca na web permanece desativada até você escolher um provedor externo.
                         </div>
                     )}
 
@@ -1099,9 +1099,9 @@ const PresentonMode = ({
                 </h2>
                 <p className='text-[#000000CC] text-xl font-normal font-syne'>
                     {providerStep === 1
-                        ? "Use sua conta do Presenton ou configure seus próprios provedores de IA."
+                        ? "Use sua conta da Rainha do PPT ou configure seus próprios provedores de IA."
                         : providerStep === 2
-                            ? "Escolha como o Presenton cria os visuais ou continue sem geração de imagens."
+                            ? "Escolha como a Rainha do PPT cria os visuais ou continue sem geração de imagens."
                             : "Adicione contexto atual da web às apresentações ou continue com a busca na web desativada."}
                 </p>
             </div>
@@ -1739,7 +1739,7 @@ const PresentonMode = ({
                     className='border font-syne border-[#EDEEEF] bg-[#0078D4]  rounded-[58px] px-5 py-2.5 text-white text-xs  font-semibold'>
                     {providerStep === 1
                         ? llmConfig.LLM === "presenton"
-                            ? "Continuar com o Presenton"
+                            ? "Continuar com a Rainha do PPT"
                             : "Continuar para o provedor de imagem"
                         : providerStep === 2
                             ? llmConfig.DISABLE_IMAGE_GENERATION ? "Desativar geração de imagens e continuar" : "Continuar para a busca na web"

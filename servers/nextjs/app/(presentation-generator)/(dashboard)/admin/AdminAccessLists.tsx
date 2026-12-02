@@ -94,7 +94,7 @@ function EmptyList({
         {filtered
           ? "Tente outra busca ou limpe os filtros para ver todos os resultados."
           : noun === "users"
-            ? "Adicione um usuário para dar a ele seu próprio espaço de trabalho privado no Presenton."
+            ? "Adicione um usuário para dar a ele seu próprio espaço de trabalho privado na Rainha do PPT."
             : "Gere uma chave para conectar uma API REST ou um cliente MCP ao espaço de trabalho de um usuário."}
       </p>
       {filtered && <button type="button" onClick={onClearFilters}>Limpar filtros</button>}

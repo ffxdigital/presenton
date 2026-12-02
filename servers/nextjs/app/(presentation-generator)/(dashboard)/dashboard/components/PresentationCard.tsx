@@ -60,7 +60,7 @@ export const PresentationCard = ({
     if (isUnsupported) {
       notify.warning(
         "Apresentação não compatível",
-        "Esta apresentação foi criada em uma versão mais antiga do Presenton. Volte para uma versão compatível para abri-la."
+        "Esta apresentação foi criada em uma versão mais antiga da Rainha do PPT. Volte para uma versão compatível para abri-la."
       );
       return;
     }
@@ -130,7 +130,7 @@ export const PresentationCard = ({
         suppressHydrationWarning={true}
         onClick={handlePreview}
         aria-disabled={isUnsupported}
-        title={isUnsupported ? "Não compatível com esta versão do Presenton" : undefined}
+        title={isUnsupported ? "Não compatível com esta versão da Rainha do PPT" : undefined}
         className={`bg-[#F8FBFB] font-syne relative shadow-none sm:shadow-none presentation-card rounded-[12px] p-0 group slide-theme overflow-hidden flex flex-col ${
           isUnsupported
             ? "cursor-not-allowed border-[#EDEEEF]"

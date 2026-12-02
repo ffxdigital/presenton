@@ -33,7 +33,7 @@ export const usePresentationData = (
       if (data?.version === "v1-standard") {
         notify.warning(
           "Apresentação não compatível",
-          "Esta apresentação foi criada em uma versão mais antiga do Presenton. Volte para uma versão compatível para abri-la."
+          "Esta apresentação foi criada em uma versão mais antiga da Rainha do PPT. Volte para uma versão compatível para abri-la."
         );
         setLoading(false);
         router.replace("/dashboard");

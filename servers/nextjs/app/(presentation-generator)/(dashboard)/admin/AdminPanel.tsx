@@ -542,7 +542,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         <header className={styles.header}>
           <div>
             <h1 className={styles.heading}>Administração</h1>
-            <p className={styles.description}>Gerencie quem pode entrar e quais clientes podem se conectar ao Presenton.</p>
+            <p className={styles.description}>Gerencie quem pode entrar e quais clientes podem se conectar à Rainha do PPT.</p>
           </div>
           <button
             ref={createAction}
