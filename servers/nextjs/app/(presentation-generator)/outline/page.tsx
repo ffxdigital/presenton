@@ -3,8 +3,8 @@ import { Metadata } from "next";
 import OutlinePage from "./components/OutlinePage";
 
 export const metadata: Metadata = {
-  title: "Outline Presentation",
-  description: "Customize and organize your presentation outline. Drag and drop slides, add charts, and generate your presentation with ease.",
+  title: "Estrutura da apresentação",
+  description: "Personalize e organize a estrutura da sua apresentação. Arraste e solte slides, adicione gráficos e gere sua apresentação com facilidade.",
   alternates: {
     canonical: "https://presenton.ai/create"
   },

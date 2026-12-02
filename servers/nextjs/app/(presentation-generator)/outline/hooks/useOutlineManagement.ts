@@ -31,13 +31,13 @@ export const useOutlineManagement = (outlines: { content: string }[] | null) => 
     if (!outlines) return;
     if (outlines.length >= MAX_NUMBER_OF_SLIDES) {
       notify.warning(
-        "Slide limit reached",
-        `You can have up to ${MAX_NUMBER_OF_SLIDES} outline slides.`
+        "Limite de slides atingido",
+        `Você pode ter até ${MAX_NUMBER_OF_SLIDES} slides na estrutura.`
       );
       return;
     }
 
-    const updatedOutlines = [...outlines, { content: "Outline title" }];
+    const updatedOutlines = [...outlines, { content: "Título da estrutura" }];
     dispatch(setOutlines(updatedOutlines));
   }, [outlines, dispatch]);
 

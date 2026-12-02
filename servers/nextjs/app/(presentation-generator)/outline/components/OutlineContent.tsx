@@ -166,7 +166,7 @@ const OutlineContent: React.FC<OutlineContentProps> = ({
                 aria-disabled={hasReachedSlideLimit}
                 title={
                   hasReachedSlideLimit
-                    ? `Maximum ${MAX_NUMBER_OF_SLIDES} slides`
+                    ? `Máximo de ${MAX_NUMBER_OF_SLIDES} slides`
                     : undefined
                 }
                 variant="outline"
@@ -177,8 +177,8 @@ const OutlineContent: React.FC<OutlineContentProps> = ({
                 )}
               >
                 {hasReachedSlideLimit
-                  ? `Maximum ${MAX_NUMBER_OF_SLIDES} slides reached`
-                  : "+ Add New Slide"}
+                  ? `Máximo de ${MAX_NUMBER_OF_SLIDES} slides atingido`
+                  : "+ Adicionar novo slide"}
               </Button>
             </div>
           )}
@@ -188,13 +188,13 @@ const OutlineContent: React.FC<OutlineContentProps> = ({
       {!isStreaming && !isLoading && outlines && outlines.length === 0 && (
         <div className="rounded-lg border-2 border-dashed border-gray-200 bg-white py-12 text-center">
           <FileText className="mx-auto mb-4 h-12 w-12 text-gray-400" />
-          <p className="mb-4 text-gray-600">No outlines available</p>
+          <p className="mb-4 text-gray-600">Nenhuma estrutura disponível</p>
           <Button
             variant="outline"
             onClick={onAddSlide}
             className="border-blue-200 text-blue-600"
           >
-            + Add First Slide
+            + Adicionar primeiro slide
           </Button>
         </div>
       )}

@@ -36,24 +36,24 @@ export const usePresentationGeneration = (
     (currentOutlines: { content: string }[] | null) => {
       if (!currentOutlines || currentOutlines.length === 0) {
         notify.warning(
-          "Outlines not ready",
-          "Please wait for your outlines to finish generating before continuing."
+          "Estrutura não está pronta",
+          "Aguarde a geração da estrutura terminar antes de continuar."
         );
         return false;
       }
 
       if (!selectedTemplateId) {
         notify.warning(
-          "Template not selected",
-          "Choose a template before generating your presentation."
+          "Template não selecionado",
+          "Escolha um template antes de gerar sua apresentação."
         );
         return false;
       }
 
       if (currentOutlines.length > MAX_NUMBER_OF_SLIDES) {
         notify.warning(
-          "Slide limit reached",
-          `Use ${MAX_NUMBER_OF_SLIDES} or fewer outline slides before generating.`
+          "Limite de slides atingido",
+          `Use no máximo ${MAX_NUMBER_OF_SLIDES} slides na estrutura antes de gerar.`
         );
         return false;
       }
@@ -97,7 +97,7 @@ export const usePresentationGeneration = (
     });
 
     setLoadingState({
-      message: "Generating presentation data...",
+      message: "Gerando dados da apresentação...",
       isLoading: true,
       showProgress: true,
       duration: 30,
@@ -134,8 +134,8 @@ export const usePresentationGeneration = (
         ),
       });
       notify.error(
-        "Generation error",
-        error.message || "Error in presentation generation."
+        "Erro na geração",
+        error.message || "Erro na geração da apresentação."
       );
     } finally {
       setLoadingState(DEFAULT_LOADING_STATE);

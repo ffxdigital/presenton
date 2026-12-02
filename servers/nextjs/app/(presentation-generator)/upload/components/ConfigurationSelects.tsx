@@ -114,7 +114,7 @@ const SlideCountSelect: React.FC<{
     }
   };
 
-  const displayLabel = value ? `${value} slides` : "Auto slides";
+  const displayLabel = value ? `${value} slides` : "Slides automáticos";
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -170,7 +170,7 @@ const SlideCountSelect: React.FC<{
                   : "text-xs font-medium min-[1800px]:text-sm min-[2200px]:text-base",
               )}
             >
-              {compact && value ? `Slides ${value}` : displayLabel}
+              {compact && value ? `Slides: ${value}` : displayLabel}
             </span>
             {compact && (
               <Image src="/generate/chevron-right.svg" alt="" width={14} height={14} className="rotate-90" />
@@ -303,7 +303,7 @@ const LanguageSelect: React.FC<{
                 : "text-xs font-medium min-[1800px]:text-sm min-[2200px]:text-base",
             )}
           >
-            {value === LanguageType.Auto ? "Auto (English)" : value || "Select language"}
+            {value === LanguageType.Auto ? "Auto (English)" : value || "Selecionar idioma"}
           </span>
           {compact && (
             <Image src="/generate/chevron-right.svg" alt="" width={14} height={14} className="rotate-90" />
@@ -321,11 +321,11 @@ const LanguageSelect: React.FC<{
     >
       <Command>
         <CommandInput
-          placeholder="Search language..."
+          placeholder="Buscar idioma..."
           className="font-manrope"
         />
         <CommandList>
-          <CommandEmpty>No language found.</CommandEmpty>
+          <CommandEmpty>Nenhum idioma encontrado.</CommandEmpty>
           <CommandGroup>
             {Object.values(LanguageType).map((language) => (
               <CommandItem
@@ -382,7 +382,7 @@ export function ConfigurationSelects({
             compact ? "h-[34px] shadow-none" : "h-[38px] shadow-sm",
           )}
         >
-          {mode === "standard" ? "Standard" : "Smart"}
+          {mode === "standard" ? "Padrão" : "Inteligente"}
           <ChevronUp className="h-4 w-4" />
         </Button>
       ) : null}

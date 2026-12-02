@@ -11,10 +11,10 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const steps = [
-    { target: "setup", title: "Choose how your slides are designed", description: "Smart creates layouts around your content. Standard uses your chosen template. Set the slide count, language, and advanced settings beside the mode switch." },
-    { target: "prompt", title: "Write your presentation brief", description: "Describe your topic, audience, and key points. Use the paperclip to attach supporting documents. Choose a language when working with documents." },
-    ...(mode === "smart" && communityEnabled ? [{ target: "designs", title: "Choose an optional design reference", description: "Search Community designs, preview them with the eye button, then choose Use. The menu also lets you reuse a prompt. Browse All opens the full community library." }] : []),
-    { target: "prompt", title: "Generate your presentation", description: "Select the purple arrow, or press Command/Ctrl + Enter in your brief. Smart opens your generated presentation; Standard starts with an outline and template selection. Press ? on this page to reopen this guide." },
+    { target: "setup", title: "Escolha como seus slides são criados", description: "O modo Inteligente cria layouts em torno do seu conteúdo. O modo Padrão usa o template escolhido. Defina o número de slides, o idioma e as configurações avançadas ao lado do seletor de modo." },
+    { target: "prompt", title: "Escreva o briefing da apresentação", description: "Descreva o tema, o público e os pontos principais. Use o clipe para anexar documentos de apoio. Escolha um idioma ao trabalhar com documentos." },
+    ...(mode === "smart" && communityEnabled ? [{ target: "designs", title: "Escolha uma referência de design (opcional)", description: "Busque designs da Comunidade, pré-visualize com o botão de olho e depois escolha Usar. O menu também permite reutilizar um prompt. Ver todos abre a biblioteca completa da comunidade." }] : []),
+    { target: "prompt", title: "Gere sua apresentação", description: "Selecione a seta roxa ou pressione Command/Ctrl + Enter no briefing. O modo Inteligente abre a apresentação gerada; o modo Padrão começa com a estrutura e a seleção de template. Pressione ? nesta página para reabrir este guia." },
   ];
   const current = steps[Math.min(step, steps.length - 1)];
 
@@ -51,14 +51,14 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
       <DialogContent overlayClassName="bg-black/15 backdrop-blur-none" className="top-auto bottom-4 max-w-[440px] translate-y-0 rounded-xl border-[#EDEEEF] bg-white p-6 font-syne sm:bottom-6">
-        <p className="text-xs text-[#7A5AF8]">User guide · {Math.min(step + 1, steps.length)} of {steps.length}</p>
+        <p className="text-xs text-[#7A5AF8]">Guia do usuário · {Math.min(step + 1, steps.length)} de {steps.length}</p>
         <DialogTitle className="pr-4 text-lg text-[#191919]">{current.title}</DialogTitle>
         <DialogDescription className="text-sm leading-6 text-[#666666]">{current.description}</DialogDescription>
         <div className="flex items-center justify-between gap-3">
-          <button type="button" onClick={close} className="text-xs text-[#808080] hover:text-[#191919]">Skip guide</button>
+          <button type="button" onClick={close} className="text-xs text-[#808080] hover:text-[#191919]">Pular guia</button>
           <div className="flex gap-2">
-            {step > 0 && <Button variant="outline" onClick={() => setStep((value) => value - 1)}>Back</Button>}
-            <Button className="bg-[#7A5AF8] text-white hover:bg-[#6847E8]" onClick={() => step >= steps.length - 1 ? close() : setStep((value) => value + 1)}>{step >= steps.length - 1 ? "Get started" : "Next"}</Button>
+            {step > 0 && <Button variant="outline" onClick={() => setStep((value) => value - 1)}>Voltar</Button>}
+            <Button className="bg-[#7A5AF8] text-white hover:bg-[#6847E8]" onClick={() => step >= steps.length - 1 ? close() : setStep((value) => value + 1)}>{step >= steps.length - 1 ? "Começar" : "Avançar"}</Button>
           </div>
         </div>
       </DialogContent>

@@ -14,7 +14,7 @@ import {
 
 const MAX_STREAM_RETRIES = 3;
 const STREAM_RETRY_DELAY_MS = 1_000;
-const DEFAULT_STATUS_MESSAGE = "Preparing your presentation outline";
+const DEFAULT_STATUS_MESSAGE = "Preparando a estrutura da sua apresentação";
 
 export const useOutlineStreaming = (
   presentationId: string | null,
@@ -92,7 +92,7 @@ export const useOutlineStreaming = (
       prevSlidesRef.current = [];
       activeIndexRef.current = -1;
       highestIndexRef.current = -1;
-      setStatusMessage("Reconnecting to outline stream");
+      setStatusMessage("Reconectando ao fluxo da estrutura");
 
       retryTimer = setTimeout(() => {
         if (!isClosed) {
@@ -117,8 +117,8 @@ export const useOutlineStreaming = (
           if (!scheduleRetry("invalid SSE payload")) {
             resetStreamingState();
             notify.error(
-              "Stream parse failed",
-              "Failed to parse outline stream response."
+              "Falha ao processar o fluxo",
+              "Falha ao processar a resposta do fluxo da estrutura."
             );
           }
           return;
@@ -183,7 +183,7 @@ export const useOutlineStreaming = (
               setIsLoading(false);
               setActiveSlideIndex(null);
               setHighestActiveIndex(-1);
-              setStatusMessage("Outline ready");
+              setStatusMessage("Estrutura pronta");
               prevSlidesRef.current = outlinesData;
               activeIndexRef.current = -1;
               highestIndexRef.current = -1;
@@ -194,14 +194,14 @@ export const useOutlineStreaming = (
             } catch {
               if (!scheduleRetry("failed to parse complete payload")) {
                 resetStreamingState();
-                notify.error("Parse failed", "Failed to parse presentation data.");
+                notify.error("Falha ao processar", "Falha ao processar os dados da apresentação.");
               }
             }
             accumulatedChunks = "";
             break;
 
           case "closing":
-            resetStreamingState("Outline ready");
+            resetStreamingState("Estrutura pronta");
             isClosed = true;
             closeEventSource();
             clearRetryTimer();
@@ -224,8 +224,8 @@ export const useOutlineStreaming = (
               clearRetryTimer();
               isClosed = true;
               notify.error(
-                "Outline streaming failed",
-                extractApiErrorMessage(data, "The outline could not be generated. Please try again.", data.status_code)
+                "Falha no fluxo da estrutura",
+                extractApiErrorMessage(data, "Não foi possível gerar a estrutura. Tente novamente.", data.status_code)
               );
             }
             break;
@@ -237,8 +237,8 @@ export const useOutlineStreaming = (
           resetStreamingState();
           closeEventSource();
           notify.error(
-            "Connection failed",
-            "Failed to connect to the server. Please try again."
+            "Falha na conexão",
+            "Falha ao conectar ao servidor. Tente novamente."
           );
         }
       };
