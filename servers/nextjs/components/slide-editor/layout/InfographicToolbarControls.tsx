@@ -82,7 +82,7 @@ export function TemplateV2InfographicToolbarControls({
     <>
       {isMeter ? (
         <InlineNumberInput
-          label="Value"
+          label="Valor"
           value={value}
           onCommit={(nextValue) => commitDataChange({ value: nextValue })}
         />
@@ -91,24 +91,24 @@ export function TemplateV2InfographicToolbarControls({
       {isMeter ? (
         <div className="relative">
           <ToolbarIconButton
-            title="Range"
+            title="Intervalo"
             open={openPanel === "infographic-range"}
             onClick={() => onToggle("infographic-range")}
           >
             <span className="text-[11px] font-semibold leading-none" aria-hidden>
-              Min
+              Mín
             </span>
           </ToolbarIconButton>
           {openPanel === "infographic-range" ? (
             <Panel className="w-[230px] space-y-3 p-3">
               <NumberField
-                label="Min"
+                label="Mín"
                 value={minValue}
                 step={1}
                 onCommit={(min_value) => commitDataChange({ min_value })}
               />
               <NumberField
-                label="Max"
+                label="Máx"
                 value={maxValue}
                 step={1}
                 onCommit={(max_value) => commitDataChange({ max_value })}
@@ -133,7 +133,7 @@ export function TemplateV2InfographicToolbarControls({
       ) : null}
 
       {onEdit ? (
-        <ToolbarIconButton title="Edit infographic" open={false} onClick={onEdit}>
+        <ToolbarIconButton title="Editar infográfico" open={false} onClick={onEdit}>
           <Pencil size={15} strokeWidth={1.8} aria-hidden />
         </ToolbarIconButton>
       ) : null}
@@ -171,7 +171,7 @@ function InfographicItemsControl({
 
   return (
     <div className="relative">
-      <ToolbarIconButton title="Items" open={open} onClick={onToggle}>
+      <ToolbarIconButton title="Itens" open={open} onClick={onToggle}>
         <PlusCircle size={16} strokeWidth={1} aria-hidden />
       </ToolbarIconButton>
       {open ? (
@@ -187,7 +187,7 @@ function InfographicItemsControl({
             )}
           >
             <Plus size={16} strokeWidth={1} aria-hidden />
-            <span>Add Item</span>
+            <span>Adicionar item</span>
           </button>
           <div className="my-1 h-px bg-[#E7E8EC]" aria-hidden />
           <button
@@ -201,7 +201,7 @@ function InfographicItemsControl({
             )}
           >
             <Trash2 size={16} strokeWidth={1} aria-hidden />
-            <span>Last Item</span>
+            <span>Remover último</span>
             <span className="ml-auto text-[11px] text-[#8A8D96]">{count}</span>
           </button>
         </Panel>

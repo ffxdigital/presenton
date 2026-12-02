@@ -42,13 +42,13 @@ export function InfographicItemToolbar({
     >
       <button
         type="button"
-        title="Delete infographic item"
+        title="Excluir item do infográfico"
         disabled={!canDelete}
         onClick={onDelete}
         className="inline-flex h-8 items-center gap-1.5 rounded-[6px] px-2 text-[13px] font-medium hover:bg-[#F6F6F9] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Trash2 size={15} />
-        <span>Delete</span>
+        <span>Excluir</span>
       </button>
       {canUngroup ? (
         <>

@@ -97,7 +97,7 @@ export function adaptTemplateV2ResponseToDeck(
 ): Deck {
   const layouts = extractRenderableLayouts(template);
   if (layouts.length === 0) {
-    throw new Error("Template response did not include any layouts.");
+    throw new Error("A resposta do template não incluiu nenhum layout.");
   }
 
   const slides = layouts.slice(0, 50).map(adaptLayoutToSlide);
@@ -148,7 +148,7 @@ export function adaptGeneratedTemplateV2PresentationToDeck(
     .sort((a, b) => (readNumber(a, "index") ?? 0) - (readNumber(b, "index") ?? 0));
 
   if (layouts.length === 0 && generatedSlides.length === 0) {
-    throw new Error("Generated presentation did not include template v2 slides.");
+    throw new Error("A apresentação gerada não incluiu slides do template v2.");
   }
 
   const slides =
