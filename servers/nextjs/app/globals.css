@@ -17,7 +17,8 @@
 
 
 :root {
-  --font-syne: "Syne", Arial, sans-serif;
+  /* Identidade Rainha do PPT: Manrope em toda a interface (inclui o que usa font-syne). */
+  --font-syne: "Manrope", Arial, sans-serif;
   --font-manrope: "Manrope", Arial, sans-serif;
 }
 
