@@ -418,7 +418,7 @@ export default function OllamaConfig({
                 variant="outline"
                 role="combobox"
                 aria-expanded={openModelSelect}
-                className="h-auto min-h-14 w-full justify-between rounded-xl border-[#E8E8E9] bg-white px-4 py-3 text-left hover:bg-[#FAFAFC]"
+                className="h-auto min-h-14 w-full justify-between rounded-xl border-[#E8E8E9] bg-white px-4 py-3 text-left hover:bg-[#FAFBFC]"
               >
                 <div className="min-w-0">
                   <span
@@ -448,7 +448,7 @@ export default function OllamaConfig({
                           key={model.name}
                           value={model.name}
                           onSelect={() => handleModelSelect(model)}
-                          className="cursor-pointer rounded-lg py-2.5 aria-selected:bg-[#F6F4FF]"
+                          className="cursor-pointer rounded-lg py-2.5 aria-selected:bg-[#F4FAFF]"
                         >
                           <Check
                             className={cn(

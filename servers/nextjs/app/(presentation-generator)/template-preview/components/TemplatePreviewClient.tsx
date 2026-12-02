@@ -1253,7 +1253,7 @@ const GroupLayoutPreview = ({
               <p>Nenhum layout disponível para este template.</p>
               {canEditTemplate ? (
                 <button
-                  className="rounded-[8px] border border-[#D9D6FE] bg-white px-4 py-2 text-[13px] font-medium text-[#7A5AF8] transition-colors hover:bg-[#F8F6FF]"
+                  className="rounded-[8px] border border-[#D6EDFE] bg-white px-4 py-2 text-[13px] font-medium text-[#0078D4] transition-colors hover:bg-[#F6FBFF]"
                   onClick={createBlankLayout}
                   type="button"
                 >

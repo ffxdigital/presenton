@@ -319,7 +319,7 @@ export default function OnboardingPresentonAccount({
     return (
       <section
         aria-label="Carregando conexão da conta do Presenton"
-        className="h-[82px] animate-pulse rounded-[12px] border border-[#EDEEEF] bg-[#FAFAFC]"
+        className="h-[82px] animate-pulse rounded-[12px] border border-[#EDEEEF] bg-[#FAFBFC]"
       />
     );
   }
@@ -340,7 +340,7 @@ export default function OnboardingPresentonAccount({
             disabled={
               status.linked || !status.canManage || Boolean(flow) || isStarting
             }
-            className={`flex min-h-[78px] w-full items-center gap-3 p-5 text-left transition-colors enabled:hover:bg-[#FAFAFC] disabled:cursor-default ${
+            className={`flex min-h-[78px] w-full items-center gap-3 p-5 text-left transition-colors enabled:hover:bg-[#FAFBFC] disabled:cursor-default ${
               variant === "settings" && status.linked ? "pr-[76px]" : ""
             }`}
           >
@@ -400,7 +400,7 @@ export default function OnboardingPresentonAccount({
                 <button
                   type="button"
                   onClick={() => void onContinue()}
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#7C51F8] px-4 text-[11px] font-semibold text-white transition hover:bg-[#6D46E6]"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0064B0]"
                 >
                   Continuar com o Presenton
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -438,7 +438,7 @@ export default function OnboardingPresentonAccount({
                 href={flow.verificationUri}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex shrink-0 items-end gap-0.5 text-[12px] font-normal leading-normal tracking-[-0.36px] text-[#7A5AF8] transition-colors hover:text-[#5F3BD0]"
+                className="inline-flex shrink-0 items-end gap-0.5 text-[12px] font-normal leading-normal tracking-[-0.36px] text-[#0078D4] transition-colors hover:text-[#0064B0]"
               >
                 Página de aprovação <ExternalLink className="h-3 w-3" />
               </a>
@@ -493,7 +493,7 @@ export default function OnboardingPresentonAccount({
               role="status"
               aria-live="polite"
             >
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7A5AF8]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0078D4]" />
               Aguardando autorização…
             </div>
           </div>

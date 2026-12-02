@@ -37,7 +37,7 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
     if (!target) return;
     const previousOutline = target.style.outline;
     const previousOffset = target.style.outlineOffset;
-    target.style.outline = "2px solid #7A5AF8";
+    target.style.outline = "2px solid #0078D4";
     target.style.outlineOffset = "6px";
     target.scrollIntoView({ behavior: "smooth", block: "center" });
     return () => { target.style.outline = previousOutline; target.style.outlineOffset = previousOffset; };
@@ -51,14 +51,14 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
       <DialogContent overlayClassName="bg-black/15 backdrop-blur-none" className="top-auto bottom-4 max-w-[440px] translate-y-0 rounded-xl border-[#EDEEEF] bg-white p-6 font-syne sm:bottom-6">
-        <p className="text-xs text-[#7A5AF8]">Guia do usuário · {Math.min(step + 1, steps.length)} de {steps.length}</p>
+        <p className="text-xs text-[#0078D4]">Guia do usuário · {Math.min(step + 1, steps.length)} de {steps.length}</p>
         <DialogTitle className="pr-4 text-lg text-[#191919]">{current.title}</DialogTitle>
         <DialogDescription className="text-sm leading-6 text-[#666666]">{current.description}</DialogDescription>
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={close} className="text-xs text-[#808080] hover:text-[#191919]">Pular guia</button>
           <div className="flex gap-2">
             {step > 0 && <Button variant="outline" onClick={() => setStep((value) => value - 1)}>Voltar</Button>}
-            <Button className="bg-[#7A5AF8] text-white hover:bg-[#6847E8]" onClick={() => step >= steps.length - 1 ? close() : setStep((value) => value + 1)}>{step >= steps.length - 1 ? "Começar" : "Avançar"}</Button>
+            <Button className="bg-[#0078D4] text-white hover:bg-[#0064B0]" onClick={() => step >= steps.length - 1 ? close() : setStep((value) => value + 1)}>{step >= steps.length - 1 ? "Começar" : "Avançar"}</Button>
           </div>
         </div>
       </DialogContent>

@@ -133,13 +133,13 @@ const ELEMENT_TYPES = new Set([
 ]);
 
 const DEFAULT_CHART_COLORS = [
-  "#7F22FE",
+  "#0064B0",
   "#155DFC",
   "#F59E0B",
   "#12B76A",
   "#EF4444",
   "#06B6D4",
-  "#8B5CF6",
+  "#0078D4",
   "#64748B",
 ];
 
@@ -3064,7 +3064,7 @@ function infographicPalette(item: JsonRecord): string[] {
     .filter((color): color is string => Boolean(color));
   return colors.length > 0
     ? colors
-    : ["#2563EB", "#7C3AED", "#0EA5E9", "#10B981"];
+    : ["#2563EB", "#0064B0", "#0EA5E9", "#10B981"];
 }
 
 function isDarkInfographicColor(color: string): boolean {

@@ -16,7 +16,7 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelect
             <div className='mt-6 flex-1'>
                 <p className='text-[#3A3A3A] text-xs font-medium pb-2.5'>Selecionar provedor</p>
                 <div className='space-y-2.5'>
-                    <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'text-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('text-provider')}>
+                    <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'text-provider' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('text-provider')}>
                         <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF]'>
 
                             <img src={textProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt='Provedor' />
@@ -25,15 +25,15 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelect
                     </button>
                     {!presentonSelected ? (
                         <>
-                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'image-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('image-provider')}>
+                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'image-provider' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('image-provider')}>
                                 <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF]'>
                                     <img src={imageProviderIcon} className=' object-cover w-full h-full overflow-hidden' alt='Provedor de imagens' />
                                 </div>
                                 <p className='text-[#191919] text-xs  font-medium' >Provedor de imagens</p>
                             </button>
-                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'web-search-provider' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('web-search-provider')}>
+                            <button className={` w-full rounded-[6px] px-3 py-4 flex items-center gap-1.5 border  ${selectedProvider === 'web-search-provider' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`} onClick={() => setSelectedProvider('web-search-provider')}>
                                 <div className='relative w-[18px] h-[18px] rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                                    <Search className='w-3 h-3 text-[#5146E5]' />
+                                    <Search className='w-3 h-3 text-[#0064B0]' />
                                 </div>
                                 <p className='text-[#191919] text-xs font-medium'>Provedor de busca na web</p>
                             </button>
@@ -46,29 +46,29 @@ const SettingSideBar = ({ selectedProvider, setSelectedProvider, presentonSelect
                 <p className='text-[#3A3A3A] text-xs font-medium pb-2.5'>Outros</p>
                 <div className='space-y-2.5'>
                     <button
-                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'privacy' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
+                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'privacy' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`}
                         onClick={() => setSelectedProvider('privacy')}
                     >
                         <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                            <Shield className='w-3.5 h-3.5 text-[#5146E5]' />
+                            <Shield className='w-3.5 h-3.5 text-[#0064B0]' />
                         </div>
                         <p className='text-[#191919] text-xs font-medium'>Análise de uso</p>
                     </button>
                     <button
-                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'admin' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
+                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'admin' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`}
                         onClick={() => setSelectedProvider('admin')}
                     >
                         <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                            <ShieldCheck className='w-3.5 h-3.5 text-[#5146E5]' />
+                            <ShieldCheck className='w-3.5 h-3.5 text-[#0064B0]' />
                         </div>
                         <p className='text-[#191919] text-xs font-medium'>Administração</p>
                     </button>
                     <button
-                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'session' ? 'bg-[#F4F3FF] border-[#D9D6FE]' : 'bg-white border-[#EDEEEF]'}`}
+                        className={`w-full rounded-[6px] p-3 py-4 flex items-center gap-1.5 border ${selectedProvider === 'session' ? 'bg-[#F3FAFF] border-[#D6EDFE]' : 'bg-white border-[#EDEEEF]'}`}
                         onClick={() => setSelectedProvider('session')}
                     >
                         <div className='relative w-6 h-6 rounded-full overflow-hidden border border-[#EDEEEF] flex items-center justify-center bg-white'>
-                            <LogOut className='w-3.5 h-3.5 text-[#5146E5]' />
+                            <LogOut className='w-3.5 h-3.5 text-[#0064B0]' />
                         </div>
                         <p className='text-[#191919] text-xs font-medium'>Sair</p>
                     </button>

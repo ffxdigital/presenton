@@ -10,7 +10,7 @@ export const EmptyState = () => {
       <Link
         href="/upload"
         aria-label="Criar sua primeira apresentação"
-        className="group mx-auto flex h-[250px] w-full max-w-[577px] flex-col items-center justify-center gap-[14px] border-x border-[#EDEEEF] bg-white px-5 outline-none transition-colors hover:bg-[#FDFDFF] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]"
+        className="group mx-auto flex h-[250px] w-full max-w-[577px] flex-col items-center justify-center gap-[14px] border-x border-[#EDEEEF] bg-white px-5 outline-none transition-colors hover:bg-[#FDFEFF] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0078D4]"
         onClick={() =>
           trackEvent(MixpanelEvent.Dashboard_New_Presentation_Clicked, {
             source: "dashboard_empty_state",
@@ -27,7 +27,7 @@ export const EmptyState = () => {
         />
         <span className="flex flex-wrap items-center justify-center gap-x-1.5 text-center font-syne text-sm font-medium">
           <span className="text-[#191919]">Nenhuma apresentação ainda.</span>
-          <span className="text-[#7A5AF8]">Comece agora</span>
+          <span className="text-[#0078D4]">Comece agora</span>
         </span>
       </Link>
     </div>

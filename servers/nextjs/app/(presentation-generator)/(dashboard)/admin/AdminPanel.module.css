@@ -6,9 +6,9 @@
   font-family: var(--font-manrope), sans-serif;
   font-size: 14px;
   line-height: 1.5;
-  --admin-accent: #7147df;
+  --admin-accent: #0064B0;
 }
-.standalone { min-height: 100dvh; padding: 36px 32px; background: #f8f8fb; }
+.standalone { min-height: 100dvh; padding: 36px 32px; background: #F8FAFB; }
 .embedded { padding: 4px 0 24px; }
 .canvas { width: 100%; max-width: 1240px; margin-inline: auto; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
@@ -25,15 +25,15 @@
 .search { position: relative; flex: 1; min-width: 0; max-width: 320px; }
 .search > svg { position: absolute; left: 12px; top: 50%; color: #73717c; transform: translateY(-50%); pointer-events: none; }
 .search .input { padding-left: 38px; }
-.input { display: block; width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #d9d9e1; border-radius: 7px; background: white; color: #191923; font: inherit; font-size: 14px; caret-color: var(--admin-accent, #7147df); }
+.input { display: block; width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #d9d9e1; border-radius: 7px; background: white; color: #191923; font: inherit; font-size: 14px; caret-color: var(--admin-accent, #0064B0); }
 .input::placeholder { color: #6b6b76; opacity: 1; }
 .input:focus { border-color: #aaa9b5; outline: none; box-shadow: none; }
 .input:focus-visible { outline: 1px solid #656570; outline-offset: 2px; }
 :global(html[data-motion-input="pointer"]) .input:focus-visible { outline: none; }
-.primaryButton:focus-visible, .secondaryButton:focus-visible, .iconButton:focus-visible, .backButton:focus-visible { outline: 2px solid #7147df; outline-offset: 3px; }
+.primaryButton:focus-visible, .secondaryButton:focus-visible, .iconButton:focus-visible, .backButton:focus-visible { outline: 2px solid #0064B0; outline-offset: 3px; }
 .primaryButton, .secondaryButton { display: inline-flex; flex: none; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border: 1px solid transparent; border-radius: 8px; font-family: var(--font-manrope), sans-serif; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.primaryButton { background: #7147df; color: #fff; }
-.primaryButton:hover:not(:disabled) { background: #6038c8; }
+.primaryButton { background: #0064B0; color: #fff; }
+.primaryButton:hover:not(:disabled) { background: #0064B0; }
 .secondaryButton { border-color: #d9d9e1; background: #fff; color: #45434f; }
 .secondaryButton:hover:not(:disabled) { background: #f4f3f7; }
 .dangerButton { border-color: transparent; background: #b42318; color: #fff; }
@@ -42,7 +42,7 @@
 .iconButton { display: inline-flex; width: 40px; height: 40px; flex: none; align-items: center; justify-content: center; border: 1px solid #dedee5; border-radius: 7px; background: white; color: #656570; cursor: pointer; }
 .iconButton:hover:not(:disabled) { background: #f5f4f8; color: #191923; }
 .refreshIcon { transform-origin: center; }
-.createSection { padding: 24px; border-bottom: 1px solid #e8e8ee; background: #faf9fc; }
+.createSection { padding: 24px; border-bottom: 1px solid #e8e8ee; background: #F9FBFC; }
 .createHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .createHeading h3 { margin: 0; font-size: 16px; font-weight: 600; }
 .createHeading p { margin: 5px 0 0; color: #656570; font-size: 13px; }
@@ -54,7 +54,7 @@
 .passwordField { position: relative; }
 .passwordField .input { padding-right: 44px; }
 .passwordField button { position: absolute; top: 0; right: 0; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border: 0; border-radius: 7px; background: transparent; color: #656570; cursor: pointer; }
-.passwordField button:focus-visible { outline: 2px solid #7147df; outline-offset: -3px; }
+.passwordField button:focus-visible { outline: 2px solid #0064B0; outline-offset: -3px; }
 .formHint { margin: 12px 0 0; color: #656570; font-size: 12px; }
 .scopeNote { display: flex; align-items: flex-start; gap: 8px; margin: 20px 0 0; color: #656570; font-size: 12px; line-height: 20px; }
 .scopeNote svg { flex: none; margin-top: 2px; }

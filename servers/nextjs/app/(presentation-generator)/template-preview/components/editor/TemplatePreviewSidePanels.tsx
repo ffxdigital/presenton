@@ -101,7 +101,7 @@ function ToolRailButton({
       className={cn(
         "flex w-[58px] shrink-0 flex-col items-center justify-center gap-[6px] rounded-[10px] py-[7px] text-[11px] font-medium leading-none transition-colors",
         active
-          ? "text-[#7A5AF8]"
+          ? "text-[#0078D4]"
           : "text-[#191919] hover:bg-[#F8F8FA]",
       )}
       onClick={onClick}
@@ -111,7 +111,7 @@ function ToolRailButton({
         className={cn(
           "flex h-[30px] w-[30px] items-center justify-center rounded-[9px] border border-transparent",
           active &&
-            "border-[#EDEEEF] bg-white shadow-[0_6px_13px_rgba(124,81,248,0.14)]",
+            "border-[#EDEEEF] bg-white shadow-[0_6px_13px_rgba(0, 120, 212,0.14)]",
         )}
       >
         <Icon className="h-[14px] w-[14px]" />
@@ -129,8 +129,8 @@ export function ToolRail({
   onPanelChange: (panel: PanelMode) => void;
 }) {
   return (
-    <div className="hide-scrollbar hidden w-[70px] shrink-0 flex-col items-center overflow-y-auto bg-[#FEFEFF] px-[6px] py-2 lg:flex">
-      <div className="flex w-full shrink-0 flex-col items-center gap-1 rounded-[10px] bg-[rgba(244,243,255,0.6)] py-3">
+    <div className="hide-scrollbar hidden w-[70px] shrink-0 flex-col items-center overflow-y-auto bg-[#FEFFFF] px-[6px] py-2 lg:flex">
+      <div className="flex w-full shrink-0 flex-col items-center gap-1 rounded-[10px] bg-[rgba(243, 250, 255,0.6)] py-3">
         {templateNavItems.map(({ id, label, Icon }, index) => (
           <React.Fragment key={id}>
             {index > 0 ? (
@@ -193,7 +193,7 @@ export function TemplateInsertPanel({
   templateTheme: TemplateTheme;
 }) {
   return (
-    <aside className="hidden w-[299px] shrink-0 overflow-hidden bg-[#FEFEFF] lg:block">
+    <aside className="hidden w-[299px] shrink-0 overflow-hidden bg-[#FEFFFF] lg:block">
       {activePanel === "blocks" ? (
         <BlocksPanel
           presentationData={template}
@@ -270,8 +270,8 @@ export function AiPanel({
   };
 
   return (
-    <aside className="relative hidden w-[299px] shrink-0 overflow-hidden bg-[#FEFEFF] lg:flex lg:flex-col">
-      <div className="pointer-events-none absolute left-[22px] top-[100px] h-[390px] w-[260px] rounded-full bg-[radial-gradient(circle_at_52%_47%,rgba(83,177,253,0.28)_0%,rgba(217,214,254,0.35)_38%,rgba(255,255,255,0)_72%)] blur-[30px]" />
+    <aside className="relative hidden w-[299px] shrink-0 overflow-hidden bg-[#FEFFFF] lg:flex lg:flex-col">
+      <div className="pointer-events-none absolute left-[22px] top-[100px] h-[390px] w-[260px] rounded-full bg-[radial-gradient(circle_at_52%_47%,rgba(83,177,253,0.28)_0%,rgba(214, 237, 254,0.35)_38%,rgba(255,255,255,0)_72%)] blur-[30px]" />
 
       <div className="relative flex min-h-0 flex-1 flex-col px-3 pb-6 pt-[132px]">
         <div className="flex flex-1 items-start justify-center pt-[58px] text-center">
@@ -304,13 +304,13 @@ export function AiPanel({
                   className="flex h-[28px] w-[28px] items-center justify-center rounded-full border border-[#EDEEEF] text-[#191919]"
                   title="Opções de IA"
                 >
-                  <Sparkles className="h-[13px] w-[13px] text-[#7A5AF8]" />
+                  <Sparkles className="h-[13px] w-[13px] text-[#0078D4]" />
                 </button>
                 <button
                   type="button"
                   className="flex h-[28px] items-center gap-[6px] rounded-full border border-[#EDEEEF] px-[10px] text-[12px] font-medium text-[#191919]"
                 >
-                  <Sparkles className="h-[13px] w-[13px] text-[#7A5AF8]" />
+                  <Sparkles className="h-[13px] w-[13px] text-[#0078D4]" />
                   Prompt
                 </button>
               </div>
@@ -367,7 +367,7 @@ function DensitySelector({
           className={cn(
             "h-[30px] rounded-[6px] border text-[14px] font-normal transition-colors",
             density === option
-              ? "border-[#D9D6FE] bg-[#F8F6FF] text-[#7A5AF8]"
+              ? "border-[#D6EDFE] bg-[#F6FBFF] text-[#0078D4]"
               : "border-[#EDEEEF] bg-white text-[#191919] hover:bg-[#F8F8F8]",
           )}
           onClick={() => onDensityChange(option)}
@@ -429,7 +429,7 @@ export function SchemaPanel({
   ];
 
   return (
-    <aside className="hidden w-[299px] shrink-0 bg-[#FEFEFF] lg:flex lg:flex-col">
+    <aside className="hidden w-[299px] shrink-0 bg-[#FEFFFF] lg:flex lg:flex-col">
       <div className="px-3 pt-[33px]">
         <h2 className="text-[18px] font-medium text-[#101323]">
           Editor de esquema
@@ -440,7 +440,7 @@ export function SchemaPanel({
           </p>
           <button
             aria-label="Redefinir pré-visualização da densidade de conteúdo"
-            className="flex h-7 items-center gap-1.5 rounded-[6px] border border-[#EDEEEF] bg-white px-2 text-[11px] font-medium text-[#667085] transition-colors hover:border-[#D9D6FE] hover:bg-[#F8F6FF] hover:text-[#7A5AF8] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-7 items-center gap-1.5 rounded-[6px] border border-[#EDEEEF] bg-white px-2 text-[11px] font-medium text-[#667085] transition-colors hover:border-[#D6EDFE] hover:bg-[#F6FBFF] hover:text-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40"
             disabled={!canResetDensity}
             onClick={onDensityReset}
             title="Restaurar o conteúdo original do slide"
@@ -565,15 +565,15 @@ function SchemaFieldRow({
         <span className="h-px w-[14.5px] shrink-0 bg-[#D9D9DE]" />
         <button
           className={cn(
-            "flex h-[30px] min-w-0 flex-1 items-center gap-[8px] rounded-[4px] border bg-[#FEFEFF] px-[10px] text-left transition-colors",
+            "flex h-[30px] min-w-0 flex-1 items-center gap-[8px] rounded-[4px] border bg-[#FEFFFF] px-[10px] text-left transition-colors",
             isOpen
-              ? "border-[#D9D6FE] text-[#191919]"
+              ? "border-[#D6EDFE] text-[#191919]"
               : "border-[#EDEEEF] text-[#191919] hover:bg-[#F8F8F8]",
           )}
           onClick={onToggle}
           type="button"
         >
-          <Icon className="h-[14px] w-[14px] shrink-0 text-[#7A5AF8]" />
+          <Icon className="h-[14px] w-[14px] shrink-0 text-[#0078D4]" />
           <span className="min-w-0 truncate text-[14px] font-normal tracking-[0.56px]">
             {field.label}
           </span>
@@ -590,17 +590,17 @@ function SchemaFieldRow({
 
       {isOpen ? (
         <div className="ml-[28.5px] flex flex-col gap-[2px]">
-          <div className="flex h-[30px] items-center gap-[8px] rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
+          <div className="flex h-[30px] items-center gap-[8px] rounded-[4px] border border-[#E7E8EC] bg-[#FEFFFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
             <span className="text-[16px] leading-none text-[#808080]">#</span>
             <span>Tipo</span>
             <span className="ml-auto text-[#191919]">{typeLabel}</span>
           </div>
-          <div className="flex h-[36px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
+          <div className="flex h-[36px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFFFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
             <span>Decorativo</span>
             <Switch
               aria-label={`Definir ${field.label} como decorativo`}
               checked={field.decorative}
-              className="ml-auto data-[state=checked]:bg-[#7A5AF8] data-[state=unchecked]:bg-[#D0D5DD]"
+              className="ml-auto data-[state=checked]:bg-[#0078D4] data-[state=unchecked]:bg-[#D0D5DD]"
               onCheckedChange={onDecorativeChange}
             />
           </div>
@@ -612,11 +612,11 @@ function SchemaFieldRow({
           ) : null}
           {field.type === "text" || field.type === "text-list" ? (
             <>
-              <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
+              <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFFFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
                 <span>Mín. de caracteres</span>
                 <input
                   className={cn(
-                    "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D9D6FE] focus:bg-[#F8F6FF]",
+                    "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D6EDFE] focus:bg-[#F6FBFF]",
                     field.decorative &&
                       "cursor-default bg-[#F8F8FA] text-[#667085] focus:border-transparent",
                   )}
@@ -629,11 +629,11 @@ function SchemaFieldRow({
                   value={field.minChars ?? ""}
                 />
               </label>
-              <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
+              <label className="flex h-[30px] items-center rounded-[4px] border border-[#E7E8EC] bg-[#FEFFFF] px-[10px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
                 <span>Máx. de caracteres</span>
                 <input
                   className={cn(
-                    "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D9D6FE] focus:bg-[#F8F6FF]",
+                    "ml-auto h-[24px] w-[76px] rounded-[4px] border border-transparent bg-transparent text-right text-[#191919] outline-none transition-colors focus:border-[#D6EDFE] focus:bg-[#F6FBFF]",
                     field.decorative &&
                       "cursor-default bg-[#F8F8FA] text-[#667085] focus:border-transparent",
                   )}
@@ -649,12 +649,12 @@ function SchemaFieldRow({
             </>
           ) : null}
           {field.type !== "element" ? (
-            <label className="flex flex-col gap-[6px] rounded-[4px] border border-[#E7E8EC] bg-[#FEFEFF] px-[10px] py-[8px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
+            <label className="flex flex-col gap-[6px] rounded-[4px] border border-[#E7E8EC] bg-[#FEFFFF] px-[10px] py-[8px] text-[14px] font-normal tracking-[0.56px] text-[#17181E]">
               <span>{field.type === "image" ? "Prompt" : "Conteúdo"}</span>
               {field.type === "image" ? (
                 <input
                   className={cn(
-                    "h-[30px] rounded-[4px] border border-[#E7E8EC] bg-white px-[8px] text-[13px] tracking-normal text-[#191919] outline-none transition-colors focus:border-[#D9D6FE]",
+                    "h-[30px] rounded-[4px] border border-[#E7E8EC] bg-white px-[8px] text-[13px] tracking-normal text-[#191919] outline-none transition-colors focus:border-[#D6EDFE]",
                     field.decorative &&
                       "cursor-default bg-[#F8F8FA] text-[#667085] focus:border-[#E7E8EC]",
                   )}
@@ -665,7 +665,7 @@ function SchemaFieldRow({
               ) : (
                 <textarea
                   className={cn(
-                    "min-h-[72px] resize-y rounded-[4px] border border-[#E7E8EC] bg-white px-[8px] py-[6px] text-[13px] leading-[17px] tracking-normal text-[#191919] outline-none transition-colors focus:border-[#D9D6FE]",
+                    "min-h-[72px] resize-y rounded-[4px] border border-[#E7E8EC] bg-white px-[8px] py-[6px] text-[13px] leading-[17px] tracking-normal text-[#191919] outline-none transition-colors focus:border-[#D6EDFE]",
                     field.decorative &&
                       "cursor-default resize-none bg-[#F8F8FA] text-[#667085] focus:border-[#E7E8EC]",
                   )}

@@ -430,7 +430,7 @@ const SettingsPage = () => {
               <h3 className=" text-[28px] tracking-[-0.84px] font-syne font-normal text-black flex items-center gap-2">
                 Configurações
               </h3>
-              <p className="text-[10px] px-2.5 py-0.5 rounded-[50px] text-[#7A5AF8] border border-[#EDEEEF]  font-medium ">
+              <p className="text-[10px] px-2.5 py-0.5 rounded-[50px] text-[#0078D4] border border-[#EDEEEF]  font-medium ">
                 {textSummary} · {imageSummary} · {webSearchSummary}
               </p>
             </div>
@@ -478,7 +478,7 @@ const SettingsPage = () => {
               </div>
               <LogoutButton
                 label="Sair"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-[58px] border border-[#EDEEEF] bg-[#7C51F8] px-5 py-3 font-syne text-xs font-semibold text-white transition hover:bg-[#6d46e6] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[58px] border border-[#EDEEEF] bg-[#0078D4] px-5 py-3 font-syne text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           )}
@@ -494,12 +494,12 @@ const SettingsPage = () => {
             disabled={buttonState.isDisabled}
             style={{
               background:
-                "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
+                "linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
               color: "#101323",
             }}
             className={`motion-press group w-full font-syne font-semibold flex items-center justify-center gap-2 py-3 px-5 rounded-[58px] ${buttonState.isDisabled
               ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:ring-4 focus:ring-blue-200"
+              : "bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 focus:ring-4 focus:ring-blue-200"
               } text-white`}
           >
             {buttonState.isLoading ? (

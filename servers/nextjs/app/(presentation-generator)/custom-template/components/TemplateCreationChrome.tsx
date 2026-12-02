@@ -46,11 +46,11 @@ export function UploadIllustration() {
 }
 
 export function AttachmentButton({ onClick, disabled = false }: { onClick: () => void; disabled?: boolean }) {
-  return <button type="button" onClick={onClick} disabled={disabled} aria-label="Escolher arquivo PowerPoint" className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] bg-white hover:bg-[#F9F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:opacity-50"><img src={asset("upload-imgFrame.svg")} alt="" /></button>;
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label="Escolher arquivo PowerPoint" className="flex h-[34px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] bg-white hover:bg-[#F9F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:opacity-50"><img src={asset("upload-imgFrame.svg")} alt="" /></button>;
 }
 
 export function ContinueButton({ onClick, disabled, label }: { onClick: () => void; disabled?: boolean; label: string }) {
-  return <button type="button" onClick={onClick} disabled={disabled} aria-label={label} className="flex h-10 w-[60px] shrink-0 items-center justify-center rounded-full bg-[#7A5AF8] hover:bg-[#6947EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"><img src={asset("upload-imgFrame3.svg")} alt="" /></button>;
+  return <button type="button" onClick={onClick} disabled={disabled} aria-label={label} className="flex h-10 w-[60px] shrink-0 items-center justify-center rounded-full bg-[#0078D4] hover:bg-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"><img src={asset("upload-imgFrame3.svg")} alt="" /></button>;
 }
 
 export function ProcessingStatus({ label }: { label: string }) {

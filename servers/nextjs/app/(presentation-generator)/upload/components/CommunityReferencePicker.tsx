@@ -125,13 +125,13 @@ export default function CommunityReferencePicker({
             <input ref={searchRef} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar por título ou palavra-chave" className="min-w-0 flex-1 bg-transparent font-syne text-base font-normal text-[#191919] outline-none placeholder:text-[#808080]" />
             <kbd className="hidden shrink-0 font-manrope text-[10px] text-[#CCCCCC] sm:block" aria-label="Command ou Control K">⌘K</kbd>
           </label>
-          <Link href="/community" className="inline-flex items-center gap-1.5 whitespace-nowrap font-syne text-xs text-[#7A5AF8] hover:underline">Ver todos <ArrowUpRight className="h-3.5 w-3.5" /></Link>
-          {selectedId !== null && <button type="button" onClick={() => onSelect(null)} className="text-xs text-[#7A5AF8] hover:underline">Limpar seleção</button>}
+          <Link href="/community" className="inline-flex items-center gap-1.5 whitespace-nowrap font-syne text-xs text-[#0078D4] hover:underline">Ver todos <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+          {selectedId !== null && <button type="button" onClick={() => onSelect(null)} className="text-xs text-[#0078D4] hover:underline">Limpar seleção</button>}
         </div>
       </div>
 
       {loading ? (
-        <div className="flex h-52 items-center justify-center text-[#7A5AF8]">
+        <div className="flex h-52 items-center justify-center text-[#0078D4]">
           <Loader2 className="h-5 w-5 animate-spin" />
         </div>
       ) : error ? (
@@ -149,14 +149,14 @@ export default function CommunityReferencePicker({
             <button
               type="button"
               onClick={() => load()}
-              className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#E0DDFC] bg-white px-4 py-2 text-xs font-medium text-[#6847F4] transition hover:bg-[#F8F7FF]"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#DDEFFC] bg-white px-4 py-2 text-xs font-medium text-[#0078D4] transition hover:bg-[#F7FCFF]"
             >
               <RefreshCw className="h-4 w-4" /> Tentar novamente
             </button>
           )}
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="mx-0 mt-5 rounded-xl border border-dashed border-[#D9D9DE] bg-[#FAFAFC] px-6 py-10 text-center">
+        <div className="mx-0 mt-5 rounded-xl border border-dashed border-[#D9D9DE] bg-[#FAFBFC] px-6 py-10 text-center">
           <Search className="mx-auto h-5 w-5 text-[#808080]" />
           <h3 className="mt-3 text-sm font-semibold text-[#191919]">
             Nenhum design encontrado
@@ -172,8 +172,8 @@ export default function CommunityReferencePicker({
                 key={item.id}
                 className={`motion-card min-w-0 overflow-hidden rounded-xl border bg-white ${
                   selected
-                    ? "border-[#7A5AF8] ring-2 ring-[#7A5AF8]/15"
-                    : "border-[#EDEEEF] hover:border-[#D8D3FA]"
+                    ? "border-[#0078D4] ring-2 ring-[#0078D4]/15"
+                    : "border-[#EDEEEF] hover:border-[#D3E9FA]"
                 }`}
               >
                 <button
@@ -204,7 +204,7 @@ export default function CommunityReferencePicker({
                     </p>
                     <button type="button" onClick={() => setPreview(item)} aria-label={`Pré-visualizar ${item.title || "design da comunidade"}`} className="flex h-[26px] w-[42px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] hover:bg-[#F6F6F9]"><Eye className="h-3.5 w-3.5" /></button>
                     <div className="flex h-[26px] shrink-0 items-center rounded-full border border-[#EDEEEF] bg-white">
-                      <button type="button" aria-pressed={selected} onClick={() => onSelect(selected ? null : item)} className="flex items-center gap-1 rounded-l-full px-3 font-syne text-xs hover:bg-[#F6F6F9]">{selected && <Check className="h-3 w-3 text-[#7A5AF8]" />}{selected ? "Selecionado" : "Usar"}</button>
+                      <button type="button" aria-pressed={selected} onClick={() => onSelect(selected ? null : item)} className="flex items-center gap-1 rounded-l-full px-3 font-syne text-xs hover:bg-[#F6F6F9]">{selected && <Check className="h-3 w-3 text-[#0078D4]" />}{selected ? "Selecionado" : "Usar"}</button>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild><button type="button" aria-label={`Opções de uso para ${item.title || "design da comunidade"}`} className="flex h-6 w-6 items-center justify-center rounded-r-full border-l border-[#EDEEEF] hover:bg-[#F6F6F9]"><ChevronDown className="h-3.5 w-3.5" /></button></DropdownMenuTrigger>
                         <DropdownMenuContent align="end"><DropdownMenuItem onSelect={() => onSelect(item)}>Usar design</DropdownMenuItem><DropdownMenuItem disabled={!item.prompt?.trim()} onSelect={() => onUsePrompt(item.prompt || "")}>Usar prompt</DropdownMenuItem></DropdownMenuContent>

@@ -139,7 +139,7 @@ const TemplateSelection: React.FC<TemplateSelectionProps> = memo(
     };
 
     const suggestionNotice = suggestedTemplate && selectedTemplateId && (
-      <div className="mb-5 rounded-xl border border-[#E4E0FF] bg-[#F7F5FF] px-4 py-3 font-syne text-xs font-medium text-[#5141E5]">
+      <div className="mb-5 rounded-xl border border-[#E0F2FF] bg-[#F5FBFF] px-4 py-3 font-syne text-xs font-medium text-[#0064B0]">
         <strong className="font-semibold">Template sugerido selecionado.</strong>{" "}
         Clique no template destacado para continuar.
       </div>

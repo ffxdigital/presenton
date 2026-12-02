@@ -308,7 +308,7 @@ export default function CommunityPage() {
               <button
                 type="button"
                 onClick={() => setRetryVersion((current) => current + 1)}
-                className="mt-4 rounded-full border border-[#E0DDFC] bg-white px-4 py-2 text-xs font-medium text-[#6847F4] transition hover:bg-[#F8F7FF]"
+                className="mt-4 rounded-full border border-[#DDEFFC] bg-white px-4 py-2 text-xs font-medium text-[#0078D4] transition hover:bg-[#F7FCFF]"
               >
                 Tentar novamente
               </button>
@@ -329,7 +329,7 @@ export default function CommunityPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-5 rounded-xl border border-dashed border-[#D9D9DE] bg-[#FAFAFC] px-6 py-12 text-center">
+          <div className="mt-5 rounded-xl border border-dashed border-[#D9D9DE] bg-[#FAFBFC] px-6 py-12 text-center">
             <Search className="mx-auto h-5 w-5 text-[#808080]" />
             <h3 className="mt-3 text-sm font-semibold text-[#191919]">
               {query.trim() || hasActiveFilters
@@ -408,7 +408,7 @@ function CommunityPresentationCard({
       <button
         type="button"
         onClick={onPreview}
-        className="group block aspect-[306/169] w-full overflow-hidden bg-[#F8FBFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7A5AF8]/35"
+        className="group block aspect-[306/169] w-full overflow-hidden bg-[#F8FBFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0078D4]/35"
         aria-label={`Pré-visualizar ${title}`}
       >
         {thumbnail ? (

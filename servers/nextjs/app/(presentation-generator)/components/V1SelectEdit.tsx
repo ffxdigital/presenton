@@ -630,7 +630,7 @@ const HtmlSelectionEditor = ({
               aria-label="Abrir editor de IA"
               title="Editar com IA"
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+              <Sparkles className="w-3.5 h-3.5 text-sky-600" />
               <span>Editar com IA</span>
             </button>
           )}
@@ -672,7 +672,7 @@ const HtmlSelectionEditor = ({
                   data-inspector-overlay="1"
                   className="inline-flex items-center bg-white/80 rounded-md px-2 py-1 gap-2 text-xs font-medium text-gray-900"
                 >
-                  <Edit className="w-3.5 h-3.5 text-indigo-600" />
+                  <Edit className="w-3.5 h-3.5 text-sky-600" />
                   <span>Clique duas vezes para editar com IA</span>
                 </div>
               </div>
@@ -719,7 +719,7 @@ const HtmlSelectionEditor = ({
           }}
         >
           <div className="text-black rounded-xl p-4 w-[440px] shadow-xl bg-white ring-1 ring-gray-200 overflow-hidden">
-            <div className="h-1 -mx-4 -mt-4 mb-3 bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-purple-500" />
+            <div className="h-1 -mx-4 -mt-4 mb-3 bg-gradient-to-r from-sky-500 via-sky-500 to-sky-500" />
             <div className="flex items-center gap-3">
               <p className="text-sm text-black font-syne font-semibold">
                 Editar seleção
@@ -735,7 +735,7 @@ const HtmlSelectionEditor = ({
                 name="selection-editor-prompt"
                 onChange={(e) => setPromptValue(e.target.value)}
                 placeholder="Descreva as alterações que você quer fazer na seleção, por exemplo: aumentar o título"
-                className="w-full p-2 rounded-md border border-gray-200 bg-white text-black placeholder-gray-400 outline-none resize-y focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400"
+                className="w-full p-2 rounded-md border border-gray-200 bg-white text-black placeholder-gray-400 outline-none resize-y focus:ring-2 focus:ring-sky-400 focus:border-sky-400"
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -764,7 +764,7 @@ const HtmlSelectionEditor = ({
                 onClick={handleSubmitEdit}
                 style={{ cursor: "pointer" }}
                 disabled={updatingSelection}
-                className="px-4 py-1 rounded-md bg-[#5141e5] text-white hover:bg-[#4336c9] disabled:opacity-50 "
+                className="px-4 py-1 rounded-md bg-[#0064B0] text-white hover:bg-[#0064B0] disabled:opacity-50 "
               >
                 {updatingSelection ? "Atualizando..." : "Aplicar"}
               </button>

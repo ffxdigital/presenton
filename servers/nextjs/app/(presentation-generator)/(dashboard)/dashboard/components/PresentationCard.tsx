@@ -156,7 +156,7 @@ export const PresentationCard = ({
 
           {isUnsupported ? (
             <div className="flex flex-col items-center gap-2 px-5 text-center text-[#666666]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F3FF] text-[#7A5AF8]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3FAFF] text-[#0078D4]">
                 <Archive className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
               <p className="text-xs font-medium">Pré-visualização indisponível</p>
@@ -178,7 +178,7 @@ export const PresentationCard = ({
         <p
           className={`absolute left-2 top-2 z-40 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize shadow-sm backdrop-blur-sm ${
             presentationType === "smart"
-              ? "bg-[#F4F0FF]/95 text-[#6941C6]"
+              ? "bg-[#F0F8FF]/95 text-[#0064B0]"
               : "bg-white/90 text-[#475467]"
           }`}
         >

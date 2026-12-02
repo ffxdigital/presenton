@@ -364,7 +364,7 @@ const OutlinePage: React.FC = () => {
 
   if (!presentation_id) {
     return (
-      <div className="min-h-screen bg-[#FEFEFF]">
+      <div className="min-h-screen bg-[#FEFFFF]">
         <OutlineStandardHeader
           title="Geração da estrutura"
           onBack={() => router.push("/dashboard")}
@@ -378,7 +378,7 @@ const OutlinePage: React.FC = () => {
     <div
       className={cn(
         "min-h-screen overflow-x-clip font-syne",
-        isTemplateStage ? "bg-[#FEFEFF]" : "bg-[#F6F6F9]"
+        isTemplateStage ? "bg-[#FEFFFF]" : "bg-[#F6F6F9]"
       )}
     >
       <OverlayLoader
@@ -443,13 +443,13 @@ const OutlinePage: React.FC = () => {
           </div>
 
           {isOutlineAssistantVisible && (
-            <aside className="mx-auto mb-28 mt-8 flex h-[600px] w-[calc(100%-2.5rem)] overflow-hidden border border-[#EDEEEF] bg-[#FEFEFF] sm:w-[calc(100%-5rem)] lg:fixed lg:bottom-0 lg:right-0 lg:top-[68px] lg:z-40 lg:mx-0 lg:mb-0 lg:mt-0 lg:h-auto lg:w-[369px] lg:border-0">
+            <aside className="mx-auto mb-28 mt-8 flex h-[600px] w-[calc(100%-2.5rem)] overflow-hidden border border-[#EDEEEF] bg-[#FEFFFF] sm:w-[calc(100%-5rem)] lg:fixed lg:bottom-0 lg:right-0 lg:top-[68px] lg:z-40 lg:mx-0 lg:mb-0 lg:mt-0 lg:h-auto lg:w-[369px] lg:border-0">
               <nav
                 className="flex w-[70px] shrink-0 flex-col items-center gap-5 px-1.5 py-2"
                 aria-label="Ferramentas da estrutura"
               >
-                <div className="flex w-full flex-col items-center rounded-[10px] bg-[#F4F3FF]/60 py-7">
-                  <div className="flex rounded-[10px] border border-[#EDEEEF] bg-white p-1.5 shadow-[0_6.6px_6.6px_rgba(124,81,248,0.14)]">
+                <div className="flex w-full flex-col items-center rounded-[10px] bg-[#F3FAFF]/60 py-7">
+                  <div className="flex rounded-[10px] border border-[#EDEEEF] bg-white p-1.5 shadow-[0_6.6px_6.6px_rgba(0, 120, 212,0.14)]">
                     <Image
                       src="/ai-star.svg"
                       alt=""
@@ -458,7 +458,7 @@ const OutlinePage: React.FC = () => {
                       className="h-[18px] w-[19px]"
                     />
                   </div>
-                  <span className="mt-1 text-xs font-normal text-[#7A5AF8]">
+                  <span className="mt-1 text-xs font-normal text-[#0078D4]">
                     AI
                   </span>
                 </div>

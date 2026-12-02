@@ -35,19 +35,19 @@ export default function GenerationModeDialog({ open, onOpenChange, onSelect, ava
       <DialogContent hideDefaultClose overlayClassName="bg-black/30 backdrop-blur-none" className="max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[820px] gap-5 overflow-y-auto border-0 bg-transparent p-0 shadow-none sm:rounded-none">
         <DialogTitle className="sr-only">Escolha um modo de apresentação</DialogTitle>
         <DialogDescription className="sr-only">Compare as pré-visualizações dos modos Padrão e Inteligente e selecione um modo. Passe o mouse ou foque em um cartão para pausar a outra pré-visualização.</DialogDescription>
-        <DialogClose aria-label="Fechar modos de apresentação" className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#666666] hover:bg-white focus-visible:ring-2 focus-visible:ring-[#7A5AF8]"><X className="h-4 w-4" /></DialogClose>
+        <DialogClose aria-label="Fechar modos de apresentação" className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[#666666] hover:bg-white focus-visible:ring-2 focus-visible:ring-[#0078D4]"><X className="h-4 w-4" /></DialogClose>
         <div className="grid gap-5 md:grid-cols-2" onMouseLeave={() => setActiveMode(null)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveMode(null); }}>
           {modes.map((mode) => {
             const dimmed = activeMode !== null && activeMode !== mode.id;
             const available = isGenerationModeAvailable(availableMode, mode.id);
             return (
-              <button key={mode.id} type="button" disabled={!available} aria-label={`Selecionar ${mode.label}`} onMouseEnter={() => setActiveMode(mode.id)} onFocus={() => setActiveMode(mode.id)} onClick={() => { setActiveMode(null); onSelect(mode.id); onOpenChange(false); }} className={`overflow-hidden rounded-xl bg-white text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8] disabled:cursor-not-allowed disabled:opacity-40 ${activeMode === mode.id ? "shadow-[0_4px_18px_rgba(0,0,0,0.37)]" : ""}`}>
+              <button key={mode.id} type="button" disabled={!available} aria-label={`Selecionar ${mode.label}`} onMouseEnter={() => setActiveMode(mode.id)} onFocus={() => setActiveMode(mode.id)} onClick={() => { setActiveMode(null); onSelect(mode.id); onOpenChange(false); }} className={`overflow-hidden rounded-xl bg-white text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${activeMode === mode.id ? "shadow-[0_4px_18px_rgba(0,0,0,0.37)]" : ""}`}>
                 <div className={`transition-opacity ${dimmed ? "opacity-70" : "opacity-100"}`}>
                   <video ref={(element) => { videos.current[mode.id] = element; }} src={mode.video} autoPlay muted loop playsInline aria-label={`Pré-visualização do ${mode.label}`} className="aspect-[4/3] w-full object-cover" />
                   <div className="space-y-[18px] p-[22px] font-manrope">
                     <p className="text-xs font-semibold tracking-[1.2px] text-[#666666]">{mode.title}</p>
                     <p className="text-sm font-medium leading-[22px] tracking-[0.28px] text-[#333333]">
-                      <span className={`mr-2 inline-block rounded-full px-3 py-0.5 text-xs font-semibold leading-4 ${mode.id === "smart" ? "bg-[#EFEDFE] text-[#5F48F3]" : "bg-[#F4FBFE] text-[#01A8F2]"}`}>{mode.label}</span>
+                      <span className={`mr-2 inline-block rounded-full px-3 py-0.5 text-xs font-semibold leading-4 ${mode.id === "smart" ? "bg-[#EDF7FE] text-[#0078D4]" : "bg-[#F4FBFE] text-[#01A8F2]"}`}>{mode.label}</span>
                       {mode.description}
                     </p>
                     <ul className="divide-y divide-[#EDEEEF] font-syne text-[13px] leading-5 text-[#333333]">

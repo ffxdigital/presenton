@@ -32,7 +32,7 @@ const DashboardNav = () => {
                         aria-label="Criar nova apresentação"
                         style={{
                             borderRadius: "48px",
-                            background: "linear-gradient(270deg, #D5CAFC 2.4%, #E3D2EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
+                            background: "linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
                         }}
                     >
 
