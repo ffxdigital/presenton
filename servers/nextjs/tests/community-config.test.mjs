@@ -40,9 +40,9 @@ test.after(async () => {
   }
 });
 
-test("community defaults to enabled", () => {
-  assert.equal(communityConfig.isCommunityEnabled(undefined), true);
-  assert.equal(communityConfig.isCommunityEnabled(""), true);
+test("community defaults to disabled", () => {
+  assert.equal(communityConfig.isCommunityEnabled(undefined), false);
+  assert.equal(communityConfig.isCommunityEnabled(""), false);
 });
 
 test("community accepts common disabled values", () => {
