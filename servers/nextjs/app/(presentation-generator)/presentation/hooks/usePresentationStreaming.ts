@@ -192,7 +192,7 @@ export const usePresentationStreaming = (
       dispatch(setStreaming(false));
       setError(true);
       if (options.showToast !== false) {
-        notify.error("Presentation streaming failed", description);
+        notify.error("Falha na geração da apresentação", description);
       }
     };
 
@@ -235,7 +235,7 @@ export const usePresentationStreaming = (
             }
           );
           if (!response.ok) {
-            throw new Error("Failed to preload prepared presentation.");
+            throw new Error("Falha ao pré-carregar a apresentação preparada.");
           }
           const preparedPresentation = normalizeBackendAssetUrls(
             await response.json()
@@ -308,7 +308,7 @@ export const usePresentationStreaming = (
           data = JSON.parse(event.data) as PresentationStreamData;
         } catch {
           if (!scheduleRetry("invalid SSE payload")) {
-            finalizeFailure("Failed to parse stream response.");
+            finalizeFailure("Falha ao interpretar a resposta do servidor.");
           }
           return;
         }
@@ -547,7 +547,7 @@ export const usePresentationStreaming = (
                   continue;
                 }
                 shownAssetWarnings.add(detail);
-                notify.warning("Some images could not be generated", detail, {
+                notify.warning("Algumas imagens não puderam ser geradas", detail, {
                   duration: 12_000,
                 });
               }
@@ -587,15 +587,15 @@ export const usePresentationStreaming = (
                   clearHistory: false,
                 });
                 if (!fetchedPresentation) {
-                  throw new Error("Completed presentation could not be loaded");
+                  throw new Error("Não foi possível carregar a apresentação concluída");
                 }
                 completedPresentation = fetchedPresentation;
               } else {
-                throw new Error("Completion event did not contain a presentation");
+                throw new Error("O evento de conclusão não continha uma apresentação");
               }
 
               if (!completedPresentation) {
-                throw new Error("Completed presentation could not be loaded");
+                throw new Error("Não foi possível carregar a apresentação concluída");
               }
 
               trackTemplateV2StreamCompleted(completedPresentation);
@@ -614,7 +614,7 @@ export const usePresentationStreaming = (
             } catch (error) {
               console.error("Could not finalize presentation stream:", error);
               if (!scheduleRetry("failed to parse complete payload")) {
-                finalizeFailure("Failed to load the completed presentation.");
+                finalizeFailure("Falha ao carregar a apresentação concluída.");
               }
             }
             accumulatedChunks = "";
@@ -650,21 +650,21 @@ export const usePresentationStreaming = (
               });
               finalizeFailure(
                 data.detail ||
-                  "Your ChatGPT session expired. Please sign in again from Settings.",
+                  "Sua sessão do ChatGPT expirou. Entre novamente em Configurações.",
                 { showToast: false }
               );
               break;
             }
             const completedSlides = Number(data.completed_slides);
             const totalSlides = Number(data.total_slides);
-            const detail = extractApiErrorMessage(data, "The presentation could not be generated. Please try again.", data.status_code);
+            const detail = extractApiErrorMessage(data, "Não foi possível gerar a apresentação. Tente novamente.", data.status_code);
             const detailWithProgress =
               Number.isFinite(completedSlides) && completedSlides > 0
                 ? `${detail} ${completedSlides}${
                     Number.isFinite(totalSlides) && totalSlides > 0
-                      ? ` of ${totalSlides}`
+                      ? ` de ${totalSlides}`
                       : ""
-                  } slides were saved and will be reused.`
+                  } slides foram salvos e serão reaproveitados.`
                 : detail;
             if (data.retryable === false) {
               finalizeFailure(detailWithProgress);
@@ -682,7 +682,7 @@ export const usePresentationStreaming = (
       eventSource.onerror = (error) => {
         console.error("EventSource failed:", error);
         if (!scheduleRetry("connection lost")) {
-          finalizeFailure("Failed to connect to the server. Please try again.");
+          finalizeFailure("Falha ao conectar ao servidor. Tente novamente.");
         }
       };
     };

@@ -32,8 +32,8 @@ export const usePresentationData = (
 
       if (data?.version === "v1-standard") {
         notify.warning(
-          "Unsupported presentation",
-          "This deck was created in an older Presenton version. Downgrade to a compatible version to open it."
+          "Apresentação não compatível",
+          "Esta apresentação foi criada em uma versão mais antiga do Presenton. Volte para uma versão compatível para abri-la."
         );
         setLoading(false);
         router.replace("/dashboard");
@@ -78,7 +78,7 @@ export const usePresentationData = (
       return normalizedData;
     } catch (error) {
       setError(true);
-      notify.error("Failed to load presentation", "The presentation could not be loaded. Please try again.");
+      notify.error("Falha ao carregar a apresentação", "Não foi possível carregar a apresentação. Tente novamente.");
       console.error("Error fetching user slides:", error);
       setLoading(false);
       return undefined;

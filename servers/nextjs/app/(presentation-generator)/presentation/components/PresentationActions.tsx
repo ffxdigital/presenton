@@ -210,14 +210,14 @@ function presentationActionsUiReducer(
 }
 
 const insertActions: ActionItem[] = [
-  { id: "ai", label: "AI", },
-  { id: "blocks", label: "Blocks", },
-  { id: "texts", label: "Texts", },
-  { id: "charts", label: "Charts", },
-  { id: "infograph", label: "Infograph",  },
-  { id: "tables", label: "Tables",  },
-  { id: "images", label: "Images", },
-  { id: "shapes", label: "Shapes", },
+  { id: "ai", label: "IA", },
+  { id: "blocks", label: "Blocos", },
+  { id: "texts", label: "Textos", },
+  { id: "charts", label: "Gráficos", },
+  { id: "infograph", label: "Infográficos",  },
+  { id: "tables", label: "Tabelas",  },
+  { id: "images", label: "Imagens", },
+  { id: "shapes", label: "Formas", },
 ];
 
 const actionIconSrc: Record<ActionId, string> = {
@@ -232,39 +232,39 @@ const actionIconSrc: Record<ActionId, string> = {
 };
 
 export const textItems = [
-  { id: "equation", label: "Equation", icon: Sigma },
-  { id: "equation-quadratic", label: "Quadratic", icon: Sigma },
-  { id: "equation-summation", label: "Summation", icon: Sigma },
+  { id: "equation", label: "Equação", icon: Sigma },
+  { id: "equation-quadratic", label: "Quadrática", icon: Sigma },
+  { id: "equation-summation", label: "Somatório", icon: Sigma },
   { id: "equation-integral", label: "Integral", icon: Sigma },
-  { id: "equation-matrix", label: "Matrix", icon: Sigma },
-  { id: "title-block", label: "Title Block", icon: AlignCenter },
-  { id: "subtitle", label: "Subtitle", icon: AlignCenter },
-  { id: "bullet-list", label: "Bullet List", icon: List },
-  { id: "numbered-list", label: "Order List", icon: ListOrdered },
-  { id: "list-item", label: "List Item", icon: ListMinus },
-  { id: "quote", label: "Quote", icon: Quote },
-  { id: "body-text", label: "Body Text", icon: Columns2 },
+  { id: "equation-matrix", label: "Matriz", icon: Sigma },
+  { id: "title-block", label: "Bloco de título", icon: AlignCenter },
+  { id: "subtitle", label: "Subtítulo", icon: AlignCenter },
+  { id: "bullet-list", label: "Lista com marcadores", icon: List },
+  { id: "numbered-list", label: "Lista numerada", icon: ListOrdered },
+  { id: "list-item", label: "Item de lista", icon: ListMinus },
+  { id: "quote", label: "Citação", icon: Quote },
+  { id: "body-text", label: "Texto do corpo", icon: Columns2 },
 ] satisfies PaletteItem[];
 
 const textStyleOptions = [
   {
     itemId: "title-block",
-    label: "Add a heading",
+    label: "Adicionar um título",
     textClassName: "text-[clamp(23px,2vw,28px)] leading-none",
   },
   {
     itemId: "subtitle",
-    label: "Add a subheading",
+    label: "Adicionar um subtítulo",
     textClassName: "text-[clamp(17px,1.45vw,20px)] leading-6",
   },
   {
     itemId: "body-text",
-    label: "Add a body text",
+    label: "Adicionar um texto de corpo",
     textClassName: "text-[clamp(13px,1.05vw,15px)] leading-5",
   },
   {
     itemId: "bullet-list",
-    label: "Add a bullet point",
+    label: "Adicionar um marcador",
     textClassName: "text-[clamp(13px,1.05vw,15px)] leading-5",
     bullet: true,
   },
@@ -287,83 +287,83 @@ const textCompositionItems = textCompositionItemIds.flatMap((itemId) => {
 });
 
 export const chartTypeItems = [
-  { id: "bar", label: "Bar Chart", icon: BarChart3 },
-  { id: "horizontal_bar", label: "Horizontal Bar", icon: BarChart3 },
-  { id: "stacked_bar", label: "Stacked Bar", icon: BarChart3 },
+  { id: "bar", label: "Gráfico de barras", icon: BarChart3 },
+  { id: "horizontal_bar", label: "Barras horizontais", icon: BarChart3 },
+  { id: "stacked_bar", label: "Barras empilhadas", icon: BarChart3 },
   {
     id: "horizontal_stacked_bar",
-    label: "Horizontal Stack Bar",
+    label: "Barras empilhadas horizontais",
     icon: BarChart3,
   },
-  { id: "line", label: "Line Chart", icon: LineChart },
-  { id: "pie", label: "Pie Chart", icon: PieChart },
-  { id: "area", label: "Area Chart", icon: AreaChart },
-  { id: "donut", label: "Donut Chart", icon: PieChart },
-  { id: "scatter", label: "Scatter Chart", icon: Circle },
-  { id: "radar", label: "Radar Chart", icon: PieChart },
-  { id: "polar_area", label: "Polar Area", icon: PieChart },
+  { id: "line", label: "Gráfico de linhas", icon: LineChart },
+  { id: "pie", label: "Gráfico de pizza", icon: PieChart },
+  { id: "area", label: "Gráfico de área", icon: AreaChart },
+  { id: "donut", label: "Gráfico de rosca", icon: PieChart },
+  { id: "scatter", label: "Gráfico de dispersão", icon: Circle },
+  { id: "radar", label: "Gráfico de radar", icon: PieChart },
+  { id: "polar_area", label: "Área polar", icon: PieChart },
 ] satisfies PaletteItem[];
 
 export const infographicItems = [
-  { id: "progress_bar", label: "Progress Bar", icon: ChartNoAxesGantt },
-  { id: "gauge", label: "Gauge Chart", icon: Gauge },
-  { id: "gantt", label: "Gantt Chart", icon: ChartNoAxesGantt },
-  { id: "timeline", label: "Timeline", icon: ArrowRight },
-  { id: "roadmap", label: "Roadmap", icon: Move },
-  { id: "milestone_timeline", label: "Milestones", icon: Flag },
-  { id: "staircase", label: "Staircase", icon: Rows3 },
-  { id: "supply_chain", label: "Supply Chain", icon: Move },
-  { id: "stair_step_blocks", label: "Step Blocks", icon: Rows3 },
-  { id: "maturity_model", label: "Maturity Model", icon: Rows3 },
-  { id: "pillar_framework", label: "Pillar Framework", icon: Columns2 },
-  { id: "transformation_hub", label: "Transformation Hub", icon: Shapes },
-  { id: "diagonal_circles", label: "Diagonal Circles", icon: Circle },
-  { id: "risk_matrix", label: "Risk Matrix", icon: Grid3X3 },
-  { id: "chevron_process", label: "Chevron Process", icon: ChevronsRight },
-  { id: "radial_cycle", label: "Radial Cycle", icon: Circle },
-  { id: "conversion_funnel", label: "Conversion Funnel", icon: AreaChart },
-  { id: "vertical_funnel", label: "Vertical Funnel", icon: AreaChart },
-  { id: "pyramid", label: "Pyramid", icon: Triangle },
-  { id: "segmented_wheel", label: "Segmented Wheel", icon: Circle },
-  { id: "customer_journey", label: "Customer Journey", icon: Move },
-  { id: "before_after", label: "Before & After", icon: Columns2 },
-  { id: "impact_effort_matrix", label: "Impact / Effort", icon: Grid3X3 },
-  { id: "comparison_matrix", label: "Comparison Matrix", icon: Table2 },
-  { id: "org_chart", label: "Organization Chart", icon: Rows3 },
-  { id: "decision_tree", label: "Decision Tree", icon: Shapes },
-  { id: "mind_map", label: "Mind Map", icon: Shapes },
+  { id: "progress_bar", label: "Barra de progresso", icon: ChartNoAxesGantt },
+  { id: "gauge", label: "Gráfico de medidor", icon: Gauge },
+  { id: "gantt", label: "Gráfico de Gantt", icon: ChartNoAxesGantt },
+  { id: "timeline", label: "Linha do tempo", icon: ArrowRight },
+  { id: "roadmap", label: "Roteiro", icon: Move },
+  { id: "milestone_timeline", label: "Marcos", icon: Flag },
+  { id: "staircase", label: "Escada", icon: Rows3 },
+  { id: "supply_chain", label: "Cadeia de suprimentos", icon: Move },
+  { id: "stair_step_blocks", label: "Blocos em degraus", icon: Rows3 },
+  { id: "maturity_model", label: "Modelo de maturidade", icon: Rows3 },
+  { id: "pillar_framework", label: "Estrutura de pilares", icon: Columns2 },
+  { id: "transformation_hub", label: "Hub de transformação", icon: Shapes },
+  { id: "diagonal_circles", label: "Círculos diagonais", icon: Circle },
+  { id: "risk_matrix", label: "Matriz de risco", icon: Grid3X3 },
+  { id: "chevron_process", label: "Processo em setas", icon: ChevronsRight },
+  { id: "radial_cycle", label: "Ciclo radial", icon: Circle },
+  { id: "conversion_funnel", label: "Funil de conversão", icon: AreaChart },
+  { id: "vertical_funnel", label: "Funil vertical", icon: AreaChart },
+  { id: "pyramid", label: "Pirâmide", icon: Triangle },
+  { id: "segmented_wheel", label: "Roda segmentada", icon: Circle },
+  { id: "customer_journey", label: "Jornada do cliente", icon: Move },
+  { id: "before_after", label: "Antes e depois", icon: Columns2 },
+  { id: "impact_effort_matrix", label: "Impacto / Esforço", icon: Grid3X3 },
+  { id: "comparison_matrix", label: "Matriz de comparação", icon: Table2 },
+  { id: "org_chart", label: "Organograma", icon: Rows3 },
+  { id: "decision_tree", label: "Árvore de decisão", icon: Shapes },
+  { id: "mind_map", label: "Mapa mental", icon: Shapes },
 ] satisfies PaletteItem[];
 
 export const tableTypeItems = [
-  { id: "simple-table", label: "Simple Table", icon: Table2 },
-  { id: "comparison-table", label: "Comparison Table", icon: Columns2 },
-  { id: "project-table", label: "Project Tracker", icon: Rows3 },
-  { id: "metrics-table", label: "Metrics Table", icon: Table2 },
+  { id: "simple-table", label: "Tabela simples", icon: Table2 },
+  { id: "comparison-table", label: "Tabela comparativa", icon: Columns2 },
+  { id: "project-table", label: "Acompanhamento de projeto", icon: Rows3 },
+  { id: "metrics-table", label: "Tabela de métricas", icon: Table2 },
 ] satisfies PaletteItem[];
 
 export const imageItems = [
-  { id: "image-frame-square", label: "Square Frame", icon: Image },
-  { id: "image-frame-rounded", label: "Rounded Frame", icon: Image },
-  { id: "image-frame-circle", label: "Circle Frame", icon: Circle },
-  { id: "image-frame-pentagon", label: "Pentagon Frame", icon: Pentagon },
-  { id: "image-frame-polaroid", label: "Polaroid Frame", icon: Image },
-  { id: "image-frame-torn", label: "Torn Paper Frame", icon: Image },
-  { id: "image-filmstrip", label: "Film Strip", icon: Image },
-  { id: "image-petal-grid", label: "Petal Collage", icon: Grid3X3 },
-  { id: "image-frame-clover", label: "Clover Frame", icon: Image },
-  { id: "image-circle-triptych", label: "Circle Triptych", icon: Circle },
-  { id: "image-starburst", label: "Starburst Frame", icon: Star },
-  { id: "image-triple-strip", label: "Three Image Strip", icon: Columns2 },
-  { id: "image-frame-stamp", label: "Postage Frame", icon: Image },
-  { id: "image-frame-torn-bottom", label: "Torn Bottom Frame", icon: Image },
-  { id: "image-collage", label: "Image Collage", icon: Grid3X3 },
-  { id: "image-vertical-stack", label: "Vertical Stack", icon: Rows3 },
-  { id: "image", label: "Full Image", icon: Image },
-  { id: "image-grid", label: "Image Grid", icon: Grid3X3 },
-  { id: "image-split", label: "Two Images", icon: Columns2 },
-  { id: "image-frame-ornate", label: "Corner Frame", icon: Image },
-  { id: "image-text", label: "Image + Text", icon: Columns2 },
-  { id: "image-caption", label: "Image + Caption", icon: Image },
+  { id: "image-frame-square", label: "Moldura quadrada", icon: Image },
+  { id: "image-frame-rounded", label: "Moldura arredondada", icon: Image },
+  { id: "image-frame-circle", label: "Moldura circular", icon: Circle },
+  { id: "image-frame-pentagon", label: "Moldura pentagonal", icon: Pentagon },
+  { id: "image-frame-polaroid", label: "Moldura polaroid", icon: Image },
+  { id: "image-frame-torn", label: "Moldura de papel rasgado", icon: Image },
+  { id: "image-filmstrip", label: "Tira de filme", icon: Image },
+  { id: "image-petal-grid", label: "Colagem de pétalas", icon: Grid3X3 },
+  { id: "image-frame-clover", label: "Moldura de trevo", icon: Image },
+  { id: "image-circle-triptych", label: "Tríptico circular", icon: Circle },
+  { id: "image-starburst", label: "Moldura estrela", icon: Star },
+  { id: "image-triple-strip", label: "Tira de três imagens", icon: Columns2 },
+  { id: "image-frame-stamp", label: "Moldura de selo", icon: Image },
+  { id: "image-frame-torn-bottom", label: "Moldura com borda rasgada", icon: Image },
+  { id: "image-collage", label: "Colagem de imagens", icon: Grid3X3 },
+  { id: "image-vertical-stack", label: "Pilha vertical", icon: Rows3 },
+  { id: "image", label: "Imagem inteira", icon: Image },
+  { id: "image-grid", label: "Grade de imagens", icon: Grid3X3 },
+  { id: "image-split", label: "Duas imagens", icon: Columns2 },
+  { id: "image-frame-ornate", label: "Moldura de canto", icon: Image },
+  { id: "image-text", label: "Imagem + texto", icon: Columns2 },
+  { id: "image-caption", label: "Imagem + legenda", icon: Image },
 ] satisfies PaletteItem[];
 
 const compactImageCardClassNames: Record<string, string> = {
@@ -530,7 +530,7 @@ const PaletteCard = ({
       disabled &&
         "cursor-not-allowed opacity-50 hover:translate-y-0 hover:border-[#EDEEF0] hover:shadow-sm",
     )}
-    aria-label={`Add ${item.label}`}
+    aria-label={`Adicionar ${item.label}`}
     title={item.label}
   >
     <div className="aspect-video w-full overflow-hidden bg-white">
@@ -623,7 +623,7 @@ function TextsPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="px-[clamp(14px,1.4vw,20px)] pb-3 pt-[clamp(22px,2vw,28px)]">
         <h3 className="mb-5 text-[15px] font-medium leading-5 text-[#191919]">
-          Text Styles
+          Estilos de texto
         </h3>
 
         <div className="space-y-2">
@@ -680,7 +680,7 @@ function TextsPanel({
               className="text-[#A1A1AA]"
             />
             <span className="text-[15px] font-medium leading-5 text-[#27272A]">
-              Compositions
+              Composições
             </span>
             <span className="ml-auto text-[11px] font-normal tabular-nums text-[#A1A1AA]">
               {textCompositionItems.length} Options
@@ -714,7 +714,7 @@ function TextsPanel({
                     "group min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40 focus-visible:ring-offset-2",
                     disabled && "cursor-not-allowed opacity-50",
                   )}
-                  aria-label={`Add ${item.label}`}
+                  aria-label={`Adicionar ${item.label}`}
                 >
                   <span className="block aspect-[4/3] w-full overflow-hidden bg-[#F6F6F9] transition-[box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:shadow-[0_8px_20px_rgba(67,56,202,0.10)]">
                     <InsertPalettePreview
@@ -759,12 +759,12 @@ function ChartsPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search charts</span>
+          <span className="sr-only">Buscar gráficos</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Charts..."
+            placeholder="Buscar gráficos..."
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -772,7 +772,7 @@ function ChartsPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear chart search"
+              aria-label="Limpar busca de gráficos"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -781,7 +781,7 @@ function ChartsPanel({
 
         <div className="mt-7 flex items-end justify-between gap-3">
           <h3 className="text-[17px] font-medium leading-6 text-[#191919]">
-            Charts
+            Gráficos
           </h3>
           <span className="text-[11px] tabular-nums text-[#A1A1AA]">
             {visibleItems.length}
@@ -806,7 +806,7 @@ function ChartsPanel({
                   "group min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40 focus-visible:ring-offset-2",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
-                aria-label={`Add ${item.label}`}
+                aria-label={`Adicionar ${item.label}`}
               >
                 <span className="block aspect-video w-full overflow-hidden bg-[#F7F7FA] transition-[box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:shadow-[0_8px_20px_rgba(67,56,202,0.10)]">
                   <InsertPalettePreview
@@ -829,17 +829,17 @@ function ChartsPanel({
               aria-hidden
             />
             <p className="mt-2 text-[12px] font-medium text-[#52525B]">
-              No matching charts
+              Nenhum gráfico encontrado
             </p>
             <p className="mt-1 text-[11px] leading-4 text-[#A1A1AA]">
-              Try a different name or keyword.
+              Tente outro nome ou palavra-chave.
             </p>
             <button
               type="button"
               onClick={() => setQuery("")}
               className="mt-3 rounded-[7px] bg-[#F0EEFF] px-3 py-1.5 text-[11px] font-medium text-[#6938EF] transition-colors hover:bg-[#E4E0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
             >
-              Clear search
+              Limpar busca
             </button>
           </div>
         )}
@@ -861,7 +861,7 @@ function ImagesPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-20 bg-white/95 px-4 pb-[10px] pt-8 backdrop-blur-sm">
         <h3 className="font-['Syne'] text-[14px] font-normal leading-normal text-[#191919]">
-          Images
+          Imagens
         </h3>
       </div>
 
@@ -900,7 +900,7 @@ function ImagesPanel({
                   group.cardClassName(item),
                   disabled && "cursor-not-allowed opacity-50",
                 )}
-                aria-label={`Add ${item.label}`}
+                aria-label={`Adicionar ${item.label}`}
                 title={item.label}
               >
                 <span className="block h-full w-full overflow-hidden rounded-[inherit] bg-[#F6F6F9] ring-1 ring-inset ring-transparent transition-[box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:shadow-[0_7px_18px_rgba(39,39,42,0.12)] group-hover:ring-[#D8D0FF] group-focus-visible:ring-2 group-focus-visible:ring-inset group-focus-visible:ring-[#7A5AF8]/40">
@@ -956,12 +956,12 @@ function ShapesPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-30 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search elements</span>
+          <span className="sr-only">Buscar elementos</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Elements..."
+            placeholder="Buscar elementos..."
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -969,7 +969,7 @@ function ShapesPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear element search"
+              aria-label="Limpar busca de elementos"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -977,7 +977,7 @@ function ShapesPanel({
         </label>
 
         <h3 className="mt-7 text-[17px] font-medium leading-6 text-[#191919]">
-          Shapes
+          Formas
         </h3>
       </div>
 
@@ -1041,7 +1041,7 @@ function ShapesPanel({
                             disabled &&
                               "cursor-not-allowed opacity-50",
                           )}
-                          aria-label={`Add ${item.label}`}
+                          aria-label={`Adicionar ${item.label}`}
                           title={item.label}
                         >
                           <span className="block aspect-video w-full overflow-hidden rounded-[inherit] transition-shadow group-hover:ring-1 group-hover:ring-inset group-hover:ring-[#D9D0FF] group-focus-visible:ring-2 group-focus-visible:ring-inset group-focus-visible:ring-[#7A5AF8]/40">
@@ -1068,17 +1068,17 @@ function ShapesPanel({
             aria-hidden
           />
           <p className="mt-2 text-[12px] font-medium text-[#52525B]">
-            No matching shapes
+            Nenhuma forma encontrada
           </p>
           <p className="mt-1 text-[11px] leading-4 text-[#A1A1AA]">
-            Try a different name or category.
+            Tente outro nome ou categoria.
           </p>
           <button
             type="button"
             onClick={() => setQuery("")}
             className="mt-3 rounded-[7px] bg-[#F0EEFF] px-3 py-1.5 text-[11px] font-medium text-[#6938EF] transition-colors hover:bg-[#E4E0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
           >
-            Clear search
+            Limpar busca
           </button>
         </div>
       )}
@@ -1109,12 +1109,12 @@ function InfographicsPanel({
     <div className="h-full overflow-y-auto bg-white hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search infographics</span>
+          <span className="sr-only">Buscar infográficos</span>
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search Infographics..."
+            placeholder="Buscar infográficos..."
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
@@ -1122,7 +1122,7 @@ function InfographicsPanel({
               type="button"
               onClick={() => setQuery("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear infographic search"
+              aria-label="Limpar busca de infográficos"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -1131,7 +1131,7 @@ function InfographicsPanel({
 
         <div className="mt-7 flex items-end justify-between gap-3">
           <h3 className="text-[17px] font-medium leading-6 text-[#191919]">
-            Infographics
+            Infográficos
           </h3>
           <span className="text-[11px] tabular-nums text-[#A1A1AA]">
             {visibleItems.length}
@@ -1156,7 +1156,7 @@ function InfographicsPanel({
                   "group min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40 focus-visible:ring-offset-2",
                   disabled && "cursor-not-allowed opacity-50",
                 )}
-                aria-label={`Add ${item.label}`}
+                aria-label={`Adicionar ${item.label}`}
               >
                 <span className="block aspect-video w-full overflow-hidden bg-[#F7F7FA] transition-[box-shadow,transform] duration-150 group-hover:-translate-y-0.5 group-hover:shadow-[0_8px_20px_rgba(67,56,202,0.10)]">
                   <InsertPalettePreview
@@ -1179,17 +1179,17 @@ function InfographicsPanel({
               aria-hidden
             />
             <p className="mt-2 text-[12px] font-medium text-[#52525B]">
-              No matching infographics
+              Nenhum infográfico encontrado
             </p>
             <p className="mt-1 text-[11px] leading-4 text-[#A1A1AA]">
-              Try a different name or keyword.
+              Tente outro nome ou palavra-chave.
             </p>
             <button
               type="button"
               onClick={() => setQuery("")}
               className="mt-3 rounded-[7px] bg-[#F0EEFF] px-3 py-1.5 text-[11px] font-medium text-[#6938EF] transition-colors hover:bg-[#E4E0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
             >
-              Clear search
+              Limpar busca
             </button>
           </div>
         )}
@@ -1263,7 +1263,7 @@ function templateBlockFromComponent(
   const title =
     readRecordString(raw, "name") ??
     readRecordString(raw, "title") ??
-    (id ? humanizeIdentifier(id) : `Component ${index + 1}`);
+    (id ? humanizeIdentifier(id) : `Componente ${index + 1}`);
   const description = readRecordString(raw, "description") ?? "";
   const elementCount = readRecordArray(raw, "elements").length;
   const keyBase = id ?? title;
@@ -1588,8 +1588,8 @@ function BlockVariantButton({
       onClick={() => {
         if (!disabled) onInsertBlock(block);
       }}
-      aria-label={`Insert ${block.title}`}
-      title={`Add ${block.title}`}
+      aria-label={`Inserir ${block.title}`}
+      title={`Adicionar ${block.title}`}
     >
       <div className="relative">
         <BlockThumbnail block={block} />
@@ -1750,7 +1750,7 @@ export const BlocksPanel = ({
         if (cancelled) return;
         dispatchBlockState({
           type: "failed",
-          message: "Could not load template components.",
+          message: "Não foi possível carregar os componentes do template.",
         });
         trackEvent(MixpanelEvent.Editor_Template_Blocks_Load_Failed, {
           presentation_id: presentationId,
@@ -1768,12 +1768,12 @@ export const BlocksPanel = ({
     <div className="h-full overflow-y-auto hide-scrollbar">
       <div className="sticky top-0 z-20 border-b border-[#F4F4F5] bg-white/95 px-[clamp(14px,1.4vw,20px)] pb-4 pt-5 backdrop-blur-sm">
         <label className="relative block">
-          <span className="sr-only">Search blocks</span>
+          <span className="sr-only">Buscar blocos</span>
           <input
             type="search"
             value={blockPrompt}
             onChange={(event) => setBlockPrompt(event.target.value)}
-            placeholder="Search Blocks..."
+            placeholder="Buscar blocos..."
             className="h-11 w-full appearance-none border-0 border-b border-[#E4E4E7] bg-transparent px-0 pr-8 text-[15px] font-normal text-[#191919] outline-none transition-colors placeholder:text-[#A1A1AA] focus:border-[#7A5AF8] [&::-webkit-search-cancel-button]:hidden"
           />
           {blockPrompt ? (
@@ -1781,7 +1781,7 @@ export const BlocksPanel = ({
               type="button"
               onClick={() => setBlockPrompt("")}
               className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#A1A1AA] transition-colors hover:bg-[#F0EEFF] hover:text-[#6938EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
-              aria-label="Clear block search"
+              aria-label="Limpar busca de blocos"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
             </button>
@@ -1790,7 +1790,7 @@ export const BlocksPanel = ({
 
         <div className="mt-5 flex items-end justify-between gap-3">
           <h3 className="text-[15px] font-semibold leading-5 text-[#101323]">
-            Blocks
+            Blocos
           </h3>
           {!loading && !error ? (
             <span className="text-[11px] tabular-nums text-[#A1A1AA]">
@@ -1803,7 +1803,7 @@ export const BlocksPanel = ({
 
       <div className="px-[clamp(14px,1.4vw,20px)] pb-[clamp(24px,2.2vw,32px)] pt-2">
         {loading && (
-          <div className="space-y-4 py-2" aria-label="Loading block layouts">
+          <div className="space-y-4 py-2" aria-label="Carregando layouts de blocos">
             {[0, 1, 2].map((item) => (
               <div key={item} className="animate-pulse">
                 <div className="mb-3 flex items-center gap-2">
@@ -1823,14 +1823,14 @@ export const BlocksPanel = ({
           <div className="mt-4 rounded-[10px] border border-[#FEE4E2] bg-[#FFFBFA] p-4 text-center">
             <p className="text-[12px] font-medium text-[#B42318]">{error}</p>
             <p className="mt-1 text-[11px] leading-4 text-[#667085]">
-              Check your connection and try loading the layouts again.
+              Verifique sua conexão e tente carregar os layouts novamente.
             </p>
             <button
               type="button"
               onClick={() => setLoadAttempt((current) => current + 1)}
               className="mt-3 rounded-[7px] bg-[#FEF3F2] px-3 py-1.5 text-[11px] font-medium text-[#B42318] transition-colors hover:bg-[#FEE4E2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FDA29B]/50"
             >
-              Try again
+              Tentar novamente
             </button>
           </div>
         )}
@@ -1838,12 +1838,12 @@ export const BlocksPanel = ({
           <div className="mt-4 rounded-[10px] border border-dashed border-[#D4D4D8] bg-[#FAFAFA] px-4 py-8 text-center">
             <Search className="mx-auto h-5 w-5 text-[#A1A1AA]" strokeWidth={1.7} aria-hidden />
             <p className="mt-2 text-[12px] font-medium text-[#52525B]">
-              {searchActive ? "No matching blocks" : "No blocks available"}
+              {searchActive ? "Nenhum bloco encontrado" : "Nenhum bloco disponível"}
             </p>
             <p className="mt-1 text-[11px] leading-4 text-[#A1A1AA]">
               {searchActive
-                ? "Try a different title or keyword."
-                : "This template does not include reusable blocks."}
+                ? "Tente outro título ou palavra-chave."
+                : "Este template não inclui blocos reutilizáveis."}
             </p>
             {searchActive ? (
               <button
@@ -1851,7 +1851,7 @@ export const BlocksPanel = ({
                 onClick={() => setBlockPrompt("")}
                 className="mt-3 rounded-[7px] bg-[#F0EEFF] px-3 py-1.5 text-[11px] font-medium text-[#6938EF] transition-colors hover:bg-[#E4E0FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/40"
               >
-                Clear search
+                Limpar busca
               </button>
             ) : null}
           </div>
@@ -1936,14 +1936,14 @@ function ActionsSidebar({
 }) {
   return (
     <aside
-      aria-label="Editor tools"
+      aria-label="Ferramentas do editor"
       className="ml-auto flex h-full w-[70px] shrink-0 flex-col items-center gap-5 overflow-y-auto bg-white py-3.5 hide-scrollbar"
     >
       {aiOnly && (
         <PrimaryActionButton
           active={activeAction === "ai"}
           iconSrc={actionIconSrc.ai}
-          label="AI"
+          label="IA"
           onClick={() => onActionSelect("ai")}
         />
       )}
@@ -2059,8 +2059,8 @@ function ActionsPanel({
         {!aiOnly && activeAction === "tables" && (
           <InsertPanel
             disabled={editingDisabled}
-            title="Tables"
-            groups={[{ label: "Table Type", items: tableTypeItems }]}
+            title="Tabelas"
+            groups={[{ label: "Tipo de tabela", items: tableTypeItems }]}
             onItemSelect={onTableItemSelect}
             previewKind="table"
             theme={templateTheme}
@@ -2231,7 +2231,7 @@ const PresentationActions = (props: PresentationActionsProps) => {
     if (editingDisabled) return false;
     if (typeof window === "undefined") return false;
     if (typeof props.currentSlide !== "number") {
-      notify.warning("Select a slide", "Choose a slide before adding content.");
+      notify.warning("Selecione um slide", "Escolha um slide antes de adicionar conteúdo.");
       return false;
     }
     if (
@@ -2253,8 +2253,8 @@ const PresentationActions = (props: PresentationActionsProps) => {
 
     if (!detail.handled) {
       notify.warning(
-        "Insert unavailable",
-        "Content can be added only to slides imported through the slide editor.",
+        "Inserção indisponível",
+        "O conteúdo só pode ser adicionado a slides importados pelo editor de slides.",
       );
       return false;
     }
@@ -2396,8 +2396,8 @@ const PresentationActions = (props: PresentationActionsProps) => {
     const element = adaptTemplateV2ComponentToElement(block.raw, block.index);
     if (!element) {
       notify.warning(
-        "Component unavailable",
-        "This template component cannot be inserted yet.",
+        "Componente indisponível",
+        "Este componente do template ainda não pode ser inserido.",
       );
       return;
     }
