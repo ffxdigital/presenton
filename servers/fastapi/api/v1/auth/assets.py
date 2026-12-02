@@ -14,7 +14,7 @@ PRIVATE_APP_DATA_ROOTS = {
     "pptx-to-html",
     "pptx-to-json",
 }
-SHARED_APP_DATA_ROOTS = {"fonts", "templates"}
+SHARED_APP_DATA_ROOTS = {"fonts", "templates", "json-to-images"}
 
 
 class _OwnerScopedStaticFiles(StaticFiles):
