@@ -8,13 +8,13 @@ export const useFileUpload = () => {
     const lowerName = file.name.toLowerCase();
     const isPptx = lowerName.endsWith(".pptx");
     if (!isPptx) {
-      notify.error("Invalid file", "Please select a valid PPTX file.");
+      notify.error("Arquivo inválido", "Selecione um arquivo PPTX válido.");
       return;
     }
 
     const maxSize = 100 * 1024 * 1024;
     if (file.size > maxSize) {
-      notify.error("File too large", "File size must be less than 100MB.");
+      notify.error("Arquivo muito grande", "O arquivo deve ter menos de 100MB.");
       return;
     }
 

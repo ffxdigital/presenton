@@ -87,11 +87,11 @@ type ContentDensity = Exclude<Density, "">;
 const MAX_PREVIEW_ITEMS = 24;
 const MAX_PREVIEW_TEXT_LENGTH = 10_000;
 const DENSE_CONTENT_SENTENCES = [
-  "Strategic teams need clear context, measurable progress, and practical next steps for every decision.",
-  "This expanded sample copy demonstrates how the layout behaves when a field receives dense presentation content.",
-  "Use this mock content to inspect wrapping, alignment, overflow, spacing, and visual balance across the slide.",
-  "Each sentence adds realistic business language so longer text blocks feel close to generated presentation output.",
-  "The preview fills the schema allowance to expose layout pressure before export.",
+  "Equipes estratégicas precisam de contexto claro, progresso mensurável e próximos passos práticos para cada decisão.",
+  "Este texto de exemplo ampliado demonstra como o layout se comporta quando um campo recebe conteúdo denso de apresentação.",
+  "Use este conteúdo fictício para inspecionar quebra de linha, alinhamento, estouro, espaçamento e equilíbrio visual no slide.",
+  "Cada frase traz uma linguagem corporativa realista para que blocos de texto mais longos se aproximem de uma apresentação gerada.",
+  "A pré-visualização preenche o limite do esquema para expor a pressão no layout antes da exportação.",
 ];
 
 /**
@@ -259,10 +259,10 @@ function textAtTargetLength(
   targetLength: number,
 ) {
   const normalizedValue = value.replace(/\s+/g, " ").trim();
-  const fallback = `${label} provides a clear supporting point.`;
+  const fallback = `${label} traz um ponto de apoio claro.`;
   const source = normalizedValue || fallback;
   const supportingDetail =
-    "This supporting detail adds useful context and helps explain the key message clearly.";
+    "Este detalhe de apoio adiciona contexto útil e ajuda a explicar claramente a mensagem principal.";
   let expanded = source;
 
   while (expanded.length < targetLength) {
@@ -1043,24 +1043,24 @@ function exactDensityText(
   if (targetLength <= 0) return "";
 
   const title = sentenceCase(
-    label.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim() || "content",
+    label.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim() || "conteúdo",
   );
   const candidates =
     density === "Low"
       ? [
           `${title}.`,
-          `${title} is ready.`,
-          `${title} is clear.`,
-          "Clear next step.",
-          "Teams have a clear next step.",
-          "The plan is ready for review.",
-          "This section has enough content to validate spacing.",
+          `${title} está pronto.`,
+          `${title} está claro.`,
+          "Próximo passo claro.",
+          "As equipes têm um próximo passo claro.",
+          "O plano está pronto para revisão.",
+          "Esta seção tem conteúdo suficiente para validar o espaçamento.",
         ]
       : [
-          `${title} summary shows steady progress and a clear next step.`,
+          `O resumo de ${title} mostra progresso constante e um próximo passo claro.`,
           ...DENSE_CONTENT_SENTENCES,
-          "Stakeholders can compare options, spot risks, and align on the strongest path forward.",
-          "The final wording stays deterministic while still resembling natural presentation copy.",
+          "As partes interessadas podem comparar opções, identificar riscos e alinhar o melhor caminho a seguir.",
+          "O texto final permanece determinístico e ainda se parece com um texto natural de apresentação.",
         ];
   const seed = candidates.join(" ").replace(/\s+/g, " ").trim();
   if (seed.length >= targetLength) return seed.slice(0, targetLength);
@@ -1284,7 +1284,7 @@ export function collectSchemaFields(layout: TemplateV2Layout) {
     const decorative = element.decorative !== false;
     const label = schemaLabelForElement(
       element,
-      `${type || "Field"} ${fields.length + 1}`,
+      `${type || "Campo"} ${fields.length + 1}`,
       parentLabel,
     );
 

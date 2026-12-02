@@ -138,9 +138,9 @@ export function useTemplateSummaries({
           const message =
             error instanceof Error
               ? error.message
-              : "The template service could not be reached. Please try again.";
+              : "Não foi possível acessar o serviço de templates. Tente novamente.";
           setError(message);
-          toast.error("Could not load templates", { description: message });
+          toast.error("Não foi possível carregar os templates", { description: message });
         }
       } finally {
         if (!cancelled) {

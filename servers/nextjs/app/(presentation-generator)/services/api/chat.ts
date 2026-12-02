@@ -120,13 +120,13 @@ async function streamChatMessage(
   if (!response.ok) {
     await ApiResponseHandler.handleResponse(
       response,
-      "Failed to stream chat message"
+      "Falha ao receber a mensagem do chat"
     );
-    throw new Error("Failed to stream chat message");
+    throw new Error("Falha ao receber a mensagem do chat");
   }
 
   if (!response.body) {
-    throw new ApiResponseError("The AI editor returned an empty response. Please try again.", { status: 502, code: "invalid_response", retryable: true });
+    throw new ApiResponseError("O editor de IA retornou uma resposta vazia. Tente novamente.", { status: 502, code: "invalid_response", retryable: true });
   }
 
   const reader = response.body.getReader();
@@ -161,10 +161,10 @@ async function streamChatMessage(
     try {
       parsedData = JSON.parse(dataLines.join("\n")) as ChatStreamData;
     } catch {
-      throw new ApiResponseError("The AI editor returned an invalid response. Refresh to check saved changes before trying again.", { status: 502, code: "invalid_response", retryable: false });
+      throw new ApiResponseError("O editor de IA retornou uma resposta inválida. Atualize a página para conferir as alterações salvas antes de tentar novamente.", { status: 502, code: "invalid_response", retryable: false });
     }
     if (!parsedData || typeof parsedData !== "object") {
-      throw new ApiResponseError("The AI editor returned an invalid response. Please try again.", { status: 502, code: "invalid_response", retryable: false });
+      throw new ApiResponseError("O editor de IA retornou uma resposta inválida. Tente novamente.", { status: 502, code: "invalid_response", retryable: false });
     }
 
     const payloadType = parsedData.type;
@@ -207,7 +207,7 @@ async function streamChatMessage(
     if (payloadType === "error") {
       const status = typeof parsedData.status_code === "number" ? parsedData.status_code : 500;
       const metadata = extractApiErrorMetadata(parsedData, status);
-      const message = extractApiErrorMessage(parsedData, "The AI editor could not complete this request. Please try again.", status);
+      const message = extractApiErrorMessage(parsedData, "O editor de IA não conseguiu concluir esta solicitação. Tente novamente.", status);
       if (isChatGptAuthRequiredMessage(message)) {
         const authMessage = normalizeChatGptAuthMessage(message);
         requestChatGptReauth({
@@ -322,10 +322,10 @@ async function streamChatMessage(
       return finalResponse;
     }
 
-    throw new ApiResponseError("The connection ended before the AI editor finished. Refresh to check saved changes before trying again.", { status: 0, code: "stream_interrupted", retryable: false });
+    throw new ApiResponseError("A conexão foi encerrada antes de o editor de IA terminar. Atualize a página para conferir as alterações salvas antes de tentar novamente.", { status: 0, code: "stream_interrupted", retryable: false });
   } catch (error) {
     if (error instanceof ApiResponseError || options?.signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw error;
-    throw new ApiResponseError("The connection to the AI editor was interrupted. Refresh to check saved changes before trying again.", { status: 0, code: "stream_interrupted", retryable: false });
+    throw new ApiResponseError("A conexão com o editor de IA foi interrompida. Atualize a página para conferir as alterações salvas antes de tentar novamente.", { status: 0, code: "stream_interrupted", retryable: false });
   } finally {
     try { await reader.cancel(); } catch { /* Transport may already be closed. */ }
     reader.releaseLock();
@@ -348,7 +348,7 @@ export class PresentationChatApi {
     });
     return await ApiResponseHandler.handleResponse(
       response,
-      "Failed to list chat conversations"
+      "Falha ao listar as conversas do chat"
     );
   }
 
@@ -367,7 +367,7 @@ export class PresentationChatApi {
     });
     return await ApiResponseHandler.handleResponse(
       response,
-      "Failed to load chat history"
+      "Falha ao carregar o histórico do chat"
     );
   }
 
@@ -389,7 +389,7 @@ export class PresentationChatApi {
     });
     await ApiResponseHandler.handleResponse(
       response,
-      "Failed to delete chat conversation"
+      "Falha ao excluir a conversa do chat"
     );
   }
 
@@ -405,7 +405,7 @@ export class PresentationChatApi {
 
     return await ApiResponseHandler.handleResponse(
       response,
-      "Failed to send chat message"
+      "Falha ao enviar a mensagem do chat"
     );
   }
 

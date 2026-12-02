@@ -419,7 +419,7 @@ export function TemplateV2HtmlSlidePreview({
             : undefined
         }
       >
-        Preview unavailable
+        Pré-visualização indisponível
       </div>
     );
   }
@@ -461,7 +461,7 @@ export function TemplateV2HtmlSlidePreview({
       >
         <div
           ref={contentRef}
-          aria-label="Template v2 slide preview"
+          aria-label="Pré-visualização do slide do Template v2"
           data-tailwind-runtime-scope
           className={`block h-full w-full bg-white ${contentClassName}`}
           style={{ pointerEvents: "none" }}

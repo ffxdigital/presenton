@@ -60,7 +60,7 @@ export class DashboardApi {
         return [];
       }
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to fetch presentations");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao buscar as apresentações");
     } catch (error) {
       console.error("Error fetching presentations:", error);
       throw error;
@@ -81,7 +81,7 @@ export class DashboardApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Presentation not found");
+      return await ApiResponseHandler.handleResponse(response, "Apresentação não encontrada");
     } catch (error) {
       console.error("Error fetching presentation:", error);
       throw error;
@@ -98,12 +98,12 @@ export class DashboardApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponseWithResult(response, "Failed to delete presentation");
+      return await ApiResponseHandler.handleResponseWithResult(response, "Falha ao excluir a apresentação");
     } catch (error) {
       console.error("Error deleting presentation:", error);
       return {
         success: false,
-        message: error instanceof Error ? error.message : "Failed to delete presentation",
+        message: error instanceof Error ? error.message : "Falha ao excluir a apresentação",
       };
     }
   }
@@ -118,7 +118,7 @@ export class DashboardApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to duplicate presentation");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao duplicar a apresentação");
     } catch (error) {
       console.error("Error duplicating presentation:", error);
       throw error;

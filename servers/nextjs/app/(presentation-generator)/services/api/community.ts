@@ -84,7 +84,7 @@ async function fetchCommunity<T>(
       throw error;
     }
     throw new ApiResponseError(
-      "Could not reach the Presenton server while loading Community. Check your connection and try again.",
+      "Não foi possível acessar o servidor do Presenton ao carregar a Comunidade. Verifique sua conexão e tente novamente.",
       {
         status: 0,
         code: "community_backend_unreachable",
@@ -122,7 +122,7 @@ export class CommunityPresentationApi {
         cache: "no-cache",
         signal,
       },
-      "Failed to load community references"
+      "Falha ao carregar as referências da comunidade"
     );
   }
 
@@ -130,7 +130,7 @@ export class CommunityPresentationApi {
     return fetchCommunity<CommunityPresentation>(
       getApiUrl(`/api/v1/ppt/community/presentations/${id}`),
       { headers: getHeader(), cache: "no-cache" },
-      "Failed to load the community reference"
+      "Falha ao carregar a referência da comunidade"
     );
   }
 }
@@ -138,7 +138,7 @@ export class CommunityPresentationApi {
 export function getCommunityPresentationTitle(
   presentation: CommunityPresentation
 ) {
-  return presentation.title?.trim() || "Untitled presentation";
+  return presentation.title?.trim() || "Apresentação sem título";
 }
 
 export function getCommunityPresentationAuthor(

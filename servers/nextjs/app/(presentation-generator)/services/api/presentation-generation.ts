@@ -26,7 +26,7 @@ export class PresentationGenerationApi {
       getApiUrl(`/api/v1/ppt/presentation/${id}/regenerate`),
       { method: "POST", headers: getHeader() }
     );
-    await ApiResponseHandler.handleResponse(response, "Failed to regenerate presentation");
+    await ApiResponseHandler.handleResponse(response, "Falha ao regenerar a apresentação");
   }
 
   static async uploadDoc(documents: File[]) {
@@ -47,7 +47,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to upload documents");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao enviar os documentos");
     } catch (error) {
       console.error("Upload error:", error);
       throw error;
@@ -72,7 +72,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to decompose documents");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao processar os documentos");
     } catch (error) {
       console.error("Error in Decompose Files", error);
       throw error;
@@ -139,7 +139,7 @@ export class PresentationGenerationApi {
 
       const result = await ApiResponseHandler.handleResponse(
         response,
-        "Failed to create presentation"
+        "Falha ao criar a apresentação"
       );
       return {
         ...result,
@@ -168,11 +168,11 @@ export class PresentationGenerationApi {
       );
       const presentation = (await ApiResponseHandler.handleResponse(
         response,
-        "Failed to create blank presentation"
+        "Falha ao criar a apresentação em branco"
       )) as BlankPresentationResponse;
 
       if (!presentation || typeof presentation.id !== "string") {
-        throw new Error("Blank presentation response did not include an id");
+        throw new Error("A resposta da apresentação em branco não incluiu um ID");
       }
 
       return presentation;
@@ -194,7 +194,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to update presentation content");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao atualizar o conteúdo da apresentação");
     } catch (error) {
       console.error("error in presentation content update", error);
       throw error;
@@ -215,7 +215,7 @@ export class PresentationGenerationApi {
 
       return await ApiResponseHandler.handleResponse(
         response,
-        "Failed to update slide"
+        "Falha ao atualizar o slide"
       );
     } catch (error) {
       console.error("error in presentation slide update", error);
@@ -242,7 +242,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to prepare presentation");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao preparar a apresentação");
     } catch (error) {
       console.error("error in data generation", error);
       throw error;
@@ -260,7 +260,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to fetch outlines");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao buscar a estrutura de tópicos");
     } catch (error) {
       console.error("error in outline fetch", error);
       throw error;
@@ -282,7 +282,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to update outlines");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao atualizar a estrutura de tópicos");
     } catch (error) {
       console.error("error in outline update", error);
       throw error;
@@ -308,7 +308,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to generate image");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao gerar a imagem");
     } catch (error) {
       console.error("error in image generation", error);
       throw error;
@@ -325,7 +325,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      return await ApiResponseHandler.handleResponse(response, "Failed to get previous generated images");
+      return await ApiResponseHandler.handleResponse(response, "Falha ao obter as imagens geradas anteriormente");
     } catch (error) {
       console.error("error in getting previous generated images", error);
       throw error;
@@ -353,7 +353,7 @@ export class PresentationGenerationApi {
         }
       );
 
-      const icons = await ApiResponseHandler.handleResponse(response, "Failed to search icons");
+      const icons = await ApiResponseHandler.handleResponse(response, "Falha ao buscar ícones");
       return Array.isArray(icons)
         ? icons.map((icon) =>
           typeof icon === "string" ? resolveBackendAssetUrl(icon) : icon

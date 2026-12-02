@@ -132,9 +132,9 @@ class TemplateService {
                 params.set("presenton_cloud_only", "true");
             }
             const response = await apiFetch(getApiUrl(`/api/v1/ppt/template/all?${params.toString()}`));
-            return await ApiResponseHandler.handleResponse(response, "Failed to get Templates summaries");
+            return await ApiResponseHandler.handleResponse(response, "Falha ao obter o resumo dos templates");
         } catch (error) {
-            console.error("Failed to get Templates summaries", error);
+            console.error("Falha ao obter o resumo dos templates", error);
             throw error;
         }
     }
@@ -143,7 +143,7 @@ class TemplateService {
         try {
             const apiTemplateId = this.normalizeTemplateId(templateId);
             const response = await apiFetch(getApiUrl(`/api/v1/ppt/template/${encodeURIComponent(apiTemplateId)}`));
-            return await ApiResponseHandler.handleResponse(response, "Failed to get template details");
+            return await ApiResponseHandler.handleResponse(response, "Falha ao obter os detalhes do template");
         } catch (error) {
             console.error("Failed to get Templates v1 details", error);
             throw error;
@@ -209,9 +209,9 @@ class TemplateService {
                 headers: getHeader(),
                 body: JSON.stringify(payload),
             });
-            return await ApiResponseHandler.handleResponse(response, "Failed to create template");
+            return await ApiResponseHandler.handleResponse(response, "Falha ao criar o template");
         } catch (error) {
-            console.error("Failed to create template", error);
+            console.error("Falha ao criar o template", error);
             throw error;
         }
     }
@@ -227,9 +227,9 @@ class TemplateService {
                 created_at: createdAtFrom.toISOString(),
             });
             const response = await apiFetch(getApiUrl(`/api/v1/async-tasks?${params.toString()}`));
-            return await ApiResponseHandler.handleResponse(response, "Failed to get recent template tasks");
+            return await ApiResponseHandler.handleResponse(response, "Falha ao obter as tarefas recentes de templates");
         } catch (error) {
-            console.error("Failed to get recent template tasks", error);
+            console.error("Falha ao obter as tarefas recentes de templates", error);
             throw error;
         }
     }
@@ -245,10 +245,10 @@ class TemplateService {
             );
             return await ApiResponseHandler.handleResponse(
                 response,
-                "Failed to retry template generation",
+                "Falha ao tentar novamente a geração do template",
             );
         } catch (error) {
-            console.error("Failed to retry template generation", error);
+            console.error("Falha ao tentar novamente a geração do template", error);
             throw error;
         }
     }
@@ -259,7 +259,7 @@ class TemplateService {
             getApiUrl(`/api/v1/ppt/template/${encodeURIComponent(apiTemplateId)}/clone`),
             { method: "POST", headers: getHeader() },
         );
-        return ApiResponseHandler.handleResponse(response, "Failed to copy template");
+        return ApiResponseHandler.handleResponse(response, "Falha ao copiar o template");
     }
 
     static async deleteTemplate(templateId: string) {
@@ -268,7 +268,7 @@ class TemplateService {
                 method: "DELETE",
                 headers: getHeader(),
             });
-            const result = await ApiResponseHandler.handleResponseWithResult(response, "Failed to delete template");
+            const result = await ApiResponseHandler.handleResponseWithResult(response, "Falha ao excluir o template");
             this.invalidateTemplateTheme(templateId);
             return result;
         } catch (error) {
@@ -297,11 +297,11 @@ class TemplateService {
                 headers: getHeader(),
                 body: JSON.stringify(payload),
             });
-            const result = await ApiResponseHandler.handleResponse(response, "Failed to update template");
+            const result = await ApiResponseHandler.handleResponse(response, "Falha ao atualizar o template");
             this.invalidateTemplateTheme(templateId);
             return result;
         } catch (error) {
-            console.error("Failed to update template", error);
+            console.error("Falha ao atualizar o template", error);
             throw error;
         }
     }
@@ -318,7 +318,7 @@ class TemplateService {
             );
             const result = await ApiResponseHandler.handleResponse(
                 response,
-                `Failed to create layout for slide ${payload.index + 1}`,
+                `Falha ao criar o layout para o slide ${payload.index + 1}`,
             );
             this.invalidateTemplateTheme(payload.template_id);
             return result;
@@ -342,12 +342,12 @@ class TemplateService {
             );
             const result = await ApiResponseHandler.handleResponse(
                 response,
-                "Failed to generate template layout",
+                "Falha ao gerar o layout do template",
             );
             this.invalidateTemplateTheme(payload.template_id);
             return result;
         } catch (error) {
-            console.error("Failed to generate template layout", error);
+            console.error("Falha ao gerar o layout do template", error);
             throw error;
         }
     }

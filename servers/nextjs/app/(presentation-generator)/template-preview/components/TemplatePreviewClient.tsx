@@ -328,9 +328,9 @@ const GroupLayoutPreview = ({
         template_id: templateId,
         layout_index: layoutIndex,
       });
-      notify.success("Copied", "Template layout ID copied.");
+      notify.success("Copiado", "ID do layout do template copiado.");
     } catch {
-      notify.error("Copy failed", layoutToken);
+      notify.error("Falha ao copiar", layoutToken);
     }
   }, [editableLayouts, templateId]);
 
@@ -344,10 +344,10 @@ const GroupLayoutPreview = ({
       track(ANALYTICS_EVENTS.TEMPLATE_ID_COPIED, {
         template_id: templateId,
       });
-      notify.success("Copied", "Template ID copied.");
+      notify.success("Copiado", "ID do template copiado.");
     } catch (copyError) {
       notify.error(
-        "Copy failed",
+        "Falha ao copiar",
         copyError instanceof Error ? copyError.message : templateId,
       );
     }
@@ -419,8 +419,8 @@ const GroupLayoutPreview = ({
     if (!nextDensity || !canEditTemplate || !activeLayout) return;
     if (!hasLayoutContentDensityTargets(activeLayout)) {
       notify.warning(
-        "No variable content",
-        "Add editable text or a repeatable schema array before testing content density.",
+        "Sem conteúdo variável",
+        "Adicione texto editável ou um array de esquema repetível antes de testar a densidade de conteúdo.",
       );
       return;
     }
@@ -636,8 +636,8 @@ const GroupLayoutPreview = ({
       );
       if (targetIndex < 0) {
         notify.error(
-          "Slide unavailable",
-          "The blank slide is no longer available. Add a new one and try again.",
+          "Slide indisponível",
+          "O slide em branco não está mais disponível. Adicione um novo e tente novamente.",
         );
         setPromptLayoutId(null);
         return false;
@@ -651,7 +651,7 @@ const GroupLayoutPreview = ({
           prompt,
         });
         if (!isRecord(response.layout)) {
-          throw new Error("No generated layout was returned.");
+          throw new Error("Nenhum layout gerado foi retornado.");
         }
         const generatedLayout = normalizeBackendAssetUrls(response.layout);
 
@@ -677,8 +677,8 @@ const GroupLayoutPreview = ({
         setPromptLayoutId(null);
         setHasUnsavedChanges(true);
         notify.success(
-          "Slide created",
-          `Slide ${targetIndex + 1} was generated. Save to keep it.`,
+          "Slide criado",
+          `O slide ${targetIndex + 1} foi gerado. Salve para mantê-lo.`,
         );
         track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_LAYOUT_RECONSTRUCTED, {
           template_id: templateId,
@@ -689,10 +689,10 @@ const GroupLayoutPreview = ({
         return true;
       } catch (generationError) {
         notify.error(
-          "Failed to create slide",
+          "Falha ao criar o slide",
           generationError instanceof Error
             ? generationError.message
-            : "Something went wrong while creating this slide.",
+            : "Algo deu errado ao criar este slide.",
         );
         track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_LAYOUT_RECONSTRUCT_FAILED, {
           template_id: templateId,
@@ -751,8 +751,8 @@ const GroupLayoutPreview = ({
     if (!canEditTemplate) return;
     if (editableLayouts.length <= 1) {
       notify.warning(
-        "Cannot delete slide",
-        "A template needs at least one layout.",
+        "Não é possível excluir o slide",
+        "Um template precisa de pelo menos um layout.",
       );
       return;
     }
@@ -802,13 +802,13 @@ const GroupLayoutPreview = ({
         (item) => item.index === activeLayoutIndex,
       );
       if (!createdLayout) {
-        throw new Error("No reconstructed layout was returned.");
+        throw new Error("Nenhum layout reconstruído foi retornado.");
       }
 
       updateActiveLayout(normalizeBackendAssetUrls(createdLayout.layout));
       notify.success(
-        "Slide reconstructed",
-        `Slide ${activeLayoutIndex + 1} was reconstructed. Save to keep it.`,
+        "Slide reconstruído",
+        `O slide ${activeLayoutIndex + 1} foi reconstruído. Salve para mantê-lo.`,
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_LAYOUT_RECONSTRUCTED, {
         template_id: templateId,
@@ -817,10 +817,10 @@ const GroupLayoutPreview = ({
       });
     } catch (reconstructError) {
       notify.error(
-        "Failed to reconstruct slide",
+        "Falha ao reconstruir o slide",
         reconstructError instanceof Error
           ? reconstructError.message
-          : "Something went wrong while reconstructing this slide.",
+          : "Algo deu errado ao reconstruir este slide.",
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_LAYOUT_RECONSTRUCT_FAILED, {
         template_id: templateId,
@@ -850,8 +850,8 @@ const GroupLayoutPreview = ({
       if (!canEditTemplate || !activeLayout || typeof window === "undefined") {
         if (!activeLayout) {
           notify.warning(
-            "Create a layout first",
-            "Add a blank layout before inserting content.",
+            "Crie um layout primeiro",
+            "Adicione um layout em branco antes de inserir conteúdo.",
           );
         }
         return false;
@@ -876,8 +876,8 @@ const GroupLayoutPreview = ({
 
       if (!detail.handled) {
         notify.warning(
-          "Insert unavailable",
-          "Select the active layout and try again.",
+          "Inserção indisponível",
+          "Selecione o layout ativo e tente novamente.",
         );
         return false;
       }
@@ -1021,8 +1021,8 @@ const GroupLayoutPreview = ({
         recordArray(block.raw, "elements").length === 0
       ) {
         notify.warning(
-          "Component unavailable",
-          "This merged component cannot be inserted yet.",
+          "Componente indisponível",
+          "Este componente mesclado ainda não pode ser inserido.",
         );
         return;
       }
@@ -1090,8 +1090,8 @@ const GroupLayoutPreview = ({
       setHasUnsavedChanges(false);
       setSavedTemplateName(nextTemplateName);
       notify.success(
-        "Changes saved",
-        "Template JSON was updated.",
+        "Alterações salvas",
+        "O JSON do template foi atualizado.",
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_TEMPLATE_SAVED, {
         template_id: templateId,
@@ -1100,10 +1100,10 @@ const GroupLayoutPreview = ({
       });
     } catch (saveError) {
       notify.error(
-        "Failed to save template",
+        "Falha ao salvar o template",
         saveError instanceof Error
           ? saveError.message
-          : "Something went wrong while saving the template.",
+          : "Algo deu errado ao salvar o template.",
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_TEMPLATE_SAVE_FAILED, {
         template_id: templateId,
@@ -1127,12 +1127,12 @@ const GroupLayoutPreview = ({
     setIsCloning(true);
     try {
       const copiedTemplateId = await TemplateService.cloneTemplate(templateId);
-      notify.success("Template copied", "You can now edit your custom template.");
+      notify.success("Template copiado", "Agora você pode editar seu template personalizado.");
       router.push(`/template-preview?templateV2Id=${encodeURIComponent(copiedTemplateId)}`);
     } catch (copyError) {
       notify.error(
-        "Could not copy template",
-        copyError instanceof Error ? copyError.message : "Please try again.",
+        "Não foi possível copiar o template",
+        copyError instanceof Error ? copyError.message : "Tente novamente.",
       );
     } finally {
       setIsCloning(false);
@@ -1158,8 +1158,8 @@ const GroupLayoutPreview = ({
       if (result.success) {
         setIsDeleteDialogOpen(false);
         notify.success(
-          "Template deleted",
-          "The template was deleted successfully.",
+          "Template excluído",
+          "O template foi excluído com sucesso.",
         );
         track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_TEMPLATE_DELETED, {
           template_id: templateId,
@@ -1170,8 +1170,8 @@ const GroupLayoutPreview = ({
       }
 
       notify.error(
-        "Could not delete template",
-        result.message || "Something went wrong while deleting the template.",
+        "Não foi possível excluir o template",
+        result.message || "Algo deu errado ao excluir o template.",
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_TEMPLATE_DELETE_FAILED, {
         template_id: templateId,
@@ -1180,10 +1180,10 @@ const GroupLayoutPreview = ({
       });
     } catch (deleteError) {
       notify.error(
-        "Could not delete template",
+        "Não foi possível excluir o template",
         deleteError instanceof Error
           ? deleteError.message
-          : "Something went wrong while deleting the template.",
+          : "Algo deu errado ao excluir o template.",
       );
       track(ANALYTICS_EVENTS.TEMPLATE_PREVIEW_TEMPLATE_DELETE_FAILED, {
         template_id: templateId,
@@ -1250,14 +1250,14 @@ const GroupLayoutPreview = ({
             !activeLayout ||
             !activePreviewLayout ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-sm text-[#696969]">
-              <p>No layouts available for this template.</p>
+              <p>Nenhum layout disponível para este template.</p>
               {canEditTemplate ? (
                 <button
                   className="rounded-[8px] border border-[#D9D6FE] bg-white px-4 py-2 text-[13px] font-medium text-[#7A5AF8] transition-colors hover:bg-[#F8F6FF]"
                   onClick={createBlankLayout}
                   type="button"
                 >
-                  Create blank layout
+                  Criar layout em branco
                 </button>
               ) : null}
             </div>
@@ -1379,7 +1379,7 @@ const GroupLayoutPreview = ({
         isDeleting={isDeletingTemplate}
         open={isDeleteDialogOpen}
         templateName={
-          templateNameDraft.trim() || template?.name || "this template"
+          templateNameDraft.trim() || template?.name || "este template"
         }
         onConfirm={confirmDeleteTemplate}
         onOpenChange={setIsDeleteDialogOpen}
