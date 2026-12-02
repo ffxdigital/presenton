@@ -167,7 +167,7 @@ const UploadPage = ({
   );
   const [config, setConfig] = useState<PresentationConfig>({
     slides: null,
-    language: LanguageType.Auto,
+    language: LanguageType.Portuguese,
     prompt: "",
     tone: ToneType.Default,
     verbosity: VerbosityType.Standard,
