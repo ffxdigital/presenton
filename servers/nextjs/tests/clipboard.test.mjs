@@ -160,7 +160,7 @@ test("reports a failure when neither copy mechanism is available", async () => {
   try {
     await assert.rejects(
       copyTextToClipboard("secret-key"),
-      /Clipboard access is not available/,
+      /O acesso à área de transferência não está disponível/,
     );
   } finally {
     restoreDocument();

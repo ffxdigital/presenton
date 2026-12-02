@@ -18,7 +18,7 @@ const catalog = (models = [model()]) => ({ models, client_version: "0.169.0" });
 const profile = { status: "authenticated", account_id: "fixture-account-a" };
 const catalogPath = "**/api/v1/admin/codex/models";
 const authPath = "**/api/v1/ppt/codex/auth";
-const picker = '[aria-label="ChatGPT model"]';
+const picker = '[aria-label="Modelo do ChatGPT"]';
 
 function AccountControl() {
   const { updateConnection } = useCodexModels();
@@ -68,7 +68,7 @@ function Harness({ flow, initialModel = "", initialEffort = "" }: {
 
 for (const flow of ["settings", "onboarding"] as const) {
   describe(`ChatGPT sign-in polling in ${flow}`, () => {
-    const begin = () => cy.contains("button", "Sign in with ChatGPT").click();
+    const begin = () => cy.contains("button", /Sign in with ChatGPT|Entrar com o ChatGPT/).click();
 
     beforeEach(() => {
       cy.intercept("**/api-js.mixpanel.com/**", { statusCode: 200, body: {} });
@@ -94,7 +94,7 @@ for (const flow of ["settings", "onboarding"] as const) {
         cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
         begin();
         cy.wait("@initiate");
-        cy.contains("Waiting for sign-in").should("be.visible");
+        cy.contains(/Waiting for sign-in|Aguardando login/).should("be.visible");
         cy.tick(2000);
         cy.wait("@poll");
         cy.wait("@status");
@@ -103,9 +103,9 @@ for (const flow of ["settings", "onboarding"] as const) {
           cy.wait("@models");
           cy.get(picker).should("not.be.disabled");
         } else {
-          cy.contains("button", "Sign in with ChatGPT").should("be.enabled");
+          cy.contains("button", /Sign in with ChatGPT|Entrar com o ChatGPT/).should("be.enabled");
         }
-        cy.contains("Waiting for sign-in").should("not.exist");
+        cy.contains(/Waiting for sign-in|Aguardando login/).should("not.exist");
         cy.tick(6000);
         cy.get("@poll.all").should("have.length", 1);
         cy.get("@status.all").should("have.length", 2);
@@ -123,7 +123,7 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.mount(<Harness flow={flow} />);
       begin();
       cy.wait("@temporary");
-      cy.contains("Waiting for sign-in").should("be.visible");
+      cy.contains(/Waiting for sign-in|Aguardando login/).should("be.visible");
       cy.wait("@success");
       cy.contains("Connected account").should("be.visible");
       cy.wait("@models");
@@ -139,7 +139,7 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
       begin();
       cy.get('input[placeholder="Paste URL or code…"]').type("fixture-code");
-      cy.contains("button", "Submit").click();
+      cy.contains("button", /Submit|Enviar/).click();
       cy.wait("@exchange");
       cy.contains("Manual account").should("be.visible");
       cy.wait("@models");
@@ -156,17 +156,17 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.mount(<Harness flow={flow} />);
       cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
       begin();
-      cy.contains("Waiting for sign-in").should("be.visible");
+      cy.contains(/Waiting for sign-in|Aguardando login/).should("be.visible");
       cy.tick(2000);
       cy.get("@pollFetch").should((spy) => {
         expect(spy.getCalls().some((call) => String(call.args[0]).includes("/status/fixture-session"))).to.equal(true);
       });
-      cy.contains("button", "Cancel").click();
+      cy.contains("button", /Cancel|Cancelar/).click();
       cy.intercept("POST", `${authPath}/initiate`, {
         session_id: "new-session", url: "https://example.test/oauth",
       });
       begin();
-      cy.contains("Waiting for sign-in").should("be.visible");
+      cy.contains(/Waiting for sign-in|Aguardando login/).should("be.visible");
       cy.get("@pollFetch").then((spy) => {
         const oldPoll = spy.getCalls().find((call) => String(call.args[0]).includes("/status/fixture-session"));
         expect(oldPoll.args[1].signal.aborted).to.equal(true);
@@ -232,7 +232,7 @@ for (const flow of ["settings", "onboarding"] as const) {
       }).as("refreshAccount");
       cy.mount(<Harness flow={flow} initialModel={FUTURE_ID} />);
       cy.wait("@models");
-      cy.get('button[title="Refresh token"]').click();
+      cy.get('button[title="Atualizar token"]').click();
       cy.wait("@refreshAccount");
       cy.get(picker).should("not.be.disabled").click();
       cy.contains('[cmdk-item=""]', "New account model").should("exist");
@@ -251,19 +251,19 @@ for (const flow of ["settings", "onboarding"] as const) {
       }).as("models");
       cy.mount(<Harness flow={flow} initialModel={FUTURE_ID} />);
       cy.wait("@models");
-      cy.contains("button", "Refresh models").click();
+      cy.contains("button", "Atualizar modelos").click();
       cy.wait("@models");
-      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "saved model has not been changed");
+      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "sua seleção salva não foi alterada");
       cy.get('[data-cy="selection"]').should("have.text", FUTURE_ID);
-      cy.contains("button", "Refresh models").click();
+      cy.contains("button", "Atualizar modelos").click();
       cy.wait("@models");
-      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "no longer available");
+      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "não está mais disponível");
       cy.get('[data-cy="selection"]').should("have.text", FUTURE_ID);
-      cy.contains("button", "Refresh models").click();
+      cy.contains("button", "Atualizar modelos").click();
       cy.wait("@models");
       cy.get(picker).should("be.disabled");
       cy.get('[data-cy="selection"]').should("have.text", FUTURE_ID);
-      cy.get('button[title="Sign out"]').click();
+      cy.get('button[title="Sair"]').click();
       cy.get('[data-cy="selection"]').should("be.empty");
       cy.get(picker).should("not.exist");
     });
@@ -272,14 +272,14 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.intercept("GET", catalogPath, catalog()).as("models");
       cy.mount(<Harness flow={flow} initialModel={FUTURE_ID} initialEffort="none" />);
       cy.wait("@models");
-      cy.contains("summary", "Advanced text-provider settings").click();
-      cy.get('input[type="number"]').should("have.value", "").and("have.attr", "placeholder", "Provider default");
-      cy.contains("Use the selected model's maximum output limit").should("not.exist");
+      cy.contains("summary", "Configurações avançadas do provedor de texto").click();
+      cy.get('input[type="number"]').should("have.value", "").and("have.attr", "placeholder", "Padrão do provedor");
+      cy.contains("Usar o limite máximo de saída do modelo selecionado").should("not.exist");
       cy.get('details [role="combobox"]').click();
       cy.get('[role="option"]').should("have.length", 4);
-      cy.contains('[role="option"]', "None").should("exist");
+      cy.contains('[role="option"]', "Nenhum").should("exist");
       cy.contains('[role="option"]', "ultra").should("not.exist");
-      cy.contains('[role="option"]', "High").click();
+      cy.contains('[role="option"]', "Alto").click();
       cy.get('[data-cy="effort"]').should("have.text", "high");
     });
 

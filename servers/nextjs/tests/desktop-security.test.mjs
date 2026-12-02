@@ -183,7 +183,7 @@ test("document readers preserve previews but deny credentials, tasks, traversal 
   for (const reader of [security.readReadableLocalFile, security.electronFiles.readReadableLocalFile]) {
     assert.equal(reader(document), "document text");
     assert.equal(reader(uploaded), "uploaded text");
-    for (const file of [path.join(data, "userConfig.json"), path.join(data, "private.txt"), task, alias, escape, path.join(data, "uploads", "..", "private.txt")]) assert.throws(() => reader(file), /Access denied/);
+    for (const file of [path.join(data, "userConfig.json"), path.join(data, "private.txt"), task, alias, escape, path.join(data, "uploads", "..", "private.txt")]) assert.throws(() => reader(file), /Access denied|Acesso negado/);
   }
 });
 

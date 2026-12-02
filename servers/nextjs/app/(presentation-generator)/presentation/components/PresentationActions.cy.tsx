@@ -40,7 +40,7 @@ function Harness({ adapter }: { adapter: ChatApiAdapter }) {
 
 function submitBlankPrompt(prompt: string) {
   // StrictMode can defer the initial commit until after cy.mount resolves.
-  cy.get('[aria-label="Editor tools"]').should("be.visible");
+  cy.get('[aria-label="Ferramentas do editor"]').should("be.visible");
   cy.window().then((window) => {
     window.dispatchEvent(new window.CustomEvent(PRESENTON_BLANK_SLIDE_PROMPT_EVENT, {
       detail: { prompt, slideIndex: 1, promptKind: "blank" },
@@ -90,10 +90,10 @@ describe("Blank slide prompt handoff", () => {
     };
 
     cy.mount(<Harness adapter={adapter} />);
-    cy.get('[aria-label="Editor tools"]').contains("button", "Texts").click();
-    cy.contains("Text Styles").should("be.visible");
+    cy.get('[aria-label="Ferramentas do editor"]').contains("button", "Textos").click();
+    cy.contains("Estilos de texto").should("be.visible");
     submitBlankPrompt("Create a slide about wind power");
-    cy.get('[aria-label="Editor tools"]').contains("button", "AI")
+    cy.get('[aria-label="Ferramentas do editor"]').contains("button", "IA")
       .should("have.attr", "aria-pressed", "true");
     cy.get("@sendPrompt").should("have.been.calledOnce");
   });

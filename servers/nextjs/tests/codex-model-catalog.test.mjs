@@ -26,13 +26,13 @@ test("accepts previously unknown model IDs without rewriting their wire value", 
   assert.equal(parseCodexModelCatalog(catalog()).models[0].id, model.id);
   assert.equal(getLLMConfigValidationError(config), null);
   assert.equal(getLLMConfigValidationError({ ...config, LLM: "chatgpt" }), null);
-  assert.match(getLLMConfigValidationError({ ...config, CODEX_MODEL: "" }), /Select a Codex model/);
+  assert.match(getLLMConfigValidationError({ ...config, CODEX_MODEL: "" }), /Selecione um modelo do Codex/);
 });
 
 test("rejects malformed and duplicate catalogs instead of inventing a fallback", () => {
   for (const payload of [null, {}, catalog([model, model]), catalog([{ ...model, id: "" }]),
     catalog([{ ...model, supported_reasoning_levels: [42] }])]) {
-    assert.throws(() => parseCodexModelCatalog(payload), /invalid model catalog/);
+    assert.throws(() => parseCodexModelCatalog(payload), /catálogo de modelos inválido/);
   }
   assert.deepEqual(parseCodexModelCatalog(catalog([])).models, []);
 });

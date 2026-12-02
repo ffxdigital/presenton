@@ -43,7 +43,7 @@ describe("Secure editor compatibility", () => {
 
   it("preserves editable LaTeX atoms and text-run updates", () => {
     cy.mount(<InlineHarness />);
-    cy.get('textarea[aria-label="Edit LaTeX expression"]').should("have.value", "E=mc^2")
+    cy.get('textarea[aria-label="Editar expressão LaTeX"]').should("have.value", "E=mc^2")
       .clear().type("a^2+b^2=c^2", { parseSpecialCharSequences: false });
     cy.get('[data-cy="runs"]').should("contain.text", "a^2+b^2=c^2").and("contain.text", "Energy: ");
   });

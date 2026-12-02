@@ -22,7 +22,7 @@ describe("Image picker search", () => {
       cy.intercept("GET", "**/api/v1/ppt/images/search*", { body: [] }).as("search");
       mountPicker(provider);
       cy.wait("@search");
-      const label = `Search ${provider === "pexels" ? "Pexels" : "Pixabay"} images`;
+      const label = `Buscar imagens em ${provider === "pexels" ? "Pexels" : "Pixabay"}`;
       cy.get(`textarea[aria-label="${label}"]`)
         .then(($input) => {
           const input = $input[0].getBoundingClientRect();
@@ -41,7 +41,7 @@ describe("Image picker search", () => {
   it("keeps multiline prompts for AI image generation", () => {
     cy.intercept("GET", "**/api/v1/ppt/images/generated", { body: [] });
     mountPicker("gpt-image-2");
-    cy.get('textarea[placeholder="Describe your image"]')
+    cy.get('textarea[placeholder="Descreva sua imagem"]')
       .type("A mountain{enter}at sunset")
       .should("have.value", "A mountain\nat sunset");
   });
