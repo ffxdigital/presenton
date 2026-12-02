@@ -9,6 +9,9 @@ services:
     # Nao expoe nada na internet: so o nginx do host acessa, via 127.0.0.1.
     ports:
       - "127.0.0.1:5001:80"
+      # Callback OAuth do Codex/ChatGPT (OpenAI redireciona o navegador para localhost:1455).
+      # Fica so em loopback: acesse via tunel SSH (ssh -L 1455:127.0.0.1:1455 usuario@vps).
+      - "127.0.0.1:1455:1455"
     volumes:
       - ./app_data:/app_data
     environment:
