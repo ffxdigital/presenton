@@ -2,6 +2,7 @@
 "use client";
 
 import React from "react";
+import { AccentTitle } from "@/components/ui/accent-title";
 import styles from "./TemplateCreationChrome.module.css";
 
 const asset = (name: string) => `/custom-template/${name}`;
@@ -9,7 +10,7 @@ const asset = (name: string) => `/custom-template/${name}`;
 export function TemplateCreationTitle({ activeStep }: { activeStep: 1 | 2 | 3 }) {
   return (
     <div className="px-4 pt-12 text-center font-syne sm:pt-[66px]">
-      <h1 className="text-[34px] font-medium leading-[1.2] tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px]">Criar um novo template</h1>
+      <h1 className="text-[34px] font-medium leading-[1.2] tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px]"><AccentTitle accent="template" color="blue">Criar um novo</AccentTitle></h1>
       <p className="mx-auto mt-1.5 max-w-[635px] text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">Transforme seu PowerPoint em um template de apresentação reutilizável com IA.</p>
       <nav aria-label="Progresso da criação do template" className="mt-7 flex items-center justify-center gap-[5px]">
         {["Enviar", "Analisar", "Pré-visualização"].map((label, index) => (

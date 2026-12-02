@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from "react";
 import { ArrowDownUp, Command, Ellipsis, Search } from "lucide-react";
-import { Card } from "@/components/ui/card";
+import { Card, accentFromKey } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -136,7 +136,7 @@ export function TemplateLibraryCard({ template, onOpen }: {
   const hasDate = createdAt !== null && !Number.isNaN(createdAt.getTime());
 
   return (
-    <Card className="motion-card relative min-w-0 overflow-hidden rounded-xl border-0 bg-white font-manrope shadow-none after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-[#EDEEEF] hover:after:border-[#D3E9FA]">
+    <Card accent={accentFromKey(template.id ?? template.name)} className="motion-card relative min-w-0 overflow-hidden rounded-xl border-0 bg-white font-manrope shadow-none after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-[#EDEEEF] hover:after:border-[#D3E9FA]">
       <button type="button" onClick={onOpen} aria-label={`Abrir template ${template.name}`} className="group block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0078D4]">
         <div className="relative aspect-[304.5/169.183] w-full overflow-hidden bg-[#F8FBFB]">
           <TemplateLibraryPattern />

@@ -150,15 +150,15 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
 
         /* Per-type icon colors */
         [data-sonner-toast][data-type="success"] [data-icon] {
-          color: rgb(22, 163, 74) !important;
+          color: rgb(16, 124, 65) !important;
         }
 
         [data-sonner-toast][data-type="error"] [data-icon] {
-          color: rgb(220, 38, 38) !important;
+          color: rgb(211, 66, 61) !important;
         }
 
         [data-sonner-toast][data-type="info"] [data-icon] {
-          color: rgb(37, 99, 235) !important;
+          color: rgb(0, 120, 212) !important;
         }
 
         [data-sonner-toast][data-type="warning"] [data-icon] {

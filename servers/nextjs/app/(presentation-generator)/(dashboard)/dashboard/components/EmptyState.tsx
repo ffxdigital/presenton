@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { Presentation } from "lucide-react";
+import { IconChip } from "@/components/ui/icon-chip";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 
 export const EmptyState = () => {
@@ -17,14 +18,9 @@ export const EmptyState = () => {
           })
         }
       >
-        <Image
-          src="/dashboard-body/empty-folder.png"
-          alt=""
-          width={1453}
-          height={1083}
-          className="h-[48.817px] w-[65.495px] object-cover transition-transform group-hover:-translate-y-0.5"
-          aria-hidden="true"
-        />
+        <IconChip tone="blue" className="h-12 w-12 transition-transform group-hover:-translate-y-0.5">
+          <Presentation />
+        </IconChip>
         <span className="flex flex-wrap items-center justify-center gap-x-1.5 text-center font-syne text-sm font-medium">
           <span className="text-[#191919]">Nenhuma apresentação ainda.</span>
           <span className="text-[#0078D4]">Comece agora</span>

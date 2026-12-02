@@ -1,7 +1,7 @@
 'use client'
 import React from "react";
 
-import { Card } from "@/components/ui/card";
+import { Card, accentFromKey } from "@/components/ui/card";
 import { DashboardApi } from "@/app/(presentation-generator)/services/api/dashboard";
 import { Archive, Copy, EllipsisVertical, Loader2, Trash } from "lucide-react";
 import {
@@ -127,6 +127,7 @@ export const PresentationCard = ({
   return (
     <>
       <Card
+        accent={isUnsupported ? undefined : accentFromKey(id)}
         suppressHydrationWarning={true}
         onClick={handlePreview}
         aria-disabled={isUnsupported}
