@@ -14,14 +14,14 @@ export default function UserAccountSettings({
       <main className="mx-auto flex w-full gap-6 overflow-hidden">
         <aside
           className="flex h-screen w-full max-w-[230px] flex-col bg-[#F9FAFB] px-3 pt-[22px]"
-          aria-label="Account settings"
+          aria-label="Configurações da conta"
         >
           <p className="mt-[3.15rem] border-b border-[#E1E1E5] pb-3.5 text-xs font-medium text-black">
-            FILTER BY:
+            FILTRAR POR:
           </p>
           <div className="mt-6">
             <p className="pb-2.5 text-xs font-medium text-[#3A3A3A]">
-              Account
+              Conta
             </p>
             <div
               className="flex w-full items-center gap-1.5 rounded-[6px] border border-[#D9D6FE] bg-[#F4F3FF] px-3 py-4"
@@ -33,7 +33,7 @@ export default function UserAccountSettings({
                   aria-hidden="true"
                 />
               </div>
-              <p className="text-xs font-medium text-[#191919]">Account</p>
+              <p className="text-xs font-medium text-[#191919]">Conta</p>
             </div>
           </div>
         </aside>
@@ -41,7 +41,7 @@ export default function UserAccountSettings({
         <div className="w-full overflow-y-auto pb-20 pr-6">
           <div className="sticky right-0 top-0 z-50 mb-4 py-[28px] backdrop-blur">
             <h1 className="font-syne text-[28px] font-normal tracking-[-0.84px] text-black">
-              Settings
+              Configurações
             </h1>
           </div>
 
@@ -53,10 +53,10 @@ export default function UserAccountSettings({
               id="account-heading"
               className="text-sm font-semibold text-[#191919]"
             >
-              Account
+              Conta
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
-              Review your signed-in account and end the current session.
+              Confira sua conta conectada e encerre a sessão atual.
             </p>
 
             <div className="mt-6 rounded-[12px] border border-[#EDEEEF] bg-white p-6">
@@ -69,7 +69,7 @@ export default function UserAccountSettings({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#77787C]">
-                    Signed in as
+                    Conectado como
                   </p>
                   <p className="mt-1 truncate text-sm font-semibold text-[#191919]">
                     {username}
@@ -79,13 +79,13 @@ export default function UserAccountSettings({
 
               <div className="mt-6 border-t border-[#EDEEEF] pt-6">
                 <p className="text-sm font-semibold text-[#191919]">
-                  Sign out
+                  Sair
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">
-                  You will need to sign in again to access your workspace.
+                  Você precisará entrar novamente para acessar seu espaço de trabalho.
                 </p>
                 <LogoutButton
-                  label="Sign out"
+                  label="Sair"
                   className="motion-press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[58px] border border-[#EDEEEF] bg-[#7C51F8] px-5 py-3 text-xs font-semibold text-white hover:bg-[#6d46e6] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 />
               </div>

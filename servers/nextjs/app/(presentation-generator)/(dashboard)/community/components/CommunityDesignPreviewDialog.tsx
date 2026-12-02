@@ -109,7 +109,7 @@ export default function CommunityDesignPreviewDialog({
     } catch (error) {
       if (referenceRequestId.current !== requestId) return;
       notify.error(
-        "Could not load the reference presentation",
+        "Não foi possível carregar a apresentação de referência",
         error instanceof Error ? error.message : undefined
       );
     } finally {
@@ -131,9 +131,9 @@ export default function CommunityDesignPreviewDialog({
 
     try {
       await navigator.clipboard.writeText(prompt);
-      notify.success("Prompt copied");
+      notify.success("Prompt copiado");
     } catch {
-      notify.error("Could not copy the prompt");
+      notify.error("Não foi possível copiar o prompt");
     }
   };
 
@@ -178,7 +178,7 @@ export default function CommunityDesignPreviewDialog({
                       className="mb-1 inline-flex items-center gap-1 text-xs text-[#6847F4] transition hover:text-[#5137C8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/30"
                     >
                       <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-                      Community preview
+                      Pré-visualização da comunidade
                     </button>
                   )}
                   <div className="flex items-center gap-2">
@@ -191,18 +191,18 @@ export default function CommunityDesignPreviewDialog({
                   </div>
                   <DialogDescription className="mt-1 line-clamp-2 text-sm font-normal leading-normal tracking-[-0.14px] text-[#808080]">
                     {displayedPresentation?.description?.trim() ||
-                      "Shared community presentation."}
+                      "Apresentação compartilhada da comunidade."}
                   </DialogDescription>
                 </div>
                 <div className="hidden shrink-0 items-center gap-2 sm:flex">
                   <CommunityCount
                     icon={<Eye aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />}
-                    label={`${presentation.views ?? 0} views`}
+                    label={`${presentation.views ?? 0} visualizações`}
                     value={presentation.views ?? 0}
                   />
                   <CommunityCount
                     icon={<Heart aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />}
-                    label={`${presentation.likes ?? 0} likes`}
+                    label={`${presentation.likes ?? 0} curtidas`}
                     value={presentation.likes ?? 0}
                   />
                   <button
@@ -210,7 +210,7 @@ export default function CommunityDesignPreviewDialog({
                     onClick={() => onUseDesign(presentation)}
                     className="inline-flex h-[41px] shrink-0 items-center justify-center rounded-full border border-[#EDEEEF] px-[26px] font-syne text-sm font-normal tracking-[0.16px] text-[#191919] transition hover:bg-[#F8F8FA]"
                   >
-                    Use Design
+                    Usar design
                   </button>
                 </div>
               </header>
@@ -227,7 +227,7 @@ export default function CommunityDesignPreviewDialog({
                 >
                   {loading || isLoadingReference ? (
                     <div className="relative min-h-[260px] h-full overflow-hidden rounded-xl border border-[#EDEEEF] bg-white">
-                      <SlidePreviewLoader label="Loading presentation slides…" />
+                      <SlidePreviewLoader label="Carregando slides da apresentação…" />
                     </div>
                   ) : slides.length > 0 ? (
                     <div className="flex flex-col gap-3.5">
@@ -248,14 +248,14 @@ export default function CommunityDesignPreviewDialog({
                     </div>
                   ) : (
                     <div className="flex h-full min-h-[260px] items-center justify-center rounded-xl border border-dashed border-[#D9D9DE] bg-white text-sm text-[#808080]">
-                      No slide previews available
+                      Nenhuma pré-visualização de slide disponível
                     </div>
                   )}
                 </div>
 
                 <aside className="shrink-0 overflow-visible border-t border-[#EDEEEF] bg-white p-4 font-syne sm:flex sm:min-h-0 sm:flex-col sm:overflow-hidden sm:border-l sm:border-t-0 sm:p-5">
                   <section className="shrink-0">
-                    <h3 className="text-base font-medium text-black">AI Setup</h3>
+                    <h3 className="text-base font-medium text-black">Configuração de IA</h3>
 
                     <div className="mt-2.5 flex h-[22px] items-center">
                       {setupProviders.map((provider, index) => (
@@ -268,26 +268,26 @@ export default function CommunityDesignPreviewDialog({
                     </div>
 
                     <dl className="mt-2.5 space-y-2.5">
-                      <SetupRow label="Text">
+                      <SetupRow label="Texto">
                         <SetupChip>
-                          {textProvider ? getProviderVisual(textProvider).label : "Presenton managed"}
+                          {textProvider ? getProviderVisual(textProvider).label : "Gerenciado pelo Presenton"}
                         </SetupChip>
                         {setup?.text_model?.trim() && (
                           <SetupChip>{setup.text_model}</SetupChip>
                         )}
                       </SetupRow>
-                      <SetupRow label="Images">
+                      <SetupRow label="Imagens">
                         <SetupChip>
-                          {imageProvider ? getProviderVisual(imageProvider).label : "Presenton managed"}
+                          {imageProvider ? getProviderVisual(imageProvider).label : "Gerenciado pelo Presenton"}
                         </SetupChip>
                       </SetupRow>
-                      <SetupRow label="Web Search">
+                      <SetupRow label="Busca na web">
                         <SetupChip>
-                          {webSearchProvider ? getProviderVisual(webSearchProvider).label : "Presenton managed"}
+                          {webSearchProvider ? getProviderVisual(webSearchProvider).label : "Gerenciado pelo Presenton"}
                         </SetupChip>
                       </SetupRow>
                       {referencePresentationIds.length > 0 && (
-                        <SetupRow label="Reference">
+                        <SetupRow label="Referência">
                           {referencePresentationIds.map((referenceId) => {
                             const isActiveReference =
                               isShowingReference &&
@@ -304,8 +304,8 @@ export default function CommunityDesignPreviewDialog({
                                 title={String(referenceId)}
                                 aria-label={
                                   isActiveReference
-                                    ? `Viewing reference presentation ${referenceId}`
-                                    : `Preview reference presentation ${referenceId}`
+                                    ? `Exibindo apresentação de referência ${referenceId}`
+                                    : `Pré-visualizar apresentação de referência ${referenceId}`
                                 }
                                 aria-pressed={isActiveReference}
                                 className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-[10px] border border-[#D9D6FE] bg-[#FAFAFF] px-2.5 py-0.5 text-xs font-normal text-[#4C4C4C] transition-colors hover:border-[#BDB4FD] hover:text-[#6847F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A5AF8]/30 disabled:cursor-wait disabled:opacity-60"
@@ -338,7 +338,7 @@ export default function CommunityDesignPreviewDialog({
                       <div className="min-w-0 flex-1">
                         <h3 className="text-base font-medium text-black">Prompt</h3>
                         <p className="mt-1 font-manrope text-xs font-normal text-[#4C4C4C]">
-                          Paste into the prompt field.
+                          Cole no campo de prompt.
                         </p>
                       </div>
                       <button
@@ -346,7 +346,7 @@ export default function CommunityDesignPreviewDialog({
                         onClick={() => void copyPrompt()}
                         disabled={!displayedPresentation?.prompt?.trim()}
                         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#191919] transition hover:bg-[#F6F6F9] disabled:cursor-not-allowed disabled:opacity-40"
-                        aria-label="Copy example prompt"
+                        aria-label="Copiar prompt de exemplo"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -354,28 +354,28 @@ export default function CommunityDesignPreviewDialog({
                     <div className="mt-2.5 max-h-[110px] overflow-y-auto overscroll-contain border-y border-[#EDEEEF] bg-[#F9FAFB] p-2.5 sm:mt-3.5 sm:min-h-0 sm:flex-1 sm:max-h-[165px]">
                       <p className="font-syne text-sm font-normal leading-5 text-[#191919]">
                         {displayedPresentation?.prompt?.trim() ||
-                          "No prompt was shared with this presentation."}
+                          "Nenhum prompt foi compartilhado com esta apresentação."}
                       </p>
                     </div>
                   </section>
 
                   <div className="mt-4 shrink-0 sm:mt-7">
                     <section className="min-w-0">
-                      <h3 className="text-base font-medium text-black">Creator</h3>
+                      <h3 className="text-base font-medium text-black">Criador</h3>
                       <p className="mt-1 break-all text-xs font-normal leading-4 text-[#4C4C4C]">
-                        by {author}
+                        por {author}
                       </p>
                     </section>
 
                     <div className="mt-3 flex items-center gap-2 sm:hidden">
                       <CommunityCount
                         icon={<Eye aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />}
-                        label={`${presentation.views ?? 0} views`}
+                        label={`${presentation.views ?? 0} visualizações`}
                         value={presentation.views ?? 0}
                       />
                       <CommunityCount
                         icon={<Heart aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />}
-                        label={`${presentation.likes ?? 0} likes`}
+                        label={`${presentation.likes ?? 0} curtidas`}
                         value={presentation.likes ?? 0}
                       />
                     </div>
@@ -385,7 +385,7 @@ export default function CommunityDesignPreviewDialog({
                       className="mt-2 inline-flex h-[41px] w-full min-w-0 items-center justify-center gap-2 rounded-full border border-[#EDEEEF] px-5 text-sm text-[#191919] sm:hidden"
                     >
                       <Check className="h-4 w-4" />
-                      Use Design
+                      Usar design
                     </button>
                   </div>
                 </aside>
@@ -397,7 +397,7 @@ export default function CommunityDesignPreviewDialog({
                 className="h-5 w-5 min-[1100px]:h-6 min-[1100px]:w-6"
                 strokeWidth={1.5}
               />
-              <span className="sr-only">Close preview</span>
+              <span className="sr-only">Fechar pré-visualização</span>
             </DialogClose>
           </>
         )}

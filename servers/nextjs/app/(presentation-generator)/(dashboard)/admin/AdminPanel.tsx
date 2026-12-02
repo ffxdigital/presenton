@@ -51,7 +51,7 @@ type AdminPanelProps = {
 async function errorDetail(response: Response): Promise<string> {
   const payload = await response.json().catch(() => null);
   return payload?.detail === undefined
-    ? `Request failed (${response.status})`
+    ? `Falha na requisição (${response.status})`
     : formatFastApiDetail(payload.detail);
 }
 
@@ -67,7 +67,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
   const [apiKeyTokens, setApiKeyTokens] = useState<Record<string, string>>({});
   const [visibleApiKeys, setVisibleApiKeys] = useState<Set<string>>(() => new Set());
   const [apiKeyUserId, setApiKeyUserId] = useState("");
-  const [apiKeyLabel, setApiKeyLabel] = useState("API client");
+  const [apiKeyLabel, setApiKeyLabel] = useState("Cliente de API");
   const [apiKeyExpiryDays, setApiKeyExpiryDays] = useState(90);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -121,16 +121,16 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         });
       } else {
         const detail = await errorDetail(response);
-        setUsersError(`Users could not be loaded. ${detail}`);
+        setUsersError(`Não foi possível carregar os usuários. ${detail}`);
         trackEvent(MixpanelEvent.Auth_Admin_User_List_Failed, {
           trigger,
           status_code: response.status,
           error_message: sanitizeAnalyticsError(detail),
         });
-        notify.error("Could not load users", detail);
+        notify.error("Não foi possível carregar os usuários", detail);
       }
     } catch (loadError) {
-      setUsersError("Users could not be loaded. Check your connection and try again.");
+      setUsersError("Não foi possível carregar os usuários. Verifique sua conexão e tente novamente.");
       trackEvent(MixpanelEvent.Auth_Admin_User_List_Failed, {
         trigger,
         status_code: null,
@@ -139,7 +139,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           "Could not load users"
         ),
       });
-      notify.error("Could not load users", "Please try again.");
+      notify.error("Não foi possível carregar os usuários", "Tente novamente.");
     } finally {
       setUsersLoading(false);
     }
@@ -169,12 +169,12 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         });
       } else {
         const detail = await errorDetail(response);
-        setKeysError(`API keys could not be loaded. ${detail}`);
-        notify.error("Could not load API keys", detail);
+        setKeysError(`Não foi possível carregar as chaves de API. ${detail}`);
+        notify.error("Não foi possível carregar as chaves de API", detail);
       }
     } catch {
-      setKeysError("API keys could not be loaded. Check your connection and try again.");
-      notify.error("Could not load API keys", "Please try again.");
+      setKeysError("Não foi possível carregar as chaves de API. Verifique sua conexão e tente novamente.");
+      notify.error("Não foi possível carregar as chaves de API", "Tente novamente.");
     } finally {
       setKeysLoading(false);
     }
@@ -219,7 +219,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           username_length: cleanedUsername.length,
           user_count_after: users.length + 1,
         });
-        notify.success("User created", `${cleanedUsername} can now sign in.`);
+        notify.success("Usuário criado", `${cleanedUsername} já pode entrar.`);
         setUsername("");
         setPassword("");
         setShowPassword(false);
@@ -234,7 +234,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           status_code: response.status,
           error_message: sanitizeAnalyticsError(detail),
         });
-        notify.error("Could not create user", detail);
+        notify.error("Não foi possível criar o usuário", detail);
       }
     } catch (createError) {
       trackEvent(MixpanelEvent.Auth_Admin_User_Create_Failed, {
@@ -244,7 +244,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           "Could not create user"
         ),
       });
-      notify.error("Could not create user", "Please try again.");
+      notify.error("Não foi possível criar o usuário", "Tente novamente.");
     } finally {
       setBusy(null);
     }
@@ -285,7 +285,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           target_role: user.role,
           sessions_invalidated: true,
         });
-        notify.success("Password reset", "Existing sessions were signed out.");
+        notify.success("Senha redefinida", "As sessões existentes foram encerradas.");
         setDialog(null);
         setResetPasswordValue("");
       } else {
@@ -295,7 +295,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           status_code: response.status,
           error_message: sanitizeAnalyticsError(detail),
         });
-        notify.error("Could not reset password", detail);
+        notify.error("Não foi possível redefinir a senha", detail);
       }
     } catch (resetError) {
       trackEvent(MixpanelEvent.Auth_Admin_User_Password_Reset_Failed, {
@@ -306,7 +306,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           "Could not reset password"
         ),
       });
-      notify.error("Could not reset password", "Please try again.");
+      notify.error("Não foi possível redefinir a senha", "Tente novamente.");
     } finally {
       setBusy(null);
     }
@@ -331,7 +331,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           target_role: user.role,
           user_count_after: Math.max(0, users.length - 1),
         });
-        notify.success("User deleted", `${user.username}'s workspace was removed.`);
+        notify.success("Usuário excluído", `O espaço de trabalho de ${user.username} foi removido.`);
         await loadUsers("user_deleted");
         await loadApiKeys();
         setDialog(null);
@@ -342,7 +342,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           status_code: response.status,
           error_message: sanitizeAnalyticsError(detail),
         });
-        notify.error("Could not delete user", detail);
+        notify.error("Não foi possível excluir o usuário", detail);
       }
     } catch (deleteError) {
       trackEvent(MixpanelEvent.Auth_Admin_User_Delete_Failed, {
@@ -353,7 +353,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           "Could not delete user"
         ),
       });
-      notify.error("Could not delete user", "Please try again.");
+      notify.error("Não foi possível excluir o usuário", "Tente novamente.");
     } finally {
       setBusy(null);
     }
@@ -363,12 +363,12 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
     event.preventDefault();
     if (usersLoading || busy === "create-api-key") return;
     if (!users.some((user) => user.id === apiKeyUserId)) {
-      notify.error("Choose a user", "Select the user whose workspace this key will access.");
+      notify.error("Escolha um usuário", "Selecione o usuário cujo espaço de trabalho esta chave acessará.");
       document.getElementById("admin-key-user")?.focus();
       return;
     }
     if (!apiKeyLabel.trim()) {
-      notify.error("Add a key label", "Give this key a name so you can identify its client.");
+      notify.error("Adicione um nome à chave", "Dê um nome a esta chave para identificar o cliente.");
       keyLabelInput.current?.focus();
       return;
     }
@@ -388,7 +388,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         }),
       });
       if (!response.ok) {
-        notify.error("Could not create API key", await errorDetail(response));
+        notify.error("Não foi possível criar a chave de API", await errorDetail(response));
         return;
       }
       const created = (await response.json()) as ApiKeyCreated;
@@ -405,12 +405,12 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
       });
       try {
         await copyTextToClipboard(token);
-        notify.success("API key created", "The key is visible and was copied to your clipboard.");
+        notify.success("Chave de API criada", "A chave está visível e foi copiada para a área de transferência.");
       } catch {
-        notify.success("API key created", "The key is visible below.");
+        notify.success("Chave de API criada", "A chave está visível abaixo.");
       }
     } catch {
-      notify.error("Could not create API key", "Please try again.");
+      notify.error("Não foi possível criar a chave de API", "Tente novamente.");
     } finally {
       setBusy(null);
     }
@@ -444,8 +444,8 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
       setVisibleApiKeys((current) => new Set(current).add(apiKeyId));
     } catch (revealError) {
       notify.error(
-        "Could not reveal API key",
-        revealError instanceof Error ? revealError.message : "Please try again."
+        "Não foi possível revelar a chave de API",
+        revealError instanceof Error ? revealError.message : "Tente novamente."
       );
     } finally {
       setBusy(null);
@@ -456,11 +456,11 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
     setBusy(`reveal-api-key:${apiKeyId}`);
     try {
       await copyTextToClipboard(await getApiKeyToken(apiKeyId));
-      notify.success("API key copied");
+      notify.success("Chave de API copiada");
     } catch (copyError) {
       notify.error(
-        "Could not copy API key",
-        copyError instanceof Error ? copyError.message : "Please try again."
+        "Não foi possível copiar a chave de API",
+        copyError instanceof Error ? copyError.message : "Tente novamente."
       );
     } finally {
       setBusy(null);
@@ -480,7 +480,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         { method: "POST", credentials: "include" }
       );
       if (!response.ok) {
-        notify.error("Could not revoke API key", await errorDetail(response));
+        notify.error("Não foi possível revogar a chave de API", await errorDetail(response));
         return;
       }
       const revoked = (await response.json()) as ApiKey;
@@ -501,9 +501,9 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
         api_key_count_after: Math.max(0, apiKeys.length - 1),
       });
       setDialog(null);
-      notify.success("API key revoked");
+      notify.success("Chave de API revogada");
     } catch {
-      notify.error("Could not revoke API key", "Please try again.");
+      notify.error("Não foi possível revogar a chave de API", "Tente novamente.");
     } finally {
       setBusy(null);
     }
@@ -536,13 +536,13 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
       <div className={styles.canvas}>
         {embedded && onBackToSettings && (
           <button type="button" className={styles.backButton} onClick={onBackToSettings}>
-            <ArrowLeft size={15} aria-hidden="true" /> Back to settings
+            <ArrowLeft size={15} aria-hidden="true" /> Voltar às configurações
           </button>
         )}
         <header className={styles.header}>
           <div>
-            <h1 className={styles.heading}>Administration</h1>
-            <p className={styles.description}>Manage who can sign in and which clients can connect to Presenton.</p>
+            <h1 className={styles.heading}>Administração</h1>
+            <p className={styles.description}>Gerencie quem pode entrar e quais clientes podem se conectar ao Presenton.</p>
           </div>
           <button
             ref={createAction}
@@ -554,17 +554,17 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
             onClick={() => activeTab === "users" ? setShowUserForm((open) => !open) : setShowKeyForm((open) => !open)}
           >
             {formOpen ? <X size={16} aria-hidden="true" /> : activeTab === "users" ? <UserPlus size={16} aria-hidden="true" /> : <KeyRound size={16} aria-hidden="true" />}
-            {formOpen ? "Cancel" : activeTab === "users" ? "Add user" : "Generate API key"}
+            {formOpen ? "Cancelar" : activeTab === "users" ? "Adicionar usuário" : "Gerar chave de API"}
           </button>
         </header>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className={styles.sheet}>
-          <TabsList aria-label="Administration views" className={styles.tabList}>
+          <TabsList aria-label="Seções da administração" className={styles.tabList}>
             <TabsTrigger value="users" className={styles.tabTrigger}>
-              Users <span aria-hidden="true" className={styles.tabCount}>{userCount}</span>
+              Usuários <span aria-hidden="true" className={styles.tabCount}>{userCount}</span>
             </TabsTrigger>
             <TabsTrigger value="keys" className={styles.tabTrigger}>
-              API keys <span aria-hidden="true" className={styles.tabCount}>{keyCount}</span>
+              Chaves de API <span aria-hidden="true" className={styles.tabCount}>{keyCount}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -573,49 +573,49 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               <section id="admin-create-user" className={`${styles.createSection} motion-fade`} aria-labelledby="admin-create-user-title">
                 <div className={styles.createHeading}>
                   <div>
-                    <h3 id="admin-create-user-title">Add a user</h3>
-                    <p>Create sign-in credentials for a private workspace.</p>
+                    <h3 id="admin-create-user-title">Adicionar usuário</h3>
+                    <p>Crie credenciais de acesso para um espaço de trabalho privado.</p>
                   </div>
-                  <button type="button" className={styles.iconButton} aria-label="Close add user form" disabled={busy === "add"} onClick={() => { setShowUserForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
+                  <button type="button" className={styles.iconButton} aria-label="Fechar formulário de novo usuário" disabled={busy === "add"} onClick={() => { setShowUserForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
                 </div>
                 <form onSubmit={addUser} className={styles.userForm}>
                   <div className={styles.field}>
-                    <label htmlFor="admin-new-username">Username</label>
-                    <input ref={usernameInput} id="admin-new-username" className={inputClass} placeholder="e.g. maya.chen" minLength={3} maxLength={128} pattern={"\\S+"} title="Username cannot contain spaces" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))} required spellCheck={false} autoComplete="off" disabled={busy === "add"} />
+                    <label htmlFor="admin-new-username">Usuário</label>
+                    <input ref={usernameInput} id="admin-new-username" className={inputClass} placeholder="ex.: maria.silva" minLength={3} maxLength={128} pattern={"\\S+"} title="O usuário não pode conter espaços" value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))} required spellCheck={false} autoComplete="off" disabled={busy === "add"} />
                   </div>
                   <div className={styles.field}>
-                    <label htmlFor="admin-new-password">Password</label>
+                    <label htmlFor="admin-new-password">Senha</label>
                     <div className={styles.passwordField}>
-                      <input id="admin-new-password" className={inputClass} type={showPassword ? "text" : "password"} placeholder="At least 8 characters" minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" required disabled={busy === "add"} />
-                      <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((show) => !show)}>{showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
+                      <input id="admin-new-password" className={inputClass} type={showPassword ? "text" : "password"} placeholder="Pelo menos 8 caracteres" minLength={8} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" required disabled={busy === "add"} />
+                      <button type="button" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShowPassword((show) => !show)}>{showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
                     </div>
                   </div>
                   <button type="submit" className={primaryButtonClass} disabled={busy === "add"}>
                     {busy === "add" && <Loader2 className={styles.spinner} size={16} aria-hidden="true" />}
-                    {busy === "add" ? "Creating…" : "Create user"}
+                    {busy === "add" ? "Criando…" : "Criar usuário"}
                   </button>
                 </form>
-                <p className={styles.formHint}>New accounts are created as users. Usernames cannot contain spaces.</p>
+                <p className={styles.formHint}>Novas contas são criadas como usuários. Os nomes de usuário não podem conter espaços.</p>
               </section>
             )}
             <div className={styles.toolbar}>
               <div className={styles.filters}>
                 <div className={styles.search}>
                   <Search size={16} aria-hidden="true" />
-                  <input type="search" className={inputClass} aria-label="Search users" placeholder="Search users…" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} />
+                  <input type="search" className={inputClass} aria-label="Buscar usuários" placeholder="Buscar usuários…" value={userSearch} onChange={(event) => setUserSearch(event.target.value)} />
                 </div>
                 <AdminSelectPopover
-                  label="Filter users by role"
+                  label="Filtrar usuários por perfil"
                   value={roleFilter}
                   onChange={setRoleFilter}
                   options={[
-                    { value: "all", label: "All roles" },
-                    { value: "admin", label: "Administrators" },
-                    { value: "user", label: "Users" },
+                    { value: "all", label: "Todos os perfis" },
+                    { value: "admin", label: "Administradores" },
+                    { value: "user", label: "Usuários" },
                   ]}
                 />
               </div>
-              <button type="button" className={styles.iconButton} aria-label="Refresh accounts" title="Refresh accounts" disabled={usersLoading || busy !== null} onClick={() => void loadUsers("manual")}>
+              <button type="button" className={styles.iconButton} aria-label="Atualizar contas" title="Atualizar contas" disabled={usersLoading || busy !== null} onClick={() => void loadUsers("manual")}>
                 <RefreshCw size={16} aria-hidden="true" className={usersLoading ? styles.spinner : styles.refreshIcon} />
               </button>
             </div>
@@ -627,41 +627,41 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               <section id="admin-create-key" className={`${styles.createSection} motion-fade`} aria-labelledby="admin-create-key-title">
                 <div className={styles.createHeading}>
                   <div>
-                    <h3 id="admin-create-key-title">Generate an API key</h3>
-                    <p>Connect REST API and MCP clients to the selected user’s workspace.</p>
+                    <h3 id="admin-create-key-title">Gerar chave de API</h3>
+                    <p>Conecte clientes de API REST e MCP ao espaço de trabalho do usuário selecionado.</p>
                   </div>
-                  <button type="button" className={styles.iconButton} aria-label="Close API key form" disabled={busy === "create-api-key"} onClick={() => { setShowKeyForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
+                  <button type="button" className={styles.iconButton} aria-label="Fechar formulário de chave de API" disabled={busy === "create-api-key"} onClick={() => { setShowKeyForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
                 </div>
                 <form onSubmit={createApiKey} className={styles.keyForm}>
                   <div className={styles.field}>
-                    <label htmlFor="admin-key-user">User</label>
+                    <label htmlFor="admin-key-user">Usuário</label>
                     <AdminSelectPopover
                       id="admin-key-user"
-                      label="API key user"
+                      label="Usuário da chave de API"
                       value={apiKeyUserId}
                       onChange={setApiKeyUserId}
-                      options={users.map((user) => ({ value: user.id, label: `${user.username} (${user.role})` }))}
-                      placeholder={usersLoading ? "Loading users…" : "Select user"}
+                      options={users.map((user) => ({ value: user.id, label: `${user.username} (${user.role === "admin" ? "administrador" : "usuário"})` }))}
+                      placeholder={usersLoading ? "Carregando usuários…" : "Selecionar usuário"}
                       searchable
-                      searchLabel="Find a user"
-                      emptyMessage="No users found."
+                      searchLabel="Encontrar usuário"
+                      emptyMessage="Nenhum usuário encontrado."
                       fullWidth
                       required
                       disabled={usersLoading || busy === "create-api-key"}
                     />
                   </div>
                   <div className={styles.field}>
-                    <label htmlFor="admin-key-label">Key label</label>
-                    <input ref={keyLabelInput} id="admin-key-label" aria-label="API key label" className={inputClass} value={apiKeyLabel} onChange={(event) => setApiKeyLabel(event.target.value)} minLength={1} maxLength={120} placeholder="e.g. Editorial MCP" required disabled={busy === "create-api-key"} />
+                    <label htmlFor="admin-key-label">Nome da chave</label>
+                    <input ref={keyLabelInput} id="admin-key-label" aria-label="Nome da chave de API" className={inputClass} value={apiKeyLabel} onChange={(event) => setApiKeyLabel(event.target.value)} minLength={1} maxLength={120} placeholder="ex.: MCP Editorial" required disabled={busy === "create-api-key"} />
                   </div>
                   <div className={styles.field}>
-                    <label htmlFor="admin-key-expiry">Expires after</label>
+                    <label htmlFor="admin-key-expiry">Expira após</label>
                     <AdminSelectPopover
                       id="admin-key-expiry"
-                      label="API key expiry days"
+                      label="Dias até a expiração da chave de API"
                       value={String(apiKeyExpiryDays)}
                       onChange={(value) => setApiKeyExpiryDays(Number(value))}
-                      options={[30, 90, 180, 365].map((days) => ({ value: String(days), label: `${days} days` }))}
+                      options={[30, 90, 180, 365].map((days) => ({ value: String(days), label: `${days} dias` }))}
                       fullWidth
                       required
                       disabled={busy === "create-api-key"}
@@ -669,39 +669,39 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   </div>
                   <button type="submit" className={primaryButtonClass} disabled={busy === "create-api-key" || usersLoading || !apiKeyUserId || !apiKeyLabel.trim()}>
                     {busy === "create-api-key" && <Loader2 className={styles.spinner} size={16} aria-hidden="true" />}
-                    {busy === "create-api-key" ? "Generating…" : "Generate key"}
+                    {busy === "create-api-key" ? "Gerando…" : "Gerar chave"}
                   </button>
                 </form>
-                <p className={styles.formHint}>{users.length === 0 ? "Add a user before generating a key." : "You can reveal or copy a key again later. Revoking it disconnects its clients immediately."}</p>
+                <p className={styles.formHint}>{users.length === 0 ? "Adicione um usuário antes de gerar uma chave." : "Você pode revelar ou copiar a chave novamente depois. Revogá-la desconecta seus clientes imediatamente."}</p>
               </section>
             )}
             <div className={styles.toolbar}>
               <div className={styles.filters}>
                 <div className={styles.search}>
                   <Search size={16} aria-hidden="true" />
-                  <input type="search" className={inputClass} aria-label="Search API keys" placeholder="Search keys or users…" value={keySearch} onChange={(event) => setKeySearch(event.target.value)} />
+                  <input type="search" className={inputClass} aria-label="Buscar chaves de API" placeholder="Buscar chaves ou usuários…" value={keySearch} onChange={(event) => setKeySearch(event.target.value)} />
                 </div>
                 <AdminSelectPopover
-                  label="Filter API keys by user"
+                  label="Filtrar chaves de API por usuário"
                   value={ownerFilter}
                   onChange={setOwnerFilter}
                   searchable
-                  searchLabel="Find a user"
-                  emptyMessage="No users found."
+                  searchLabel="Encontrar usuário"
+                  emptyMessage="Nenhum usuário encontrado."
                   options={[
-                    { value: "all", label: "All users" },
+                    { value: "all", label: "Todos os usuários" },
                     ...users.map((user) => ({ value: user.id, label: user.username })),
                   ]}
                 />
               </div>
-              <button type="button" className={styles.iconButton} aria-label="Refresh API keys" title="Refresh API keys" disabled={keysLoading || busy !== null} onClick={() => void loadApiKeys()}>
+              <button type="button" className={styles.iconButton} aria-label="Atualizar chaves de API" title="Atualizar chaves de API" disabled={keysLoading || busy !== null} onClick={() => void loadApiKeys()}>
                 <RefreshCw size={16} aria-hidden="true" className={keysLoading ? styles.spinner : styles.refreshIcon} />
               </button>
             </div>
             <APIKeysList apiKeys={filteredKeys} users={users} total={apiKeys.length} loading={keysLoading} error={keysError} busy={busy} tokens={apiKeyTokens} visibleKeys={visibleApiKeys} onRetry={() => void loadApiKeys()} onReveal={(id) => void toggleApiKeyVisibility(id)} onCopy={(id) => void copyApiKey(id)} onRevoke={(apiKey) => openAdminDialog({ kind: "revoke-key", apiKey })} onClearFilters={clearKeyFilters} />
           </TabsContent>
         </Tabs>
-        <p className={styles.scopeNote}><ShieldCheck size={15} aria-hidden="true" />User workspaces stay private. API and MCP keys use the selected user’s access.</p>
+        <p className={styles.scopeNote}><ShieldCheck size={15} aria-hidden="true" />Os espaços de trabalho dos usuários permanecem privados. As chaves de API e MCP usam o acesso do usuário selecionado.</p>
       </div>
 
       <Dialog
@@ -723,22 +723,22 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               <DialogHeader className="px-7 pb-5 pt-7 text-left">
                 <LockKeyhole aria-hidden="true" className="mb-3 h-6 w-6 text-[#656570]" />
                 <DialogTitle className="text-xl font-semibold leading-7 text-[#101323]">
-                  Reset password
+                  Redefinir senha
                 </DialogTitle>
                 <DialogDescription className="pt-1 text-sm leading-6 text-[#667085]">
-                  Set a new password for{" "}
+                  Defina uma nova senha para{" "}
                   <span className="font-semibold text-[#344054]">{dialog.user.username}</span>.
-                  Existing sessions will be signed out.
+                  As sessões existentes serão encerradas.
                 </DialogDescription>
                 <label className="pt-4 text-xs font-semibold text-[#344054]" htmlFor="reset-password">
-                  New password
+                  Nova senha
                 </label>
                 <input
                   id="reset-password"
                   autoFocus
                   className={inputClass}
                   type="password"
-                  placeholder="Minimum 8 characters"
+                  placeholder="Mínimo de 8 caracteres"
                   minLength={8}
                   maxLength={128}
                   value={resetPasswordValue}
@@ -753,11 +753,11 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
-                  Cancel
+                  Cancelar
                 </button>
                 <button type="submit" className={primaryButtonClass} disabled={dialogBusy}>
                   {dialogBusy && <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" />}
-                  Reset password
+                  Redefinir senha
                 </button>
               </DialogFooter>
             </form>
@@ -768,11 +768,11 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               <DialogHeader className="px-7 pb-6 pt-7 text-left">
                 <AlertTriangle aria-hidden="true" className="mb-3 h-6 w-6 text-[#B42318]" />
                 <DialogTitle className="text-xl font-semibold leading-7 text-[#101323]">
-                  Delete {dialog.user.username}?
+                  Excluir {dialog.user.username}?
                 </DialogTitle>
                 <DialogDescription className="pt-1 text-sm leading-6 text-[#667085]">
-                  This permanently removes the user and all of their presentations,
-                  templates, chats, tasks, and files. This action cannot be undone.
+                  Isso remove permanentemente o usuário e todas as suas apresentações,
+                  templates, conversas, tarefas e arquivos. Esta ação não pode ser desfeita.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-row gap-3 border-t border-[#EAECF0] p-5 sm:justify-end sm:space-x-0">
@@ -782,7 +782,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
-                  Cancel
+                  Cancelar
                 </button>
                 <button
                   type="button"
@@ -791,7 +791,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   disabled={dialogBusy}
                 >
                   {dialogBusy ? <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" /> : <Trash2 className="h-4 w-4" />}
-                  Delete user
+                  Excluir usuário
                 </button>
               </DialogFooter>
             </>
@@ -802,11 +802,11 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               <DialogHeader className="px-7 pb-6 pt-7 text-left">
                 <AlertTriangle aria-hidden="true" className="mb-3 h-6 w-6 text-[#B42318]" />
                 <DialogTitle className="text-xl font-semibold leading-7 text-[#101323]">
-                  Revoke API key?
+                  Revogar chave de API?
                 </DialogTitle>
                 <DialogDescription className="pt-1 text-sm leading-6 text-[#667085]">
-                  Clients using “{dialog.apiKey.label}” will lose REST API and MCP access
-                  immediately. This action cannot be undone.
+                  Os clientes que usam “{dialog.apiKey.label}” perderão o acesso à API REST e ao MCP
+                  imediatamente. Esta ação não pode ser desfeita.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-row gap-3 border-t border-[#EAECF0] p-5 sm:justify-end sm:space-x-0">
@@ -816,7 +816,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
-                  Cancel
+                  Cancelar
                 </button>
                 <button
                   type="button"
@@ -825,7 +825,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   disabled={dialogBusy}
                 >
                   {dialogBusy ? <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" /> : <Trash2 className="h-4 w-4" />}
-                  Revoke key
+                  Revogar chave
                 </button>
               </DialogFooter>
             </>

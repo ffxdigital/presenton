@@ -7,8 +7,8 @@ import CommunityPage from "./components/CommunityPage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Community | Presenton",
-  description: "Explore community presentation designs and prompts.",
+  title: "Comunidade | Presenton",
+  description: "Explore designs de apresentações e prompts da comunidade.",
 };
 
 export default function Page() {

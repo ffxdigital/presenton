@@ -130,12 +130,12 @@ export default function CodexConfig({
                     }
                     setAuthStatus("authenticated");
                     applyProfile(result.profile);
-                    notify.success("Signed in to ChatGPT", "Your ChatGPT account is connected and ready to use.");
+                    notify.success("Login no ChatGPT realizado", "Sua conta do ChatGPT está conectada e pronta para uso.");
                 } else {
                     trackEvent(MixpanelEvent.Codex_SignIn_Failed, { method: "browser_poll" });
                     setAuthStatus("unauthenticated");
                     applyProfile({});
-                    notify.error("Sign-in failed", result.message);
+                    notify.error("Falha ao entrar", result.message);
                 }
             });
         } catch (err) {
@@ -145,8 +145,8 @@ export default function CodexConfig({
                 error_message: sanitizeAnalyticsError(err, "Failed to initiate auth"),
             });
             notify.error(
-                "Sign-in failed",
-                "Could not start the sign-in flow. Please try again."
+                "Falha ao entrar",
+                "Não foi possível iniciar o login. Tente novamente."
             );
             setAuthStatus("unauthenticated");
             applyProfile({});
@@ -185,8 +185,8 @@ export default function CodexConfig({
             setSessionId(null);
             setManualCode("");
             notify.success(
-                "Signed in to ChatGPT",
-                "Your ChatGPT account is connected and ready to use."
+                "Login no ChatGPT realizado",
+                "Sua conta do ChatGPT está conectada e pronta para uso."
             );
         } catch (err: any) {
             if (signal?.aborted) return;
@@ -195,8 +195,8 @@ export default function CodexConfig({
                 error_message: sanitizeAnalyticsError(err, "Exchange failed"),
             });
             notify.error(
-                "Sign-in failed",
-                err.message || "The verification code could not be accepted. Please try again."
+                "Falha ao entrar",
+                err.message || "Não foi possível aceitar o código de verificação. Tente novamente."
             );
         } finally {
             if (!signal?.aborted) setIsExchanging(false);
@@ -247,13 +247,13 @@ export default function CodexConfig({
             syncStoreAfterCodexSignOut();
             router.replace("/settings");
             notify.success(
-                "Signed out",
-                "You have been disconnected from ChatGPT."
+                "Sessão encerrada",
+                "Você foi desconectado do ChatGPT."
             );
         } catch {
             notify.error(
-                "Sign-out failed",
-                "Could not disconnect from ChatGPT. Please try again."
+                "Falha ao sair",
+                "Não foi possível desconectar do ChatGPT. Tente novamente."
             );
         } finally {
             setIsLoggingOut(false);
@@ -291,13 +291,13 @@ export default function CodexConfig({
             applyProfile(data);
             refreshModels();
             notify.success(
-                "Session refreshed",
-                "Your ChatGPT connection was renewed successfully."
+                "Sessão atualizada",
+                "Sua conexão com o ChatGPT foi renovada com sucesso."
             );
         } catch {
             notify.error(
-                "Session refresh failed",
-                "Your ChatGPT session could not be renewed. Please sign in again."
+                "Falha ao atualizar a sessão",
+                "Não foi possível renovar sua sessão do ChatGPT. Entre novamente."
             );
             setAuthStatus("unauthenticated");
             applyProfile({});
@@ -310,7 +310,7 @@ export default function CodexConfig({
         return (
             <div className="flex items-center gap-2 py-3 text-gray-400">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span className="text-xs">Checking status…</span>
+                <span className="text-xs">Verificando status…</span>
             </div>
         );
     }
@@ -320,23 +320,23 @@ export default function CodexConfig({
             <div className="space-y-4">
                 <div className="flex items-center gap-3 py-2">
                     <Loader2 className="w-4 h-4 text-gray-500 animate-spin" />
-                    <span className="text-sm text-gray-600">Waiting for sign-in…</span>
+                    <span className="text-sm text-gray-600">Aguardando login…</span>
                     <button
                         onClick={handleCancelPolling}
                         className="text-xs text-gray-400 hover:text-gray-600 underline underline-offset-2 ml-auto"
                     >
-                        Cancel
+                        Cancelar
                     </button>
                 </div>
 
                 <div className="space-y-2">
                     <p className="text-xs text-gray-400">
-                        Paste redirect URL or code if not redirected automatically
+                        Cole a URL de redirecionamento ou o código se não for redirecionado automaticamente
                     </p>
                     <div className="flex gap-2">
                         <input
                             type="text"
-                            placeholder="Paste URL or code…"
+                            placeholder="Cole a URL ou o código…"
                             className="flex-1 px-2 py-2 outline-none border border-gray-300 rounded-lg text-xs focus:border-gray-400 transition-colors"
                             value={manualCode}
                             onChange={(e) => setManualCode(e.target.value)}
@@ -349,7 +349,7 @@ export default function CodexConfig({
                             {isExchanging ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
-                                "Submit"
+                                "Enviar"
                             )}
                         </button>
                     </div>
@@ -359,7 +359,7 @@ export default function CodexConfig({
     }
 
     if (authStatus === "authenticated") {
-        const planLabel = isPro === true ? "Pro" : isPro === false ? "Free" : "Unknown";
+        const planLabel = isPro === true ? "Pro" : isPro === false ? "Gratuito" : "Desconhecido";
 
         return (
             <div className="space-y-4">
@@ -368,7 +368,7 @@ export default function CodexConfig({
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
                             <p className="text-sm font-medium text-gray-800 truncate">
-                                {username || email || (accountId ? `Account ${accountId}` : "ChatGPT Account")}
+                                {username || email || (accountId ? `Conta ${accountId}` : "Conta do ChatGPT")}
                             </p>
 
                         </div>
@@ -378,13 +378,13 @@ export default function CodexConfig({
                         {!email && accountId && (
                             <p className="text-xs text-gray-500 truncate">ID: {accountId}</p>
                         )}
-                        <p className="text-xs text-gray-400">Signed in to ChatGPT</p>
+                        <p className="text-xs text-gray-400">Conectado ao ChatGPT</p>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
                         <button
                             onClick={handleRefreshToken}
                             disabled={isRefreshing}
-                            title="Refresh token"
+                            title="Atualizar token"
                             className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 transition-colors"
                         >
                             {isRefreshing ? (
@@ -396,7 +396,7 @@ export default function CodexConfig({
                         <button
                             onClick={handleSignOut}
                             disabled={isLoggingOut}
-                            title="Sign out"
+                            title="Sair"
                             className="w-8 h-8 flex items-center justify-center rounded-full bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 transition-colors"
                         >
                             {isLoggingOut ? (
@@ -421,7 +421,7 @@ export default function CodexConfig({
             onClick={handleSignIn}
             className="mt-8 py-2.5 px-3.5 bg-[#EDEEEF] hover:bg-[#E4E5E6] rounded-[48px] text-xs font-semibold text-[#101323] transition-colors"
         >
-            Sign in with ChatGPT
+            Entrar com o ChatGPT
         </button>
     );
 }

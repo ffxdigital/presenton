@@ -5,15 +5,15 @@ import { getServerAuthStatus } from '@/utils/serverAuth'
 import { getSettingsView } from '@/utils/settingsAccess'
 
 export const metadata = {
-  title: 'Settings | Presenton',
-  description: 'Settings page',
+  title: 'Configurações | Presenton',
+  description: 'Página de configurações',
 }
 const page = async () => {
   const status = await getServerAuthStatus()
 
   return getSettingsView(status.role) === 'admin'
     ? <SettingPage />
-    : <UserAccountSettings username={status.username ?? 'User'} />
+    : <UserAccountSettings username={status.username ?? 'Usuário'} />
 }
 
 export default page
