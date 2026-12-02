@@ -18,8 +18,8 @@ type PollResult =
 
 const AUTH_PATH = "/api/v1/ppt/codex/auth/status";
 const POLL_INTERVAL = 2000;
-const SIGN_IN_AGAIN = "Authentication did not complete. Please try signing in again.";
-const STATUS_ERROR = "Could not verify the ChatGPT connection. Please try signing in again.";
+const SIGN_IN_AGAIN = "A autenticação não foi concluída. Tente entrar novamente.";
+const STATUS_ERROR = "Não foi possível verificar a conexão com o ChatGPT. Tente entrar novamente.";
 
 export function useCodexAuthPolling() {
   const cancel = useRef<(() => void) | null>(null);
@@ -49,11 +49,11 @@ export function useCodexAuthPolling() {
     const readCurrentConnection = async () => {
       try {
         const response = await fetch(getApiUrl(AUTH_PATH), { signal, cache: "no-store" });
-        if (!response.ok) throw new Error("Unable to read auth status");
+        if (!response.ok) throw new Error("Não foi possível ler o status de autenticação");
         const profile: CodexAuthStatus = await response.json();
         return profile.status === "authenticated"
           ? { status: "connected", profile, recovered: true } as const
-          : { status: "failed", message: "This sign-in attempt has ended. Please sign in again." } as const;
+          : { status: "failed", message: "Esta tentativa de login foi encerrada. Entre novamente." } as const;
       } catch {
         return { status: "failed", message: STATUS_ERROR } as const;
       }

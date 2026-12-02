@@ -21,7 +21,7 @@ export default function CodexModelPicker({ value, onChange }: {
   return (
     <div className="space-y-2" data-cy="codex-model-picker">
       <div className="flex items-center justify-between gap-3">
-        <label className="text-sm font-medium text-gray-700">ChatGPT model</label>
+        <label className="text-sm font-medium text-gray-700">Modelo do ChatGPT</label>
         <button
           type="button"
           onClick={catalog.refresh}
@@ -29,7 +29,7 @@ export default function CodexModelPicker({ value, onChange }: {
           className="inline-flex items-center gap-1.5 text-xs text-gray-600 disabled:opacity-50"
         >
           {catalog.status === "loading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-          Refresh models
+          Atualizar modelos
         </button>
       </div>
       <Popover open={open && ready} onOpenChange={setOpen}>
@@ -38,21 +38,21 @@ export default function CodexModelPicker({ value, onChange }: {
             type="button"
             variant="outline"
             role="combobox"
-            aria-label="ChatGPT model"
+            aria-label="Modelo do ChatGPT"
             aria-expanded={open && ready}
             aria-controls={listId}
             disabled={!ready || catalog.models.length === 0}
             className="h-12 w-full justify-between border-gray-300 px-3 text-left"
           >
-            <span>{selected?.name || value || (catalog.status === "loading" ? "Loading models…" : "Select a model")}</span>
+            <span>{selected?.name || value || (catalog.status === "loading" ? "Carregando modelos…" : "Selecione um modelo")}</span>
             <ChevronDown className="h-4 w-4 shrink-0 text-gray-400" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="p-0" align="start" style={{ width: "var(--radix-popover-trigger-width)" }}>
           <Command>
-            <CommandInput placeholder="Search models…" />
+            <CommandInput placeholder="Buscar modelos…" />
             <CommandList id={listId}>
-              <CommandEmpty>No model found.</CommandEmpty>
+              <CommandEmpty>Nenhum modelo encontrado.</CommandEmpty>
               <CommandGroup>
                 {ready && catalog.models.map((model) => (
                   <CommandItem key={model.id} value={model.id} keywords={[model.name]} onSelect={() => {
@@ -70,8 +70,8 @@ export default function CodexModelPicker({ value, onChange }: {
         </PopoverContent>
       </Popover>
       {catalog.error && <p role="alert" className="text-sm text-red-700">{catalog.error} Your saved model has not been changed.</p>}
-      {ready && catalog.models.length === 0 && <p role="alert" className="text-sm text-amber-800">No ChatGPT models are available for this account.</p>}
-      {ready && value && !selected && <p role="alert" className="text-sm text-amber-800">The selected model is no longer available. Choose a model; your saved selection has not been changed.</p>}
+      {ready && catalog.models.length === 0 && <p role="alert" className="text-sm text-amber-800">Nenhum modelo do ChatGPT está disponível para esta conta.</p>}
+      {ready && value && !selected && <p role="alert" className="text-sm text-amber-800">O modelo selecionado não está mais disponível. Escolha um modelo; sua seleção salva não foi alterada.</p>}
     </div>
   );
 }

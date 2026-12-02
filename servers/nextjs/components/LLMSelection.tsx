@@ -105,16 +105,16 @@ export default function LLMProviderSelection({
         needsOpenWebUIImageUrl ||
         needsOpenAICompatImageConfig,
       text: needsModelSelection
-        ? "Please Select a Model"
+        ? "Selecione um modelo"
         : needsApiKey
-          ? "Please Enter API Key"
+          ? "Informe a chave de API"
           : needsComfyUIConfig
-            ? "Please Configure ComfyUI"
+            ? "Configure o ComfyUI"
             : needsOpenWebUIImageUrl
-              ? "Please Enter Open WebUI URL"
+              ? "Informe a URL do Open WebUI"
               : needsOpenAICompatImageConfig
-                ? "Please Configure Custom Image API"
-                : "Save Configuration",
+                ? "Configure a API de imagem personalizada"
+                : "Salvar configuração",
       showProgress: false,
     });
   }, [llmConfig]);
@@ -232,7 +232,7 @@ export default function LLMProviderSelection({
             <TabsTrigger value="google">Google</TabsTrigger>
             <TabsTrigger value="anthropic">Anthropic</TabsTrigger>
             <TabsTrigger value="ollama">Ollama</TabsTrigger>
-            <TabsTrigger value="custom">Custom</TabsTrigger>
+            <TabsTrigger value="custom">Personalizado</TabsTrigger>
             <TabsTrigger value="codex">ChatGPT</TabsTrigger>
           </TabsList>
         </Tabs>

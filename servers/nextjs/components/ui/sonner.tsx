@@ -64,7 +64,7 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
     info: <NeutralToastIcon />,
     warning: <TriangleAlert aria-hidden="true" />,
     loading: <Loader2 aria-hidden="true" className="animate-spin" />,
-    close: <span aria-hidden="true">Got it!</span>,
+    close: <span aria-hidden="true">Entendi!</span>,
   }
 
   return (
@@ -169,7 +169,7 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
           color: rgb(124, 58, 237) !important;
         }
 
-        /* Outline buttons like the mock ("Got it!") */
+        /* Outline buttons like the mock ("Entendi!") */
         [data-sonner-toast][data-styled="true"] [data-button] {
           height: auto !important;
           padding: clamp(4px, 0.3rem + 0.2vw, 7px)
@@ -323,7 +323,7 @@ const Toaster = ({ icons, ...props }: ToasterProps) => {
         closeButton
         toastOptions={{
           closeButton: true,
-          closeButtonAriaLabel: "Dismiss notification",
+          closeButtonAriaLabel: "Dispensar notificação",
           classNames: {
             toast: "group toast",
             description: "group-[.toast]:text-muted-foreground",

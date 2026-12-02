@@ -201,28 +201,28 @@ const PresentonMode = ({
     const currentOllamaUrl = llmConfig.OLLAMA_URL || '';
     const providerApiKeyLabel =
         llmConfig.LLM === 'custom'
-            ? 'Custom LLM API Key'
+            ? 'Chave de API do LLM personalizado'
             : llmConfig.LLM === 'deepseek'
-                ? 'DeepSeek API Key'
+                ? 'Chave de API do DeepSeek'
             : llmConfig.LLM === 'vertex'
-                ? 'Vertex API Key'
+                ? 'Chave de API do Vertex'
                 : llmConfig.LLM === 'azure'
-                    ? 'Azure OpenAI API Key'
+                    ? 'Chave de API do Azure OpenAI'
                     : llmConfig.LLM === 'bedrock'
-                        ? 'Bedrock API Key (optional)'
+                        ? 'Chave de API do Bedrock (opcional)'
                     : llmConfig.LLM === 'openrouter'
-                        ? 'OpenRouter API Key'
+                        ? 'Chave de API do OpenRouter'
                         : llmConfig.LLM === 'fireworks'
-                            ? 'Fireworks API Key'
+                            ? 'Chave de API do Fireworks'
                             : llmConfig.LLM === 'together'
-                                ? 'Together API Key'
+                                ? 'Chave de API do Together'
                         : llmConfig.LLM === 'cerebras'
-                            ? 'Cerebras API Key'
+                            ? 'Chave de API do Cerebras'
                             : llmConfig.LLM === 'litellm'
-                                ? 'LiteLLM API key (optional)'
+                                ? 'Chave de API do LiteLLM (opcional)'
                                 : llmConfig.LLM === 'lmstudio'
-                                    ? 'LM Studio API key (optional)'
-                                : `${llmConfig.LLM} API Key`;
+                                    ? 'Chave de API do LM Studio (opcional)'
+                                : `Chave de API do ${llmConfig.LLM}`;
 
     useEffect(() => {
         if (currentDeepseekBaseUrl) setDeepseekAdvancedOpen(true);
@@ -427,7 +427,7 @@ const PresentonMode = ({
             } else {
                 const message = await getApiErrorMessage(
                     response,
-                    `The server could not list ${LLM_PROVIDERS[llmConfig.LLM!]?.label} models. Check your API key or endpoint and try again.`
+                    `O servidor não conseguiu listar os modelos de ${LLM_PROVIDERS[llmConfig.LLM!]?.label}. Verifique sua chave de API ou endpoint e tente novamente.`
                 );
                 console.error('Failed to fetch models');
                 setAvailableModels([]);
@@ -435,18 +435,18 @@ const PresentonMode = ({
                 // Keep setup usable by revealing the creatable model input.
                 setModelsChecked(true);
                 notify.error(
-                    "Could not load models",
-                    `${message} You can enter a model ID manually.`
+                    "Não foi possível carregar os modelos",
+                    `${message} Você pode informar o ID do modelo manualmente.`
                 );
             }
         } catch (error) {
             console.error('Error fetching models:', error);
             const message = error instanceof Error
                 ? error.message
-                : "The server could not list models. Check your API key or endpoint and try again.";
+                : "O servidor não conseguiu listar os modelos. Verifique sua chave de API ou endpoint e tente novamente.";
             notify.error(
-                llmConfig.LLM === "ollama" ? "Could not connect to Ollama" : "Could not load models",
-                `${message} You can enter a model ID manually.`
+                llmConfig.LLM === "ollama" ? "Não foi possível conectar ao Ollama" : "Não foi possível carregar os modelos",
+                `${message} Você pode informar o ID do modelo manualmente.`
             );
             setAvailableModels([]);
             setModelsChecked(true);
@@ -463,7 +463,7 @@ const PresentonMode = ({
             return (
                 <div className="w-full ">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                        GPT Image 2 Quality
+                        Qualidade do GPT Image 2
                     </label>
                     <div className="">
                         <Select value={llmConfig.GPT_IMAGE_2_QUALITY || 'medium'} onValueChange={(value) => {
@@ -477,7 +477,7 @@ const PresentonMode = ({
                             }));
                         }}>
                             <SelectTrigger className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                                <SelectValue placeholder="Select a quality" />
+                                <SelectValue placeholder="Selecione a qualidade" />
                             </SelectTrigger>
                             <SelectContent>
                                 {GPT_IMAGE_2_QUALITY_OPTIONS.map((option) => (
@@ -495,7 +495,7 @@ const PresentonMode = ({
             return (
                 <div className="w-full">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                        GPT Image 2.5 Quality
+                        Qualidade do GPT Image 2.5
                     </label>
                     <div className="">
                         <Select
@@ -514,7 +514,7 @@ const PresentonMode = ({
                             <SelectTrigger
 
                                 className="w-full h-12 px-4 py-4 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors hover:border-gray-400 justify-between">
-                                <SelectValue placeholder="Select a quality" />
+                                <SelectValue placeholder="Selecione a qualidade" />
                             </SelectTrigger>
                             <SelectContent>
                                 {GPT_IMAGE_2_5_QUALITY_OPTIONS.map((option) => (
@@ -540,9 +540,9 @@ const PresentonMode = ({
             <div className="col-span-full rounded-[10px] border border-[#EDEEEF] bg-[#FBFBFD] p-4 shadow-[0_12px_28px_rgba(16,19,35,0.04)]">
                 <div className="mb-4 flex items-start justify-between gap-3">
                     <div>
-                        <p className="text-sm font-semibold text-[#191919]">{provider.label} setup</p>
+                        <p className="text-sm font-semibold text-[#191919]">Configuração de {provider.label}</p>
                         <p className="mt-1 text-xs leading-5 text-gray-500">
-                            Configure the selected image provider before continuing.
+                            Configure o provedor de imagem selecionado antes de continuar.
                         </p>
                     </div>
                     {provider.getApiKeyUrl && (
@@ -551,7 +551,7 @@ const PresentonMode = ({
                             target="_blank"
                             className="flex shrink-0 items-center gap-1 rounded-full border border-[#EDEEEF] bg-white px-3 py-1.5 text-xs font-medium text-[#666666] transition-colors hover:border-[#D9D6FE] hover:text-[#7A5AF8]"
                         >
-                            Get API Key <ArrowUpRight className="h-3.5 w-3.5" />
+                            Obter chave de API <ArrowUpRight className="h-3.5 w-3.5" />
                         </a>
                     )}
                 </div>
@@ -586,7 +586,7 @@ const PresentonMode = ({
                         <>
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                                    ComfyUI Server URL
+                                    URL do servidor ComfyUI
                                 </label>
                                 <input
                                     type="text"
@@ -603,10 +603,10 @@ const PresentonMode = ({
                             </div>
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                                    Workflow JSON
+                                    JSON do workflow
                                 </label>
                                 <textarea
-                                    placeholder='Paste your ComfyUI workflow JSON here (export via "Export (API)" in ComfyUI)'
+                                    placeholder='Cole aqui o JSON do workflow do ComfyUI (exporte em "Export (API)" no ComfyUI)'
                                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 font-mono text-xs outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
                                     rows={3}
                                     value={llmConfig.COMFYUI_WORKFLOW || ""}
@@ -623,7 +623,7 @@ const PresentonMode = ({
                         <>
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                                    Open WebUI URL
+                                    URL do Open WebUI
                                 </label>
                                 <input
                                     type="text"
@@ -640,12 +640,12 @@ const PresentonMode = ({
                             </div>
                             <div>
                                 <label className="mb-2 block text-sm font-medium text-gray-700">
-                                    API Key (optional)
+                                    Chave de API (opcional)
                                 </label>
                                 <div className="relative">
                                     <input
                                         type={showApiKey ? "text" : "password"}
-                                        placeholder="API key"
+                                        placeholder="Chave de API"
                                         className="h-12 w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
                                         value={llmConfig.OPEN_WEBUI_IMAGE_API_KEY || ""}
                                         onChange={(e) => {
@@ -673,7 +673,7 @@ const PresentonMode = ({
                             <div className="relative">
                                 <input
                                     type={showApiKey ? "text" : "password"}
-                                    placeholder={`Enter your ${provider.apiKeyFieldLabel}`}
+                                    placeholder="Digite sua chave de API"
                                     className="h-12 w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-12 outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
                                     value={getFieldValue(provider.apiKeyField)}
                                     onChange={(e) => {
@@ -726,7 +726,7 @@ const PresentonMode = ({
                         provider: "codex",
                         validation_error: "Please sign in to ChatGPT to continue.",
                     });
-                    notify.error("Sign in required", "Please sign in to ChatGPT to continue.");
+                    notify.error("Login necessário", "Entre no ChatGPT para continuar.");
                     return;
                 }
             }
@@ -738,7 +738,7 @@ const PresentonMode = ({
                     web_search_provider: llmConfig.WEB_SEARCH_PROVIDER || "auto",
                     validation_error: validationError,
                 });
-                notify.warning("Cannot save yet", validationError);
+                notify.warning("Ainda não é possível salvar", validationError);
                 return;
             }
             setSavingConfig(true);
@@ -749,7 +749,7 @@ const PresentonMode = ({
                 !(await isOllamaModelAvailable(llmConfig.OLLAMA_MODEL, currentOllamaUrl))
             ) {
                 throw new Error(
-                    `The selected model "${llmConfig.OLLAMA_MODEL}" is not available at ${currentOllamaUrl || "the default Ollama URL"}. Check models and select an available model.`
+                    `O modelo selecionado "${llmConfig.OLLAMA_MODEL}" não está disponível em ${currentOllamaUrl || "a URL padrão do Ollama"}. Verifique os modelos e selecione um disponível.`
                 );
             }
             await handleSaveLLMConfig(llmConfig);
@@ -788,7 +788,7 @@ const PresentonMode = ({
                 web_search_provider: llmConfig.WEB_GROUNDING ? (llmConfig.WEB_SEARCH_PROVIDER || "auto") : "disabled",
             });
 
-            notify.success("Configuration saved", "Your configuration was saved successfully.");
+            notify.success("Configuração salva", "Sua configuração foi salva com sucesso.");
             trackEvent(MixpanelEvent.Onboarding_Step_Continued, {
                 from_step: "web_search",
                 to_step: "finish",
@@ -799,7 +799,7 @@ const PresentonMode = ({
             setStep(3)
             // router.push("/upload");
         } catch (error) {
-            notify.error("Could not save configuration", error instanceof Error ? error.message : "Failed to save configuration");
+            notify.error("Não foi possível salvar a configuração", error instanceof Error ? error.message : "Falha ao salvar a configuração");
 
         }
         finally {
@@ -811,7 +811,7 @@ const PresentonMode = ({
         if (llmConfig.LLM === 'codex') {
             const isAuthenticated = await checkCurrentAuthStatus();
             if (!isAuthenticated) {
-                notify.error("Sign in required", "Please sign in to ChatGPT to continue.");
+                notify.error("Login necessário", "Entre no ChatGPT para continuar.");
                 return false;
             }
         }
@@ -826,7 +826,7 @@ const PresentonMode = ({
                 provider: llmConfig.LLM || "",
                 validation_error: validationError,
             });
-            notify.warning("Cannot continue yet", validationError);
+            notify.warning("Ainda não é possível continuar", validationError);
             return false;
         }
         return true;
@@ -859,7 +859,7 @@ const PresentonMode = ({
                     image_provider: llmConfig.IMAGE_PROVIDER || "",
                     validation_error: validationError,
                 });
-                notify.warning("Cannot continue yet", validationError);
+                notify.warning("Ainda não é possível continuar", validationError);
                 return;
             }
             trackEvent(MixpanelEvent.Onboarding_Step_Continued, {
@@ -901,8 +901,8 @@ const PresentonMode = ({
                 : null;
             if (!statusPayload?.linked) {
                 notify.warning(
-                    "Connect Presenton first",
-                    "Sign in to Presenton Cloud before continuing."
+                    "Conecte o Presenton primeiro",
+                    "Entre no Presenton Cloud antes de continuar."
                 );
                 return;
             }
@@ -920,8 +920,8 @@ const PresentonMode = ({
             router.push('/upload');
         } catch (error) {
             notify.error(
-                "Could not select Presenton",
-                error instanceof Error ? error.message : "Please try again."
+                "Não foi possível selecionar o Presenton",
+                error instanceof Error ? error.message : "Tente novamente."
             );
         } finally {
             setSavingConfig(false);
@@ -938,7 +938,7 @@ const PresentonMode = ({
         return (
             <div className="col-span-full rounded-[10px] border border-[#EDEEEF] bg-[#FBFBFD] p-4 shadow-[0_12px_28px_rgba(16,19,35,0.04)]">
                 <div className="mb-4">
-                    <p className="text-sm font-semibold text-[#191919]">{selectedWebProvider.label} setup</p>
+                    <p className="text-sm font-semibold text-[#191919]">Configuração de {selectedWebProvider.label}</p>
                     <p className="mt-1 text-xs leading-5 text-gray-500">
                         {selectedWebProvider.description}
                     </p>
@@ -947,7 +947,7 @@ const PresentonMode = ({
                 <div className="space-y-4">
                     {selectedWebProvider.value === "auto" && (
                         <div className="rounded-lg border border-[#D9D6FE] bg-[#F4F3FF] p-3 text-xs leading-5 text-[#5146E5]">
-                            Presenton will use model-native web grounding when available. If the selected text model does not support it, web search stays off until you choose an external provider.
+                            O Presenton usará a busca na web nativa do modelo, quando disponível. Se o modelo de texto selecionado não oferecer esse recurso, a busca na web permanece desativada até você escolher um provedor externo.
                         </div>
                     )}
 
@@ -977,7 +977,7 @@ const PresentonMode = ({
                                     value={getFieldValue(selectedWebProvider.apiKeyField)}
                                     onChange={(event) => setLlmConfig(prev => ({ ...prev, [selectedWebProvider.apiKeyField!]: event.target.value }))}
                                     className="h-12 w-full rounded-lg border border-gray-300 px-4 pr-12 outline-none transition-colors focus:border-[#7A5AF8] focus:ring-2 focus:ring-[#7A5AF8]/20"
-                                    placeholder={`Enter your ${selectedWebProvider.apiKeyLabel}`}
+                                    placeholder="Digite sua chave de API"
                                 />
                                 <button
                                     type="button"
@@ -993,7 +993,7 @@ const PresentonMode = ({
                     {selectedWebProvider.value !== "auto" && (
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Maximum results
+                                Máximo de resultados
                             </label>
                             <input
                                 type="number"
@@ -1095,14 +1095,14 @@ const PresentonMode = ({
             <div className=''>
 
                 <h2 className='mb-4 text-black text-[26px] font-normal font-syne '>
-                    {providerStep === 1 ? "Choose how you want to create" : providerStep === 2 ? "Choose your image provider" : "Configure web search"}
+                    {providerStep === 1 ? "Escolha como você quer criar" : providerStep === 2 ? "Escolha seu provedor de imagem" : "Configurar busca na web"}
                 </h2>
                 <p className='text-[#000000CC] text-xl font-normal font-syne'>
                     {providerStep === 1
-                        ? "Use your Presenton account, or configure your own AI providers."
+                        ? "Use sua conta do Presenton ou configure seus próprios provedores de IA."
                         : providerStep === 2
-                            ? "Choose how Presenton creates visuals, or continue without image generation."
-                            : "Add current web context to presentations, or continue with web search disabled."}
+                            ? "Escolha como o Presenton cria os visuais ou continue sem geração de imagens."
+                            : "Adicione contexto atual da web às apresentações ou continue com a busca na web desativada."}
                 </p>
             </div>
 
@@ -1112,7 +1112,7 @@ const PresentonMode = ({
                     <div className="my-8 flex items-center gap-4" aria-hidden="true">
                         <div className="h-px flex-1 bg-[#E8E6EC]" />
                         <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#938D9B]">
-                            Or configure your own providers
+                            Ou configure seus próprios provedores
                         </span>
                         <div className="h-px flex-1 bg-[#E8E6EC]" />
                     </div>
@@ -1124,7 +1124,7 @@ const PresentonMode = ({
                 providerStep === 1 ? 'mb-6' : 'my-[54px]'
             )}>
                 <Info className='w-4 h-4 shrink-0 fill-[#003399] stroke-white' />
-                <p className='text-sm text-[#5F6062] font-medium'>Your own provider keys and local generation setup stay on this machine.</p>
+                <p className='text-sm text-[#5F6062] font-medium'>Suas chaves de provedores e a configuração de geração local ficam nesta máquina.</p>
             </div>
 
             {providerStep === 1 && <>
@@ -1142,9 +1142,9 @@ const PresentonMode = ({
                     </div>
                     <div className='w-full'>
 
-                        <h3 className="text-xl font-normal text-[#191919] pb-1.5">Text Generation Settings</h3>
+                        <h3 className="text-xl font-normal text-[#191919] pb-1.5">Configurações de geração de texto</h3>
                         <p className=" text-sm  text-gray-500">
-                            Choosing where text content comes from
+                            Escolha de onde vem o conteúdo de texto
                         </p>
                     </div>
                 </div>
@@ -1164,15 +1164,15 @@ const PresentonMode = ({
                         </TabsTrigger>
                         <TabsTrigger value="other" className="h-12 gap-2 rounded-[8px] border border-transparent px-4 text-sm font-semibold text-[#5F6062] transition-all hover:text-[#191919] data-[state=active]:border-[#D9D6FE] data-[state=active]:bg-white data-[state=active]:text-[#191919] data-[state=active]:shadow-[0_8px_24px_rgba(16,19,35,0.08)]">
                             <Blocks className="h-4 w-4" />
-                            AI Providers
+                            Provedores de IA
                         </TabsTrigger>
                     </TabsList>
                     <p className="mt-3 text-xs leading-relaxed text-gray-500">
                         {textProviderTab === "chatgpt"
-                            ? "Connect your ChatGPT account and choose a supported model."
+                            ? "Conecte sua conta do ChatGPT e escolha um modelo compatível."
                             : textProviderTab === "local"
-                                ? "Run models on your machine with Ollama or LM Studio."
-                                : "Connect hosted AI providers using an API key or custom endpoint."}
+                                ? "Execute modelos na sua máquina com Ollama ou LM Studio."
+                                : "Conecte provedores de IA hospedados usando uma chave de API ou endpoint personalizado."}
                     </p>
                     <TabsContent value="chatgpt" className="mt-6">
                         <CodexConfig
@@ -1217,7 +1217,7 @@ const PresentonMode = ({
                     <div className="flex w-full flex-col justify-start">
 
                         <label className="block text-sm font-medium text-gray-700 mb-2">
-                            Select Text Provider
+                            Selecionar provedor de texto
                         </label>
                         <Popover
                             open={openProviderSelect}
@@ -1235,7 +1235,7 @@ const PresentonMode = ({
                                             {llmConfig.LLM && OTHER_PROVIDER_VALUES.has(llmConfig.LLM)
                                                 ? LLM_PROVIDERS[llmConfig.LLM]
                                                     ?.label || llmConfig.LLM
-                                                : "Select text provider"}
+                                                : "Selecionar provedor de texto"}
                                         </span>
                                     </div>
                                     <ChevronUp className="w-4 h-4 text-gray-500" />
@@ -1247,9 +1247,9 @@ const PresentonMode = ({
 
                             >
                                 <Command>
-                                    <CommandInput placeholder="Search provider..." />
+                                    <CommandInput placeholder="Buscar provedor..." />
                                     <CommandList className='hide-scrollbar'>
-                                        <CommandEmpty>No provider found.</CommandEmpty>
+                                        <CommandEmpty>Nenhum provedor encontrado.</CommandEmpty>
                                         <CommandGroup >
                                             {OTHER_PROVIDERS.map(
                                                 (provider, index) => (
@@ -1326,7 +1326,7 @@ const PresentonMode = ({
                                         <label className="block text-sm font-medium capitalize text-gray-700 ">
                                             {providerApiKeyLabel}
                                         </label>
-                                        {llmConfig.LLM && LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl && <a href={LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl || ""} target='_blank' className='text-[#666666] text-xs font-normal flex items-center gap-1'>Get API Key <ArrowUpRight className='w-3.5 h-3.5' /></a>}
+                                        {llmConfig.LLM && LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl && <a href={LLM_PROVIDERS[llmConfig.LLM!]?.getApiKeyUrl || ""} target='_blank' className='text-[#666666] text-xs font-normal flex items-center gap-1'>Obter chave de API <ArrowUpRight className='w-3.5 h-3.5' /></a>}
                                     </div>
 
                                     <div className="grid">
@@ -1338,7 +1338,7 @@ const PresentonMode = ({
                                                 [currentApiKeyField]: e.target.value
                                             }))}
                                             className="col-start-1 row-start-1 h-12 w-full rounded-lg border border-gray-300 py-3 pl-3 pr-12 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-                                            placeholder={`Enter your ${providerApiKeyLabel}`}
+                                            placeholder="Digite sua chave de API"
                                         />
                                         <button
                                             type="button"
@@ -1359,7 +1359,7 @@ const PresentonMode = ({
                                         CUSTOM_LLM_URL: e.target.value
                                     }))}
                                     className="w-full mt-2 px-2 py-3 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                                    placeholder="OpenAI-compatible URL"
+                                    placeholder="URL compatível com OpenAI"
                                 />
                             )}
                             {llmConfig.LLM === 'deepseek' && (
@@ -1373,7 +1373,7 @@ const PresentonMode = ({
                                             type="button"
                                             className="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-[#F9F9FA] px-3 py-2.5 text-left text-sm font-medium text-gray-800 transition-colors hover:bg-gray-100"
                                         >
-                                            <span>Advanced settings</span>
+                                            <span>Configurações avançadas</span>
                                             <ChevronDown
                                                 className={cn(
                                                     "h-4 w-4 shrink-0 text-gray-600 transition-transform duration-200",
@@ -1386,7 +1386,7 @@ const PresentonMode = ({
                                     <CollapsibleContent className="space-y-3 overflow-hidden">
                                         <div className="space-y-1.5 border-t border-gray-100 pt-3">
                                             <label className="block text-sm font-medium text-gray-700">
-                                                DeepSeek base URL (optional)
+                                                URL base do DeepSeek (opcional)
                                             </label>
                                             <input
                                                 type="text"
@@ -1405,7 +1405,7 @@ const PresentonMode = ({
                             {llmConfig.LLM === 'litellm' && (
                                 <>
                                     <label className="mt-3 block text-sm font-medium text-gray-700 mb-2">
-                                        LiteLLM base URL
+                                        URL base do LiteLLM
                                     </label>
                                     <input
                                         type="text"
@@ -1415,17 +1415,17 @@ const PresentonMode = ({
                                             LITELLM_BASE_URL: e.target.value
                                         }))}
                                         className="w-full px-2 py-3 outline-none border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                                        placeholder="e.g. http://host.docker.internal:4000/v1"
+                                        placeholder="ex.: http://host.docker.internal:4000/v1"
                                     />
                                     <p className="mt-1.5 text-xs text-gray-500">
-                                        OpenAI-compatible root (usually ends with /v1); /v1 is added if omitted. API key above is optional for local proxies with no auth.
+                                        Raiz compatível com OpenAI (geralmente termina com /v1); /v1 é adicionado se omitido. A chave de API acima é opcional para proxies locais sem autenticação.
                                     </p>
                                 </>
                             )}
                             {llmConfig.LLM === 'lmstudio' && (
                                 <>
                                     <label className="mt-3 block text-sm font-medium text-gray-700 mb-2">
-                                        LM Studio base URL
+                                        URL base do LM Studio
                                     </label>
                                     <input
                                         type="text"
@@ -1438,14 +1438,14 @@ const PresentonMode = ({
                                         placeholder="http://localhost:1234/v1"
                                     />
                                     <p className="mt-1.5 text-xs text-gray-500">
-                                        Defaults to localhost:1234/v1, and /v1 is added automatically when omitted.
+                                        O padrão é localhost:1234/v1, e /v1 é adicionado automaticamente se omitido.
                                     </p>
                                 </>
                             )}
                             {llmConfig.LLM === 'fireworks' && (
                                 <>
                                     <label className="mt-3 block text-sm font-medium text-gray-700 mb-2">
-                                        Fireworks base URL (optional)
+                                        URL base do Fireworks (opcional)
                                     </label>
                                     <input
                                         type="text"
@@ -1462,7 +1462,7 @@ const PresentonMode = ({
                             {llmConfig.LLM === 'together' && (
                                 <>
                                     <label className="mt-3 block text-sm font-medium text-gray-700 mb-2">
-                                        Together base URL (optional)
+                                        URL base do Together (opcional)
                                     </label>
                                     <input
                                         type="text"
@@ -1514,10 +1514,10 @@ const PresentonMode = ({
                                 {modelsLoading ? (
                                     <span className="flex items-center justify-center gap-2">
                                         <Loader2 className="w-4 h-4 animate-spin" />
-                                        Checking for models...
+                                        Verificando modelos...
                                     </span>
                                 ) : (
-                                    "Validate & Load Models"
+                                    "Validar e carregar modelos"
                                 )}
                             </button>
                         )}
@@ -1534,7 +1534,7 @@ const PresentonMode = ({
                             <CreatableModelInput
                                 value={currentModel}
                                 options={availableModels}
-                                providerLabel={LLM_PROVIDERS[llmConfig.LLM!]?.label || llmConfig.LLM || "Provider"}
+                                providerLabel={LLM_PROVIDERS[llmConfig.LLM!]?.label || llmConfig.LLM || "Provedor"}
                                 onChange={(value) => {
                                     if (!currentModelField) return;
                                     setLlmConfig(prev => ({ ...prev, [currentModelField]: value }));
@@ -1558,7 +1558,7 @@ const PresentonMode = ({
             {providerStep === 2 && <>
             {/* Image Provider */}
             <div className={`p-3 border border-[#EDEEEF] rounded-[11px] relative mt-5 bg-white ${llmConfig.DISABLE_IMAGE_GENERATION ? "bg-[#F9FAFB]" : ""}`}>
-                <ToolTip content="Enable/Disable Image Generation" className='flex justify-end items-center absolute top-3 right-3'>
+                <ToolTip content="Ativar/desativar geração de imagens" className='flex justify-end items-center absolute top-3 right-3'>
                     <div className='flex justify-end items-center'>
                         <Switch
                             checked={!llmConfig.DISABLE_IMAGE_GENERATION}
@@ -1581,13 +1581,13 @@ const PresentonMode = ({
                     <div className='w-[74px] h-[74px] px-[13.5px] py-[14.2px] rounded-[4px] flex items-center justify-center'
                         style={{ backgroundColor: '#F4F3FF' }}
                     >
-                        <img src="/image-markup.svg" className='w-full h-full object-cover' alt='image-markup' />
+                        <img src="/image-markup.svg" className='w-full h-full object-cover' alt='Ícone de imagem' />
                     </div>
                     <div>
 
-                        <h3 className="text-xl font-normal text-[#191919] ">Image Generation Settings</h3>
+                        <h3 className="text-xl font-normal text-[#191919] ">Configurações de geração de imagens</h3>
                         <p className=" text-sm  text-gray-500">
-                            Choosing where images come from
+                            Escolha de onde vêm as imagens
                         </p>
                     </div>
                 </div>
@@ -1596,7 +1596,7 @@ const PresentonMode = ({
                         {/* Image Provider Selection */}
                         <div className="w-full">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
-                                Select Image Provider
+                                Selecionar provedor de imagem
                             </label>
                             <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3">
                                 {imageProviderRows.map((row, rowIndex) => (
@@ -1646,7 +1646,7 @@ const PresentonMode = ({
 
             {providerStep === 3 && (
                 <div className={`relative rounded-[11px] border border-[#EDEEEF] p-3 ${llmConfig.WEB_GROUNDING ? "bg-white" : "bg-[#F9FAFB]"}`}>
-                    <ToolTip content="Enable/Disable Web Search" className='absolute right-3 top-3 flex items-center justify-end'>
+                    <ToolTip content="Ativar/desativar busca na web" className='absolute right-3 top-3 flex items-center justify-end'>
                         <div className='flex items-center justify-end'>
                             <Switch
                                 checked={!!llmConfig.WEB_GROUNDING}
@@ -1669,13 +1669,13 @@ const PresentonMode = ({
                             <Search className="h-9 w-9 text-[#5146E5]" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-normal text-[#191919]">Web Search Settings</h3>
-                            <p className="text-sm text-gray-500">Bring current information into generated presentations</p>
+                            <h3 className="text-xl font-normal text-[#191919]">Configurações de busca na web</h3>
+                            <p className="text-sm text-gray-500">Traga informações atuais para as apresentações geradas</p>
                         </div>
                     </div>
                     {llmConfig.WEB_GROUNDING && <div className="space-y-4">
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-gray-700">Select Web Search Provider</label>
+                                <label className="mb-2 block text-sm font-medium text-gray-700">Selecionar provedor de busca na web</label>
                                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                     {webSearchProviderRows.map((row, rowIndex) => (
                                         <React.Fragment key={`web-search-provider-row-${rowIndex}`}>
@@ -1739,11 +1739,11 @@ const PresentonMode = ({
                     className='border font-syne border-[#EDEEEF] bg-[#7C51F8]  rounded-[58px] px-5 py-2.5 text-white text-xs  font-semibold'>
                     {providerStep === 1
                         ? llmConfig.LLM === "presenton"
-                            ? "Continue with Presenton"
-                            : "Continue to image provider"
+                            ? "Continuar com o Presenton"
+                            : "Continuar para o provedor de imagem"
                         : providerStep === 2
-                            ? llmConfig.DISABLE_IMAGE_GENERATION ? "Disable image generation & Continue" : "Continue to web search"
-                            : llmConfig.WEB_GROUNDING ? "Save & Finish" : "Disable web search & Finish"}
+                            ? llmConfig.DISABLE_IMAGE_GENERATION ? "Desativar geração de imagens e continuar" : "Continuar para a busca na web"
+                            : llmConfig.WEB_GROUNDING ? "Salvar e concluir" : "Desativar busca na web e concluir"}
                 </button>
             </div>
         </div>

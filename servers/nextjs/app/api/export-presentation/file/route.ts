@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     auth.role === "admin",
   );
   if (!filename) {
-    return NextResponse.json({ error: "Invalid export file name" }, { status: 400 });
+    return NextResponse.json({ error: "Nome de arquivo de exportação inválido" }, { status: 400 });
   }
 
   try {
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
       resolvedFilePath !== resolvedExportsDirectory &&
       !resolvedFilePath.startsWith(resolvedExportsDirectory + path.sep)
     ) {
-      return NextResponse.json({ error: "Access denied" }, { status: 403 });
+      return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
     }
 
     const ext = path.extname(resolvedFilePath).toLowerCase();
@@ -95,12 +95,12 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     if ((error as NodeJS.ErrnoException)?.code === "ENOENT") {
-      return NextResponse.json({ error: "Export file not found" }, { status: 404 });
+      return NextResponse.json({ error: "Arquivo de exportação não encontrado" }, { status: 404 });
     }
 
     console.error("[export-presentation:file]", error);
     return NextResponse.json(
-      { error: "Failed to download export file" },
+      { error: "Falha ao baixar o arquivo de exportação" },
       { status: 500 }
     );
   }

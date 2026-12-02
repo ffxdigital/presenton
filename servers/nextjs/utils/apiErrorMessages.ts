@@ -11,9 +11,9 @@ export interface ApiErrorMetadata {
 }
 
 const INVALID_API_KEY_MESSAGE =
-  "Invalid API key. Please verify your API key and try again.";
+  "Chave de API inválida. Verifique sua chave de API e tente novamente.";
 const SAFETY_BLOCK_MESSAGE =
-  "The request was blocked by the provider's safety system. Please revise it and try again.";
+  "A solicitação foi bloqueada pelo sistema de segurança do provedor. Revise-a e tente novamente.";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -135,21 +135,21 @@ function looksLikeRawPayload(message: string): boolean {
 
 export function statusErrorMessage(status: number, fallback: string): string {
   switch (status) {
-    case 400: return "Please check your input and try again.";
-    case 401: return "Your session has expired. Please sign in again.";
-    case 403: return "You do not have permission to perform this action. Contact your administrator if you need access.";
-    case 404: return "The requested item was not found. It may have been deleted or moved.";
-    case 409: return "This item has changed or already exists. Refresh and try again.";
-    case 413: return "This request is too large. Try a smaller file or request.";
-    case 415: return "This file or request format is not supported.";
-    case 422: return "Please check the highlighted fields and try again.";
-    case 428: return "This installation needs initial setup. Ask an administrator to complete setup.";
-    case 429: return "Too many requests. Please wait a moment and try again.";
-    case 500: return "The server could not complete this request. Please try again.";
-    case 502: return "Presenton received an invalid response from a service. Please try again shortly.";
-    case 503: return "The service is temporarily unavailable. Please try again shortly.";
+    case 400: return "Verifique os dados informados e tente novamente.";
+    case 401: return "Sua sessão expirou. Entre novamente.";
+    case 403: return "Você não tem permissão para realizar esta ação. Fale com a administração se precisar de acesso.";
+    case 404: return "O item solicitado não foi encontrado. Ele pode ter sido excluído ou movido.";
+    case 409: return "Este item foi alterado ou já existe. Atualize a página e tente novamente.";
+    case 413: return "Esta solicitação é grande demais. Tente um arquivo ou uma solicitação menor.";
+    case 415: return "Este formato de arquivo ou de solicitação não é compatível.";
+    case 422: return "Verifique os campos destacados e tente novamente.";
+    case 428: return "Esta instalação precisa de configuração inicial. Peça à administração para concluí-la.";
+    case 429: return "Muitas solicitações. Aguarde um instante e tente novamente.";
+    case 500: return "O servidor não conseguiu concluir esta solicitação. Tente novamente.";
+    case 502: return "O Presenton recebeu uma resposta inválida de um serviço. Tente novamente em instantes.";
+    case 503: return "O serviço está temporariamente indisponível. Tente novamente em instantes.";
     case 408:
-    case 504: return "The request took too long to complete. Please try again.";
+    case 504: return "A solicitação demorou demais para ser concluída. Tente novamente.";
     default: return fallback;
   }
 }

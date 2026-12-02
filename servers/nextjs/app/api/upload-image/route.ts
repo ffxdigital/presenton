@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     const userDataDir = process.env.APP_DATA_DIRECTORY;
     if (!userDataDir) {
       return NextResponse.json(
-        { error: "User data directory not found" },
+        { error: "Diretório de dados do usuário não encontrado" },
         { status: 500 }
       );
     }
@@ -30,14 +30,14 @@ export async function POST(request: NextRequest) {
 
     if (!file) {
       return NextResponse.json(
-        { error: "No file provided" },
+        { error: "Nenhum arquivo enviado" },
         { status: 400 }
       );
     }
 
     if (file.size > MAX_UPLOAD_IMAGE_BYTES) {
       return NextResponse.json(
-        { error: "Image file is too large" },
+        { error: "O arquivo de imagem é grande demais" },
         { status: 413 }
       );
     }
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     }
     console.error("Error saving image:", error);
     return NextResponse.json(
-      { error: "Failed to save image" },
+      { error: "Falha ao salvar a imagem" },
       { status: 500 }
     );
   }

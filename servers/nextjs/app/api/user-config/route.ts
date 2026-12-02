@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       return NextResponse.json(readRuntimeProviderConfig().config);
     } catch {
       return NextResponse.json(
-        { error: "Unable to read provider settings", status: 500 },
+        { error: "Não foi possível ler as configurações do provedor", status: 500 },
         { status: 500 }
       );
     }
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     return await forwardProviderSettings(request, "GET");
   } catch {
     return NextResponse.json(
-      { error: "Unable to read provider settings", status: 500 },
+      { error: "Não foi possível ler as configurações do provedor", status: 500 },
       { status: 500 }
     );
   }
@@ -70,21 +70,21 @@ export async function POST(request: Request) {
   const denied = await requireAdminApi(request);
   if (denied) return denied;
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+    return NextResponse.json({ error: "O Content-Type deve ser application/json" }, { status: 415 });
   }
 
   try {
     const body = await request.text();
     if (!body.trim()) {
       return NextResponse.json(
-        { error: "Invalid user config JSON body", status: 400 },
+        { error: "Corpo JSON da configuração do usuário inválido", status: 400 },
         { status: 400 }
       );
     }
     const parsed = JSON.parse(body) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return NextResponse.json(
-        { error: "Invalid user config JSON body", status: 400 },
+        { error: "Corpo JSON da configuração do usuário inválido", status: 400 },
         { status: 400 }
       );
     }
@@ -92,12 +92,12 @@ export async function POST(request: Request) {
   } catch (error) {
     if (error instanceof SyntaxError) {
       return NextResponse.json(
-        { error: "Invalid user config JSON body", status: 400 },
+        { error: "Corpo JSON da configuração do usuário inválido", status: 400 },
         { status: 400 }
       );
     }
     return NextResponse.json(
-      { error: "Unable to save provider settings", status: 500 },
+      { error: "Não foi possível salvar as configurações do provedor", status: 500 },
       { status: 500 }
     );
   }

@@ -23,9 +23,9 @@ export default function ChatGptAuthRedirectHandler() {
       handlingRef.current = true;
 
       notify.error(
-        "ChatGPT sign-in required",
+        "Login do ChatGPT necessário",
         detail?.message ||
-          "Your ChatGPT session expired. Please sign in again from Settings.",
+          "Sua sessão do ChatGPT expirou. Entre novamente em Configurações.",
         { id: "chatgpt-auth-required", duration: 8000 }
       );
 

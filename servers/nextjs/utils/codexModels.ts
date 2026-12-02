@@ -25,7 +25,7 @@ export function isCodexProvider(provider?: string): boolean {
 }
 
 export function parseCodexModelCatalog(payload: unknown): CodexModelCatalog {
-  const invalid = () => new Error("ChatGPT returned an invalid model catalog.");
+  const invalid = () => new Error("O ChatGPT retornou um catálogo de modelos inválido.");
   if (!payload || typeof payload !== "object") throw invalid();
   const catalog = payload as Partial<CodexModelCatalog>;
   if (!Array.isArray(catalog.models) || typeof catalog.client_version !== "string") {

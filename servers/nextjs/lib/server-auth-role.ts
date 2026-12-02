@@ -62,7 +62,7 @@ export async function requireAdminApi(
   }
   if (status.role !== "admin") {
     return NextResponse.json(
-      { detail: "Admin access required" },
+      { detail: "É necessário acesso de administração" },
       { status: 403 }
     );
   }

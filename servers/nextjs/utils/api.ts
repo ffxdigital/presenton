@@ -1,7 +1,7 @@
 import { extractApiErrorMessage, statusErrorMessage } from "@/utils/apiErrorMessages";
 
 export const BACKEND_CONNECTION_ERROR_MESSAGE =
-  "Check that the FastAPI backend is running and that the frontend can reach it.";
+  "Verifique se o backend FastAPI está em execução e se o frontend consegue acessá-lo.";
 
 export class BackendConnectionError extends Error {
   constructor(message = BACKEND_CONNECTION_ERROR_MESSAGE) {

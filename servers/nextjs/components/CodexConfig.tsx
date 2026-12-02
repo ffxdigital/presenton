@@ -136,20 +136,20 @@ export default function CodexConfig({
           }
           setAuthStatus("authenticated");
           applyProfile(result.profile);
-          notify.success("Signed in to ChatGPT", "Your ChatGPT account is connected and ready to use.");
+          notify.success("Login no ChatGPT realizado", "Sua conta do ChatGPT está conectada e pronta para uso.");
         } else {
           trackEvent(MixpanelEvent.Codex_SignIn_Failed, { method: "browser_poll" });
           setAuthStatus("unauthenticated");
           applyProfile({});
-          notify.error("Sign-in failed", result.message);
+          notify.error("Falha ao entrar", result.message);
         }
       });
     } catch (err) {
       if (request.signal.aborted) return;
       trackEvent(MixpanelEvent.Codex_SignIn_Failed, { method: "initiate" });
       notify.error(
-        "Sign-in failed",
-        "Could not start the sign-in flow. Please try again."
+        "Falha ao entrar",
+        "Não foi possível iniciar o fluxo de login. Tente novamente."
       );
       setAuthStatus("unauthenticated");
       applyProfile({});
@@ -186,15 +186,15 @@ export default function CodexConfig({
       setSessionId(null);
       setManualCode("");
       notify.success(
-        "Signed in to ChatGPT",
-        "Your ChatGPT account is connected and ready to use."
+        "Login no ChatGPT realizado",
+        "Sua conta do ChatGPT está conectada e pronta para uso."
       );
     } catch (err: any) {
       if (signal?.aborted) return;
       trackEvent(MixpanelEvent.Codex_SignIn_Failed, { method: "manual_exchange" });
       notify.error(
-        "Sign-in failed",
-        err.message || "The verification code could not be accepted. Please try again."
+        "Falha ao entrar",
+        err.message || "Não foi possível aceitar o código de verificação. Tente novamente."
       );
     } finally {
       if (!signal?.aborted) setIsExchanging(false);
@@ -246,13 +246,13 @@ export default function CodexConfig({
       syncStoreAfterCodexSignOut();
       router.replace(pathname.startsWith("/settings") ? "/settings" : "/");
       notify.success(
-        "Signed out",
-        "You have been disconnected from ChatGPT."
+        "Sessão encerrada",
+        "Você foi desconectado do ChatGPT."
       );
     } catch {
       notify.error(
-        "Sign-out failed",
-        "Could not disconnect from ChatGPT. Please try again."
+        "Falha ao sair",
+        "Não foi possível desconectar do ChatGPT. Tente novamente."
       );
     } finally {
       setIsLoggingOut(false);
@@ -267,7 +267,7 @@ export default function CodexConfig({
       });
       if (!res.ok) {
         let errorData: { detail?: unknown; message?: string; error?: string } | null = null;
-        let message = "Your ChatGPT session could not be renewed. Please sign in again.";
+        let message = "Não foi possível renovar sua sessão do ChatGPT. Entre novamente.";
         try {
           const parsedError: { detail?: unknown; message?: string; error?: string } = await res.json();
           errorData = parsedError;
@@ -290,13 +290,13 @@ export default function CodexConfig({
       applyProfile(data);
       refreshModels();
       notify.success(
-        "Session refreshed",
-        "Your ChatGPT connection was renewed successfully."
+        "Sessão renovada",
+        "Sua conexão com o ChatGPT foi renovada com sucesso."
       );
     } catch {
       notify.error(
-        "Session refresh failed",
-        "Your ChatGPT session could not be renewed. Please sign in again."
+        "Falha ao renovar a sessão",
+        "Não foi possível renovar sua sessão do ChatGPT. Entre novamente."
       );
       setAuthStatus("unauthenticated");
       applyProfile({});
@@ -312,9 +312,9 @@ export default function CodexConfig({
           <Loader2 className="w-10 h-10 text-[#191919] animate-spin" />
         </div>
         <div className="text-start flex-1 min-w-0">
-          <h4 className="text-[#191919] text-lg font-medium">Checking status</h4>
+          <h4 className="text-[#191919] text-lg font-medium">Verificando status</h4>
           <p className="text-[#B3B3B3] text-sm font-normal">
-            Verifying your ChatGPT connection…
+            Verificando sua conexão com o ChatGPT…
           </p>
         </div>
       </div>
@@ -330,9 +330,9 @@ export default function CodexConfig({
               <Loader2 className="w-5 h-5 text-[#191919] animate-spin" />
             </div>
             <div className="text-start min-w-0">
-              <h4 className="text-[#191919] text-lg font-medium">Waiting for sign-in</h4>
+              <h4 className="text-[#191919] text-lg font-medium">Aguardando login</h4>
               <p className="text-[#B3B3B3] text-sm font-normal">
-                Complete sign-in in the browser tab we opened.
+                Conclua o login na aba do navegador que abrimos.
               </p>
             </div>
           </div>
@@ -341,18 +341,18 @@ export default function CodexConfig({
             onClick={handleCancelPolling}
             className="shrink-0 text-sm text-[#B3B3B3] hover:text-[#191919] underline underline-offset-2 transition-colors"
           >
-            Cancel
+            Cancelar
           </button>
         </div>
 
         <div className="space-y-2 rounded-[8px] border border-[#EDEEEF] p-3">
           <p className="text-[#191919] text-xs font-normal">
-            Paste redirect URL or code if you were not redirected automatically
+            Cole a URL de redirecionamento ou o código se você não foi redirecionado automaticamente
           </p>
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Paste URL or code…"
+              placeholder="Cole a URL ou o código…"
               className="flex-1 min-w-0 px-3 py-2.5 outline-none border border-[#EDEEEF] rounded-[8px]  text-sm text-[#191919] placeholder:text-[#666666] focus:border-[#555555] transition-colors"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
@@ -366,7 +366,7 @@ export default function CodexConfig({
               {isExchanging ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                "Submit"
+                "Enviar"
               )}
             </button>
           </div>
@@ -384,12 +384,12 @@ export default function CodexConfig({
 
             <div className="w-[40px] h-[40px] bg-[#333333] rounded-full flex items-center justify-center" >
 
-              <img src="/providers/OpenAI-white.png" alt="openai Logo" className="w-[27px] h-[27px]" />
+              <img src="/providers/OpenAI-white.png" alt="Logo da OpenAI" className="w-[27px] h-[27px]" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <p className="text-sm font-medium text-[#191919] truncate">
-                  {username || email || (accountId ? `Account ${accountId}` : "ChatGPT Account")}
+                  {username || email || (accountId ? `Conta ${accountId}` : "Conta do ChatGPT")}
                 </p>
 
               </div>
@@ -399,14 +399,14 @@ export default function CodexConfig({
               {!email && accountId && (
                 <p className="text-xs text-[#B3B3B3] truncate">ID: {accountId}</p>
               )}
-              <p className="text-xs text-[#B3B3B3]">Signed in to ChatGPT</p>
+              <p className="text-xs text-[#B3B3B3]">Conectado ao ChatGPT</p>
             </div>
           </div>
           <div className="flex gap-1.5 shrink-0">
             <button
               onClick={handleRefreshToken}
               disabled={isRefreshing}
-              title="Refresh token"
+              title="Atualizar token"
               className="flex items-center justify-center px-3.5 py-2.5  border border-[#EDEEEF] rounded-[58px] minid:opacity-40 transition-colors"
             >
               {isRefreshing ? (
@@ -418,7 +418,7 @@ export default function CodexConfig({
             <button
               onClick={handleSignOut}
               disabled={isLoggingOut}
-              title="Sign out"
+              title="Sair"
               className="flex items-center justify-center px-3.5 py-2.5  border border-[#EDEEEF] rounded-[58px]  disabled:opacity-40 transition-colors"
             >
               {isLoggingOut ? (
@@ -447,11 +447,11 @@ export default function CodexConfig({
       <div className="flex items-center gap-2 flex-1">
         <div className="w-[40px] h-[40px] bg-[#333333] rounded-full flex items-center justify-center" >
 
-          <img src="/providers/OpenAI-white.png" alt="openai Logo" className="w-[27px] h-[27px]" />
+          <img src="/providers/OpenAI-white.png" alt="Logo da OpenAI" className="w-[27px] h-[27px]" />
         </div>
         <div className="text-start flex-1">
-          <h4 className="text-[#191919] text-sm font-medium">Sign in with ChatGPT</h4>
-          <p className="text-[#B3B3B3]   text-xs font-normal">Use your ChatGPT account — no API  key required</p>
+          <h4 className="text-[#191919] text-sm font-medium">Entrar com o ChatGPT</h4>
+          <p className="text-[#B3B3B3]   text-xs font-normal">Use sua conta do ChatGPT — sem necessidade de chave de API</p>
         </div>
       </div>
       <ArrowRight className="w-[22px] h-[22px] text-[#4C4C4C]" />

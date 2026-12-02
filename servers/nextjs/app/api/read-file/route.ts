@@ -27,7 +27,7 @@ export async function POST(request: Request) {
 
     console.error('Error reading file:', error);
     return NextResponse.json(
-      { error: 'Failed to read file' },
+      { error: 'Falha ao ler o arquivo' },
       { status: 500 }
     );
   }

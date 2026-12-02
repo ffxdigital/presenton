@@ -21,7 +21,7 @@ export async function GET() {
 
     if (!response.ok) {
       return NextResponse.json(
-        { error: "Failed to fetch GitHub stars" },
+        { error: "Falha ao obter as estrelas do GitHub" },
         { status: 502 }
       );
     }
@@ -30,7 +30,7 @@ export async function GET() {
 
     if (typeof data.stargazers_count !== "number") {
       return NextResponse.json(
-        { error: "Invalid GitHub repository response" },
+        { error: "Resposta de repositório do GitHub inválida" },
         { status: 502 }
       );
     }
@@ -38,7 +38,7 @@ export async function GET() {
     return NextResponse.json({ stars: data.stargazers_count });
   } catch {
     return NextResponse.json(
-      { error: "Failed to fetch GitHub stars" },
+      { error: "Falha ao obter as estrelas do GitHub" },
       { status: 502 }
     );
   }

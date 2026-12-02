@@ -72,16 +72,16 @@ export default function AnthropicConfig({
       } else {
         const message = await getApiErrorMessage(
           response,
-          "The server could not list models. Check your API key or endpoint and try again."
+          "O servidor não conseguiu listar os modelos. Verifique sua chave de API ou endpoint e tente novamente."
         );
         console.error('Failed to fetch models');
-        notify.error("Could not load models", message);
+        notify.error("Não foi possível carregar os modelos", message);
         setAvailableModels([]);
         setModelsChecked(true);
       }
     } catch (error) {
       console.error('Error fetching models:', error);
-      notify.error("Could not load models", "The server could not list models. Check your API key or endpoint and try again.");
+      notify.error("Não foi possível carregar os modelos", "O servidor não conseguiu listar os modelos. Verifique sua chave de API ou endpoint e tente novamente.");
       setAvailableModels([]);
       setModelsChecked(true);
     } finally {
@@ -94,23 +94,23 @@ export default function AnthropicConfig({
       {/* API Key Input */}
       <div className="mb-4 flex items-center justify-between bg-white p-10">
         <div className="">
-          <h3 className="text-xl font-normal text-[#191919]">Anthropic API key</h3>
+          <h3 className="text-xl font-normal text-[#191919]">Chave de API do Anthropic</h3>
           <p className="mt-2 text-sm max-w-[205px] text-gray-500">
-            Your API key will be stored locally and never shared
+            Sua chave de API será armazenada localmente e nunca compartilhada
           </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="relative  w-[275px] ">
             <div className="flex flex-col justify-start gap-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Anthropic API Key
+                Chave de API do Anthropic
               </label>
               <input
                 type="text"
                 value={anthropicApiKey}
                 onChange={(e) => onApiKeyChange(e.target.value)}
                 className="w-full px-2 py-3 outline-none border  border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
-                placeholder="Enter your Anthropic API key"
+                placeholder="Digite sua chave de API do Anthropic"
               />
             </div>
 
@@ -127,10 +127,10 @@ export default function AnthropicConfig({
                 {modelsLoading ? (
                   <span className="flex items-center justify-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Checking for models...
+                    Verificando modelos...
                   </span>
                 ) : (
-                  "Check for available models"
+                  "Verificar modelos disponíveis"
                 )}
               </button>
             )}
@@ -140,7 +140,7 @@ export default function AnthropicConfig({
             {modelsChecked && availableModels.length === 0 && (
               <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <p className="text-sm text-yellow-800">
-                  No models found. Please make sure your API key is valid and has access to Anthropic models.
+                  Nenhum modelo encontrado. Verifique se sua chave de API é válida e tem acesso aos modelos do Anthropic.
                 </p>
               </div>
             )}
@@ -149,7 +149,7 @@ export default function AnthropicConfig({
             {modelsChecked && availableModels.length > 0 ? (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Select Anthropic Model
+                  Selecionar modelo do Anthropic
                 </label>
                 <div className="w-full">
                   <Popover
@@ -167,7 +167,7 @@ export default function AnthropicConfig({
                           <span className="text-sm font-medium text-gray-900">
                             {anthropicModel
                               ? availableModels.find(model => model === anthropicModel) || anthropicModel
-                              : "Select a model"}
+                              : "Selecione um modelo"}
                           </span>
                         </div>
                         <ChevronsUpDown className="w-4 h-4 text-gray-500" />
@@ -179,9 +179,9 @@ export default function AnthropicConfig({
                       style={{ width: "var(--radix-popover-trigger-width)" }}
                     >
                       <Command>
-                        <CommandInput placeholder="Search models..." />
+                        <CommandInput placeholder="Buscar modelos..." />
                         <CommandList>
-                          <CommandEmpty>No model found.</CommandEmpty>
+                          <CommandEmpty>Nenhum modelo encontrado.</CommandEmpty>
                           <CommandGroup>
                             {availableModels.map((model, index) => (
                               <CommandItem
@@ -226,9 +226,9 @@ export default function AnthropicConfig({
       {/* Web Grounding Toggle - show at the end, below models dropdown */}
       <div className="bg-white flex justify-between items-center p-10 rounded-[12px]">
         <div>
-          <h4 className="text-xl font-normal text-[#191919]">Model Controls</h4>
+          <h4 className="text-xl font-normal text-[#191919]">Controles do modelo</h4>
           <p className="mt-2 text-sm max-w-[205px] text-gray-500">
-            Configure web access and advanced AI features.
+            Configure o acesso à web e recursos avançados de IA.
           </p>
         </div>
         <div className="flex items-center gap-4">
@@ -239,17 +239,17 @@ export default function AnthropicConfig({
                 onCheckedChange={(checked) => onInputChange(checked, "web_grounding")}
               />
               <label className="text-sm font-medium text-gray-700">
-                Enable Web Grounding
+                Ativar busca na web
               </label>
             </div>
-            {/* Extended Reasoning Toggle */}
+            {/* Raciocínio estendido Toggle */}
             {/* <div className="flex items-center  mb-4 gap-2.5 ">
               <Switch
                 checked={extendedReasoning}
                 onCheckedChange={(checked) => onInputChange(checked, "extended_reasoning")}
               />
               <label className="text-sm font-medium text-gray-700">
-                Extended Reasoning
+                Raciocínio estendido
               </label>
             </div> */}
           </div>

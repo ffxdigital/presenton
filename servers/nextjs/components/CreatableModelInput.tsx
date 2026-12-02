@@ -85,7 +85,7 @@ export default function CreatableModelInput({
                 value ? "font-medium text-gray-900" : "text-gray-400"
               )}
             >
-              {value || "Select a discovered model or enter any model ID"}
+              {value || "Selecione um modelo encontrado ou informe qualquer ID de modelo"}
             </span>
             <ChevronDown
               className={cn(
@@ -110,7 +110,7 @@ export default function CreatableModelInput({
             <CommandInput
               value={query}
               onValueChange={setQuery}
-              placeholder="Search or enter a model ID..."
+              placeholder="Buscar ou informar um ID de modelo..."
             />
             <CommandList id={popoverId} className="max-h-60 hide-scrollbar">
               <CommandGroup>
@@ -123,10 +123,10 @@ export default function CreatableModelInput({
                     <Check className="mr-2 h-4 w-4 opacity-0" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-gray-900">
-                        Use “{customModel}”
+                        Usar “{customModel}”
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                        Save as a custom model ID
+                        Salvar como ID de modelo personalizado
                       </p>
                     </div>
                   </CommandItem>
@@ -157,7 +157,7 @@ export default function CreatableModelInput({
                   ))}
                 {!customModel && filteredOptions.length === 0 && (
                   <div className="px-3 py-5 text-center text-sm text-gray-500">
-                    No discovered models yet.
+                    Nenhum modelo encontrado ainda.
                   </div>
                 )}
               </CommandGroup>
@@ -166,8 +166,8 @@ export default function CreatableModelInput({
         </PopoverContent>
       </Popover>
       <p className="mt-1.5 text-xs text-gray-500">
-        Discovered models are suggestions. Custom aliases and provider-specific
-        model IDs are accepted.
+        Os modelos encontrados são sugestões. Aliases personalizados e IDs de
+        modelo específicos do provedor também são aceitos.
       </p>
     </div>
   );

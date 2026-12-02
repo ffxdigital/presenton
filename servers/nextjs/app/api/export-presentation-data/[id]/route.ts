@@ -21,7 +21,7 @@ export async function GET(
   const { id } = await context.params;
   if (!id) {
     return NextResponse.json(
-      { detail: "Missing presentation id" },
+      { detail: "ID da apresentação ausente" },
       { status: 400 }
     );
   }
@@ -55,7 +55,7 @@ export async function GET(
   } catch (error) {
     console.error("[export-presentation-data] Failed to fetch presentation", error);
     return NextResponse.json(
-      { detail: "Failed to fetch presentation data" },
+      { detail: "Falha ao obter os dados da apresentação" },
       { status: 500 }
     );
   }

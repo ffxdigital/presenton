@@ -65,7 +65,7 @@ const resolveStaticIconsRoot = async (): Promise<string> => {
                 // Try the next development fallback.
             }
         }
-        throw new SvgSourceError("Static icon directory is unavailable", 500);
+        throw new SvgSourceError("O diretório de ícones estáticos não está disponível", 500);
     })();
 
     return staticIconsRootPromise;
@@ -96,13 +96,13 @@ const readLocalStaticIconSvg = async (
         relativePath.includes("\0") ||
         path.extname(relativePath).toLowerCase() !== ".svg"
     ) {
-        throw new SvgSourceError("Invalid local SVG path", 400);
+        throw new SvgSourceError("Caminho de SVG local inválido", 400);
     }
 
     const staticIconsRoot = await resolveStaticIconsRoot();
     const unresolvedPath = path.resolve(staticIconsRoot, relativePath);
     if (!isPathInside(staticIconsRoot, unresolvedPath)) {
-        throw new SvgSourceError("Invalid local SVG path", 400);
+        throw new SvgSourceError("Caminho de SVG local inválido", 400);
     }
 
     let resolvedPath: string;
@@ -111,10 +111,10 @@ const readLocalStaticIconSvg = async (
             /* turbopackIgnore: true */ unresolvedPath
         );
     } catch {
-        throw new SvgSourceError("SVG file not found", 404);
+        throw new SvgSourceError("Arquivo SVG não encontrado", 404);
     }
     if (!isPathInside(staticIconsRoot, resolvedPath)) {
-        throw new SvgSourceError("Invalid local SVG path", 400);
+        throw new SvgSourceError("Caminho de SVG local inválido", 400);
     }
 
     let file: FileHandle;
@@ -128,10 +128,10 @@ const readLocalStaticIconSvg = async (
     } catch (error) {
         const code = (error as NodeJS.ErrnoException).code;
         if (code === "ELOOP") {
-            throw new SvgSourceError("Invalid local SVG path", 400);
+            throw new SvgSourceError("Caminho de SVG local inválido", 400);
         }
         if (code === "ENOENT" || code === "ENOTDIR") {
-            throw new SvgSourceError("SVG file not found", 404);
+            throw new SvgSourceError("Arquivo SVG não encontrado", 404);
         }
         throw error;
     }
@@ -140,10 +140,10 @@ const readLocalStaticIconSvg = async (
         // Inspect and read the same open file even if its pathname is replaced.
         const fileStats = await file.stat();
         if (!fileStats.isFile()) {
-            throw new SvgSourceError("SVG file not found", 404);
+            throw new SvgSourceError("Arquivo SVG não encontrado", 404);
         }
         if (fileStats.size > MAX_SVG_SIZE_BYTES) {
-            throw new SvgSourceError("SVG file is too large", 413);
+            throw new SvgSourceError("O arquivo SVG é grande demais", 413);
         }
         const chunks: Buffer[] = [];
         let size = 0;
@@ -155,7 +155,7 @@ const readLocalStaticIconSvg = async (
         for await (const chunk of stream) {
             size += chunk.length;
             if (size > MAX_SVG_SIZE_BYTES) {
-                throw new SvgSourceError("SVG file is too large", 413);
+                throw new SvgSourceError("O arquivo SVG é grande demais", 413);
             }
             chunks.push(chunk);
         }
@@ -190,20 +190,20 @@ export async function GET(req: Request) {
         );
 
         if (!svgUrl) {
-            return NextResponse.json({ error: "url is required" }, { status: 400 });
+            return NextResponse.json({ error: "A URL é obrigatória" }, { status: 400 });
         }
 
         const svgContent = await readLocalStaticIconSvg(svgUrl, req.url);
         if (svgContent === null) {
             return NextResponse.json(
-                { error: "Only /static/icons SVG sources are supported" },
+                { error: "Somente fontes SVG em /static/icons são compatíveis" },
                 { status: 400 }
             );
         }
 
         if (!/<svg\b/i.test(svgContent)) {
             return NextResponse.json(
-                { error: "Invalid SVG markup" },
+                { error: "Marcação SVG inválida" },
                 { status: 400 }
             );
         }
@@ -235,7 +235,7 @@ export async function GET(req: Request) {
             );
         }
         return NextResponse.json(
-            { error: "Error processing SVG" },
+            { error: "Erro ao processar o SVG" },
             { status: 500 }
         );
     }

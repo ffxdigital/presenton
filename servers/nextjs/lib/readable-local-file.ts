@@ -84,7 +84,7 @@ function assertNotAnotherUsersFile(
     normalizedParts[usersIndex + 1] &&
     normalizedParts[usersIndex + 1] !== scope.userId
   ) {
-    throw new LocalFileAccessError("Access denied: File belongs to another user", 403);
+    throw new LocalFileAccessError("Acesso negado: o arquivo pertence a outro usuário", 403);
   }
 }
 
@@ -95,7 +95,7 @@ function assertPathAllowed(candidatePath: string, baseDirs: string[]): void {
     }
   }
 
-  throw new LocalFileAccessError("Access denied: File path not allowed", 403);
+  throw new LocalFileAccessError("Acesso negado: caminho de arquivo não permitido", 403);
 }
 
 export function resolveReadableLocalFile(
@@ -103,14 +103,14 @@ export function resolveReadableLocalFile(
   scope?: FileOwnerScope,
 ): string {
   if (typeof filePath !== "string" || filePath.trim().length === 0) {
-    throw new LocalFileAccessError("Invalid file path", 400);
+    throw new LocalFileAccessError("Caminho de arquivo inválido", 400);
   }
 
   const requestedPath = path.resolve(filePath);
   // This reader serves decomposed document text, not task files, credentials,
   // databases or logs. Export task JSON can contain session credentials.
   if (path.extname(requestedPath).toLowerCase() !== ".txt") {
-    throw new LocalFileAccessError("Access denied: Only document text is readable", 403);
+    throw new LocalFileAccessError("Acesso negado: somente texto de documentos pode ser lido", 403);
   }
   const allowedBaseDirs = allowedReadableFileBaseDirs(scope);
   assertNotAnotherUsersFile(requestedPath, scope);
@@ -121,13 +121,13 @@ export function resolveReadableLocalFile(
   try {
     resolvedPath = fs.realpathSync(requestedPath);
   } catch {
-    throw new LocalFileAccessError("File not found", 404);
+    throw new LocalFileAccessError("Arquivo não encontrado", 404);
   }
 
   assertNotAnotherUsersFile(resolvedPath, scope);
   assertPathAllowed(resolvedPath, allowedBaseDirs.map(resolveBaseDir));
   if (path.extname(resolvedPath).toLowerCase() !== ".txt") {
-    throw new LocalFileAccessError("Access denied: Only document text is readable", 403);
+    throw new LocalFileAccessError("Acesso negado: somente texto de documentos pode ser lido", 403);
   }
   return resolvedPath;
 }

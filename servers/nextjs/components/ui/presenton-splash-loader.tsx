@@ -51,7 +51,7 @@ function ensureSplashMaskReady(): Promise<void> {
 }
 
 export function PresentonSplashLoader({
-  message = "Preparing your workspace",
+  message = "Preparando seu espaço de trabalho",
   className,
 }: PresentonSplashLoaderProps) {
   const [isWordmarkReady, setIsWordmarkReady] = useState(false);

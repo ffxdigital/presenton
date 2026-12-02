@@ -40,7 +40,7 @@ function stringifyDetail(detail: unknown): string {
 export function normalizeChatGptAuthMessage(message?: unknown): string {
   const raw = stringifyDetail(message).trim();
   if (!raw) {
-    return "Your ChatGPT session expired. Please sign in again from Settings.";
+    return "Sua sessão do ChatGPT expirou. Entre novamente em Configurações.";
   }
 
   const markerIndex = raw.indexOf(CHATGPT_AUTH_REQUIRED_MARKER);
@@ -57,6 +57,7 @@ export function isChatGptAuthRequiredMessage(message?: unknown): boolean {
     raw.includes(CHATGPT_AUTH_REQUIRED_MARKER.toLowerCase()) ||
     raw.includes("chatgpt authentication") ||
     raw.includes("chatgpt session") ||
+    raw.includes("sessão do chatgpt") ||
     raw.includes("codex oauth")
   );
 }

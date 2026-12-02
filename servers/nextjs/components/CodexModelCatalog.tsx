@@ -66,7 +66,7 @@ export function CodexModelCatalogProvider({ children }: { children: ReactNode })
       signal: controller.signal,
     }).then(async (response) => {
       if (!response.ok) {
-        throw new Error(await getApiErrorMessage(response, "Unable to load ChatGPT models."));
+        throw new Error(await getApiErrorMessage(response, "Não foi possível carregar os modelos do ChatGPT."));
       }
       return parseCodexModelCatalog(await response.json());
     }).then((catalog) => {
@@ -76,7 +76,7 @@ export function CodexModelCatalogProvider({ children }: { children: ReactNode })
       setState((previous) => ({
         ...previous,
         status: "error",
-        error: error instanceof Error ? error.message : "Unable to load ChatGPT models.",
+        error: error instanceof Error ? error.message : "Não foi possível carregar os modelos do ChatGPT.",
       }));
     });
 

@@ -110,7 +110,7 @@ export const getLLMConfigValidationError = (
   const llmConfig = normalizeLLMConfig(inputConfig);
 
   if (!llmConfig.LLM) {
-    return "Select a text provider.";
+    return "Selecione um provedor de texto.";
   }
 
   const llm = llmConfig.LLM;
@@ -126,182 +126,182 @@ export const getLLMConfigValidationError = (
       !Number.isInteger(maxOutputTokens) ||
       maxOutputTokens <= 0)
   ) {
-    return "Max output tokens must be a whole number greater than zero.";
+    return "O máximo de tokens de saída deve ser um número inteiro maior que zero.";
   }
 
   if (!llmConfig.DISABLE_IMAGE_GENERATION && !llmConfig.IMAGE_PROVIDER) {
-    return "Select an image provider, or turn off image generation.";
+    return "Selecione um provedor de imagem ou desative a geração de imagens.";
   }
 
   if (llm === "openai") {
     if (!isProvided(llmConfig.OPENAI_API_KEY)) {
-      return "OpenAI API key is required.";
+      return "A chave de API do OpenAI é obrigatória.";
     }
     if (!isProvided(llmConfig.OPENAI_MODEL)) {
-      return "Enter or select an OpenAI chat model ID on the Text Provider tab.";
+      return "Informe ou selecione um ID de modelo de chat do OpenAI na aba Provedor de texto.";
     }
   } else if (llm === "deepseek") {
     if (!isProvided(llmConfig.DEEPSEEK_API_KEY)) {
-      return "DeepSeek API key is required.";
+      return "A chave de API do DeepSeek é obrigatória.";
     }
     if (!isProvided(llmConfig.DEEPSEEK_MODEL)) {
-      return "Enter or select a DeepSeek model ID.";
+      return "Informe ou selecione um ID de modelo do DeepSeek.";
     }
   } else if (llm === "google") {
     if (!isProvided(llmConfig.GOOGLE_API_KEY)) {
-      return "Google API key is required.";
+      return "A chave de API do Google é obrigatória.";
     }
     if (!isProvided(llmConfig.GOOGLE_MODEL)) {
-      return "Enter or select a Google model ID.";
+      return "Informe ou selecione um ID de modelo do Google.";
     }
   } else if (llm === "vertex") {
     const hasApiKey = isProvided(llmConfig.VERTEX_API_KEY);
     const hasProject = isProvided(llmConfig.VERTEX_PROJECT);
     const hasLocation = isProvided(llmConfig.VERTEX_LOCATION);
     if (!hasApiKey && !hasProject) {
-      return "Vertex AI requires either a Vertex API key or a GCP project.";
+      return "O Vertex AI exige uma chave de API do Vertex ou um projeto do GCP.";
     }
     if (hasApiKey && (hasProject || hasLocation)) {
-      return "Use either Vertex API key mode or project/location mode, not both.";
+      return "Use o modo de chave de API do Vertex ou o modo projeto/região, não os dois.";
     }
     if (!isProvided(llmConfig.VERTEX_MODEL)) {
-      return "Vertex model is required.";
+      return "O modelo do Vertex é obrigatório.";
     }
   } else if (llm === "azure") {
     if (!isProvided(llmConfig.AZURE_OPENAI_API_KEY)) {
-      return "Azure OpenAI API key is required.";
+      return "A chave de API do Azure OpenAI é obrigatória.";
     }
 
     if (!isProvided(llmConfig.AZURE_OPENAI_ENDPOINT)) {
-      return "Azure endpoint is required.";
+      return "O endpoint do Azure é obrigatório.";
     }
 
     if (!isProvided(llmConfig.AZURE_OPENAI_API_VERSION)) {
-      return "Azure OpenAI API version is required.";
+      return "A versão da API do Azure OpenAI é obrigatória.";
     }
 
     if (!isProvided(llmConfig.AZURE_OPENAI_MODEL)) {
-      return "Azure model name is required.";
+      return "O nome do modelo do Azure é obrigatório.";
     }
   } else if (llm === "bedrock") {
     if (!isProvided(llmConfig.BEDROCK_MODEL)) {
-      return "Bedrock model is required.";
+      return "O modelo do Bedrock é obrigatório.";
     }
     const hasApiKey = isProvided(llmConfig.BEDROCK_API_KEY);
     const hasAwsAccess = isProvided(llmConfig.BEDROCK_AWS_ACCESS_KEY_ID);
     const hasAwsSecret = isProvided(llmConfig.BEDROCK_AWS_SECRET_ACCESS_KEY);
     if (!hasApiKey && !(hasAwsAccess && hasAwsSecret)) {
-      return "Provide Bedrock API key, or AWS access key ID + secret key.";
+      return "Informe a chave de API do Bedrock ou o ID da chave de acesso + a chave secreta da AWS.";
     }
   } else if (llm === "openrouter") {
     if (!isProvided(llmConfig.OPENROUTER_API_KEY)) {
-      return "OpenRouter API key is required.";
+      return "A chave de API do OpenRouter é obrigatória.";
     }
     if (!isProvided(llmConfig.OPENROUTER_MODEL)) {
-      return "Select or enter an OpenRouter model id.";
+      return "Selecione ou informe um ID de modelo do OpenRouter.";
     }
   } else if (llm === "cerebras") {
     if (!isProvided(llmConfig.CEREBRAS_API_KEY)) {
-      return "Cerebras API key is required.";
+      return "A chave de API do Cerebras é obrigatória.";
     }
     if (!isProvided(llmConfig.CEREBRAS_MODEL)) {
-      return "Select or enter a Cerebras model id.";
+      return "Selecione ou informe um ID de modelo do Cerebras.";
     }
   } else if (llm === "fireworks") {
     if (!isProvided(llmConfig.FIREWORKS_API_KEY)) {
-      return "Fireworks API key is required.";
+      return "A chave de API do Fireworks é obrigatória.";
     }
     if (!isProvided(llmConfig.FIREWORKS_MODEL)) {
-      return "Select or enter a Fireworks model id.";
+      return "Selecione ou informe um ID de modelo do Fireworks.";
     }
   } else if (llm === "together") {
     if (!isProvided(llmConfig.TOGETHER_API_KEY)) {
-      return "Together API key is required.";
+      return "A chave de API do Together é obrigatória.";
     }
     if (!isProvided(llmConfig.TOGETHER_MODEL)) {
-      return "Select or enter a Together model id.";
+      return "Selecione ou informe um ID de modelo do Together.";
     }
   } else if (llm === "anthropic") {
     if (!isProvided(llmConfig.ANTHROPIC_API_KEY)) {
-      return "Anthropic API key is required.";
+      return "A chave de API do Anthropic é obrigatória.";
     }
     if (!isProvided(llmConfig.ANTHROPIC_MODEL)) {
-      return "Enter or select an Anthropic model ID.";
+      return "Informe ou selecione um ID de modelo do Anthropic.";
     }
   } else if (llm === "ollama") {
     if (!isProvided(llmConfig.OLLAMA_URL?.trim())) {
-      return 'Ollama URL is required. Enter your Ollama server URL, or click "Check models" to fill the reachable default.';
+      return 'A URL do Ollama é obrigatória. Informe a URL do seu servidor Ollama ou clique em "Verificar modelos" para preencher o padrão acessível.';
     }
     if (!isProvided(llmConfig.OLLAMA_MODEL)) {
-      return "Select an Ollama model. If none appear, confirm Ollama is running and reachable.";
+      return "Selecione um modelo do Ollama. Se nenhum aparecer, confirme se o Ollama está em execução e acessível.";
     }
   } else if (llm === "custom") {
     if (!isProvided(llmConfig.CUSTOM_LLM_URL)) {
-      return "Enter your custom LLM endpoint URL (OpenAI-compatible).";
+      return "Informe a URL do seu endpoint de LLM personalizado (compatível com OpenAI).";
     }
     if (!isProvided(llmConfig.CUSTOM_MODEL)) {
-      return "Enter a model ID or alias for your custom endpoint.";
+      return "Informe um ID de modelo ou alias para o seu endpoint personalizado.";
     }
   } else if (llm === "litellm") {
     if (!isProvided(llmConfig.LITELLM_BASE_URL)) {
-      return "LiteLLM base URL is required.";
+      return "A URL base do LiteLLM é obrigatória.";
     }
     if (!isProvided(llmConfig.LITELLM_MODEL)) {
-      return "Enter or select a LiteLLM model ID or alias.";
+      return "Informe ou selecione um ID de modelo ou alias do LiteLLM.";
     }
   } else if (llm === "lmstudio") {
     if (!isProvided(llmConfig.LMSTUDIO_MODEL)) {
-      return "Enter or select an LM Studio model ID.";
+      return "Informe ou selecione um ID de modelo do LM Studio.";
     }
   } else if (llm === "codex" || llm === "chatgpt") {
     if (!isProvided(llmConfig.CODEX_MODEL)) {
-      return "Select a Codex model.";
+      return "Selecione um modelo do Codex.";
     }
   } else {
-    return "Unsupported or unknown text provider.";
+    return "Provedor de texto não compatível ou desconhecido.";
   }
 
   if (!llmConfig.DISABLE_IMAGE_GENERATION) {
     switch (llmConfig.IMAGE_PROVIDER) {
       case "pexels":
         if (!isProvided(llmConfig.PEXELS_API_KEY)) {
-          return "Pexels API key is required.";
+          return "A chave de API do Pexels é obrigatória.";
         }
         break;
       case "pixabay":
         if (!isProvided(llmConfig.PIXABAY_API_KEY)) {
-          return "Pixabay API key is required.";
+          return "A chave de API do Pixabay é obrigatória.";
         }
         break;
       case "gpt-image-2":
         if (!isProvided(llmConfig.OPENAI_API_KEY)) {
-          return "OpenAI API key is required for GPT Image 2.";
+          return "A chave de API do OpenAI é obrigatória para o GPT Image 2.";
         }
         break;
       case "gpt-image-2.5-flare":
       case "gpt-image-2.5-sunburst":
         if (!isProvided(llmConfig.OPENAI_API_KEY)) {
-          return "OpenAI API key is required for GPT Image 2.5.";
+          return "A chave de API do OpenAI é obrigatória para o GPT Image 2.5.";
         }
         break;
       case "gemini_flash":
         if (!isProvided(llmConfig.GOOGLE_API_KEY)) {
-          return "Google API key is required for Gemini Flash image generation.";
+          return "A chave de API do Google é obrigatória para a geração de imagens com Gemini Flash.";
         }
         break;
       case "nanobanana_pro":
         if (!isProvided(llmConfig.GOOGLE_API_KEY)) {
-          return "Google API key is required for NanoBanana Pro.";
+          return "A chave de API do Google é obrigatória para o NanoBanana Pro.";
         }
         break;
       case "comfyui":
         if (!isProvided(llmConfig.COMFYUI_URL)) {
-          return "ComfyUI server URL is required.";
+          return "A URL do servidor ComfyUI é obrigatória.";
         }
         break;
       case "open_webui":
         if (!isProvided(llmConfig.OPEN_WEBUI_IMAGE_URL)) {
-          return "Open WebUI URL is required.";
+          return "A URL do Open WebUI é obrigatória.";
         }
         break;
       case "openai_compatible":
@@ -310,43 +310,43 @@ export const getLLMConfigValidationError = (
           !isProvided(llmConfig.OPENAI_COMPAT_IMAGE_API_KEY?.trim()) ||
           !isProvided(llmConfig.OPENAI_COMPAT_IMAGE_MODEL?.trim())
         ) {
-          return "OpenAI-compatible image API requires base URL, API key, and model.";
+          return "A API de imagem compatível com OpenAI exige URL base, chave de API e modelo.";
         }
         break;
       default:
-        return "Select a valid image provider.";
+        return "Selecione um provedor de imagem válido.";
     }
   }
 
   if (llmConfig.WEB_GROUNDING) {
     if (!isProvided(llmConfig.WEB_SEARCH_PROVIDER)) {
-      return "Select a web search provider, or turn off web search.";
+      return "Selecione um provedor de busca na web ou desative a busca na web.";
     }
     switch (llmConfig.WEB_SEARCH_PROVIDER) {
       case "searxng":
         if (!isProvided(llmConfig.SEARXNG_BASE_URL)) {
-          return "SearXNG base URL is required.";
+          return "A URL base do SearXNG é obrigatória.";
         }
         break;
       case "tavily":
         if (!isProvided(llmConfig.TAVILY_API_KEY)) {
-          return "Tavily API key is required.";
+          return "A chave de API do Tavily é obrigatória.";
         }
         break;
       case "exa":
         if (!isProvided(llmConfig.EXA_API_KEY)) {
-          return "Exa API key is required.";
+          return "A chave de API do Exa é obrigatória.";
         }
         break;
       case "brave":
         if (!isProvided(llmConfig.BRAVE_SEARCH_API_KEY)) {
-          return "Brave Search API key is required.";
+          return "A chave de API do Brave Search é obrigatória.";
         }
         break;
       case "auto":
         break;
       default:
-        return "Select a valid web search provider.";
+        return "Selecione um provedor de busca na web válido.";
     }
   }
 
@@ -420,7 +420,7 @@ export const handleSaveLLMConfig = async (llmConfig: LLMConfig) => {
     body: JSON.stringify(normalizedConfig),
   });
   if (!response.ok) {
-    throw new Error(await getApiErrorMessage(response, "Unable to save user configuration."));
+    throw new Error(await getApiErrorMessage(response, "Não foi possível salvar a configuração do usuário."));
   }
 
   store.dispatch(setLLMConfig(normalizedConfig));

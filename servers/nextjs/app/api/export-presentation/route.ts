@@ -44,7 +44,7 @@ function buildExportDownloadUrl(outPath: string): string {
     relativePath.startsWith("..") ||
     path.isAbsolute(relativePath)
   ) {
-    throw new Error("Export finished outside the configured exports directory.");
+    throw new Error("A exportação terminou fora do diretório de exportações configurado.");
   }
 
   return `/api/export-presentation/file?name=${encodeURIComponent(relativePath)}`;
@@ -81,7 +81,7 @@ async function moveExportIntoOwnerDirectory(
     path.isAbsolute(relativeSource) ||
     relativeSource.split(path.sep)[0] === "users"
   ) {
-    throw new Error("Export finished outside the current user's export directory.");
+    throw new Error("A exportação terminou fora do diretório de exportações do usuário atual.");
   }
 
   const destination = path.join(ownerDirectory, path.basename(sourcePath));
@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
         (error.message === "EMPTY_BODY" || error.message === "INVALID_BODY"))
     ) {
       return NextResponse.json(
-        { error: "Invalid export request JSON body" },
+        { error: "Corpo JSON da solicitação de exportação inválido" },
         { status: 400 }
       );
     }
@@ -117,14 +117,14 @@ export async function POST(req: NextRequest) {
 
   if (typeof id !== "string" || !id.trim()) {
     return NextResponse.json(
-      { error: "Missing Presentation ID" },
+      { error: "ID da apresentação ausente" },
       { status: 400 }
     );
   }
 
   if (!isValidFormat(format)) {
     return NextResponse.json(
-      { error: "Invalid export format" },
+      { error: "Formato de exportação inválido" },
       { status: 400 }
     );
   }
@@ -132,7 +132,7 @@ export async function POST(req: NextRequest) {
   try {
     if (!(await bundledExportPackageAvailable())) {
       throw new Error(
-        "presentation-export runtime is not available. Run scripts/sync-presentation-export.cjs to install it."
+        "O runtime presentation-export não está disponível. Execute scripts/sync-presentation-export.cjs para instalá-lo."
       );
     }
 
