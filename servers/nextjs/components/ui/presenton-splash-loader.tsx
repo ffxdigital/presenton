@@ -8,7 +8,8 @@ interface PresentonSplashLoaderProps {
   className?: string;
 }
 
-export const PRESENTON_SPLASH_MIN_DURATION_MS = 3000;
+/** Sem espera mínima: a tela de carregamento some assim que a configuração chega. */
+export const PRESENTON_SPLASH_MIN_DURATION_MS = 0;
 
 const SPLASH_ANIMATION_MS = 2600;
 const SPLASH_MASK_SRC = "/Presenton_Splash.png";

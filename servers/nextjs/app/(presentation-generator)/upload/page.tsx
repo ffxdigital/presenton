@@ -54,7 +54,7 @@ const page = () => {
       <GenerateHeader />
       <main className="flex flex-1 flex-col pb-10 pt-[46px]">
         <div className="motion-enter mb-7 flex flex-col items-center justify-center gap-1.5 px-4 text-center">
-          <h1 className="font-syne text-[36px] font-medium leading-normal tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px] lg:leading-[70px]">
+          <h1 className="font-syne text-[36px] font-bold leading-normal tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px] lg:leading-[70px]">
             <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
           </h1>
           <p className="max-w-[609px] font-syne text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">Transforme prompts ou documentos em apresentações com IA</p>

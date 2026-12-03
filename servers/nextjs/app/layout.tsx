@@ -58,6 +58,15 @@ export default function RootLayout({
 
   return (
     <html lang="pt-BR">
+      <head>
+        <link
+          rel="preload"
+          href="/vendor/fonts/sans_serif/manrope/Manrope[wght].ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="antialiased">
         <Providers>
           <MixpanelInitializer>

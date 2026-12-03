@@ -210,8 +210,9 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
 
     setIsLoading(true);
 
+    let authStatus: Record<string, any> | null = null;
     try {
-      await assertBackendReachable();
+      authStatus = await assertBackendReachable();
     } catch (error) {
       console.error('Failed to reach the FastAPI backend:', error);
       notify.error(
@@ -225,11 +226,8 @@ export function ConfigurationInitializer({ children }: { children: React.ReactNo
 
     let authenticatedRole: "admin" | "user" | null = null;
     try {
-      const res = await fetch(getApiUrl('/api/v1/auth/status'), {
-        cache: 'no-store', credentials: 'include',
-      });
-      if (!res.ok) throw new Error(`auth status returned ${res.status}`);
-      const data = await res.json();
+      // Reaproveita a resposta de /auth/status da checagem acima (1 requisição a menos).
+      const data = authStatus ?? {};
       if (data.authenticated) {
         authenticatedRole = data.role === 'admin' ? 'admin' : data.role === 'user' ? 'user' : null;
       }

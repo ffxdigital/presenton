@@ -25,7 +25,9 @@ function notifyRuntimeReady() {
 export default function TailwindBrowserRuntime() {
   const pathname = usePathname();
   const [loadRequested, setLoadRequested] = useState(false);
-  const deferUntilRequested = pathname === "/";
+  // Carrega só quando um componente pede (useTailwindRuntimeReady): evita 275 KB
+  // e o custo do compilador JIT em páginas que não renderizam slides.
+  const deferUntilRequested = true;
 
   useEffect(() => {
     if (pathname === "/pdf-maker" || !deferUntilRequested) return;

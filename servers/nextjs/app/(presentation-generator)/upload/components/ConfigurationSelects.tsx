@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { LanguageType, PresentationConfig } from "../type";
+import { LanguageType, PresentationConfig, formatLanguageLabel } from "../type";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -282,7 +282,7 @@ const LanguageSelect: React.FC<{
         aria-expanded={open}
         aria-controls="language-options"
         className={cn(
-          "flex h-[34px] max-w-[160px] items-center gap-2 overflow-hidden rounded-full bg-white px-3.5 font-syne font-semibold text-[#191919]",
+          "flex h-[34px] max-w-[220px] items-center gap-2 overflow-hidden rounded-full bg-white px-3.5 font-syne font-semibold text-[#191919]",
           compact
             ? "border border-[#EDEEEF] shadow-none focus-visible:ring-2 focus-visible:ring-[#0064B0]/25"
             : "shadow-sm ring-1 ring-inset ring-slate-200 min-[1800px]:h-10 min-[1800px]:max-w-[190px] min-[1800px]:px-4 min-[2200px]:h-11 min-[2200px]:max-w-[220px] min-[2200px]:px-5",
@@ -303,7 +303,7 @@ const LanguageSelect: React.FC<{
                 : "text-xs font-medium min-[1800px]:text-sm min-[2200px]:text-base",
             )}
           >
-            {value === LanguageType.Auto ? "Auto (English)" : value || "Selecionar idioma"}
+            {formatLanguageLabel(value)}
           </span>
           {compact && (
             <Image src="/generate/chevron-right.svg" alt="" width={14} height={14} className="rotate-90" />

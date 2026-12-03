@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
+import { AccentTitle } from '@/components/ui/accent-title';
+import { IconChip } from '@/components/ui/icon-chip';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Pencil, SlidersHorizontal, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
@@ -34,7 +37,22 @@ const VERBOSITY_LABELS: Record<VerbosityType, string> = {
 };
 
 const toggleClassName =
-    'h-[22px] w-[36px] border-0 bg-[#D8D8DD] data-[state=checked]:bg-[#0078D4] ';
+    'h-[24px] w-[42px] border-0 bg-[#D8D8DD] data-[state=checked]:bg-brand-blue focus-visible:ring-2 focus-visible:ring-brand-blue/40 focus-visible:ring-offset-2';
+
+const selectTriggerClassName =
+    'h-10 w-[150px] rounded-full border-[#DBDBE1] bg-white px-4 font-syne text-sm font-medium text-[#2C2B37] shadow-none focus:ring-2 focus:ring-brand-blue/30 focus-visible:ring-2 focus-visible:ring-brand-blue/30';
+
+function SettingRow({ label, hint, htmlFor, children }: { label: string; hint: string; htmlFor: string; children: React.ReactNode }) {
+    return (
+        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+            <div className="min-w-0">
+                <label htmlFor={htmlFor} className="block font-syne text-sm font-semibold leading-tight text-[#1F1D2A]">{label}</label>
+                <p className="mt-0.5 text-xs leading-snug text-[#6B6B6B]">{hint}</p>
+            </div>
+            {children}
+        </div>
+    );
+}
 
 const AdvanceSettings = ({
     config,
@@ -129,127 +147,112 @@ const AdvanceSettings = ({
                     <X className="h-3.5 w-3.5 min-[1800px]:h-4 min-[1800px]:w-4" />
                 </DialogClose>
 
-                <div className="overflow-hidden rounded-[24px] border border-[#E7E9F2] bg-[#F3F3F6] shadow-[0_24px_80px_rgba(15,23,42,0.20)]">
-                    <div className="flex items-start justify-between gap-4 bg-[#F8F8FA] px-6 py-[22px] min-[1800px]:px-8 min-[1800px]:py-7">
-                        <div>
-                            <DialogTitle className="font-syne text-lg font-semibold leading-none tracking-normal text-[#191919] min-[1800px]:text-xl min-[2200px]:text-2xl">
-                                Configurações avançadas
+                <Card accent="blue" className="overflow-hidden rounded-[20px] border-[#E7E9F2] bg-white shadow-[0_24px_80px_rgba(15,23,42,0.20)]">
+                    <div className="flex items-center gap-3.5 px-6 pb-4 pt-6">
+                        <IconChip tone="blue"><SlidersHorizontal /></IconChip>
+                        <div className="min-w-0">
+                            <DialogTitle className="font-syne text-xl font-bold leading-tight tracking-[-0.2px] text-[#101323]">
+                                <AccentTitle accent="avançadas">Configurações</AccentTitle>
                             </DialogTitle>
-                            <DialogDescription className="mt-1 text-sm text-[#808080] min-[1800px]:text-base">Ajuste o comportamento da apresentação</DialogDescription>
-                        </div>
-
-                        <Button
-                            type="button"
-                            onClick={handleSaveAdvanced}
-                            style={{
-                                background:
-                                    'linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)',
-                            }}
-                            className="rounded-full px-[28px] py-[10px] font-syne text-xs font-semibold text-[#1E1D2B] shadow-none hover:opacity-95 min-[1800px]:px-8 min-[1800px]:py-3 min-[1800px]:text-sm"
-                        >
-                            Salvar
-                        </Button>
-                    </div>
-
-                    <div className="bg-[#E8F0F6] px-6 py-5 min-[1800px]:px-8 min-[1800px]:py-6">
-                        <div className="flex items-start gap-2">
-                            <Pencil className="mt-[3px] h-3.5 w-3.5 text-[#1C1B24] min-[1800px]:h-4 min-[1800px]:w-4" />
-                            <div className="w-full">
-                                <label
-                                    htmlFor="advanced-instructions"
-                                    className="block font-syne text-sm font-semibold leading-none text-[#1F1D2A] min-[1800px]:text-base"
-                                >
-                                    Escreva as instruções
-                                </label>
-                                <Textarea
-                                    id="advanced-instructions"
-                                    ref={instructionsRef}
-                                    value={advancedDraft.instructions}
-                                    rows={2}
-                                    onChange={(event) =>
-                                        setAdvancedDraft((prev) => ({ ...prev, instructions: event.target.value }))
-                                    }
-                                    placeholder="Oriente a IA: defina público, tom, pontos principais ou restrições."
-                                    className="mt-1 min-h-[64px] resize-none border-0 bg-transparent p-0 text-sm leading-[1.3] text-[#242430] shadow-none placeholder:text-[#7C7B87] focus-visible:ring-0 focus-visible:ring-offset-0 min-[1800px]:min-h-[80px] min-[1800px]:text-base"
-                                />
-                            </div>
+                            <DialogDescription className="mt-0.5 text-sm text-[#6B6B6B]">Ajuste o comportamento da apresentação</DialogDescription>
                         </div>
                     </div>
 
-                    <div className="space-y-4 px-6 pb-5 pt-3.5 min-[1800px]:space-y-5 min-[1800px]:px-8 min-[1800px]:pb-7 min-[1800px]:pt-5">
-                        <div className="flex items-center justify-between gap-3">
-                            <label className="font-syne text-sm font-semibold leading-none text-[#1F1D2A] min-[1800px]:text-base">Tom</label>
-                            <Select
-                                open={openSelect === 'tone'}
-                                onOpenChange={(open) => setOpenSelect(open ? 'tone' : null)}
-                                value={advancedDraft.tone}
-                                onValueChange={(value) =>
-                                    setAdvancedDraft((prev) => ({ ...prev, tone: value as ToneType }))
-                                }
-
-                            >
-                                <SelectTrigger className="w-[120px] rounded-xl border-[#DBDBE1] bg-white p-2.5 font-syne text-sm font-medium capitalize text-[#2C2B37] shadow-none focus:ring-0 focus-visible:ring-0 min-[1800px]:w-[140px] min-[1800px]:text-base">
-                                    <SelectValue placeholder="Selecionar tom" />
-                                </SelectTrigger>
-                                <SelectContent className="z-[120] font-syne">
-                                    {Object.values(ToneType).map((tone) => (
-                                        <SelectItem key={tone} value={tone} className="text-sm font-medium capitalize min-[1800px]:text-base">
-                                            {TONE_LABELS[tone]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3">
-                            <label className="font-syne text-sm font-semibold leading-none text-[#1F1D2A] min-[1800px]:text-base">Nível de detalhe</label>
-                            <Select
-                                open={openSelect === 'verbosity'}
-                                onOpenChange={(open) => setOpenSelect(open ? 'verbosity' : null)}
-                                value={advancedDraft.verbosity}
-                                onValueChange={(value) =>
-                                    setAdvancedDraft((prev) => ({ ...prev, verbosity: value as VerbosityType }))
-                                }
-                            >
-                                <SelectTrigger className="w-[120px] rounded-xl border-[#DBDBE1] bg-white p-2.5 font-syne text-sm font-medium capitalize text-[#2C2B37] shadow-none focus:ring-0 focus-visible:ring-0 min-[1800px]:w-[140px] min-[1800px]:text-base">
-                                    <SelectValue placeholder="Selecionar nível de detalhe" />
-                                </SelectTrigger>
-                                <SelectContent className="z-[120] font-syne">
-                                    {Object.values(VerbosityType).map((verbosity) => (
-                                        <SelectItem key={verbosity} value={verbosity} className="text-sm font-medium capitalize min-[1800px]:text-base">
-                                            {VERBOSITY_LABELS[verbosity]}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3">
-                            <label className="font-syne text-sm font-semibold leading-none text-[#1F1D2A] min-[1800px]:text-base">
-                                Incluir sumário
+                    <div className="space-y-4 px-6 pb-2">
+                        <div className="rounded-2xl border border-[#E4E7EE] bg-white p-4 transition focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20">
+                            <label htmlFor="advanced-instructions" className="flex items-center gap-2 font-syne text-sm font-semibold leading-none text-[#1F1D2A]">
+                                <Pencil aria-hidden="true" className="h-3.5 w-3.5 text-brand-blue" />
+                                Instruções para a IA
                             </label>
-                            <Switch
-                                checked={advancedDraft.includeTableOfContents}
-                                onCheckedChange={(checked) =>
-                                    setAdvancedDraft((prev) => ({ ...prev, includeTableOfContents: checked }))
+                            <Textarea
+                                id="advanced-instructions"
+                                ref={instructionsRef}
+                                value={advancedDraft.instructions}
+                                rows={3}
+                                onChange={(event) =>
+                                    setAdvancedDraft((prev) => ({ ...prev, instructions: event.target.value }))
                                 }
-                                className={toggleClassName}
+                                placeholder="Defina público, tom, pontos principais ou restrições."
+                                className="mt-2 min-h-[72px] resize-none border-0 bg-transparent p-0 text-sm leading-[1.4] text-[#242430] shadow-none placeholder:text-[#8A8A94] focus-visible:ring-0 focus-visible:ring-offset-0"
                             />
                         </div>
 
-                        <div className="flex items-center justify-between gap-3">
-                            <label className="font-syne text-sm font-semibold leading-none text-[#1F1D2A] min-[1800px]:text-base">Slide de título</label>
-                            <Switch
-                                checked={advancedDraft.includeTitleSlide}
-                                onCheckedChange={(checked) =>
-                                    setAdvancedDraft((prev) => ({ ...prev, includeTitleSlide: checked }))
-                                }
-                                className={toggleClassName}
-                            />
-                        </div>
+                        <div className="divide-y divide-[#EDEEF2] overflow-hidden rounded-2xl border border-[#E4E7EE] bg-white">
+                            <SettingRow label="Tom" hint="Estilo da escrita dos slides" htmlFor="advanced-tone">
+                                <Select
+                                    open={openSelect === 'tone'}
+                                    onOpenChange={(open) => setOpenSelect(open ? 'tone' : null)}
+                                    value={advancedDraft.tone}
+                                    onValueChange={(value) =>
+                                        setAdvancedDraft((prev) => ({ ...prev, tone: value as ToneType }))
+                                    }
+                                >
+                                    <SelectTrigger id="advanced-tone" className={selectTriggerClassName}>
+                                        <SelectValue placeholder="Selecionar tom" />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[120] font-syne">
+                                        {Object.values(ToneType).map((tone) => (
+                                            <SelectItem key={tone} value={tone} className="text-sm font-medium">
+                                                {TONE_LABELS[tone]}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </SettingRow>
 
+                            <SettingRow label="Nível de detalhe" hint="Quanto texto vai em cada slide" htmlFor="advanced-verbosity">
+                                <Select
+                                    open={openSelect === 'verbosity'}
+                                    onOpenChange={(open) => setOpenSelect(open ? 'verbosity' : null)}
+                                    value={advancedDraft.verbosity}
+                                    onValueChange={(value) =>
+                                        setAdvancedDraft((prev) => ({ ...prev, verbosity: value as VerbosityType }))
+                                    }
+                                >
+                                    <SelectTrigger id="advanced-verbosity" className={selectTriggerClassName}>
+                                        <SelectValue placeholder="Selecionar nível de detalhe" />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[120] font-syne">
+                                        {Object.values(VerbosityType).map((verbosity) => (
+                                            <SelectItem key={verbosity} value={verbosity} className="text-sm font-medium">
+                                                {VERBOSITY_LABELS[verbosity]}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </SettingRow>
+
+                            <SettingRow label="Incluir sumário" hint="Adiciona um slide de índice" htmlFor="advanced-toc">
+                                <Switch
+                                    id="advanced-toc"
+                                    checked={advancedDraft.includeTableOfContents}
+                                    onCheckedChange={(checked) =>
+                                        setAdvancedDraft((prev) => ({ ...prev, includeTableOfContents: checked }))
+                                    }
+                                    className={toggleClassName}
+                                />
+                            </SettingRow>
+
+                            <SettingRow label="Slide de título" hint="Começa a apresentação com uma capa" htmlFor="advanced-title-slide">
+                                <Switch
+                                    id="advanced-title-slide"
+                                    checked={advancedDraft.includeTitleSlide}
+                                    onCheckedChange={(checked) =>
+                                        setAdvancedDraft((prev) => ({ ...prev, includeTitleSlide: checked }))
+                                    }
+                                    className={toggleClassName}
+                                />
+                            </SettingRow>
+                        </div>
                     </div>
-                </div>
+
+                    <div className="flex items-center justify-end gap-2.5 px-6 pb-6 pt-4">
+                        <DialogClose asChild>
+                            <Button type="button" variant="outline" className="h-10 px-6 font-syne">Cancelar</Button>
+                        </DialogClose>
+                        <Button type="button" onClick={handleSaveAdvanced} className="h-10 px-7 font-syne">Salvar</Button>
+                    </div>
+                </Card>
             </DialogContent>
         </Dialog>
     );

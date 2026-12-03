@@ -12,6 +12,7 @@ interface SupportingDocProps {
   onFilesChange: (files: File[]) => void;
   onSubmit: () => void;
   disabled?: boolean;
+  submitDisabledReason?: string;
   multiple?: boolean;
 }
 
@@ -29,6 +30,7 @@ export default function SupportingDoc({
   onFilesChange,
   onSubmit,
   disabled = false,
+  submitDisabledReason,
   multiple = true,
 }: SupportingDocProps) {
   const addFiles = (candidates: File[]) => {
@@ -122,15 +124,18 @@ export default function SupportingDoc({
           />
         </label>
 
-        <button
-          type="button"
-          onClick={onSubmit}
-          disabled={disabled}
-          aria-label="Gerar apresentação"
-          className="motion-press group flex h-10 w-[60px] items-center justify-center rounded-full bg-[#0078D4] text-white shadow-sm hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Image src="/generate/submit-arrow.svg" alt="" width={16} height={16} className="motion-arrow" />
-        </button>
+        <span title={submitDisabledReason} className="inline-flex">
+          <button
+            type="button"
+            onClick={onSubmit}
+            disabled={disabled || Boolean(submitDisabledReason)}
+            aria-label="Gerar apresentação"
+            className="motion-press group flex h-10 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Gerar
+            <Image src="/generate/submit-arrow.svg" alt="" width={16} height={16} className="motion-arrow" />
+          </button>
+        </span>
       </div>
     </div>
   );

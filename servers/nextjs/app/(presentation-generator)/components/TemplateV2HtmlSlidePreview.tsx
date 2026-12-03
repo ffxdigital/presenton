@@ -1,5 +1,6 @@
 "use client";
 
+import { useTailwindRuntimeReady } from "@/components/runtime/TailwindBrowserRuntime";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   loadChartBrowserRuntime,
@@ -238,6 +239,7 @@ export function TemplateV2HtmlSlidePreview({
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  useTailwindRuntimeReady();
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const containerWidth = containerSize.width;
 

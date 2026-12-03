@@ -146,3 +146,10 @@ export enum VerbosityType {
   Text_Heavy = "text-heavy",
 }
 
+/** Rótulo curto para exibir o idioma na interface. O valor enviado à API não muda. */
+export function formatLanguageLabel(value: string | null | undefined): string {
+  if (!value) return "Selecionar idioma";
+  if (value === LanguageType.Auto) return "Automático";
+  const native = value.match(/\(([^)]+)\)\s*$/);
+  return native ? native[1] : value;
+}

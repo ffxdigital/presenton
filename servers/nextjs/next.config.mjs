@@ -9,14 +9,34 @@ const nextConfig = {
   reactStrictMode: false,
   distDir: ".next-build",
   output: "standalone",
+  poweredByHeader: false,
   experimental: {
     agentUpgrade: "security",
+    optimizePackageImports: ["lucide-react", "recharts"],
   },
   turbopack: {
     root: nextjsRoot,
   },
   async headers() {
+    // Arquivos de /vendor (fontes, Tailwind runtime) são versionados e nunca mudam
+    // no mesmo caminho: cache de 1 ano. Só em produção, para não prender arquivos
+    // antigos no navegador durante o desenvolvimento.
+    const vendorCache =
+      process.env.NODE_ENV === "production"
+        ? [
+            {
+              source: "/vendor/:path*",
+              headers: [
+                {
+                  key: "Cache-Control",
+                  value: "public, max-age=31536000, immutable",
+                },
+              ],
+            },
+          ]
+        : [];
     return [
+      ...vendorCache,
       {
         source: "/vendor/fonts/:path*",
         // Sandboxed community previews load public fonts from an opaque origin.

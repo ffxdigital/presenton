@@ -153,7 +153,7 @@ function isJsonResponse(response: Response): boolean {
  * provider decisions. A same-origin frontend 404/500 is commonly HTML, so it
  * must not be mistaken for a valid backend response.
  */
-export async function assertBackendReachable(): Promise<void> {
+export async function assertBackendReachable(): Promise<Record<string, unknown>> {
   let response: Response;
   try {
     response = await fetch(getApiUrl("/api/v1/auth/status"), {
@@ -173,6 +173,7 @@ export async function assertBackendReachable(): Promise<void> {
     if (!status || typeof status !== "object" || Array.isArray(status)) {
       throw new BackendConnectionError();
     }
+    return status as Record<string, unknown>;
   } catch (error) {
     if (isBackendConnectionError(error)) throw error;
     throw new BackendConnectionError();
