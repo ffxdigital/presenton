@@ -7,7 +7,7 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.v1.auth.users import get_current_admin, get_current_user
@@ -241,6 +241,53 @@ async def _get_user_or_404(session: AsyncSession, user_id: uuid.UUID) -> User:
     if user is None:
         raise HTTPException(status_code=404, detail="Usuário não encontrado")
     return user
+
+
+@API_V1_ADMIN_BILLING_ROUTER.get("/overview")
+async def admin_overview(
+    _: User = Depends(get_current_admin),
+    session: AsyncSession = Depends(get_async_session),
+):
+    """Saldo e plano de cada usuário, em poucas consultas (para a tela de admin)."""
+    now = wallet._now()
+    balances = {
+        owner_id: round(total or 0, 4)
+        for owner_id, total in (
+            await session.execute(
+                select(CreditGrant.owner_id, func.sum(CreditGrant.remaining))
+                .where(wallet._valid_grant_filter(now))
+                .group_by(CreditGrant.owner_id)
+            )
+        ).all()
+    }
+    plans = {plan.id: plan for plan in (await session.scalars(select(Plan))).all()}
+    active_plan: dict[uuid.UUID, Plan] = {}
+    subscriptions = await session.scalars(
+        select(Subscription)
+        .where(Subscription.status == "active")
+        .order_by(Subscription.created_at)
+    )
+    for subscription in subscriptions.all():
+        if subscription.plan_id in plans:
+            active_plan[subscription.owner_id] = plans[subscription.plan_id]
+    users = (
+        await session.scalars(select(User).order_by(User.username.asc()))
+    ).all()
+    return {
+        "enabled": is_billing_enabled(),
+        "users": [
+            {
+                "user_id": str(user.id),
+                "username": user.username,
+                "email": user.email,
+                "role": "admin" if user.is_superuser else "user",
+                "balance": balances.get(user.id, 0.0),
+                "plan_code": active_plan[user.id].code if user.id in active_plan else None,
+                "plan_name": active_plan[user.id].name if user.id in active_plan else None,
+            }
+            for user in users
+        ],
+    }
 
 
 @API_V1_ADMIN_BILLING_ROUTER.get("/plans")

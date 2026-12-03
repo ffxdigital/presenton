@@ -51,3 +51,49 @@ test("motivo de bloqueio do botão Gerar", () => {
   assert.equal(getGenerationBlockReason(user(10, false), "standard"), undefined);
   assert.equal(getGenerationBlockReason(user(10, true), "smart"), undefined);
 });
+
+const adminCompiled = await build({
+  stdin: { contents: 'export * from "./lib/billing-admin";', resolveDir: process.cwd(), loader: "ts" },
+  bundle: true, platform: "node", format: "esm", write: false, logLevel: "silent",
+});
+const { mergeUsers, filterUsers, parseCreditsInput, parsePriceToCents, formatTokens } = await import(
+  `data:text/javascript;base64,${Buffer.from(adminCompiled.outputFiles[0].text).toString("base64")}`
+);
+
+const overviewUser = (id, username, extra = {}) => ({
+  user_id: id, username, email: null, role: "user", balance: 0, plan_code: null, plan_name: null, ...extra,
+});
+
+test("admin: junta consumo aos usuários e ordena por consumo", () => {
+  const zero = { events: 0, input_tokens: 0, output_tokens: 0, images: 0 };
+  const rows = mergeUsers(
+    [overviewUser("1", "ana"), overviewUser("2", "bia"), overviewUser("3", "caio")],
+    { days: 30, totals: { ...zero, credits: 9 }, by_day: [], by_user: [
+      { user_id: "2", username: "bia", ...zero, events: 4, credits: 7 },
+      { user_id: "1", username: "ana", ...zero, events: 1, credits: 2 },
+    ] },
+  );
+  assert.deepEqual(rows.map((r) => r.username), ["bia", "ana", "caio"]);
+  assert.equal(rows[2].usedCredits, 0);
+  assert.equal(mergeUsers([overviewUser("1", "ana")], null)[0].usedCredits, 0);
+});
+
+test("admin: busca por usuário ou e-mail", () => {
+  const rows = mergeUsers([overviewUser("1", "ana", { email: "Ana@x.com" }), overviewUser("2", "bia")], null);
+  assert.equal(filterUsers(rows, "ANA").length, 1);
+  assert.equal(filterUsers(rows, "x.com").length, 1);
+  assert.equal(filterUsers(rows, "  ").length, 2);
+});
+
+test("admin: leitura de créditos e preços em pt-BR", () => {
+  assert.equal(parseCreditsInput("1.500,5"), 1500.5);
+  assert.equal(parseCreditsInput("200"), 200);
+  assert.equal(parseCreditsInput("0"), null);
+  assert.equal(parseCreditsInput("abc"), null);
+  assert.equal(parsePriceToCents("49,90"), 4990);
+  assert.equal(parsePriceToCents("1.249,00"), 124900);
+  assert.equal(parsePriceToCents("-1"), null);
+  assert.equal(formatTokens(1500), "1,5 mil");
+  assert.equal(formatTokens(2_500_000), "2,5 mi");
+  assert.equal(formatTokens(999), "999");
+});

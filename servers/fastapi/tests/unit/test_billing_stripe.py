@@ -203,3 +203,34 @@ def test_checkout_params_use_inline_price_and_metadata():
     plan.stripe_price_id = "price_123"
     params = stripe_flow.build_subscription_checkout(plan=plan, owner_id=owner, base_url="https://x.com")
     assert params["line_items"][0] == {"price": "price_123", "quantity": 1}
+
+
+def test_admin_overview_lists_balance_and_plan(db):
+    from api.v1.auth.users import get_current_admin
+    from api.v1.billing.router import API_V1_ADMIN_BILLING_ROUTER
+
+    async def prepare():
+        owner = await _user(db)
+        async with db() as session:
+            await wallet.grant_credits(session, owner, 30, source="admin")
+            await wallet.assign_plan(session, owner, await wallet.get_plan_by_code(session, "pro"))
+            await session.commit()
+        return owner
+
+    owner = asyncio.run(prepare())
+    app = FastAPI()
+    app.include_router(API_V1_ADMIN_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    app.dependency_overrides[get_current_admin] = lambda: object()
+    row = next(
+        u for u in TestClient(app).get("/api/v1/admin/billing/overview").json()["users"]
+        if u["user_id"] == str(owner)
+    )
+    assert row["plan_code"] == "pro"
+    assert row["balance"] == pytest.approx(1530.0)  # 30 avulsos + 1500 do plano
+    assert row["role"] == "user"

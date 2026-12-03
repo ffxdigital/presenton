@@ -31,6 +31,7 @@ import { formatFastApiDetail } from "@/utils/authErrors";
 import { copyTextToClipboard } from "@/utils/clipboard";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import { APIKeysList, UsersList } from "./AdminAccessLists";
+import AdminBilling from "./AdminBilling";
 import AdminSelectPopover from "./AdminSelectPopover";
 import type { AdminUser, ApiKey } from "./admin-types";
 import styles from "./AdminPanel.module.css";
@@ -544,6 +545,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
             <h1 className={styles.heading}>Administração</h1>
             <p className={styles.description}>Gerencie quem pode entrar e quais clientes podem se conectar à Rainha do PPT.</p>
           </div>
+          {activeTab !== "billing" && (
           <button
             ref={createAction}
             type="button"
@@ -556,6 +558,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
             {formOpen ? <X size={16} aria-hidden="true" /> : activeTab === "users" ? <UserPlus size={16} aria-hidden="true" /> : <KeyRound size={16} aria-hidden="true" />}
             {formOpen ? "Cancelar" : activeTab === "users" ? "Adicionar usuário" : "Gerar chave de API"}
           </button>
+          )}
         </header>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className={styles.sheet}>
@@ -565,6 +568,9 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
             </TabsTrigger>
             <TabsTrigger value="keys" className={styles.tabTrigger}>
               Chaves de API <span aria-hidden="true" className={styles.tabCount}>{keyCount}</span>
+            </TabsTrigger>
+            <TabsTrigger value="billing" className={styles.tabTrigger}>
+              Planos e consumo
             </TabsTrigger>
           </TabsList>
 
@@ -699,6 +705,10 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
               </button>
             </div>
             <APIKeysList apiKeys={filteredKeys} users={users} total={apiKeys.length} loading={keysLoading} error={keysError} busy={busy} tokens={apiKeyTokens} visibleKeys={visibleApiKeys} onRetry={() => void loadApiKeys()} onReveal={(id) => void toggleApiKeyVisibility(id)} onCopy={(id) => void copyApiKey(id)} onRevoke={(apiKey) => openAdminDialog({ kind: "revoke-key", apiKey })} onClearFilters={clearKeyFilters} />
+          </TabsContent>
+
+          <TabsContent value="billing" className={styles.tabContent}>
+            {activeTab === "billing" && <AdminBilling />}
           </TabsContent>
         </Tabs>
         <p className={styles.scopeNote}><ShieldCheck size={15} aria-hidden="true" />Os espaços de trabalho dos usuários permanecem privados. As chaves de API e MCP usam o acesso do usuário selecionado.</p>
