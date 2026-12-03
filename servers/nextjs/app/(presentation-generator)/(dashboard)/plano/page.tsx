@@ -151,11 +151,11 @@ export default function PlanoPage() {
               <h2 className="text-2xl font-semibold text-[#1F1D2A]">{group.name}</h2>
               {plan.description ? <p className="mt-1 text-sm text-[#6B6B6B]">{plan.description}</p> : null}
 
-              <p className="mt-6 flex items-baseline gap-1 text-[#1F1D2A]">
-                <span className="text-5xl font-light tracking-tight">
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-1 text-[#1F1D2A]">
+                <span className="text-4xl font-light tracking-tight xl:text-5xl">
                   {formatPrice(view.pricePerMonthCents, plan.currency)}
                 </span>
-                <span className="text-sm text-[#6B6B6B]">/mês</span>
+                <span className="whitespace-nowrap text-sm text-[#6B6B6B]">/mês</span>
               </p>
               <p className="mt-1 h-4 text-xs text-[#6B6B6B]">
                 {view.billedYearlyCents !== null
