@@ -41,6 +41,7 @@ from sqlmodel import select
 
 from enums.async_task_status import AsyncTaskStatus
 from models.api_error_model import APIErrorModel
+from models.create_presentation_from_json import TemplateLayoutSchemasResponse
 from models.sql.async_task import AsyncTaskModel
 from models.sql.template_v2 import TemplateV2
 from models.theme_data import PresentationThemeData
@@ -54,6 +55,7 @@ from api.v1.auth.context import (
 )
 from services.export_task_service import EXPORT_TASK_SERVICE
 from templates.cloning import clone_builtin_template
+from utils.from_json import layout_schema_listing
 from utils.get_env import get_presenton_public_url
 from utils.mcp_public_urls import is_mcp_request
 from templates.preview import (
@@ -2084,6 +2086,33 @@ async def update_template_metadata(
     await sql_session.commit()
     await sql_session.refresh(template)
     return template
+
+
+@TEMPLATE_ROUTER.get(
+    "/{template_id}/schemas",
+    response_model=TemplateLayoutSchemasResponse,
+    operation_id="template_layout_schemas_get",
+)
+async def get_template_layout_schemas(
+    template_id: str = Path(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Layouts of a template with the JSON schema each slide content must satisfy.
+
+    Use the returned layout ``id`` as ``slides[].layout`` and build ``content``
+    from ``json_schema`` when calling ``POST /presentation/from-json``.
+    """
+    # Imported here: the presentation module owns the layout-resolution logic
+    # and already pulls in most of the app, so keep it out of module import.
+    from api.v1.ppt.endpoints.presentation import _resolve_generation_layout
+
+    _, layout_model, _, _ = await _resolve_generation_layout(
+        template_id, sql_session
+    )
+    return TemplateLayoutSchemasResponse(
+        template_id=template_id,
+        layouts=layout_schema_listing(layout_model),
+    )
 
 
 @TEMPLATE_ROUTER.get(

@@ -29,6 +29,8 @@ from enums.webhook_event import WebhookEvent
 from models.api_error_model import APIErrorModel
 from models.generate_presentation_request import GeneratePresentationRequest
 from models.presentation_and_path import PresentationPathAndEditPath
+from models.create_presentation_from_json import CreatePresentationFromJsonRequest
+from utils.from_json import validate_from_json_slides
 from models.presentation_from_template import EditPresentationRequest
 from models.presentation_outline_model import (
     PresentationOutlineModel,
@@ -1834,6 +1836,131 @@ async def create_blank_presentation(
     return PresentationWithSlides(
         **_presentation_response_data(presentation),
         slides=[slide],
+    )
+
+
+@PRESENTATION_ROUTER.post("/from-json", response_model=PresentationPathAndEditPath)
+async def create_presentation_from_json(
+    request_http: Request,
+    data: Annotated[CreatePresentationFromJsonRequest, Body()],
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Build a presentation from slide content supplied by the caller.
+
+    No LLM is involved: each slide names a template layout and carries a
+    ``content`` object that must satisfy that layout's schema (see
+    ``GET /template/{id}/schemas``). ``image_prompt`` / ``icon_query`` fields
+    are resolved to assets exactly as in the generation flow.
+    """
+    (
+        layout_payload,
+        layout_model,
+        template_fonts,
+        template_theme,
+    ) = await _resolve_generation_layout(data.template, sql_session)
+    validate_from_json_slides(
+        data.slides, layout_model, max_slides=MAX_NUMBER_OF_SLIDES
+    )
+
+    presentation_id = uuid.uuid4()
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="",
+        n_slides=len(data.slides),
+        language=data.language,
+        title=data.title,
+        layout=layout_payload,
+        fonts=template_fonts,
+        theme=template_theme,
+        include_title_slide=False,
+    )
+
+    slides: List[SlideModel] = []
+    for index, slide_data in enumerate(data.slides):
+        slide_kwargs: dict[str, Any] = {}
+        if slide_data.id is not None:
+            slide_kwargs["id"] = slide_data.id
+        slides.append(
+            SlideModel(
+                presentation=presentation_id,
+                layout_group=layout_model.name,
+                layout=slide_data.layout,
+                index=index,
+                speaker_note=slide_data.speaker_note,
+                content=copy.deepcopy(slide_data.content),
+                ui=_template_slide_ui(layout_payload, slide_data.layout),
+                **slide_kwargs,
+            )
+        )
+
+    try:
+        image_generation_service = ImageGenerationService(get_images_directory())
+        image_warnings: List[dict] = []
+        assets_per_slide = await asyncio.gather(
+            *[
+                process_slide_and_fetch_assets(
+                    image_generation_service,
+                    slide,
+                    icon_weight=layout_model.icon_weight,
+                    allow_image_fallback=True,
+                    image_warnings=image_warnings,
+                    image_target_sizes=image_target_sizes_from_template(
+                        slide.ui, slide.content, _apply_template_content_to_ui
+                    ),
+                )
+                for slide in slides
+            ]
+        )
+        for warning in image_warnings:
+            logger.warning(
+                "Slide image generation warning: presentation_id=%s detail=%s",
+                presentation_id,
+                warning.get("detail"),
+            )
+
+        for slide in slides:
+            _hydrate_template_slide_ui(slide, layout_payload)
+
+        sql_session.add(presentation)
+        sql_session.add_all(slides)
+        for assets in assets_per_slide:
+            sql_session.add_all(assets)
+        await sql_session.commit()
+
+        presentation_and_path = await export_presentation(
+            presentation_id,
+            presentation.title or str(uuid.uuid4()),
+            data.export_as,
+            cookie_header=build_export_cookie_header(request_http),
+        )
+        response = PresentationPathAndEditPath(
+            **presentation_and_path.model_dump(),
+            edit_path=f"/presentation?id={presentation_id}",
+        )
+    except Exception as exc:
+        if not isinstance(exc, HTTPException):
+            traceback.print_exc()
+            exc = HTTPException(status_code=500, detail="Presentation creation failed")
+        CONCURRENT_SERVICE.run_task(
+            None,
+            WebhookService.send_webhook,
+            WebhookEvent.PRESENTATION_GENERATION_FAILED,
+            APIErrorModel.from_exception(exc).model_dump(mode="json"),
+        )
+        raise exc
+
+    CONCURRENT_SERVICE.run_task(
+        None,
+        WebhookService.send_webhook,
+        WebhookEvent.PRESENTATION_GENERATION_COMPLETED,
+        response.model_dump(mode="json"),
+    )
+    return response.model_copy(
+        update=absolute_mcp_result_links(
+            request_http,
+            {"path": response.path, "edit_path": response.edit_path},
+        )
     )
 
 
