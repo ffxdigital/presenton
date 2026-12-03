@@ -649,3 +649,47 @@ def test_editing_plan_price_drops_stripe_price_and_sync_route_runs_catalog_sync(
     assert asyncio.run(price_id()) == "price_starter"  # renomear não mexe no preço
     client.patch(f"/api/v1/admin/billing/plans/{starter['id']}", json={"price_cents": 5900})
     assert asyncio.run(price_id()) is None  # preço mudou: novo preço fixo na próxima vez
+
+
+def test_sync_route_is_admin_only(db, monkeypatch):
+    """Sem login → 401; usuário comum → 403; só o admin chega ao Stripe."""
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException
+
+    from api.v1.auth.users import get_current_user
+    from api.v1.billing.router import API_V1_ADMIN_BILLING_ROUTER
+    from services.billing import stripe_catalog
+
+    calls = []
+
+    async def fake_sync(session):
+        calls.append(1)
+        return {"prices": {}, "portal_configuration": "bpc_1"}
+
+    monkeypatch.setattr(stripe_catalog, "sync_stripe_catalog", fake_sync)
+
+    app = FastAPI()
+    app.include_router(API_V1_ADMIN_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    client = TestClient(app)
+    url = "/api/v1/admin/billing/stripe/sync"
+
+    def anonymous():
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    app.dependency_overrides[get_current_user] = anonymous
+    assert client.post(url).status_code == 401
+
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(is_superuser=False)
+    assert client.post(url).status_code == 403
+    assert calls == []  # nenhuma chamada ao Stripe para quem não é admin
+
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(is_superuser=True)
+    assert client.post(url).status_code == 200
+    assert calls == [1]
