@@ -61,6 +61,7 @@ export default function AdminBilling() {
   const [search, setSearch] = useState("");
   const [dialog, setDialog] = useState<Dialogue>(null);
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [creditsValue, setCreditsValue] = useState("");
   const [creditsDays, setCreditsDays] = useState("");
   const [creditsNote, setCreditsNote] = useState("");
@@ -104,6 +105,19 @@ export default function AdminBilling() {
       notify.error("Não foi possível concluir", actionError instanceof Error ? actionError.message : undefined);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const syncStripe = async () => {
+    setSyncing(true);
+    try {
+      const result = await call("/api/v1/admin/billing/stripe/sync", "POST");
+      const count = Object.keys(result?.prices ?? {}).length;
+      notify.success("Catálogo sincronizado com o Stripe", `${count} preços e portal de troca de plano atualizados.`);
+    } catch (syncError) {
+      notify.error("Não foi possível sincronizar", syncError instanceof Error ? syncError.message : undefined);
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -284,7 +298,19 @@ export default function AdminBilling() {
       </section>
 
       <section aria-labelledby="billing-plans" className="space-y-4">
-        <h2 id="billing-plans" className="text-base font-semibold text-[#191923]">Planos</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="billing-plans" className="text-base font-semibold text-[#191923]">Planos</h2>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void syncStripe()}
+            disabled={syncing}
+            title="Cria os preços fixos no Stripe e configura o portal de troca de plano"
+          >
+            {syncing ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
+            Sincronizar com o Stripe
+          </Button>
+        </div>
         <div className="overflow-x-auto rounded-xl border border-[#EDEEEF]">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#F9F8F8] text-xs text-[#656570]">
