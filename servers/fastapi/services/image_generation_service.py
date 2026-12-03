@@ -15,6 +15,7 @@ from google.genai import types
 from openai import AsyncOpenAI, BadRequestError
 from models.image_prompt import ImagePrompt
 from models.sql.image_asset import ImageAsset
+from services.billing.metering import record_image_usage
 from utils.get_env import (
     get_gpt_image_2_quality_env,
     get_gpt_image_2_5_quality_env,
@@ -225,6 +226,9 @@ class ImageGenerationService:
                     image_path = await self._call_image_provider(
                         image_prompt, prompt.target_size
                     )
+            if image_path and not is_stock_provider:
+                # Só imagens geradas por IA consomem créditos; as de banco não.
+                self._meter_generated_image()
             if image_path:
                 if image_path.startswith("http"):
                     return image_path
@@ -251,6 +255,18 @@ class ImageGenerationService:
             if normalized_error is e:
                 raise
             raise normalized_error from e
+
+    def _meter_generated_image(self) -> None:
+        """Registra o consumo de uma imagem; uma falha aqui nunca derruba a geração."""
+        try:
+            config = getattr(self, "config", None) or {}
+            record_image_usage(
+                provider=config.get("IMAGE_PROVIDER") or os.environ.get("IMAGE_PROVIDER")
+            )
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Falha ao registrar o consumo de imagem", exc_info=True
+            )
 
     async def _call_image_provider(
         self, image_prompt: str, target_size: tuple[float, float] | None

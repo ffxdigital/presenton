@@ -138,6 +138,7 @@ export function statusErrorMessage(status: number, fallback: string): string {
     case 400: return "Verifique os dados informados e tente novamente.";
     case 401: return "Sua sessão expirou. Entre novamente.";
     case 403: return "Você não tem permissão para realizar esta ação. Fale com a administração se precisar de acesso.";
+    case 402: return "Seus créditos acabaram. Escolha um plano para continuar gerando.";
     case 404: return "O item solicitado não foi encontrado. Ele pode ter sido excluído ou movido.";
     case 409: return "Este item foi alterado ou já existe. Atualize a página e tente novamente.";
     case 413: return "Esta solicitação é grande demais. Tente um arquivo ou uma solicitação menor.";

@@ -43,6 +43,8 @@ import {
   isGenerationModeAvailable,
 } from "@/utils/presentationGenerationMode";
 import CommunityReferencePicker from "./CommunityReferencePicker";
+import { useBilling } from "@/hooks/useBilling";
+import { getGenerationBlockReason } from "@/lib/billing";
 import {
   CommunityPresentationApi,
   type CommunityPresentation,
@@ -158,6 +160,7 @@ const UploadPage = ({
   const dispatch = useDispatch();
   const llmConfig = useSelector((state: RootState) => state.userConfig.llm_config);
 
+  const { billing } = useBilling();
   const [modeDialogOpen, setModeDialogOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [communityReference, setCommunityReference] =
@@ -632,13 +635,16 @@ const UploadPage = ({
               <Image src="/generate/mode-arrow.svg" alt="" width={14} height={14} />
             </button>
             <div role="group" aria-label="Modo de apresentação" data-selection={generationMode === "standard" ? "1" : "0"} className="motion-segments inline-flex h-9 w-[188px] items-center rounded-xl border border-[#EDEEEF] bg-white p-1 font-manrope text-[13px] font-medium text-[#191919] [--motion-segment-inset:4px]">
-              <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#F6F6F9]" />
+              <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#E5F1FB]" />
               {(["smart", "standard"] as const).map((mode) => (
-                <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-7 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "" : "hover:bg-[#FAFBFC]"}`}>
+                <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-7 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "font-semibold text-[#0064B0]" : "hover:bg-[#FAFBFC]"}`}>
                   {mode === "smart" ? "Inteligente" : "Padrão"}
                 </button>
               ))}
             </div>
+            <p aria-live="polite" className="max-w-[280px] font-manrope text-xs leading-[16px] text-[#6B6B6B]">
+              {generationMode === "smart" ? "A IA cria o layout de cada slide a partir do seu conteúdo." : "Seu conteúdo é aplicado no template que você escolher."}
+            </p>
           </div>
           <ConfigurationSelects
             compact
@@ -668,6 +674,10 @@ const UploadPage = ({
               onFilesChange={setFiles}
               onSubmit={handleGeneratePresentation}
               disabled={loadingState.isLoading}
+              submitDisabledReason={
+                getGenerationBlockReason(billing, generationMode) ??
+                (!config.prompt?.trim() && files.length === 0 ? "Descreva o tema ou anexe um documento para gerar" : undefined)
+              }
             />
           }
         />

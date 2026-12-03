@@ -10,6 +10,8 @@ from openai import Omit
 from fastapi import HTTPException
 
 from services import codex_credentials
+from services.billing.metering import install_metering
+from utils.get_env import is_billing_enabled
 from services.codex_models import CodexModel, capability_overrides, fetch_catalog, validate_model
 from utils.get_env import use_environment_snapshot
 from utils.llm_config import get_extra_body, get_llm_config
@@ -144,4 +146,6 @@ def resolve_configured_llm(
     client._presenton_context_window_override = effective.get("LLM_CONTEXT_WINDOW")
     client._presenton_extra_bodies = extra_bodies
     client._presenton_environment = effective
+    if is_billing_enabled():
+        install_metering(client)
     return ResolvedLLM(client, model, metadata, metadata.context_window if metadata else None, config)

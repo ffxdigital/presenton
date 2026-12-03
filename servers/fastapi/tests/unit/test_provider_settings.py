@@ -26,11 +26,13 @@ class ProviderSettingsSession:
         return None
 
 
-def test_user_table_has_username_and_no_email_column():
-    columns = set(User.__table__.columns.keys())
+def test_user_table_has_username_and_optional_email_column():
+    columns = User.__table__.columns
 
     assert "username" in columns
-    assert "email" not in columns
+    # E-mail existe só para o cadastro público; contas do admin ficam sem ele.
+    assert "email" in columns
+    assert columns["email"].nullable
 
 
 def test_provider_settings_exclude_all_legacy_auth_fields():

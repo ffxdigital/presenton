@@ -14,6 +14,7 @@ from api.v1.auth.context import (
 from api.v1.auth.principal import resolve_request_principal
 from api.v1.auth.users import get_jwt_strategy
 from models.sql.user import User
+from services.billing.enforcement import check_credits
 from services.database import async_session_maker
 from services.presenton_cloud_proxy import maybe_proxy_presenton_cloud_request
 from utils.get_env import is_disable_auth_enabled
@@ -33,6 +34,11 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
         "/api/v1/auth/setup",
         "/api/v1/auth/login",
         "/api/v1/auth/logout",
+        "/api/v1/auth/register",
+        "/api/v1/auth/verify-email",
+        "/api/v1/auth/resend-verification",
+        # O Stripe não tem sessão: a rota valida a assinatura do webhook.
+        "/api/v1/billing/webhook/stripe",
     }
     _PUBLIC_AUTH_PREFIXES: tuple[str, ...] = ()
     _PUBLIC_APP_DATA_PREFIXES = (
@@ -146,6 +152,13 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
                         status_code=404,
                         content={"detail": "Asset not found"},
                     )
+                blocked = await check_credits(
+                    path=path,
+                    user_id=principal.user_id,
+                    is_admin=principal.is_admin,
+                )
+                if blocked is not None:
+                    return blocked
                 return await call_next(request)
             finally:
                 reset_current_owner_is_admin(admin_context_token)

@@ -4,7 +4,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse
 
-from api.v1.auth.schemas import AuthCredentialsRequest, LoginCredentialsRequest
+from api.v1.auth.schemas import (
+    AuthCredentialsRequest,
+    LoginCredentialsRequest,
+    RegisterRequest,
+    ResendVerificationRequest,
+    VerifyEmailRequest,
+)
 from api.v1.auth.assets import is_app_data_path_authorized
 from api.v1.auth.principal import resolve_request_principal
 from api.v1.auth.users import (
@@ -15,7 +21,15 @@ from api.v1.auth.users import (
 )
 from models.sql.user import User
 from services.database import get_async_session
-from utils.get_env import is_disable_auth_enabled
+import os
+
+from services.signup import mailer, ratelimit, turnstile
+from services.signup.tokens import create_verification_token, read_verification_token
+from utils.get_env import (
+    get_billing_public_url,
+    is_disable_auth_enabled,
+    is_public_signup_enabled,
+)
 from api.v1.auth.config import (
     SESSION_COOKIE_NAME,
     SESSION_TTL_SECONDS,
@@ -75,6 +89,12 @@ async def get_status(
         "username": user.username if user else None,
         "user_id": str(user.id) if user else None,
         "role": "admin" if user and user.is_superuser else ("user" if user else None),
+        "signup_enabled": is_public_signup_enabled(),
+        "turnstile_site_key": (
+            os.getenv("TURNSTILE_SITE_KEY", "").strip() or None
+            if turnstile.is_enabled()
+            else None
+        ),
     }
 
 
@@ -176,6 +196,11 @@ async def login(
     if replacement_hash:
         user.hashed_password = replacement_hash
         await session.commit()
+    if not user.is_verified:
+        raise HTTPException(
+            status_code=403,
+            detail="Confirme seu e-mail para entrar. Verifique sua caixa de entrada.",
+        )
     token = await get_jwt_strategy().write_token(user)
     response = JSONResponse(
         {
@@ -199,3 +224,113 @@ async def logout(request: Request):
         path="/",
     )
     return response
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _base_url(request: Request) -> str:
+    configured = get_billing_public_url()
+    if configured:
+        return configured
+    return (request.headers.get("origin") or str(request.base_url)).rstrip("/")
+
+
+def _require_signup() -> None:
+    if not is_public_signup_enabled():
+        raise HTTPException(status_code=404, detail="Cadastro desativado")
+
+
+async def _send_verification(request: Request, user: User) -> None:
+    token = create_verification_token(user.id, user.email or "")
+    await mailer.send_verification_email(
+        user.email or "", f"{_base_url(request)}/verificar-email?token={token}"
+    )
+
+
+@API_V1_AUTH_ROUTER.post("/register", status_code=202)
+async def register(
+    body: RegisterRequest,
+    request: Request,
+    session: AsyncSession = Depends(get_async_session),
+):
+    _require_signup()
+    ip = _client_ip(request)
+    if not ratelimit.allow(f"register:{ip}", limit=5, window_seconds=3600):
+        raise HTTPException(status_code=429, detail="Muitas tentativas. Tente mais tarde.")
+    if not await turnstile.verify(body.turnstile_token, ip):
+        raise HTTPException(status_code=400, detail="Falha na verificação anti-robô.")
+
+    username = normalize_username(body.username)
+    email = body.email.strip().casefold()
+    taken = await session.scalar(
+        select(User.id).where(
+            (func.lower(User.username) == username.casefold()) | (User.email == email)
+        )
+    )
+    if taken:
+        raise HTTPException(status_code=409, detail="Usuário ou e-mail já cadastrado")
+    user = User(
+        username=username,
+        email=email,
+        hashed_password=PASSWORD_HELPER.hash(body.password),
+        is_active=True,
+        is_verified=False,
+        is_superuser=False,
+        auth_version=1,
+    )
+    session.add(user)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(status_code=409, detail="Usuário ou e-mail já cadastrado")
+    await _send_verification(request, user)
+    return {"verification_sent": True}
+
+
+@API_V1_AUTH_ROUTER.post("/verify-email")
+async def verify_email(
+    body: VerifyEmailRequest,
+    session: AsyncSession = Depends(get_async_session),
+):
+    _require_signup()
+    parsed = read_verification_token(body.token)
+    if parsed is None:
+        raise HTTPException(status_code=400, detail="Link inválido ou expirado")
+    user_id, email = parsed
+    user = await session.get(User, user_id)
+    if user is None or user.email != email:
+        raise HTTPException(status_code=400, detail="Link inválido ou expirado")
+    user.is_verified = True
+    # Os créditos de boas-vindas só saem depois do e-mail confirmado.
+    from services.billing.wallet import grant_welcome_credits
+
+    await grant_welcome_credits(session, user.id)
+    await session.commit()
+    return {"verified": True}
+
+
+@API_V1_AUTH_ROUTER.post("/resend-verification")
+async def resend_verification(
+    body: ResendVerificationRequest,
+    request: Request,
+    session: AsyncSession = Depends(get_async_session),
+):
+    _require_signup()
+    ip = _client_ip(request)
+    if not ratelimit.allow(f"resend:{ip}", limit=5, window_seconds=3600):
+        raise HTTPException(status_code=429, detail="Muitas tentativas. Tente mais tarde.")
+    if not await turnstile.verify(body.turnstile_token, ip):
+        raise HTTPException(status_code=400, detail="Falha na verificação anti-robô.")
+    user = await session.scalar(
+        select(User).where(User.email == body.email.strip().casefold())
+    )
+    if user is not None and not user.is_verified:
+        await _send_verification(request, user)
+    # Resposta igual exista ou não a conta, para não revelar quem está cadastrado.
+    return {"verification_sent": True}

@@ -12,12 +12,15 @@ import {
 import { notify } from "@/components/ui/sonner";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
+import SignupCard from "./SignupCard";
 
 type AuthStatus = {
   configured: boolean;
   authenticated: boolean;
   username: string | null;
   role?: "admin" | "user" | null;
+  signup_enabled?: boolean;
+  turnstile_site_key?: string | null;
 };
 
 const initialStatus: AuthStatus = {
@@ -36,6 +39,7 @@ export default function AuthGate() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showSignup, setShowSignup] = useState(false);
   const isSetupMode = useMemo(() => !status.configured, [status.configured]);
 
   useEffect(() => {
@@ -125,6 +129,8 @@ export default function AuthGate() {
         authenticated: Boolean(data.authenticated),
         username: data.username ?? null,
         role: data.role ?? null,
+        signup_enabled: Boolean(data.signup_enabled),
+        turnstile_site_key: data.turnstile_site_key ?? null,
       });
     } catch (fetchError) {
       console.error(fetchError);
@@ -269,12 +275,13 @@ export default function AuthGate() {
         trackEvent(MixpanelEvent.Auth_Setup_Completed, {
           username_length: cleanedUsername.length,
         });
-        setStatus({
+        setStatus((previous) => ({
+          ...previous,
           configured: true,
           authenticated: false,
           username: (payload as AuthStatus).username ?? cleanedUsername,
           role: (payload as AuthStatus).role ?? "admin",
-        });
+        }));
         setPassword("");
         setConfirmPassword("");
         notify.success("Conta criada", "Entre com seu novo usuário e senha para continuar.", {
@@ -283,12 +290,13 @@ export default function AuthGate() {
         return;
       }
 
-      setStatus({
+      setStatus((previous) => ({
+        ...previous,
         configured: Boolean((payload as AuthStatus).configured),
         authenticated: Boolean((payload as AuthStatus).authenticated),
         username: (payload as AuthStatus).username ?? cleanedUsername,
         role: (payload as AuthStatus).role ?? null,
-      });
+      }));
       trackEvent(MixpanelEvent.Auth_SignIn_Completed, {
         username_length: cleanedUsername.length,
         role: (payload as AuthStatus).role ?? null,
@@ -329,6 +337,15 @@ export default function AuthGate() {
     !hasMetSplashDuration
   ) {
     return <PresentonSplashLoader message="Preparando seu espaço de trabalho..." />;
+  }
+
+  if (showSignup && status.signup_enabled && status.configured) {
+    return (
+      <SignupCard
+        turnstileSiteKey={status.turnstile_site_key ?? null}
+        onBack={() => setShowSignup(false)}
+      />
+    );
   }
 
   return (

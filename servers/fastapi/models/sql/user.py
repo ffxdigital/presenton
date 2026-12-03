@@ -24,6 +24,10 @@ class User(UserBase):
     username: Mapped[str] = mapped_column(
         String(128), unique=True, index=True, nullable=False
     )
+    # Só contas de cadastro público têm e-mail; as criadas pelo admin ficam nulas.
+    email: Mapped[Optional[str]] = mapped_column(
+        String(255), unique=True, index=True, nullable=True
+    )
     admin_slot: Mapped[Optional[str]] = mapped_column(
         String(32), unique=True, nullable=True
     )

@@ -1,0 +1,205 @@
+import asyncio
+import hashlib
+import hmac
+import json
+import time
+import uuid
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+from api.v1.billing.router import API_V1_BILLING_ROUTER
+from models.sql.credit_grant import CreditGrant
+from models.sql.plan import Plan
+from models.sql.stripe_event import StripeEvent
+from models.sql.subscription import Subscription
+from models.sql.usage_event import UsageEvent
+from models.sql.user import User
+from services.billing import stripe_client, stripe_flow, wallet
+from services.database import get_async_session
+
+SECRET = "whsec_test"
+
+
+def sign(payload: bytes, secret=SECRET, timestamp=None) -> str:
+    ts = str(int(timestamp or time.time()))
+    digest = hmac.new(secret.encode(), f"{ts}.".encode() + payload, hashlib.sha256).hexdigest()
+    return f"t={ts},v1={digest}"
+
+
+@pytest.fixture
+def db(tmp_path, monkeypatch):
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'stripe.db'}")
+    maker = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def create():
+        async with engine.begin() as conn:
+            for model in (User, UsageEvent, Plan, Subscription, CreditGrant, StripeEvent):
+                await conn.run_sync(model.__table__.create)
+        async with maker() as session:
+            await wallet.seed_default_plans(session)
+            await session.commit()
+
+    asyncio.run(create())
+    monkeypatch.setenv("BILLING_ENABLED", "true")
+    monkeypatch.setenv("STRIPE_WEBHOOK_SECRET", SECRET)
+    yield maker
+    asyncio.run(engine.dispose())
+
+
+async def _user(maker) -> uuid.UUID:
+    user_id = uuid.uuid4()
+    async with maker() as session:
+        session.add(User(id=user_id, username=f"u{user_id.hex[:6]}", hashed_password="x"))
+        await session.commit()
+    return user_id
+
+
+def _event(event_id, event_type, obj):
+    return {"id": event_id, "type": event_type, "data": {"object": obj}}
+
+
+def test_signature_validation():
+    payload = b'{"a":1}'
+    assert stripe_client.verify_webhook_signature(payload, sign(payload), SECRET)
+    assert not stripe_client.verify_webhook_signature(payload, sign(payload, "outro"), SECRET)
+    assert not stripe_client.verify_webhook_signature(b"{}", sign(payload), SECRET)
+    assert not stripe_client.verify_webhook_signature(payload, None, SECRET)
+    assert not stripe_client.verify_webhook_signature(payload, sign(payload), "")
+    old = sign(payload, timestamp=time.time() - 3600)
+    assert not stripe_client.verify_webhook_signature(payload, old, SECRET)
+
+
+def test_flatten_nested_form_encoding():
+    pairs = dict(
+        stripe_client._flatten(
+            {"mode": "payment", "line_items": [{"quantity": 1, "price_data": {"currency": "brl"}}], "ok": True}
+        )
+    )
+    assert pairs["line_items[0][quantity]"] == "1"
+    assert pairs["line_items[0][price_data][currency]"] == "brl"
+    assert pairs["ok"] == "true"
+
+
+def test_yearly_plans_have_thirty_percent_discount():
+    monthly = wallet.DEFAULT_PLANS[0]
+    yearly = next(p for p in wallet.DEFAULT_PLANS if p["code"] == "starter-anual")
+    assert yearly["price_cents"] == round(monthly["price_cents"] * 12 * 0.7)
+    assert yearly["credits_per_period"] == monthly["credits_per_period"] * 12
+
+
+def test_subscription_lifecycle_and_idempotency(db):
+    async def scenario():
+        owner = await _user(db)
+        meta = {"owner_id": str(owner), "plan_code": "pro"}
+        checkout = _event("evt_1", "checkout.session.completed", {
+            "mode": "subscription", "customer": "cus_1", "subscription": "sub_1",
+            "client_reference_id": str(owner), "metadata": meta,
+        })
+        end = int(time.time()) + 30 * 86400
+        invoice = _event("evt_2", "invoice.paid", {
+            "customer": "cus_1", "subscription": "sub_1",
+            "subscription_details": {"metadata": meta},
+            "lines": {"data": [{"period": {"start": int(time.time()), "end": end}}]},
+        })
+        async with db() as session:
+            assert await stripe_flow.process_event(session, checkout) is True
+        async with db() as session:
+            assert await stripe_flow.process_event(session, invoice) is True
+        async with db() as session:
+            assert await stripe_flow.process_event(session, invoice) is False  # reenvio
+        async with db() as session:
+            balance = await wallet.get_balance(session, owner)
+            sub = await wallet.get_active_subscription(session, owner)
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_3", "invoice.payment_failed", {"subscription": "sub_1"}))
+        async with db() as session:
+            past_due = await wallet.get_active_subscription(session, owner)
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_4", "customer.subscription.deleted", {"id": "sub_1"}))
+            row = await session.scalar(
+                select(Subscription.status).where(Subscription.owner_id == owner)
+            )
+        return balance, sub, past_due, row
+
+    balance, sub, past_due, row = asyncio.run(scenario())
+    assert balance == pytest.approx(1500.0)  # concedido uma única vez
+    assert sub is not None and sub.stripe_customer_id == "cus_1"
+    assert past_due is None
+    assert row == "canceled"
+
+
+def test_invoice_before_checkout_still_creates_subscription(db):
+    async def scenario():
+        owner = await _user(db)
+        invoice = _event("evt_9", "invoice.paid", {
+            "customer": "cus_9",
+            "parent": {"subscription_details": {
+                "subscription": "sub_9",
+                "metadata": {"owner_id": str(owner), "plan_code": "starter"},
+            }},
+            "lines": {"data": []},
+        })
+        async with db() as session:
+            await stripe_flow.process_event(session, invoice)
+        async with db() as session:
+            return await wallet.get_balance(session, owner)
+
+    assert asyncio.run(scenario()) == pytest.approx(500.0)
+
+
+def test_topup_grants_credits_only_when_paid(db):
+    async def scenario():
+        owner = await _user(db)
+        meta = {"kind": "topup", "owner_id": str(owner), "credits": "200.0"}
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_a", "checkout.session.completed", {
+                "mode": "payment", "payment_status": "unpaid", "metadata": meta}))
+        async with db() as session:
+            unpaid = await wallet.get_balance(session, owner)
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_b", "checkout.session.completed", {
+                "mode": "payment", "payment_status": "paid", "metadata": meta}))
+        async with db() as session:
+            return unpaid, await wallet.get_balance(session, owner)
+
+    unpaid, paid = asyncio.run(scenario())
+    assert unpaid == 0
+    assert paid == pytest.approx(200.0)
+
+
+def test_webhook_endpoint_requires_valid_signature_and_is_idempotent(db):
+    app = FastAPI()
+    app.include_router(API_V1_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    client = TestClient(app)
+    payload = json.dumps(_event("evt_w", "customer.subscription.deleted", {"id": "none"})).encode()
+    url = "/api/v1/billing/webhook/stripe"
+
+    assert client.post(url, content=payload).status_code == 400
+    assert client.post(url, content=payload, headers={"stripe-signature": sign(payload, "x")}).status_code == 400
+    ok = client.post(url, content=payload, headers={"stripe-signature": sign(payload)})
+    assert ok.status_code == 200 and ok.json()["processed"] is True
+    again = client.post(url, content=payload, headers={"stripe-signature": sign(payload)})
+    assert again.json()["processed"] is False
+
+
+def test_checkout_params_use_inline_price_and_metadata():
+    plan = Plan(code="pro", name="Pro", price_cents=9900, currency="BRL", interval="month", credits_per_period=1500)
+    owner = uuid.uuid4()
+    params = stripe_flow.build_subscription_checkout(plan=plan, owner_id=owner, base_url="https://x.com", customer_id="cus_1")
+    assert params["mode"] == "subscription"
+    assert params["customer"] == "cus_1"
+    assert params["line_items"][0]["price_data"]["recurring"] == {"interval": "month"}
+    assert params["subscription_data"]["metadata"] == {"owner_id": str(owner), "plan_code": "pro"}
+    plan.stripe_price_id = "price_123"
+    params = stripe_flow.build_subscription_checkout(plan=plan, owner_id=owner, base_url="https://x.com")
+    assert params["line_items"][0] == {"price": "price_123", "quantity": 1}

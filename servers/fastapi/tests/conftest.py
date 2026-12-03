@@ -68,3 +68,9 @@ def load_snapshot(snapshots_dir: Path):
         return json.loads(path.read_text(encoding="utf-8"))
 
     return _load
+
+
+@pytest.fixture(autouse=True)
+def _billing_off_by_default(monkeypatch):
+    """Isola os testes do BILLING_ENABLED do ambiente; os de cobrança o ligam."""
+    monkeypatch.delenv("BILLING_ENABLED", raising=False)

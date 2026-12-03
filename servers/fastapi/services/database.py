@@ -23,6 +23,11 @@ from models.sql.presentation import PresentationModel
 from models.sql.template_v2 import TemplateV2
 from models.sql.slide import SlideModel
 from models.sql.webhook_subscription import WebhookSubscription
+from models.sql.usage_event import UsageEvent
+from models.sql.plan import Plan
+from models.sql.subscription import Subscription
+from models.sql.credit_grant import CreditGrant
+from models.sql.stripe_event import StripeEvent
 from models.sql.user import User
 from models.sql.provider_settings import ProviderSettings
 from models.sql.presenton_cloud_provider import PresentonCloudProvider
@@ -61,6 +66,7 @@ _STRICT_OWNER_MODELS = (
     AsyncTaskModel,
     AsyncPresentationGenerationTaskModel,
     WebhookSubscription,
+    UsageEvent,
 )
 
 
@@ -137,6 +143,11 @@ async def create_db_and_tables():
                         ApiKey.__table__,
                         ProviderSettings.__table__,
                         PresentonCloudProvider.__table__,
+                        UsageEvent.__table__,
+                        Plan.__table__,
+                        Subscription.__table__,
+                        CreditGrant.__table__,
+                        StripeEvent.__table__,
                     ],
                 )
             )

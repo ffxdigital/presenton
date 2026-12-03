@@ -5,6 +5,7 @@ import { LayoutDashboard, Star, Brain, Settings, HelpCircle, UsersRound } from "
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import TemplateNavIcon from "./TemplateNavIcon";
+import CreditsBadge from "./CreditsBadge";
 
 
 
@@ -105,6 +106,7 @@ const DashboardSidebar = ({
             </div>
 
             <div className="border-t border-[#E1E1E5] pt-5 font-syne">
+                <CreditsBadge />
                   <Link
                     href="/settings"
                     aria-label="Configurações"

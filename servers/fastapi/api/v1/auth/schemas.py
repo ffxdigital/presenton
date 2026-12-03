@@ -79,3 +79,22 @@ class ApiKeyCreated(ApiKeyPublic):
 class ApiKeyToken(BaseModel):
     id: str
     token: str
+
+
+EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+
+
+class RegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=128, pattern=USERNAME_PATTERN)
+    email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
+    password: str = Field(min_length=8, max_length=128)
+    turnstile_token: str | None = Field(default=None, max_length=2048)
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=1024)
+
+
+class ResendVerificationRequest(BaseModel):
+    email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
+    turnstile_token: str | None = Field(default=None, max_length=2048)

@@ -7,9 +7,10 @@ from fastapi import FastAPI
 from migrations import migrate_database_on_startup
 from services.database import async_session_maker, create_db_and_tables, dispose_engines
 from services.async_tasks import fail_interrupted_async_tasks
+from services.billing.metering import bind_event_loop
 from services.provider_settings import CODEX_MANAGED_FIELDS, migrate_provider_settings_from_file
 from templates.default_templates import import_default_templates_on_startup
-from utils.get_env import get_app_data_directory_env
+from utils.get_env import get_app_data_directory_env, is_billing_enabled
 from utils.user_config import update_env_with_user_config
 from api.v1.auth.bootstrap import bootstrap_database_admin
 
@@ -62,8 +63,16 @@ async def app_lifespan(_: FastAPI):
         # Resolve their persisted rows before accepting polling requests.
         await fail_interrupted_async_tasks(session)
         await migrate_provider_settings_from_file(session, codex_environment=codex_environment)
+    if is_billing_enabled():
+        from services.billing.wallet import seed_default_plans
+
+        async with async_session_maker() as session:
+            await seed_default_plans(session)
+            await session.commit()
     await import_default_templates_on_startup()
     update_env_with_user_config()
+    # Permite gravar consumo vindo de threads de trabalho no loop principal.
+    bind_event_loop()
     yield
     # Shutdown: release all database connections to prevent stale/leaked pools.
     await dispose_engines()

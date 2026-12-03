@@ -60,6 +60,12 @@ def is_community_enabled() -> bool:
     return value not in {"0", "false", "no", "off"}
 
 
+def is_billing_enabled() -> bool:
+    """Return whether per-user usage metering and billing are active (off by default)."""
+    value = (_getenv("BILLING_ENABLED") or "").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 def get_database_url_env():
     return _getenv("DATABASE_URL")
 
@@ -514,3 +520,39 @@ def get_openai_compat_image_api_key_env():
 
 def get_openai_compat_image_model_env():
     return _getenv("OPENAI_COMPAT_IMAGE_MODEL")
+
+
+def get_stripe_secret_key() -> str:
+    return (_getenv("STRIPE_SECRET_KEY") or "").strip()
+
+
+def get_stripe_webhook_secret() -> str:
+    return (_getenv("STRIPE_WEBHOOK_SECRET") or "").strip()
+
+
+def get_billing_public_url() -> str:
+    """URL pública do app, usada nos retornos do checkout (ex.: https://app.exemplo.com)."""
+    return (_getenv("BILLING_PUBLIC_URL") or "").strip().rstrip("/")
+
+
+def _env_flag(name: str) -> bool:
+    return (_getenv(name) or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def is_public_signup_enabled() -> bool:
+    """Cadastro público (desligado por padrão; exige BILLING_ENABLED para fazer sentido)."""
+    return _env_flag("ENABLE_PUBLIC_SIGNUP")
+
+
+def get_welcome_credits() -> float:
+    try:
+        return max(float((_getenv("WELCOME_CREDITS") or "50").strip()), 0.0)
+    except ValueError:
+        return 50.0
+
+
+def get_welcome_credits_days() -> int:
+    try:
+        return max(int((_getenv("WELCOME_CREDITS_DAYS") or "7").strip()), 1)
+    except ValueError:
+        return 7

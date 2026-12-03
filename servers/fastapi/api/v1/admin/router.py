@@ -29,6 +29,7 @@ from services.database import get_async_session
 from services.provider_settings import get_provider_settings, save_provider_settings
 from services.presenton_cloud import get_presenton_provider, has_cloud_credentials
 from services.api_keys import issue_api_key, reveal_api_key
+from services.billing.usage_report import summarize_usage
 from services.codex_models import CodexModelsResponse
 from services.codex_credentials import CONFIG_REVISION_KEY, REVISION_KEY
 from services.configured_llm import discover_models
@@ -43,6 +44,16 @@ from utils.user_config import update_env_with_user_config
 
 
 API_V1_ADMIN_ROUTER = APIRouter(prefix="/api/v1/admin", tags=["Admin"])
+
+
+@API_V1_ADMIN_ROUTER.get("/usage")
+async def get_usage_summary(
+    days: int = 30,
+    _: User = Depends(get_current_admin),
+    session: AsyncSession = Depends(get_async_session),
+):
+    """Consumo de tokens e imagens por usuário e por dia (últimos `days` dias)."""
+    return await summarize_usage(session, days=days)
 
 
 @API_V1_ADMIN_ROUTER.get(
