@@ -27,6 +27,7 @@ import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { IMAGE_PROVIDERS, LLM_PROVIDERS } from "@/utils/providerConstants";
 import { BlankPresentationDialog } from "./BlankPresentationDialog";
 import styles from "./dashboardMotion.module.css";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const APP_UPDATE_URL = "https://presenton.ai/download";
 
@@ -210,6 +211,7 @@ const sortPresentationsNewestFirst = (presentations: PresentationResponse[]) =>
 
 function DashboardHeader() {
   const pathname = usePathname();
+  const isAdmin = useIsAdmin();
   const llmConfig = useSelector(
     (state: RootState) => state.userConfig.llm_config,
   );
@@ -244,6 +246,7 @@ function DashboardHeader() {
 
       <div className="max-w-full overflow-x-auto hide-scrollbar lg:overflow-visible">
         <div className="flex h-[42.24px] w-max max-w-none items-center gap-3 rounded-full pl-3">
+          {isAdmin ? (
           <div className="flex h-[42.24px] items-center gap-[18px] rounded-[32px] border border-[#EDEEEF] bg-white px-3 py-1">
             <Link
               href="/settings"
@@ -286,6 +289,7 @@ function DashboardHeader() {
             </Link>
 
           </div>
+          ) : null}
 
           {isElectronApp && (
             <Link
