@@ -128,7 +128,7 @@ def test_subscription_lifecycle_and_idempotency(db):
     balance, sub, past_due, row = asyncio.run(scenario())
     assert balance == pytest.approx(1500.0)  # concedido uma única vez
     assert sub is not None and sub.stripe_customer_id == "cus_1"
-    assert past_due is None
+    assert past_due is not None and past_due.status == "past_due"  # mantém o plano
     assert row == "canceled"
 
 
@@ -330,3 +330,76 @@ def test_portal_cancellation_via_cancel_at_marks_end_of_cycle_and_can_be_undone(
     scheduled, undone = asyncio.run(scenario())
     assert scheduled is True
     assert undone is False
+
+
+def test_only_create_and_cycle_invoices_grant_credits_and_payment_recovers_past_due(db):
+    async def scenario():
+        owner = await _user(db)
+        meta = {"owner_id": str(owner), "plan_code": "starter"}
+        end = int(time.time()) + 30 * 86400
+
+        def invoice(event_id, reason):
+            return _event(event_id, "invoice.paid", {
+                "customer": "cus_r", "subscription": "sub_r",
+                "billing_reason": reason,
+                "subscription_details": {"metadata": meta},
+                "lines": {"data": [{"period": {"start": int(time.time()), "end": end}}]},
+            })
+
+        async def run(event):
+            async with db() as session:
+                await stripe_flow.process_event(session, event)
+
+        async def balance():
+            async with db() as session:
+                return await wallet.get_balance(session, owner)
+
+        await run(invoice("evt_r1", "subscription_create"))
+        after_create = await balance()
+        await run(invoice("evt_r2", "subscription_update"))  # fatura de ajuste (R$ 0,00)
+        await run(invoice("evt_r3", "manual"))
+        after_adjustments = await balance()
+        await run(_event("evt_r4", "invoice.payment_failed", {"subscription": "sub_r"}))
+        async with db() as session:
+            during_failure = await wallet.get_active_subscription(session, owner)
+            features = wallet.effective_features(await session.get(Plan, during_failure.plan_id))
+        await run(invoice("evt_r5", "subscription_cycle"))  # cobrança recuperada na renovação
+        async with db() as session:
+            recovered = await wallet.get_active_subscription(session, owner)
+        return after_create, after_adjustments, during_failure.status, features, recovered.status, await balance()
+
+    after_create, after_adjustments, failing, features, recovered, final = asyncio.run(scenario())
+    assert after_create == pytest.approx(500.0)
+    assert after_adjustments == pytest.approx(500.0)  # ajuste e manual não creditam
+    assert failing == "past_due"
+    assert features["smart_generation"] is False  # Starter: sem geração inteligente
+    assert recovered == "active"
+    assert final == pytest.approx(1000.0)  # a renovação creditou o novo ciclo
+
+
+def test_past_due_keeps_plan_features_and_checkout_replaces_live_subscription(db):
+    async def scenario():
+        owner = await _user(db)
+        async with db() as session:
+            plan = await wallet.get_plan_by_code(session, "pro")
+            sub = await wallet.assign_plan(session, owner, plan)
+            sub.status = "past_due"
+            session.add(sub)
+            await session.commit()
+        async with db() as session:
+            current = await wallet.get_active_subscription(session, owner)
+            features = wallet.effective_features(await session.get(Plan, current.plan_id))
+        async with db() as session:
+            starter = await wallet.get_plan_by_code(session, "starter")
+            await wallet.assign_plan(session, owner, starter)
+            await session.commit()
+            statuses = (
+                await session.scalars(
+                    select(Subscription.status).where(Subscription.owner_id == owner)
+                )
+            ).all()
+        return features, sorted(statuses)
+
+    features, statuses = asyncio.run(scenario())
+    assert features["smart_generation"] is True  # Pro mantido enquanto past_due
+    assert statuses == ["active", "canceled"]  # a assinatura past_due foi substituída

@@ -99,6 +99,13 @@ export default function PlanoPage() {
         ) : null}
       </header>
 
+      {billing.subscription?.status === "past_due" ? (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          Não conseguimos cobrar o seu cartão. Seu plano continua ativo por enquanto, mas atualize a forma de pagamento em
+          “Gerenciar assinatura” para não perdê-lo.
+        </p>
+      ) : null}
+
       {state !== "ok" ? (
         <p role="status" className="rounded-xl border border-[#EDEEEF] bg-[#F9F8F8] px-4 py-3 text-sm font-medium text-[#1F1D2A]">
           {state === "empty"

@@ -26,6 +26,8 @@ TOPUP_PACKS: dict[str, tuple[float, int]] = {
 }
 TOPUP_VALIDITY_DAYS = 365
 
+CYCLE_BILLING_REASONS = ("subscription_create", "subscription_cycle")
+
 _STATUS_MAP = {
     "active": "active",
     "trialing": "active",
@@ -155,7 +157,8 @@ async def _ensure_subscription(
     now = wallet._now()
     others = await session.scalars(
         select(Subscription).where(
-            Subscription.owner_id == owner_id, Subscription.status == "active"
+            Subscription.owner_id == owner_id,
+            Subscription.status.in_(wallet.LIVE_SUBSCRIPTION_STATUSES),
         )
     )
     for other in others.all():
@@ -229,6 +232,11 @@ async def _on_invoice_paid(session: AsyncSession, invoice: dict[str, Any]) -> No
         stripe_subscription_id=_invoice_subscription_id(invoice),
     )
     if subscription is None:
+        return
+    # Só criação e renovação concedem o ciclo. Faturas de ajuste (`subscription_update`,
+    # frequentes com valor R$ 0,00 ao trocar de plano) e manuais não podem creditar de novo.
+    reason = invoice.get("billing_reason")
+    if reason is not None and reason not in CYCLE_BILLING_REASONS:
         return
     plan = await session.get(Plan, subscription.plan_id)
     if plan is None:

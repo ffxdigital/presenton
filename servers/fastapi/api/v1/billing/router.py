@@ -294,7 +294,7 @@ async def admin_overview(
     active_plan: dict[uuid.UUID, Plan] = {}
     subscriptions = await session.scalars(
         select(Subscription)
-        .where(Subscription.status == "active")
+        .where(Subscription.status.in_(wallet.LIVE_SUBSCRIPTION_STATUSES))
         .order_by(Subscription.created_at)
     )
     for subscription in subscriptions.all():

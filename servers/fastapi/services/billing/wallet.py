@@ -85,6 +85,11 @@ def _now() -> datetime:
     return get_current_utc_datetime()
 
 
+# `past_due` (cobrança recusada) mantém o plano enquanto o Stripe tenta de novo;
+# o corte vem com `customer.subscription.deleted`.
+LIVE_SUBSCRIPTION_STATUSES = ("active", "past_due")
+
+
 def _valid_grant_filter(now: datetime):
     return or_(CreditGrant.expires_at.is_(None), CreditGrant.expires_at > now)
 
@@ -184,7 +189,10 @@ async def get_active_subscription(
 ) -> Optional[Subscription]:
     return await session.scalar(
         select(Subscription)
-        .where(Subscription.owner_id == owner_id, Subscription.status == "active")
+        .where(
+            Subscription.owner_id == owner_id,
+            Subscription.status.in_(LIVE_SUBSCRIPTION_STATUSES),
+        )
         .order_by(Subscription.created_at.desc())
     )
 
