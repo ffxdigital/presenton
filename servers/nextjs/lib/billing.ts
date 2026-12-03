@@ -23,6 +23,7 @@ export type BillingMe =
         status: string;
         current_period_end: string;
         cancel_at_period_end: boolean;
+        managed_by_stripe?: boolean;
       } | null;
     };
 

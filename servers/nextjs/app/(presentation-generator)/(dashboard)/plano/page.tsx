@@ -68,6 +68,8 @@ export default function PlanoPage() {
     );
   }
 
+  // Quem já assina no Stripe troca de plano pelo portal (um novo checkout cobraria em dobro).
+  const switchesViaPortal = Boolean(billing.subscription?.managed_by_stripe);
   const perPeriod = billing.plan?.credits_per_period ?? 0;
   const state = getBalanceState(billing.balance, perPeriod);
   const used = getUsedPercent(billing.balance, perPeriod);
@@ -184,9 +186,13 @@ export default function PlanoPage() {
                   variant={popular ? "default" : "outline"}
                   className="mt-5 h-10 w-full"
                   disabled={busy !== null}
-                  onClick={() => start(plan.code, "/api/v1/billing/checkout", { plan_code: plan.code })}
+                  onClick={() =>
+                    switchesViaPortal
+                      ? start(plan.code, "/api/v1/billing/portal")
+                      : start(plan.code, "/api/v1/billing/checkout", { plan_code: plan.code })
+                  }
                 >
-                  {busy === plan.code ? "Abrindo…" : "Assinar"}
+                  {busy === plan.code ? "Abrindo…" : switchesViaPortal ? "Trocar de plano" : "Assinar"}
                 </Button>
               )}
 

@@ -75,6 +75,7 @@ async def get_my_billing(
                 "status": subscription.status,
                 "current_period_end": subscription.current_period_end.isoformat(),
                 "cancel_at_period_end": subscription.cancel_at_period_end,
+                "managed_by_stripe": bool(subscription.stripe_subscription_id),
             }
             if subscription
             else None
@@ -142,6 +143,14 @@ async def create_checkout(
     plan = await wallet.get_plan_by_code(session, body.plan_code)
     if plan is None or not plan.is_active:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
+    # Um novo checkout criaria uma segunda assinatura no Stripe (cobrança em dobro);
+    # quem já assina troca de plano pelo portal.
+    current = await wallet.get_active_subscription(session, user.id)
+    if current is not None and current.stripe_subscription_id:
+        raise HTTPException(
+            status_code=409,
+            detail="Você já tem uma assinatura ativa. Use “Gerenciar assinatura” para trocar de plano.",
+        )
     return await _checkout(
         stripe_flow.build_subscription_checkout(
             plan=plan,

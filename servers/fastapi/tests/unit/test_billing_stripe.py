@@ -403,3 +403,55 @@ def test_past_due_keeps_plan_features_and_checkout_replaces_live_subscription(db
     features, statuses = asyncio.run(scenario())
     assert features["smart_generation"] is True  # Pro mantido enquanto past_due
     assert statuses == ["active", "canceled"]  # a assinatura past_due foi substituída
+
+
+def test_checkout_is_blocked_when_user_already_has_a_stripe_subscription(db, monkeypatch):
+    """Um segundo checkout criaria outra assinatura no Stripe e cobraria em dobro."""
+    from api.v1.auth.users import get_current_user
+
+    created = []
+
+    async def fake_create(params):
+        created.append(params)
+        return {"url": "https://checkout.stripe.com/c/pay/x"}
+
+    monkeypatch.setattr(stripe_client, "create_checkout_session", fake_create)
+
+    async def prepare():
+        owner = await _user(db)
+        other = await _user(db)
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_s1", "checkout.session.completed", {
+                "mode": "subscription", "customer": "cus_s", "subscription": "sub_s",
+                "client_reference_id": str(owner), "metadata": {"owner_id": str(owner), "plan_code": "starter"},
+            }))
+        return owner, other
+
+    owner, other = asyncio.run(prepare())
+    app = FastAPI()
+    app.include_router(API_V1_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+
+    def call_as(user_id):
+        class Who:
+            id = user_id
+
+        app.dependency_overrides[get_current_user] = lambda: Who()
+        return TestClient(app).post("/api/v1/billing/checkout", json={"plan_code": "pro"})
+
+    blocked = call_as(owner)
+    assert blocked.status_code == 409
+    assert "Gerenciar assinatura" in blocked.json()["detail"]
+    assert created == []  # nada foi pedido ao Stripe
+
+    allowed = call_as(other)  # sem assinatura: segue normalmente
+    assert allowed.status_code == 200 and len(created) == 1
+
+    me = TestClient(app)
+    app.dependency_overrides[get_current_user] = lambda: type("Who", (), {"id": owner, "is_superuser": False})()
+    assert me.get("/api/v1/billing/me").json()["subscription"]["managed_by_stripe"] is True
