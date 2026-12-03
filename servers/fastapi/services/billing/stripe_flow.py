@@ -222,6 +222,62 @@ async def _on_checkout_completed(session: AsyncSession, obj: dict[str, Any]) -> 
             )
 
 
+def _price_ref(price: Any) -> dict[str, Any]:
+    """Normaliza o preço de um item/linha: objeto completo ou só o id (APIs novas)."""
+    if isinstance(price, dict):
+        return price
+    if isinstance(price, str):
+        return {"id": price}
+    return {}
+
+
+def _line_price(line: dict[str, Any]) -> dict[str, Any]:
+    ref = _price_ref(line.get("price"))
+    if ref:
+        return ref
+    details = (line.get("pricing") or {}).get("price_details") or {}
+    return _price_ref(details.get("price"))
+
+
+async def _plan_for_price(session: AsyncSession, price: dict[str, Any]) -> Optional[Plan]:
+    """Plano local do preço fixo do Stripe; None para preços inline ou desconhecidos."""
+    price_id = price.get("id")
+    if price_id:
+        plan = await session.scalar(select(Plan).where(Plan.stripe_price_id == price_id))
+        if plan is not None:
+            return plan
+    lookup_key = price.get("lookup_key")
+    if lookup_key:
+        return await wallet.get_plan_by_code(session, lookup_key)
+    return None
+
+
+async def _switch_plan(
+    session: AsyncSession,
+    subscription: Subscription,
+    new_plan: Plan,
+    *,
+    grant_difference: bool,
+) -> None:
+    """Passa a assinatura para `new_plan`. No upgrade imediato concede a diferença de créditos."""
+    if new_plan.id == subscription.plan_id:
+        return
+    old_plan = await session.get(Plan, subscription.plan_id)
+    subscription.plan_id = new_plan.id
+    session.add(subscription)
+    if grant_difference and old_plan is not None:
+        difference = new_plan.credits_per_period - old_plan.credits_per_period
+        if difference > 0:
+            await wallet.grant_credits(
+                session,
+                subscription.owner_id,
+                difference,
+                source="plan_cycle",
+                expires_at=subscription.current_period_end,
+                note=f"Troca de plano: {old_plan.name} → {new_plan.name}",
+            )
+
+
 async def _on_invoice_paid(session: AsyncSession, invoice: dict[str, Any]) -> None:
     metadata = _invoice_metadata(invoice)
     subscription = await _ensure_subscription(
@@ -238,10 +294,15 @@ async def _on_invoice_paid(session: AsyncSession, invoice: dict[str, Any]) -> No
     reason = invoice.get("billing_reason")
     if reason is not None and reason not in CYCLE_BILLING_REASONS:
         return
+    lines = (invoice.get("lines") or {}).get("data") or []
+    if lines:
+        billed_plan = await _plan_for_price(session, _line_price(lines[0]))
+        if billed_plan is not None:
+            # Redução agendada: a renovação já cobra o plano novo, sem diferença de créditos.
+            await _switch_plan(session, subscription, billed_plan, grant_difference=False)
     plan = await session.get(Plan, subscription.plan_id)
     if plan is None:
         return
-    lines = (invoice.get("lines") or {}).get("data") or []
     period = (lines[0].get("period") if lines else None) or {}
     start = _from_epoch(period.get("start")) or wallet._now()
     end = _from_epoch(period.get("end")) or (start + wallet.period_length(plan.interval))
@@ -285,6 +346,10 @@ async def _on_subscription_updated(
     if end is not None:
         subscription.current_period_end = end
     session.add(subscription)
+    if items:
+        new_plan = await _plan_for_price(session, _price_ref(items[0].get("price")))
+        if new_plan is not None:
+            await _switch_plan(session, subscription, new_plan, grant_difference=True)
 
 
 async def _on_subscription_deleted(

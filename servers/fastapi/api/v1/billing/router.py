@@ -15,7 +15,7 @@ from models.sql.credit_grant import CreditGrant
 from models.sql.plan import Plan
 from models.sql.subscription import Subscription
 from models.sql.user import User
-from services.billing import stripe_client, stripe_flow, wallet
+from services.billing import stripe_catalog, stripe_client, stripe_flow, wallet
 from services.billing.usage_report import summarize_usage
 from services.database import get_async_session
 from utils.get_env import (
@@ -151,6 +151,13 @@ async def create_checkout(
             status_code=409,
             detail="Você já tem uma assinatura ativa. Use “Gerenciar assinatura” para trocar de plano.",
         )
+    if not plan.stripe_price_id:
+        # Preço fixo (não inline): é o que permite ao portal trocar de plano depois.
+        try:
+            await stripe_catalog.ensure_plan_price(session, plan)
+            await session.commit()
+        except stripe_client.StripeError as error:
+            raise HTTPException(status_code=502, detail=str(error)) from error
     return await _checkout(
         stripe_flow.build_subscription_checkout(
             plan=plan,
@@ -348,11 +355,28 @@ async def admin_update_plan(
     plan = await session.get(Plan, plan_id)
     if plan is None:
         raise HTTPException(status_code=404, detail="Plano não encontrado")
-    for field, value in body.model_dump(exclude_unset=True).items():
+    changes = body.model_dump(exclude_unset=True)
+    for field, value in changes.items():
         setattr(plan, field, value)
+    if {"price_cents", "currency", "interval"} & changes.keys():
+        # O preço fixo antigo não vale mais: um novo é criado no próximo sync/checkout.
+        plan.stripe_price_id = None
     session.add(plan)
     await session.commit()
     return _serialize_plan(plan)
+
+
+@API_V1_ADMIN_BILLING_ROUTER.post("/stripe/sync")
+async def admin_sync_stripe(
+    _: User = Depends(get_current_admin),
+    session: AsyncSession = Depends(get_async_session),
+):
+    """Cria os preços fixos dos planos no Stripe e configura o portal (troca de plano)."""
+    _require_billing()
+    try:
+        return await stripe_catalog.sync_stripe_catalog(session)
+    except stripe_client.StripeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
 
 
 @API_V1_ADMIN_BILLING_ROUTER.get("/users/{user_id}")

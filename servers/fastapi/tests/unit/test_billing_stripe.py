@@ -455,3 +455,197 @@ def test_checkout_is_blocked_when_user_already_has_a_stripe_subscription(db, mon
     me = TestClient(app)
     app.dependency_overrides[get_current_user] = lambda: type("Who", (), {"id": owner, "is_superuser": False})()
     assert me.get("/api/v1/billing/me").json()["subscription"]["managed_by_stripe"] is True
+
+
+async def _set_price_ids(maker, **ids):
+    async with maker() as session:
+        for code, price_id in ids.items():
+            plan = await wallet.get_plan_by_code(session, code)
+            plan.stripe_price_id = price_id
+            session.add(plan)
+        await session.commit()
+
+
+def _sub_event(event_id, price_id, end, **extra):
+    return _event(event_id, "customer.subscription.updated", {
+        "id": "sub_p", "status": "active", "cancel_at_period_end": False,
+        "items": {"data": [{"price": {"id": price_id}, "current_period_end": end}]},
+        **extra,
+    })
+
+
+def test_portal_upgrade_grants_credit_difference_once_and_downgrade_waits_for_the_cycle(db):
+    async def scenario():
+        await _set_price_ids(db, starter="price_starter", pro="price_pro")
+        owner = await _user(db)
+        end = int(time.time()) + 30 * 86400
+        meta = {"owner_id": str(owner), "plan_code": "starter"}
+
+        async def run(event):
+            async with db() as session:
+                await stripe_flow.process_event(session, event)
+
+        async def snapshot():
+            async with db() as session:
+                sub = await wallet.get_active_subscription(session, owner)
+                plan = await session.get(Plan, sub.plan_id)
+                return plan.code, await wallet.get_balance(session, owner)
+
+        await run(_event("evt_p1", "checkout.session.completed", {
+            "mode": "subscription", "customer": "cus_p", "subscription": "sub_p",
+            "client_reference_id": str(owner), "metadata": meta,
+        }))
+        await run(_event("evt_p2", "invoice.paid", {
+            "customer": "cus_p", "subscription": "sub_p", "billing_reason": "subscription_create",
+            "subscription_details": {"metadata": meta},
+            "lines": {"data": [{"price": {"id": "price_starter"}, "period": {"start": int(time.time()), "end": end}}]},
+        }))
+        start_state = await snapshot()
+
+        await run(_sub_event("evt_p3", "price_pro", end))  # upgrade no portal
+        upgraded = await snapshot()
+        await run(_sub_event("evt_p4", "price_pro", end))  # outro evento, mesmo plano
+        await run(_event("evt_p5", "invoice.paid", {  # fatura de proporcional do upgrade
+            "customer": "cus_p", "subscription": "sub_p", "billing_reason": "subscription_update",
+            "lines": {"data": [{"price": {"id": "price_pro"}, "period": {"start": int(time.time()), "end": end}}]},
+        }))
+        after_repeat = await snapshot()
+
+        await run(_sub_event("evt_p6", "price_starter", end))  # redução volta ao Starter
+        downgraded = await snapshot()
+        await run(_event("evt_p7", "invoice.paid", {  # renovação já cobra o plano novo
+            "customer": "cus_p", "subscription": "sub_p", "billing_reason": "subscription_cycle",
+            "lines": {"data": [{"price": {"id": "price_starter"}, "period": {"start": end, "end": end + 30 * 86400}}]},
+        }))
+        return start_state, upgraded, after_repeat, downgraded, await snapshot()
+
+    start_state, upgraded, after_repeat, downgraded, renewed = asyncio.run(scenario())
+    assert start_state == ("starter", pytest.approx(500.0))
+    assert upgraded == ("pro", pytest.approx(1500.0))  # +1000 de diferença na hora
+    assert after_repeat == ("pro", pytest.approx(1500.0))  # sem crédito repetido
+    assert downgraded == ("starter", pytest.approx(1500.0))  # redução não tira nem dá crédito
+    assert renewed == ("starter", pytest.approx(2000.0))  # renovação concede o Starter
+
+
+def test_unknown_or_inline_price_never_changes_the_plan(db):
+    async def scenario():
+        owner = await _user(db)
+        meta = {"owner_id": str(owner), "plan_code": "pro"}
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_u1", "checkout.session.completed", {
+                "mode": "subscription", "customer": "cus_u", "subscription": "sub_p",
+                "client_reference_id": str(owner), "metadata": meta,
+            }))
+        async with db() as session:
+            await stripe_flow.process_event(session, _sub_event("evt_u2", "price_desconhecido", int(time.time()) + 100))
+        async with db() as session:
+            sub = await wallet.get_active_subscription(session, owner)
+            return (await session.get(Plan, sub.plan_id)).code, await wallet.get_balance(session, owner)
+
+    assert asyncio.run(scenario()) == ("pro", 0.0)
+
+
+def test_catalog_reuses_matching_price_and_creates_missing_ones(db, monkeypatch):
+    from services.billing import stripe_catalog
+
+    created, products = [], {"rainha-starter": {"id": "rainha-starter"}}
+
+    async def find(lookup_key):
+        if lookup_key == "starter":
+            return {"id": "price_old", "unit_amount": 4900, "currency": "brl", "recurring": {"interval": "month"}}
+        if lookup_key == "pro":  # preço mudou: não serve mais
+            return {"id": "price_stale", "unit_amount": 1, "currency": "brl", "recurring": {"interval": "month"}}
+        return None
+
+    async def get_product(product_id):
+        return products.get(product_id)
+
+    async def create_product(product_id, name, metadata):
+        products[product_id] = {"id": product_id}
+        return products[product_id]
+
+    async def create_price(**kwargs):
+        created.append(kwargs)
+        return {"id": f"price_new_{kwargs['lookup_key']}"}
+
+    monkeypatch.setattr(stripe_client, "find_price_by_lookup_key", find)
+    monkeypatch.setattr(stripe_client, "get_product", get_product)
+    monkeypatch.setattr(stripe_client, "create_product", create_product)
+    monkeypatch.setattr(stripe_client, "create_price", create_price)
+
+    async def scenario():
+        async with db() as session:
+            starter = await wallet.get_plan_by_code(session, "starter")
+            pro = await wallet.get_plan_by_code(session, "pro")
+            yearly = await wallet.get_plan_by_code(session, "pro-anual")
+            ids = [await stripe_catalog.ensure_plan_price(session, p) for p in (starter, pro, yearly)]
+            await session.commit()
+            return ids, starter.stripe_price_id
+
+    ids, saved = asyncio.run(scenario())
+    assert ids == ["price_old", "price_new_pro", "price_new_pro-anual"]
+    assert saved == "price_old"
+    assert [c["lookup_key"] for c in created] == ["pro", "pro-anual"]
+    assert created[1]["interval"] == "year" and created[1]["product_id"] == "rainha-pro"
+    assert {"rainha-pro"} <= set(products)  # produto criado uma vez e compartilhado
+
+
+def test_portal_configuration_enables_plan_switch_between_fixed_prices():
+    from services.billing import stripe_catalog
+
+    def plan(code, price_id):
+        return Plan(code=code, name=code, price_cents=1, credits_per_period=1.0, stripe_price_id=price_id)
+
+    config = stripe_catalog.portal_configuration([
+        plan("starter", "p1"), plan("starter-anual", "p2"), plan("pro", "p3"), plan("business", None),
+    ])
+    update = config["features"]["subscription_update"]
+    assert update["enabled"] is True and update["proration_behavior"] == "always_invoice"
+    assert update["products"] == [
+        {"product": "rainha-starter", "prices": ["p1", "p2"]},
+        {"product": "rainha-pro", "prices": ["p3"]},  # plano sem preço fixo fica de fora
+    ]
+    conditions = update["schedule_at_period_end"]["conditions"]
+    assert {"type": "decreasing_item_amount"} in conditions
+    assert {"type": "shortening_interval"} in conditions  # nome aceito pelo Stripe
+    assert config["features"]["subscription_cancel"]["mode"] == "at_period_end"
+    # o formato aninhado vira campos de formulário aceitos pelo Stripe
+    flat = dict(stripe_client._flatten(config))
+    assert flat["features[subscription_update][products][0][prices][1]"] == "p2"
+
+
+def test_editing_plan_price_drops_stripe_price_and_sync_route_runs_catalog_sync(db, monkeypatch):
+    from api.v1.auth.users import get_current_admin
+    from api.v1.billing.router import API_V1_ADMIN_BILLING_ROUTER
+    from services.billing import stripe_catalog
+
+    async def fake_sync(session):
+        return {"prices": {"starter": "price_x"}, "portal_configuration": "bpc_1"}
+
+    monkeypatch.setattr(stripe_catalog, "sync_stripe_catalog", fake_sync)
+    asyncio.run(_set_price_ids(db, starter="price_starter"))
+
+    app = FastAPI()
+    app.include_router(API_V1_ADMIN_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    client = TestClient(app)
+
+    app.dependency_overrides[get_current_admin] = lambda: object()
+    assert client.post("/api/v1/admin/billing/stripe/sync").json()["portal_configuration"] == "bpc_1"
+
+    plans = client.get("/api/v1/admin/billing/plans").json()
+    starter = next(p for p in plans if p["code"] == "starter")
+    client.patch(f"/api/v1/admin/billing/plans/{starter['id']}", json={"name": "Starter!"})
+
+    async def price_id():
+        async with db() as session:
+            return (await wallet.get_plan_by_code(session, "starter")).stripe_price_id
+
+    assert asyncio.run(price_id()) == "price_starter"  # renomear não mexe no preço
+    client.patch(f"/api/v1/admin/billing/plans/{starter['id']}", json={"price_cents": 5900})
+    assert asyncio.run(price_id()) is None  # preço mudou: novo preço fixo na próxima vez
