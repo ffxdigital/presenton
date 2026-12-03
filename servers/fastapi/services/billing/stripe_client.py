@@ -83,7 +83,7 @@ async def _post(path: str, data: dict[str, Any]) -> dict[str, Any]:
     async with httpx.AsyncClient(timeout=20) as client:
         response = await client.post(
             f"{STRIPE_API}{path}",
-            data=_flatten(data),
+            data=dict(_flatten(data)),
             headers={"Authorization": f"Bearer {secret}"},
         )
     body = response.json()

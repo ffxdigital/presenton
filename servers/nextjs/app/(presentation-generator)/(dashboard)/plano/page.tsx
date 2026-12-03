@@ -220,7 +220,7 @@ export default function PlanoPage() {
               <p className="text-xs text-[#6B6B6B]">
                 {used}% do ciclo consumido
                 {billing.subscription
-                  ? ` · renova em ${formatPeriodEnd(billing.subscription.current_period_end)}`
+                  ? ` · ${billing.subscription.cancel_at_period_end ? "cancela em" : "renova em"} ${formatPeriodEnd(billing.subscription.current_period_end)}`
                   : ""}
               </p>
             </>

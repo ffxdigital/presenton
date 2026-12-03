@@ -264,3 +264,69 @@ def test_credit_history_lists_only_own_grants_newest_first(db):
     rows = TestClient(app).get("/api/v1/billing/history").json()
     assert [row["source"] for row in rows] == ["topup", "welcome"]
     assert all(row["credits"] != 999 for row in rows)
+
+
+def test_post_sends_form_encoded_body_with_real_httpx_client(monkeypatch):
+    """Regressão: uma lista de pares fazia o httpx falhar ('sync request with AsyncClient')."""
+    import asyncio
+
+    import httpx
+
+    from services.billing import stripe_client
+
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = request.content.decode()
+        seen["auth"] = request.headers["authorization"]
+        return httpx.Response(200, json={"url": "https://checkout.stripe.com/c/pay/x"})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(
+        stripe_client.httpx,
+        "AsyncClient",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs),
+    )
+    monkeypatch.setenv("STRIPE_SECRET_KEY", "sk_test_abc")
+
+    result = asyncio.run(
+        stripe_client.create_checkout_session(
+            {"mode": "subscription", "line_items": [{"quantity": 1}], "metadata": {"owner_id": "u1"}}
+        )
+    )
+    assert result["url"].startswith("https://checkout.stripe.com")
+    assert seen["auth"] == "Bearer sk_test_abc"
+    assert "line_items%5B0%5D%5Bquantity%5D=1" in seen["body"]
+    assert "metadata%5Bowner_id%5D=u1" in seen["body"]
+
+
+def test_portal_cancellation_via_cancel_at_marks_end_of_cycle_and_can_be_undone(db):
+    """APIs novas do Stripe cancelam com `cancel_at` e deixam cancel_at_period_end falso."""
+
+    async def scenario():
+        owner = await _user(db)
+        meta = {"owner_id": str(owner), "plan_code": "pro"}
+        async with db() as session:
+            await stripe_flow.process_event(session, _event("evt_c1", "checkout.session.completed", {
+                "mode": "subscription", "customer": "cus_c", "subscription": "sub_c",
+                "client_reference_id": str(owner), "metadata": meta,
+            }))
+        end = int(time.time()) + 30 * 86400
+
+        async def flag(event_id, **fields):
+            async with db() as session:
+                await stripe_flow.process_event(session, _event(event_id, "customer.subscription.updated", {
+                    "id": "sub_c", "status": "active", "cancel_at_period_end": False,
+                    "items": {"data": [{"current_period_end": end}]}, **fields,
+                }))
+            async with db() as session:
+                return (await wallet.get_active_subscription(session, owner)).cancel_at_period_end
+
+        return (
+            await flag("evt_c2", cancel_at=end),
+            await flag("evt_c3", cancel_at=None),
+        )
+
+    scheduled, undone = asyncio.run(scenario())
+    assert scheduled is True
+    assert undone is False

@@ -266,7 +266,10 @@ async def _on_subscription_updated(
     if subscription is None:
         return
     subscription.status = _STATUS_MAP.get(obj.get("status", ""), subscription.status)
-    subscription.cancel_at_period_end = bool(obj.get("cancel_at_period_end"))
+    # APIs novas do Stripe cancelam com `cancel_at` (fim do ciclo) e deixam a flag falsa.
+    subscription.cancel_at_period_end = bool(
+        obj.get("cancel_at_period_end") or obj.get("cancel_at")
+    )
     items = (obj.get("items") or {}).get("data") or []
     end = _from_epoch(obj.get("current_period_end")) or _from_epoch(
         items[0].get("current_period_end") if items else None
