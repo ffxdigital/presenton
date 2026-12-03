@@ -30,6 +30,7 @@ from services.provider_settings import get_provider_settings, save_provider_sett
 from services.presenton_cloud import get_presenton_provider, has_cloud_credentials
 from services.api_keys import issue_api_key, reveal_api_key
 from services.billing.usage_report import summarize_usage
+from services.account_cleanup import remove_user_files
 from services.codex_models import CodexModelsResponse
 from services.codex_credentials import CONFIG_REVISION_KEY, REVISION_KEY
 from services.configured_llm import discover_models
@@ -274,16 +275,4 @@ async def delete_user(
         )
     await session.delete(user)
     await session.commit()
-    roots = (
-        os.path.join(get_app_data_directory_env(), "images", "users"),
-        os.path.join(get_app_data_directory_env(), "exports", "users"),
-        os.path.join(get_app_data_directory_env(), "uploads", "users"),
-        os.path.join(get_app_data_directory_env(), "pptx-to-html", "users"),
-        os.path.join(get_app_data_directory_env(), "pptx-to-json", "users"),
-        get_temp_directory_env() or "/tmp/presenton",
-    )
-    for root in roots:
-        owned_dir = os.path.realpath(os.path.join(root, str(user_id)))
-        root_dir = os.path.realpath(root)
-        if owned_dir.startswith(f"{root_dir}{os.sep}") and os.path.isdir(owned_dir):
-            shutil.rmtree(owned_dir)
+    remove_user_files(user_id)

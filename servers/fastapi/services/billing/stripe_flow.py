@@ -98,8 +98,8 @@ def build_topup_checkout(
             "owner_id": str(owner_id),
             "credits": str(credits),
         },
-        "success_url": f"{base_url}/plano?checkout=sucesso",
-        "cancel_url": f"{base_url}/plano?checkout=cancelado",
+        "success_url": f"{base_url}/creditos?checkout=sucesso",
+        "cancel_url": f"{base_url}/creditos?checkout=cancelado",
         "locale": "pt-BR",
     }
     if customer_id:

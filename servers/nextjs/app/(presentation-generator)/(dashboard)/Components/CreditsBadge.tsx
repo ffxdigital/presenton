@@ -19,9 +19,9 @@ export default function CreditsBadge() {
   const state = getBalanceState(billing.balance, billing.plan?.credits_per_period ?? 0);
   return (
     <Link
-      href="/plano"
+      href="/creditos"
       aria-label={`Créditos: ${formatCredits(billing.balance)}`}
-      title="Ver plano e créditos"
+      title="Ver créditos"
       className="mb-5 flex flex-col items-center gap-2 transition-colors"
     >
       <Coins className={`h-4 w-4 ${STATE_CLASS[state]}`} />

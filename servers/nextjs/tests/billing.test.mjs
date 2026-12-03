@@ -10,7 +10,7 @@ const compiled = await build({
   },
   bundle: true, platform: "node", format: "esm", write: false, logLevel: "silent",
 });
-const { formatCredits, getBalanceState, getUsedPercent, formatPeriodEnd, getGenerationBlockReason } = await import(
+const { formatCredits, getBalanceState, getUsedPercent, formatPeriodEnd, getGenerationBlockReason, groupPlans, monthlyView, planFeatureList, grantLabel, grantValidity } = await import(
   `data:text/javascript;base64,${Buffer.from(compiled.outputFiles[0].text).toString("base64")}`
 );
 
@@ -96,4 +96,50 @@ test("admin: leitura de créditos e preços em pt-BR", () => {
   assert.equal(formatTokens(1500), "1,5 mil");
   assert.equal(formatTokens(2_500_000), "2,5 mi");
   assert.equal(formatTokens(999), "999");
+});
+
+const plan = (code, name, interval, price, credits, features = {}) => ({
+  id: code, code, name, description: null, price_cents: price, currency: "BRL",
+  interval, credits_per_period: credits, features,
+});
+
+test("planos: agrupa mensal e anual pelo código", () => {
+  const groups = groupPlans([
+    plan("starter", "Starter", "month", 4900, 500),
+    plan("pro", "Pro", "month", 9900, 1500),
+    plan("starter-anual", "Starter Anual", "year", 41160, 6000),
+  ]);
+  assert.deepEqual(groups.map((g) => g.key), ["starter", "pro"]);
+  assert.equal(groups[0].name, "Starter");
+  assert.equal(groups[0].annual.code, "starter-anual");
+  assert.equal(groups[1].annual, null);
+});
+
+test("planos: visão mensal do plano anual", () => {
+  const annual = monthlyView(plan("starter-anual", "Starter Anual", "year", 41160, 6000));
+  assert.equal(annual.pricePerMonthCents, 3430);
+  assert.equal(annual.creditsPerMonth, 500);
+  assert.equal(annual.billedYearlyCents, 41160);
+  const monthly = monthlyView(plan("starter", "Starter", "month", 4900, 500));
+  assert.equal(monthly.billedYearlyCents, null);
+  assert.equal(monthly.pricePerMonthCents, 4900);
+});
+
+test("planos: recursos incluídos dependem do plano", () => {
+  const list = planFeatureList(plan("pro", "Pro", "month", 1, 1, { smart_generation: true, custom_templates: false }));
+  const byLabel = Object.fromEntries(list.map((f) => [f.label, f.included]));
+  assert.equal(byLabel["Geração inteligente"], true);
+  assert.equal(byLabel["Templates personalizados"], false);
+  assert.equal(byLabel["Templates padrão"], true);
+});
+
+test("histórico: rótulos e validade dos lotes", () => {
+  assert.equal(grantLabel("topup"), "Compra avulsa");
+  assert.equal(grantLabel("novo-tipo"), "Créditos");
+  const base = { id: "1", source: "welcome", credits: 50, remaining: 50, created_at: "2026-12-01T00:00:00Z", note: null };
+  const now = new Date("2026-12-10T00:00:00Z");
+  assert.equal(grantValidity({ ...base, expires_at: null }, now), "Não expira");
+  assert.equal(grantValidity({ ...base, expires_at: "2026-12-05T00:00:00Z" }, now), "Vencido");
+  assert.match(grantValidity({ ...base, expires_at: "2026-12-20T12:00:00Z" }, now), /^Vence em /);
+  assert.equal(grantValidity({ ...base, credits: -3, expires_at: null }, now), "—");
 });

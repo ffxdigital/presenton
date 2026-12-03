@@ -1,11 +1,12 @@
 "use client";
 
 import React from "react";
-import { LayoutDashboard, Star, Brain, Settings, HelpCircle, UsersRound } from "lucide-react";
+import { LayoutDashboard, Star, Brain, Settings, UsersRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import TemplateNavIcon from "./TemplateNavIcon";
 import CreditsBadge from "./CreditsBadge";
+import UserMenu from "./UserMenu";
 
 
 
@@ -107,24 +108,7 @@ const DashboardSidebar = ({
 
             <div className="border-t border-[#E1E1E5] pt-5 font-syne">
                 <CreditsBadge />
-                  <Link
-                    href="/settings"
-                    aria-label="Configurações"
-                    className="flex flex-col items-center gap-2 transition-colors"
-                >
-                    <Settings className="h-4 w-4" />
-                    <span className="text-[11px] text-slate-800">Configurações</span>
-                </Link>
-                <div className="py-2"/>
-                <Link
-                    href="https://docs.presenton.ai/help"
-                    aria-label="Ajuda"
-                    target="_blank"
-                    className="flex flex-col items-center gap-2 transition-colors"
-                >
-                    <HelpCircle className="h-4 w-4" />
-                    <span className="text-[11px] text-slate-800">Ajuda</span>
-                </Link>
+                <UserMenu />
             </div>
 
         </aside>

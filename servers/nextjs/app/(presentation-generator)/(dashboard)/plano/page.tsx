@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Coins, Sparkles } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Check, Coins, Minus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AccentTitle } from "@/components/ui/accent-title";
-import { IconChip } from "@/components/ui/icon-chip";
 import { Progress } from "@/components/ui/progress";
 import { useBilling } from "@/hooks/useBilling";
 import { getApiUrl } from "@/utils/api";
+import { redirectToCheckout } from "@/utils/billingCheckout";
 import {
   BillingPlan,
   formatCredits,
@@ -16,67 +16,43 @@ import {
   formatPrice,
   getBalanceState,
   getUsedPercent,
+  groupPlans,
+  monthlyView,
+  planFeatureList,
 } from "@/lib/billing";
 
-const STATE_MESSAGE = {
-  ok: null,
-  low: "Seus créditos estão acabando.",
-  empty: "Seus créditos acabaram. Para continuar gerando, fale com a administração para ativar um plano.",
-} as const;
-
-type TopupPack = { pack: string; credits: number; price_cents: number; currency: string };
-
-async function redirectTo(path: string, body?: object): Promise<string | null> {
-  try {
-    const response = await fetch(getApiUrl(path), {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = await response.json().catch(() => ({}));
-    if (response.ok && data.url) {
-      window.location.assign(data.url);
-      return null;
-    }
-    return typeof data.detail === "string" ? data.detail : "Não foi possível abrir o pagamento.";
-  } catch {
-    return "Não foi possível abrir o pagamento.";
-  }
-}
+const POPULAR_PLAN = "pro";
 
 export default function PlanoPage() {
   const { billing, loading } = useBilling();
   const [plans, setPlans] = useState<BillingPlan[]>([]);
-  const [packs, setPacks] = useState<TopupPack[]>([]);
+  const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  const start = async (key: string, path: string, body?: object) => {
-    setBusy(key);
-    setError(null);
-    const failure = await redirectTo(path, body);
-    if (failure) {
-      setError(failure);
-      setBusy(null);
-    }
-  };
 
   useEffect(() => {
     fetch(getApiUrl("/api/v1/billing/plans"), { credentials: "include" })
       .then((response) => (response.ok ? response.json() : []))
       .then((data) => setPlans(Array.isArray(data) ? data : []))
       .catch(() => setPlans([]));
-    fetch(getApiUrl("/api/v1/billing/topup-packs"), { credentials: "include" })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data) => setPacks(Array.isArray(data) ? data : []))
-      .catch(() => setPacks([]));
   }, []);
+
+  const groups = useMemo(() => groupPlans(plans), [plans]);
+  const hasAnnual = groups.some((group) => group.annual);
+
+  const start = async (key: string, path: string, body?: object) => {
+    setBusy(key);
+    setError(null);
+    const failure = await redirectToCheckout(path, body);
+    if (failure) {
+      setError(failure);
+      setBusy(null);
+    }
+  };
 
   if (loading) {
     return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
   }
-
   if (!billing || !billing.enabled) {
     return (
       <div className="p-10 font-syne text-sm text-[#6B6B6B]">
@@ -84,7 +60,6 @@ export default function PlanoPage() {
       </div>
     );
   }
-
   if (billing.unlimited) {
     return (
       <div className="p-10 font-syne text-sm text-[#6B6B6B]">
@@ -95,41 +70,24 @@ export default function PlanoPage() {
 
   const perPeriod = billing.plan?.credits_per_period ?? 0;
   const state = getBalanceState(billing.balance, perPeriod);
-  const message = STATE_MESSAGE[state];
+  const used = getUsedPercent(billing.balance, perPeriod);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-8 px-6 py-10 font-syne">
-      <h1 className="text-3xl font-bold text-[#1F1D2A]">
-        <AccentTitle accent="Plano">Seu </AccentTitle> e créditos
-      </h1>
-
-      <Card accent={state === "empty" ? "red" : "blue"} className="space-y-4 p-6">
-        <div className="flex items-center gap-3">
-          <IconChip tone={state === "empty" ? "red" : "blue"}>
-            <Coins className="h-5 w-5" />
-          </IconChip>
-          <div>
-            <p className="text-sm text-[#6B6B6B]">Saldo disponível</p>
-            <p className="text-2xl font-bold text-[#1F1D2A]">
-              {formatCredits(Math.max(billing.balance, 0))} créditos
-            </p>
-          </div>
+    <main className="mx-auto max-w-6xl space-y-10 px-6 py-8 font-syne">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="text-3xl font-bold text-[#1F1D2A]">Planos</h1>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+              state === "empty"
+                ? "border-red-200 bg-red-50 text-red-600"
+                : "border-[#E1E1E5] bg-white text-[#2C2B37]"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 text-brand-blue" aria-hidden="true" />
+            {formatCredits(Math.max(billing.balance, 0))} créditos
+          </span>
         </div>
-        {perPeriod > 0 ? (
-          <div className="space-y-1.5">
-            <Progress value={getUsedPercent(billing.balance, perPeriod)} className="h-2" />
-            <p className="text-xs text-[#6B6B6B]">
-              {getUsedPercent(billing.balance, perPeriod)}% do ciclo consumido
-              {billing.subscription
-                ? ` · renova em ${formatPeriodEnd(billing.subscription.current_period_end)}`
-                : ""}
-            </p>
-          </div>
-        ) : null}
-        {message ? <p className="text-sm font-medium text-[#1F1D2A]">{message}</p> : null}
-        <p className="text-sm text-[#6B6B6B]">
-          {billing.plan ? `Plano atual: ${billing.plan.name}` : "Você ainda não tem um plano ativo."}
-        </p>
         {billing.subscription ? (
           <Button
             variant="outline"
@@ -139,75 +97,144 @@ export default function PlanoPage() {
             Gerenciar assinatura
           </Button>
         ) : null}
-      </Card>
+      </header>
 
-      <section className="space-y-4">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-[#1F1D2A]">
-          <Sparkles className="h-4 w-4" /> Planos disponíveis
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {plans.map((plan) => (
-            <Card
-              key={plan.id}
-              accent={plan.code === billing.plan?.code ? "green" : "dark"}
-              className="space-y-2 p-5"
+      {state !== "ok" ? (
+        <p role="status" className="rounded-xl border border-[#EDEEEF] bg-[#F9F8F8] px-4 py-3 text-sm font-medium text-[#1F1D2A]">
+          {state === "empty"
+            ? "Seus créditos acabaram. Escolha um plano ou compre créditos avulsos para continuar gerando."
+            : "Seus créditos estão acabando."}
+        </p>
+      ) : null}
+
+      {hasAnnual ? (
+        <div className="flex justify-center">
+          <div role="group" aria-label="Ciclo de cobrança" className="inline-flex rounded-xl border border-[#EDEEEF] bg-white p-1 text-sm">
+            <button
+              type="button"
+              aria-pressed={!annual}
+              onClick={() => setAnnual(false)}
+              className={`rounded-lg px-5 py-2 font-medium ${!annual ? "bg-brand-blue/10 text-brand-blue" : "text-[#2C2B37]"}`}
             >
-              <p className="text-base font-bold text-[#1F1D2A]">{plan.name}</p>
-              <p className="text-2xl font-bold text-brand-blue">
-                {formatPrice(plan.price_cents, plan.currency)}
-                <span className="text-xs font-medium text-[#6B6B6B]">
-                  /{plan.interval === "year" ? "ano" : "mês"}
+              Mensal
+            </button>
+            <button
+              type="button"
+              aria-pressed={annual}
+              onClick={() => setAnnual(true)}
+              className={`rounded-lg px-5 py-2 font-medium ${annual ? "bg-brand-blue/10 text-brand-blue" : "text-[#2C2B37]"}`}
+            >
+              Anual <span className="ml-1 text-xs font-semibold text-brand-green">· economize 30%</span>
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <section aria-label="Planos disponíveis" className="grid gap-5 md:grid-cols-3">
+        {groups.map((group) => {
+          const plan = (annual ? group.annual : group.monthly) ?? group.monthly ?? group.annual;
+          if (!plan) return null;
+          const view = monthlyView(plan);
+          const isCurrent = plan.code === billing.plan?.code;
+          const popular = group.key === POPULAR_PLAN;
+          return (
+            <Card
+              key={group.key}
+              accent={popular ? "blue" : undefined}
+              className={`relative flex flex-col p-6 ${popular ? "ring-1 ring-brand-blue/40" : ""}`}
+            >
+              {popular ? (
+                <span className="absolute right-0 top-0 rounded-bl-xl rounded-tr-xl bg-brand-blue px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+                  Popular
                 </span>
-              </p>
-              <p className="text-sm text-[#2C2B37]">
-                {formatCredits(plan.credits_per_period)} créditos por ciclo
-              </p>
-              {plan.description ? (
-                <p className="text-xs text-[#6B6B6B]">{plan.description}</p>
               ) : null}
-              {plan.code === billing.plan?.code ? (
-                <p className="text-xs font-semibold text-brand-green">Plano atual</p>
+              <h2 className="text-2xl font-semibold text-[#1F1D2A]">{group.name}</h2>
+              {plan.description ? <p className="mt-1 text-sm text-[#6B6B6B]">{plan.description}</p> : null}
+
+              <p className="mt-6 flex items-baseline gap-1 text-[#1F1D2A]">
+                <span className="text-5xl font-light tracking-tight">
+                  {formatPrice(view.pricePerMonthCents, plan.currency)}
+                </span>
+                <span className="text-sm text-[#6B6B6B]">/mês</span>
+              </p>
+              <p className="mt-1 h-4 text-xs text-[#6B6B6B]">
+                {view.billedYearlyCents !== null
+                  ? `cobrado ${formatPrice(view.billedYearlyCents, plan.currency)} por ano`
+                  : ""}
+              </p>
+
+              <p className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand-green">
+                <Coins className="h-4 w-4" aria-hidden="true" />
+                {formatCredits(view.creditsPerMonth)} créditos/mês
+              </p>
+
+              {isCurrent ? (
+                <p className="mt-5 flex h-10 items-center justify-center rounded-full border border-brand-green/40 text-sm font-semibold text-brand-green">
+                  Plano atual
+                </p>
               ) : (
                 <Button
-                  className="w-full"
+                  variant={popular ? "default" : "outline"}
+                  className="mt-5 h-10 w-full"
                   disabled={busy !== null}
                   onClick={() => start(plan.code, "/api/v1/billing/checkout", { plan_code: plan.code })}
                 >
                   {busy === plan.code ? "Abrindo…" : "Assinar"}
                 </Button>
               )}
+
+              <ul className="mt-6 divide-y divide-[#EDEEEF] text-sm">
+                {planFeatureList(plan).map((feature) => (
+                  <li
+                    key={feature.label}
+                    className={`flex items-center gap-2.5 py-2.5 ${feature.included ? "text-[#2C2B37]" : "text-[#A0A0A8]"}`}
+                  >
+                    {feature.included ? (
+                      <Check className="h-4 w-4 shrink-0 text-brand-green" aria-label="Incluído" />
+                    ) : (
+                      <Minus className="h-4 w-4 shrink-0" aria-label="Não incluído" />
+                    )}
+                    {feature.label}
+                  </li>
+                ))}
+              </ul>
             </Card>
-          ))}
-        </div>
-        {error ? <p role="alert" className="text-sm font-medium text-brand-red">{error}</p> : null}
+          );
+        })}
+      </section>
+      {error ? <p role="alert" className="text-center text-sm font-medium text-brand-red">{error}</p> : null}
+
+      <section aria-label="Seu saldo" className="mx-auto max-w-2xl space-y-3">
+        <Card accent={state === "empty" ? "red" : "dark"} className="space-y-3 p-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-[#1F1D2A]">
+              {billing.plan ? `Plano atual: ${billing.plan.name}` : "Você ainda não tem um plano ativo"}
+            </p>
+            <p className="text-sm text-[#6B6B6B]">
+              Saldo: <strong className="text-[#1F1D2A]">{formatCredits(Math.max(billing.balance, 0))}</strong>
+            </p>
+          </div>
+          {perPeriod > 0 ? (
+            <>
+              <Progress value={used} className="h-2" />
+              <p className="text-xs text-[#6B6B6B]">
+                {used}% do ciclo consumido
+                {billing.subscription
+                  ? ` · renova em ${formatPeriodEnd(billing.subscription.current_period_end)}`
+                  : ""}
+              </p>
+            </>
+          ) : null}
+        </Card>
       </section>
 
-      {packs.length > 0 ? (
-        <section className="space-y-4">
-          <h2 className="text-lg font-bold text-[#1F1D2A]">Créditos avulsos</h2>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {packs.map((pack) => (
-              <Card key={pack.pack} accent="yellow" className="space-y-2 p-5">
-                <p className="text-base font-bold text-[#1F1D2A]">
-                  {formatCredits(pack.credits)} créditos
-                </p>
-                <p className="text-xl font-bold text-brand-blue">
-                  {formatPrice(pack.price_cents, pack.currency)}
-                </p>
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  disabled={busy !== null}
-                  onClick={() => start(pack.pack, "/api/v1/billing/topup", { pack: pack.pack })}
-                >
-                  {busy === pack.pack ? "Abrindo…" : "Comprar"}
-                </Button>
-              </Card>
-            ))}
-          </div>
-          <p className="text-xs text-[#6B6B6B]">Créditos avulsos valem por 12 meses.</p>
-        </section>
-      ) : null}
+      <p className="text-center text-sm text-[#6B6B6B]">
+        Precisa de mais créditos sem assinar?{" "}
+        <Link href="/creditos#adicionar" className="font-semibold text-brand-blue hover:underline">
+          Compre créditos avulsos
+        </Link>
+        .
+      </p>
     </main>
   );
 }

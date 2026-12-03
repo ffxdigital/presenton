@@ -217,6 +217,36 @@ async def stripe_webhook(
     return {"received": True, "processed": processed}
 
 
+@API_V1_BILLING_ROUTER.get("/history")
+async def get_my_credit_history(
+    limit: int = 50,
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_async_session),
+):
+    """Lotes de créditos do usuário (planos, avulsos, boas-vindas, ajustes), do mais novo ao mais antigo."""
+    limit = max(1, min(int(limit), 200))
+    grants = (
+        await session.scalars(
+            select(CreditGrant)
+            .where(CreditGrant.owner_id == user.id)
+            .order_by(CreditGrant.created_at.desc())
+            .limit(limit)
+        )
+    ).all()
+    return [
+        {
+            "id": str(grant.id),
+            "source": grant.source,
+            "credits": grant.credits,
+            "remaining": grant.remaining,
+            "expires_at": grant.expires_at.isoformat() if grant.expires_at else None,
+            "created_at": grant.created_at.isoformat(),
+            "note": grant.note,
+        }
+        for grant in grants
+    ]
+
+
 class AssignPlanRequest(BaseModel):
     plan_code: str
 

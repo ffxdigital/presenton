@@ -234,3 +234,33 @@ def test_admin_overview_lists_balance_and_plan(db):
     assert row["plan_code"] == "pro"
     assert row["balance"] == pytest.approx(1530.0)  # 30 avulsos + 1500 do plano
     assert row["role"] == "user"
+
+
+def test_credit_history_lists_only_own_grants_newest_first(db):
+    from api.v1.auth.users import get_current_user
+
+    async def prepare():
+        me, other = await _user(db), await _user(db)
+        async with db() as session:
+            await wallet.grant_credits(session, me, 10, source="welcome", note="Boas-vindas")
+            await wallet.grant_credits(session, me, 200, source="topup")
+            await wallet.grant_credits(session, other, 999, source="admin")
+            await session.commit()
+        return me
+
+    me = asyncio.run(prepare())
+    app = FastAPI()
+    app.include_router(API_V1_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    class Who:
+        id = me
+
+    app.dependency_overrides[get_async_session] = session_override
+    app.dependency_overrides[get_current_user] = lambda: Who()
+    rows = TestClient(app).get("/api/v1/billing/history").json()
+    assert [row["source"] for row in rows] == ["topup", "welcome"]
+    assert all(row["credits"] != 999 for row in rows)

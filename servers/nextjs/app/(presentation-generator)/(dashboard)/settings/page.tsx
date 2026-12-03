@@ -1,6 +1,6 @@
 import React from 'react'
+import { redirect } from 'next/navigation'
 import SettingPage from './SettingPage'
-import UserAccountSettings from './UserAccountSettings'
 import { getServerAuthStatus } from '@/utils/serverAuth'
 import { getSettingsView } from '@/utils/settingsAccess'
 
@@ -11,9 +11,11 @@ export const metadata = {
 const page = async () => {
   const status = await getServerAuthStatus()
 
-  return getSettingsView(status.role) === 'admin'
-    ? <SettingPage />
-    : <UserAccountSettings username={status.username ?? 'Usuário'} />
+  // Configurações (provedores de IA) são só do admin; usuários usam o perfil.
+  if (getSettingsView(status.role) !== 'admin') {
+    redirect('/perfil')
+  }
+  return <SettingPage />
 }
 
 export default page

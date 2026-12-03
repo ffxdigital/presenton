@@ -42,12 +42,12 @@ _MESSAGES = {
     WebhookEvent.CREDITS_LOW: (
         "Seus créditos estão acabando — Rainha do PPT",
         "Seu saldo está baixo ({balance} créditos). Para não interromper suas "
-        "gerações, confira seu plano em /plano.",
+        "gerações, confira seus créditos em /creditos.",
     ),
     WebhookEvent.CREDITS_EXHAUSTED: (
         "Seus créditos acabaram — Rainha do PPT",
         "Seu saldo chegou a zero. Para continuar gerando apresentações, "
-        "escolha um plano ou compre créditos avulsos em /plano.",
+        "escolha um plano em /plano ou compre créditos avulsos em /creditos.",
     ),
 }
 
