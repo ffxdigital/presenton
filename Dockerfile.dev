@@ -49,6 +49,11 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
+# git: o teste do guard de documentação (scripts/check-docs-update.test.mjs) cria repositórios
+# temporários. Camada própria para não invalidar o cache da camada do Chromium acima.
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY package.json package-lock.json /app/
 COPY scripts/sync-document-dependencies.cjs /app/scripts/sync-document-dependencies.cjs
 COPY electron/resources/document-extraction/liteparse_runner.mjs /app/electron/resources/document-extraction/liteparse_runner.mjs

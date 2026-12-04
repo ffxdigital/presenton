@@ -5,8 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-// O container de desenvolvimento não traz git; sem ele o guard não tem o que avaliar.
-// Nesse ambiente os testes são pulados (e aparecem como skipped), no host rodam de verdade.
+// O guard avalia o índice do git. O Dockerfile.dev instala git, mas um container criado antes
+// disso (ou outro ambiente sem git) não tem o que avaliar: nesse caso os testes são pulados e
+// aparecem como skipped em vez de falhar.
 const hasGit = spawnSync("git", ["--version"]).status === 0;
 const guard = (name, fn) => test(name, { skip: hasGit ? false : "git indisponível neste ambiente" }, fn);
 

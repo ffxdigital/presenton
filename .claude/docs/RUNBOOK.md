@@ -31,6 +31,7 @@ E-mails da homologação aparecem em `http://127.0.0.1:8025` (Mailpit). Nenhum `
 - Frontend do container quebrado depois de instalar dependências: um `npm install` no macOS trocou os binários de esbuild e SWC; reinstale de dentro do container.
 - Push bloqueado: o portão de testes acusou implementação sem teste, suíte falhando, suíte não declarada ou arquivo rastreado alterado pela execução. Emergência: `TESTS_GATE_BYPASS='motivo' git push` (registrado em `.git/tests-gate-bypass.log`).
 - `run-full-suite.sh` diz que o container não está rodando: `docker compose up -d development`.
+- Testes do guard de documentação aparecem como `skipped` na suíte: o container foi criado antes de o `Dockerfile.dev` instalar `git`. Reconstrua (`docker compose build development`) ou instale na hora com `docker exec presentor-development-1 sh -c 'apt-get update && apt-get install -y --no-install-recommends git'`.
 
 ## Guard de documentação como Definition of Done
 

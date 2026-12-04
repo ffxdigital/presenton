@@ -16,7 +16,7 @@ Mapa de recuperação: o que um agente ou pessoa precisa saber para retomar o pr
 ## Validações que comprovam o estado
 
 - Portão de testes de push: `bash scripts/run-full-suite.sh`.
-- Lacuna: a suíte integral não foi executada durante a padronização da documentação; rode-a antes do próximo push.
+- `scripts/check-docs-update.test.mjs` cobre o guard de documentação e roda no host e no container. O `Dockerfile.dev` instala `git` (camada própria, depois do Node); um container antigo precisa de rebuild ou da instalação manual descrita no `RUNBOOK.md`, senão esses testes ficam `skipped`.
 
 ## Bloqueios, riscos e lacunas conhecidas
 
