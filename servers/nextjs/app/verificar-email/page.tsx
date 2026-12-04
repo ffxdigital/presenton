@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { getApiUrl } from "@/utils/api";
 import { formatFastApiDetail } from "@/utils/authErrors";
 
@@ -42,16 +43,16 @@ export default function VerificarEmailPage() {
           <>
             <h1 className="text-xl text-black">E-mail confirmado</h1>
             <p className="text-sm text-[#6B7280]">Sua conta está ativa. Entre para começar a criar.</p>
-            <a href="/" className="inline-block rounded-[58px] bg-[#0078D4] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0064B0]">
+            <Link href="/" className="inline-block rounded-[58px] bg-[#0078D4] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0064B0]">
               Entrar
-            </a>
+            </Link>
           </>
         ) : null}
         {state.kind === "error" ? (
           <>
             <h1 className="text-xl text-black">Não foi possível confirmar</h1>
             <p className="text-sm text-[#6B7280]">{state.message}</p>
-            <a href="/" className="text-xs font-semibold text-[#0078D4] hover:underline">Voltar ao início</a>
+            <Link href="/" className="text-xs font-semibold text-[#0078D4] hover:underline">Voltar ao início</Link>
           </>
         ) : null}
       </section>
