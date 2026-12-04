@@ -74,3 +74,81 @@ test("o runner sobrevive sem render-check.mjs ao lado e deixa o check desligado 
   assert.doesNotMatch(runner, /^import .* from "\.\/render-check\.mjs"/m, "import estático quebraria o runner copiado sozinho");
   assert.match(runner, /PRESENTON_RENDER_CHECK !== "1"/);
 });
+
+test("a flag PRESENTON_RENDER_CHECK chega ao container e está documentada", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  for (const compose of ["docker-compose.yml", "deploy/hostinger/docker-compose.yml"]) {
+    for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS"]) {
+      assert.match(read(compose), new RegExp(`${flag}=\\$\\{${flag}:-\\}`), `${compose} ${flag}`);
+    }
+  }
+  for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS"]) assert.match(read("README.md"), new RegExp(flag));
+});
+
+import { extractCharts } from "./render-check.mjs";
+
+const chartDeck = (config, extra = "") => `<!DOCTYPE html><html><body style="margin:0">
+<script>${chartLibStub()}</script>
+<div id="presentation-slides-wrapper"><section style="position:relative;width:1280px;height:720px;overflow:hidden">
+<div style="position:absolute;left:48px;top:127px;width:400px;height:300px"><canvas id="c1" width="400" height="300"></canvas></div>${extra}
+</section></div><script>${config}</script></body></html>`;
+
+// Stub mínimo da API do Chart.js usada pelo extrator (getChart, config, data, options, getDatasetMeta).
+function chartLibStub() {
+  return `window.__charts=new Map();window.Chart=function(canvas,cfg){this.config=cfg;this.data=cfg.data;this.options=cfg.options||{};
+  this.getDatasetMeta=function(i){var d=cfg.data.datasets[i];var c=[].concat(d.backgroundColor||[]);var b=[].concat(d.borderColor||[]);
+  return{data:cfg.data.labels.map(function(_,j){return{options:{backgroundColor:c[j%c.length],borderColor:b[j%b.length]}}})}};
+  window.__charts.set(canvas,this)};window.Chart.getChart=function(c){return window.__charts.get(c)};`;
+}
+
+const bar = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A","B"],datasets:[{label:"S",data:[1,2],backgroundColor:"#155DFC"}]},options:{plugins:{title:{display:true,text:"Vendas"},legend:{position:"bottom"}}}});`;
+
+browserTest("extractCharts lê tipo, dados, cores, título e posição relativa ao slide", async () => {
+  const result = await extractCharts({ html: chartDeck(bar), settleMs: 0 });
+  assert.equal(result.status, "ok");
+  assert.equal(result.charts.length, 1);
+  const [chart] = result.charts;
+  assert.equal(chart.slide, 1);
+  assert.equal(chart.type, "bar");
+  assert.deepEqual(chart.labels, ["A", "B"]);
+  assert.deepEqual(chart.series[0].data, [1, 2]);
+  assert.equal(chart.series[0].colors[0], "#155DFC");
+  assert.equal(chart.title, "Vendas");
+  assert.equal(chart.legend.position, "bottom");
+  assert.deepEqual(chart.rect, { x: 48, y: 127, w: 400, h: 300 });
+  assert.deepEqual(chart.slideSize, { w: 1280, h: 720 });
+});
+
+browserTest("extractCharts pula o que não sabe reproduzir (tipo misto, dados não numéricos, tipo exótico)", async () => {
+  const mixed = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A"],datasets:[{data:[1]},{type:"line",data:[2]}]}});`;
+  const bubble = `new Chart(document.getElementById("c1"),{type:"bubble",data:{labels:["A"],datasets:[{data:[{x:1,y:1,r:3}]}]}});`;
+  const text = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A"],datasets:[{data:["x"]}]}});`;
+  const reasons = [];
+  for (const config of [mixed, bubble, text]) {
+    const result = await extractCharts({ html: chartDeck(config), settleMs: 0 });
+    assert.equal(result.charts.length, 0);
+    reasons.push(result.skipped[0].reason);
+  }
+  assert.deepEqual(reasons, ["mixed-types", "type:bubble", "unsupported-data"]);
+});
+
+browserTest("extractCharts sem Chart.js na página devolve lista vazia, sem erro", async () => {
+  const html = `<html><body><div id="presentation-slides-wrapper"><section style="width:1280px;height:720px"></section></div></body></html>`;
+  const result = await extractCharts({ html, settleMs: 0 });
+  assert.deepEqual([result.status, result.charts.length], ["ok", 0]);
+});
+
+test("extractCharts exige url ou html e degrada sem Chromium", async () => {
+  await assert.rejects(() => extractCharts({}), /url or html/);
+  const fake = { launch: async () => { throw new Error("no chrome"); } };
+  assert.equal((await extractCharts({ html: "<p/>", puppeteerModule: fake })).status, "unavailable");
+});
+
+test("o runner só extrai gráficos com PRESENTON_NATIVE_CHARTS=1, só para pptx, e importa o módulo tarde", async () => {
+  const { readFileSync } = await import("node:fs");
+  const runner = readFileSync(new URL("./run-presentation-export.mjs", import.meta.url), "utf8");
+  assert.match(runner, /PRESENTON_NATIVE_CHARTS !== "1"/);
+  assert.match(runner, /task\.format !== "pptx"/);
+  assert.doesNotMatch(runner, /^import .* from "\.\/render-check\.mjs"/m);
+});

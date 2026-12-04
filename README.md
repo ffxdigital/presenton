@@ -497,6 +497,40 @@ Docker images install the default spaCy model (`en_core_web_sm`) during build so
 | **LITEPARSE_DPI**         | OCR render DPI (compose default **120**). |
 | **LITEPARSE_NUM_WORKERS** | Worker count (compose default **1**).     |
 
+#### Export render check (experimental)
+
+Optional check that opens the deck in a real Chromium after each PDF/PPTX export and reports layout problems the model cannot guarantee. It is **off by default**, only reports, and never blocks or changes the export.
+
+| Variable                   | Purpose                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **PRESENTON_RENDER_CHECK** | Set to **`1`** to enable. Any other value, or unset, keeps it off (compose default empty = off).          |
+
+When enabled, the export runner (`scripts/run-presentation-export.mjs`, shipped as `presentation-export/runner.mjs`) loads the export page once more and adds a `render_check` object to the task's `.response.json`. The backend reduces it to a summary and, when `status` is `issues`, logs one warning (`[export_runtime] render_check issues=… slides=… failed_fonts=…`) without any slide text. The summary is also on `PresentationExportTaskResult.render_check`; it is not exposed by the HTTP API yet.
+
+What it detects, per slide (1280×720 canvas, 2 px tolerance):
+
+- `content-clipped`: an element with `overflow` hidden/clip/auto/scroll whose content is larger than its box.
+- `slide-content-clipped`: content larger than the slide itself.
+- `text-outside-slide`: text positioned beyond the slide edges.
+- `blank-canvas`: a 2D `<canvas>` with nothing drawn (for example a chart that failed to render).
+- Fonts that failed to load (`failed_fonts`).
+
+`status` is one of `ok`, `issues`, `unavailable` (Chromium or Puppeteer not found) or `error` (for example the deck wrapper `#presentation-slides-wrapper` is missing). The check uses `PUPPETEER_EXECUTABLE_PATH` when set and costs one extra page load per export. It does not send the desktop credential header, so it may not see authenticated pages in the Electron app.
+
+#### Editable charts in PPTX export (experimental)
+
+The open-source export engine rasterizes every `<canvas>`, so Chart.js charts arrive in PowerPoint as pictures. This optional step turns them back into native, editable PowerPoint charts (with an embedded spreadsheet). It is **off by default** and applies to **PPTX only**.
+
+| Variable                    | Purpose                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| **PRESENTON_NATIVE_CHARTS** | Set to **`1`** to enable. Any other value, or unset, keeps charts as pictures (compose default empty). |
+
+How it works: after the export the runner reloads the deck in Chromium and reads each chart's configuration (`Chart.getChart(canvas)`: type, categories, series, colors, title, legend, position). The backend (`servers/fastapi/utils/native_charts.py`) then replaces the picture that covers the chart's canvas, within 3 px, with a native chart in the same place and stacking order, and rewrites the exported file. The outcome is on `PresentationExportTaskResult.native_charts` (`replaced` count and `skipped` reasons) and in one `[export_runtime] native_charts …` log line.
+
+Supported: `bar` (vertical, horizontal, stacked), `line`, `pie`, `doughnut`, `radar` and `scatter`, with numeric data. Anything else (`bubble`, `polarArea`, mixed dataset types, non-numeric data, scriptable data) is skipped and stays a picture, as does any chart whose picture cannot be found. A failure never breaks the export.
+
+Known limits: native charts do not match Chart.js pixel for pixel (fonts, gridlines, plugin labels, dual axes and per-point styling are not carried over), and the step costs one extra page load per PPTX export. Like the render check, it does not send the desktop credential header.
+
 #### Database
 
 | Variable | Values / default | Purpose |

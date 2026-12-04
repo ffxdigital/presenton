@@ -25,6 +25,7 @@ from utils.runtime_limits import (
     log_memory,
 )
 from utils.export_permissions import finalize_export_permissions
+from utils.native_charts import apply_native_charts
 from utils.safe_logging import safe_log
 
 LOGGER = logging.getLogger(__name__)
@@ -107,6 +108,8 @@ class PresentationExportTaskResult(BaseModel):
     # Resumo da verificação de renderização (PRESENTON_RENDER_CHECK=1 no runner).
     # None quando a verificação está desligada ou o runner não a devolveu.
     render_check: dict[str, Any] | None = None
+    # Resumo da troca de imagens por gráficos nativos (PRESENTON_NATIVE_CHARTS=1).
+    native_charts: dict[str, Any] | None = None
 
 
 _RENDER_CHECK_STATUSES = {"ok", "issues", "unavailable", "error"}
@@ -458,6 +461,46 @@ class ExportTaskService:
             "stderr": stderr_tail.get(),
         }
 
+    @staticmethod
+    async def _apply_native_charts(output_path: str, payload: Any) -> dict[str, Any] | None:
+        """Troca imagens de gráficos do PPTX por gráficos nativos; nunca derruba o export."""
+        if not isinstance(payload, dict) or payload.get("status") != "ok":
+            return None
+        charts = payload.get("charts")
+        if not isinstance(charts, list) or not charts:
+            return None
+
+        def convert() -> dict[str, Any]:
+            with open(output_path, "rb") as source:
+                original = source.read()
+            converted, summary = apply_native_charts(
+                original, [c for c in charts if isinstance(c, dict)]
+            )
+            if summary["replaced"]:
+                # Reescreve no mesmo arquivo: mantém dono, grupo e modo do export.
+                with open(output_path, "wb") as target:
+                    target.write(converted)
+            return summary
+
+        try:
+            summary = await asyncio.to_thread(convert)
+        except Exception as error:
+            LOGGER.warning("[export_runtime] native_charts failed: %s", type(error).__name__)
+            return {"replaced": 0, "skipped": [], "error": type(error).__name__}
+        result = {
+            "replaced": len(summary["replaced"]),
+            "skipped": [
+                {"slide": item.get("slide"), "reason": item.get("reason")}
+                for item in summary["skipped"]
+            ],
+        }
+        LOGGER.info(
+            "[export_runtime] native_charts replaced=%s skipped=%s",
+            result["replaced"],
+            len(result["skipped"]),
+        )
+        return result
+
     async def export_from_url(
         self,
         url: str,
@@ -486,6 +529,11 @@ class ExportTaskService:
         )
 
         output_path = self._resolve_output_path(response_data)
+        native_charts = None
+        if export_as == "pptx":
+            native_charts = await self._apply_native_charts(
+                output_path, response_data.get("native_charts")
+            )
         output_path = self._move_export_to_owner(output_path)
         self._ensure_output_readable(output_path)
 
@@ -501,6 +549,7 @@ class ExportTaskService:
         return PresentationExportTaskResult(
             path=output_path,
             render_check=render_check,
+            native_charts=native_charts,
         )
 
     async def convert_pptx_to_html(

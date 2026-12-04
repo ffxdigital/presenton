@@ -120,6 +120,27 @@ async function maybeCheckRender(task, cookieHeader) {
   }
 }
 
+// Protótipo, desligado por padrão (PRESENTON_NATIVE_CHARTS=1). Só para PPTX: extrai a
+// configuração dos gráficos Chart.js para o backend trocar as imagens por gráficos
+// nativos. Qualquer falha devolve `charts: []` e o export segue com as imagens.
+async function maybeExtractCharts(task, cookieHeader) {
+  if (process.env.PRESENTON_NATIVE_CHARTS !== "1") return undefined;
+  if (task.type !== "export" || task.format !== "pptx" || typeof task.url !== "string") return undefined;
+  try {
+    const { extractCharts } = await import("./render-check.mjs");
+    const cookies = parseCookieHeader(cookieHeader);
+    if (cookies) delete cookies.presenton_desktop_session;
+    const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH?.trim();
+    return await extractCharts({
+      url: task.url,
+      cookies,
+      launchOptions: executablePath ? { executablePath } : {},
+    });
+  } catch (error) {
+    return { status: "error", reason: String(error?.message || error).slice(0, 200), charts: [], skipped: [] };
+  }
+}
+
 async function main() {
   const taskPath = process.argv[2];
   if (!taskPath) {
@@ -151,6 +172,8 @@ async function main() {
   const normalized = normalizeResponse(response);
   const renderCheck = await maybeCheckRender(task, cookieHeader);
   if (renderCheck) normalized.render_check = renderCheck;
+  const nativeCharts = await maybeExtractCharts(task, cookieHeader);
+  if (nativeCharts) normalized.native_charts = nativeCharts;
   await fs.writeFile(responsePath, JSON.stringify(normalized), "utf8");
 }
 

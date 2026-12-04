@@ -79,7 +79,7 @@ export function inPageMeasure(wrapperSelector, tolerance) {
 }
 
 // O Puppeteer vem do runtime de export (presentation-export/node_modules), não da raiz.
-async function loadPuppeteer() {
+export async function loadPuppeteer() {
   const { createRequire } = await import("node:module");
   const { pathToFileURL } = await import("node:url");
   const here = createRequire(import.meta.url);
@@ -136,6 +136,111 @@ export async function checkRender({
     return { status: issueCount ? "issues" : "ok", ...report, issueCount };
   } catch (error) {
     return { status: "error", reason: String(error.message || error).slice(0, 200), slides: [], issueCount: 0 };
+  } finally {
+    await browser.close().catch(() => {});
+  }
+}
+
+/**
+ * Roda DENTRO da página: lê a configuração de cada gráfico Chart.js do deck, com a
+ * posição relativa ao slide, para reconstruí-lo como gráfico nativo do PowerPoint.
+ * Só devolve o que sabe reproduzir; o resto entra em `skipped` e continua imagem.
+ */
+export function inPageExtractCharts(wrapperSelector) {
+  const wrapper = document.querySelector(wrapperSelector);
+  if (!wrapper) return { error: `wrapper ${wrapperSelector} not found`, charts: [], skipped: [] };
+  const ChartLib = window.Chart;
+  if (!ChartLib || !ChartLib.getChart) return { charts: [], skipped: [] };
+  const SUPPORTED = new Set(["bar", "line", "pie", "doughnut", "radar", "scatter"]);
+  const colorOf = (value) => (typeof value === "string" ? value : undefined);
+  const charts = [];
+  const skipped = [];
+  [...wrapper.children].forEach((slide, slideIndex) => {
+    const root = slide.getBoundingClientRect();
+    for (const canvas of slide.querySelectorAll("canvas")) {
+      const chart = ChartLib.getChart(canvas);
+      if (!chart) continue;
+      const rect = canvas.getBoundingClientRect();
+      const where = { slide: slideIndex + 1, id: canvas.id || undefined };
+      const type = chart.config.type;
+      const datasets = chart.data.datasets || [];
+      if (!SUPPORTED.has(type)) { skipped.push({ ...where, reason: `type:${type}` }); continue; }
+      if (datasets.some((d) => d.type && d.type !== type)) { skipped.push({ ...where, reason: "mixed-types" }); continue; }
+      const scatter = type === "scatter";
+      const numeric = (d) => d.data.every((v) => v === null || typeof v === "number");
+      const points = (d) => d.data.every((v) => v && typeof v === "object" && typeof v.x === "number" && typeof v.y === "number");
+      if (datasets.length === 0 || (scatter ? !datasets.every(points) : !datasets.every(numeric))) {
+        skipped.push({ ...where, reason: "unsupported-data" }); continue;
+      }
+      const options = chart.options || {};
+      const scales = options.scales || {};
+      const plugins = options.plugins || {};
+      const series = datasets.map((dataset, i) => {
+        const meta = chart.getDatasetMeta(i);
+        const resolved = (meta.data || []).map((el) => el && el.options && el.options.backgroundColor);
+        const border = (meta.data || []).map((el) => el && el.options && el.options.borderColor);
+        return {
+          label: dataset.label == null ? `Series ${i + 1}` : String(dataset.label),
+          data: scatter ? dataset.data.map((p) => ({ x: p.x, y: p.y })) : dataset.data,
+          colors: resolved.map(colorOf),
+          borders: border.map(colorOf),
+          fill: Boolean(dataset.fill),
+        };
+      });
+      charts.push({
+        ...where,
+        type,
+        horizontal: options.indexAxis === "y",
+        stacked: Boolean((scales.x && scales.x.stacked) || (scales.y && scales.y.stacked)),
+        labels: (chart.data.labels || []).map((l) => (Array.isArray(l) ? l.join(" ") : String(l))),
+        series,
+        title: plugins.title && plugins.title.display && plugins.title.text ? String(plugins.title.text) : undefined,
+        legend: {
+          display: !(plugins.legend && plugins.legend.display === false),
+          position: (plugins.legend && plugins.legend.position) || "top",
+        },
+        rect: { x: rect.left - root.left, y: rect.top - root.top, w: rect.width, h: rect.height },
+        slideSize: { w: root.width, h: root.height },
+      });
+    }
+  });
+  return { charts, skipped };
+}
+
+/** Abre o deck e devolve { status, charts, skipped } para a conversão em gráficos nativos. */
+export async function extractCharts({
+  url,
+  html,
+  cookies,
+  wrapperSelector = "#presentation-slides-wrapper",
+  viewport = { width: 1280, height: 720 },
+  settleMs = 1500,
+  timeoutMs = 45000,
+  launchOptions = {},
+  puppeteerModule,
+} = {}) {
+  if (!url && !html) throw new Error("extractCharts requires url or html");
+  const puppeteer = puppeteerModule || (await loadPuppeteer());
+  if (!puppeteer) return { status: "unavailable", reason: "puppeteer not installed", charts: [], skipped: [] };
+  let browser;
+  try {
+    browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox"], ...launchOptions });
+  } catch (error) {
+    return { status: "unavailable", reason: String(error.message || error).slice(0, 200), charts: [], skipped: [] };
+  }
+  try {
+    const page = await browser.newPage();
+    await page.setViewport(viewport);
+    if (cookies && url) await page.setCookie(...Object.entries(cookies).map(([name, value]) => ({ name, value, url })));
+    if (url) await page.goto(url, { waitUntil: "networkidle0", timeout: timeoutMs });
+    else await page.setContent(html, { waitUntil: "networkidle0", timeout: timeoutMs });
+    await page.evaluate(() => document.fonts && document.fonts.ready);
+    await new Promise((r) => setTimeout(r, settleMs));
+    const report = await page.evaluate(inPageExtractCharts, wrapperSelector);
+    if (report.error) return { status: "error", reason: report.error, charts: [], skipped: [] };
+    return { status: "ok", ...report };
+  } catch (error) {
+    return { status: "error", reason: String(error.message || error).slice(0, 200), charts: [], skipped: [] };
   } finally {
     await browser.close().catch(() => {});
   }
