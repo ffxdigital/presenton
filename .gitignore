@@ -38,3 +38,6 @@ servers/fastapi/*.egg-info/
 pptxcollection/
 .impeccable
 *.tsbuildinfo
+
+# Backup gerado pelo guard de documentação
+.claude/settings.json.docs-bak

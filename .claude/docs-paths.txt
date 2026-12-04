@@ -1,0 +1,34 @@
+# Caminhos de implementação que exigem documentação no mesmo commit.
+#
+# Um padrão por linha, no formato glob de shell, casado contra o caminho
+# relativo à raiz do repositório. Linhas vazias e iniciadas por # são ignoradas.
+#
+# Mantida estreita de propósito: só código de produto, scripts operacionais e
+# configuração de implantação. Testes e documentação não disparam o guard.
+
+servers/fastapi/api/*.py
+servers/fastapi/services/*.py
+servers/fastapi/models/*.py
+servers/fastapi/utils/*.py
+servers/fastapi/alembic/versions/*.py
+servers/fastapi/server.py
+servers/fastapi/mcp_server.py
+
+servers/nextjs/app/*.ts
+servers/nextjs/app/*.tsx
+servers/nextjs/components/*.tsx
+servers/nextjs/lib/*.ts
+servers/nextjs/store/*.ts
+servers/nextjs/utils/*.ts
+
+electron/app/*
+presentation-export/*.mjs
+
+scripts/*.sh
+scripts/*.cjs
+
+Dockerfile
+Dockerfile.dev
+docker-compose*.yml
+deploy/hostinger/*
+.github/workflows/*

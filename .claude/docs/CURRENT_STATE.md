@@ -1,0 +1,31 @@
+# Estado atual
+
+Mapa de recuperação: o que um agente ou pessoa precisa saber para retomar o projeto sem depender de histórico de conversa nem de memória local da máquina. Mantenha compacto — isto não é changelog.
+
+## Trabalho ativo
+
+- Export de apresentações: verificação de renderização (`scripts/render-check.mjs`) e gráficos Chart.js editáveis no PPTX (`servers/fastapi/utils/native_charts.py`), ambos atrás de flag e desligados por padrão.
+- O ajuste mais recente dos gráficos nativos (rótulos de valor, cor por barra e escala dos eixos) está no commit `b0e4e4df`.
+- Padronização do layout `.claude/` (este documento, `ARCHITECTURE.md`, `RUNBOOK.md`, `SECURITY.md`, `.claude/CLAUDE.md`, `.claude/rules/`) e instalação do guard de documentação.
+
+## Estado visível
+
+- Últimos commits: `b0e4e4df` (gráficos nativos com rótulos, cor por barra e escala), `f29fce49` (gráficos Chart.js editáveis no PPTX e documentação das flags), `ada66e0a` (verificação de renderização no export), `c628853c` (mailer recusa autenticar sem TLS), `83613e72` e `c23c52a4` (separação de `.env` de produção e homologação).
+- Cobrança Stripe, cadastro público e portão de testes de push já existem e estão ativos.
+
+## Validações que comprovam o estado
+
+- Portão de testes de push: `bash scripts/run-full-suite.sh`.
+- Lacuna: a suíte integral não foi executada durante a padronização da documentação; rode-a antes do próximo push.
+
+## Bloqueios, riscos e lacunas conhecidas
+
+- Arquivos não rastreados que provavelmente não devem ser commitados: `.build.log` e `.claude/settings.json.tests-bak`.
+- Deploy e rollback da Hostinger não estão documentados (ver `RUNBOOK.md`).
+- Modelo de ameaças formal e desenho de autorização por usuário não escritos (ver `SECURITY.md`).
+
+## Próximos documentos e arquivos a ler
+
+- `AGENTS.md` (regras de testes, documentação e ambientes).
+- `.claude/docs/ARCHITECTURE.md`, `.claude/docs/RUNBOOK.md`, `.claude/docs/SECURITY.md`.
+- `README.md` (variáveis de ambiente e flags do export) e `docs/` (modos de geração, template v2).

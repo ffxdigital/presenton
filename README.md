@@ -1029,3 +1029,7 @@ Prepend your server’s root URL to <code>path</code> and
 ### 🚀 Roadmap
 
 Track the public roadmap on GitHub Projects: [https://github.com/orgs/presenton/projects/2](https://github.com/orgs/presenton/projects/2)
+
+## Contexto para agentes
+
+A base de instruções está em [`AGENTS.md`](AGENTS.md) e o mapa de contexto em [`.claude/CLAUDE.md`](.claude/CLAUDE.md). Estado atual, arquitetura, operação e segurança ficam em [`.claude/docs/`](.claude/docs/). Toda implementação atualiza essa documentação no mesmo commit (guard descrito em [`.claude/docs/RUNBOOK.md`](.claude/docs/RUNBOOK.md)); ative os hooks uma vez por clone com `git config core.hooksPath .githooks`.

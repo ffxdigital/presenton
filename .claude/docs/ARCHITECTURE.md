@@ -1,0 +1,53 @@
+# Arquitetura
+
+Registre apenas fato confirmado por evidência do repositório. Marque explicitamente o que for inferência.
+
+## Visão geral
+
+O Presentor é um fork do Presenton, gerador open source de apresentações com IA (README, `VISION.md`). Roda como aplicação web em Docker ou como app desktop (Electron). A entrada de usuário é um prompt, um documento ou um PPTX próprio; a saída é uma apresentação editável, exportável como PPTX ou PDF.
+
+O fork acrescenta, sobre o upstream, cobrança com Stripe, cadastro público com confirmação por e-mail, separação de ambientes por `.env` e verificações de export (evidência: `servers/fastapi/api/v1/billing`, `servers/fastapi/api/v1/auth`, `scripts/check-env-mode.cjs`, `scripts/render-check.mjs`).
+
+## Componentes
+
+| Componente | Local | Papel |
+| --- | --- | --- |
+| Backend | `servers/fastapi` | API FastAPI (`api/v1`, `api/v2`), serviços, modelos, migrações Alembic, servidor MCP (`mcp_server.py`). |
+| Frontend | `servers/nextjs` | Next.js: editor de slides, geração, templates, cobrança e cadastro (`app/`, `components/`, `store/`). |
+| Desktop | `electron` | Empacota backend e frontend como app Mac, Windows e Linux. |
+| Runtime de exportação | `presentation-export` | Gerado por `scripts/sync-presentation-export.cjs`, não versionado; versão em `package.json` (`presentationExportVersion`). |
+| Extração de documentos | `document-extraction-liteparse` e `servers/fastapi/services/liteparse_service.py` | Leitura de documentos enviados. |
+| Templates | `templates/`, `layouts.json`, `servers/fastapi/templates` | Layouts embutidos; conversores em `scripts/convert-*.mjs`. |
+| Implantação | `deploy/hostinger` | `docker-compose.yml`, `env.example` e `slides.nginx.conf` de produção. |
+
+Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `development-gpu` e `mailpit` (perfil `mailpit`).
+
+## Fluxos de dados
+
+- **Geração**: dois modos escolhidos por `PRESENTATION_GENERATION_MODE` (`both`, `standard`, `smart`); `standard` usa layouts fixos com etapa de outline, `smart` gera direto no editor. Ver `docs/presentation-generation-modes.md`.
+- **Export**: o backend monta o deck e chama o runtime de exportação. Duas flags experimentais, desligadas por padrão: `PRESENTON_RENDER_CHECK=1` (mede o deck num Chromium e só relata) e `PRESENTON_NATIVE_CHARTS=1` (gráficos Chart.js editáveis no PPTX, em `servers/fastapi/utils/native_charts.py`).
+- **Cobrança**: checkout embutido em `/plano`, webhook em `/api/v1/billing/webhook/stripe`, carteira e medição em `servers/fastapi/services` e testes `test_billing_*`.
+
+## Dependências internas e externas
+
+- Provedores de LLM e de imagem configuráveis por variável de ambiente (OpenAI, Google, Vertex, Azure OpenAI, DeepSeek, Bedrock, Ollama e compatíveis com OpenAI); lista completa no `docker-compose.yml` e no README.
+- Stripe (cobrança), SMTP (Mailpit em homologação), Chromium (Puppeteer) para export.
+- Banco e arquivos de usuário em `app_data` (montado como volume).
+
+## Decisões técnicas
+
+- Ambientes separados por arquivo: `deploy/hostinger/.env` só com chaves `live`; `.env.local` só com chaves `test`. `scripts/check-env-mode.cjs` valida o modo.
+- Portão de testes: `scripts/check-tests-pass.sh` com `.githooks/pre-push` e hook `PreToolUse` (ver `AGENTS.md`).
+- Dependências do frontend vivem no container, porque `node_modules` é compartilhado com binários Linux.
+
+## Invariantes e pontos de extensão
+
+- Recurso experimental nasce desligado.
+- `PRESENTATION_GENERATION_MODE` configura UI e MCP, não autoriza a API REST.
+- Novo provedor de LLM toca `servers/fastapi/utils` (por exemplo `available_models.py`, `get_dynamic_models.py`, `image_provider.py`), `docker-compose.yml`, README e testes.
+
+## Limites conhecidos e riscos técnicos
+
+- Lacuna: os fluxos internos do editor Next.js e do app Electron não foram mapeados aqui.
+- Lacuna: o procedimento de deploy da Hostinger além dos arquivos de `deploy/hostinger` não está documentado no repositório.
+- Inferência: `docs/macos` trata de desenvolvimento no macOS; seu conteúdo não foi revisado.

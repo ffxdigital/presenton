@@ -1,0 +1,39 @@
+# Segurança
+
+Documente a superfície real do projeto. Nunca registre segredo, token, credencial ou endpoint privado desnecessário neste arquivo nem em qualquer outro documento.
+
+## Modelo de ameaças
+
+Superfície evidenciada no repositório: API pública (FastAPI), cadastro público com confirmação por e-mail, cobrança Stripe com webhook, chaves de API de usuário (`servers/fastapi/services/api_keys.py`), credenciais OAuth do Codex (`codex_credentials.py`), upload e leitura de documentos e fontes, e execução de Chromium para export. Há testes de segurança em `servers/fastapi/tests/unit` (`test_asset_ownership_security.py`, `test_certifi_security.py`) e `scripts/document-parser-security.test.mjs`. O modelo de ameaças formal não está escrito: lacuna conhecida.
+
+## Dados sensíveis
+
+- Dados de usuários, apresentações e arquivos enviados ficam em `app_data` (volume, fora do git).
+- Dados de pagamento ficam no Stripe; o projeto guarda identificadores, não cartões.
+- E-mails e credenciais de login do cadastro público.
+
+## Segredos e configuração
+
+- Nenhum `.env` é versionado (`.gitignore` ignora `.env`, `.env.*` e `*.env`; só os modelos entram).
+- Produção usa só chaves `live` do Stripe; homologação e testes usam só chaves `test`. `scripts/check-env-mode.cjs` valida o modo e o `scripts/compose-local.sh` recusa chave `live` em ambiente local. O check aceita chave restrita do Stripe (`rk_`).
+- Nunca registre valor de chave, senha ou token em documento, teste, log ou mensagem de commit.
+
+## Autenticação e autorização
+
+- Login do administrador por `AUTH_USERNAME` e `AUTH_PASSWORD`; cadastro público controlado por `ENABLE_PUBLIC_SIGNUP`; o mailer recusa autenticar sem TLS (commit `c628853c`).
+- `PRESENTATION_GENERATION_MODE` configura a UI e as ferramentas MCP, mas não autoriza a API REST (`docs/presentation-generation-modes.md`).
+- Controle de permissão de exportação em `scripts/export-permissions.cjs` e `servers/fastapi/utils/export_permissions.py`.
+- Lacuna: o desenho completo de autorização por usuário não foi documentado aqui.
+
+## Cadeia de suprimentos
+
+- CodeQL em Python, JavaScript/TypeScript e GitHub Actions (`.github/workflows/codeql.yml`).
+- Dependências travadas: `package-lock.json`, `servers/fastapi/uv.lock`, `servers/nextjs/package-lock.json`.
+- O runtime de exportação é baixado por `scripts/sync-presentation-export.cjs`, na versão fixada em `package.json`.
+
+## Cuidados para agentes e contribuidores
+
+- Não leia nem imprima `.env`, `deploy/hostinger/.env` ou `.env.local`; trabalhe com os modelos.
+- Não troque o modo de um ambiente nem aponte homologação para chave `live`.
+- Não use `--no-verify`; para emergência use `TESTS_GATE_BYPASS='motivo'`.
+- Não rode `npm install` no macOS dentro de `servers/nextjs`.
