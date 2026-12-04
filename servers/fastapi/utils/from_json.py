@@ -16,8 +16,9 @@ from models.create_presentation_from_json import FromJsonSlide
 from templates.presentation_layout import PresentationLayoutModel
 
 # Resolved asset URLs are produced by the server (from ``image_prompt`` /
-# ``icon_query``), so a caller must not be forced to supply them. They stay
-# allowed when present, e.g. to reuse an already uploaded image.
+# ``icon_query``), so a caller must not be forced to supply them. Only the
+# ``required`` list is relaxed: a layout that does not list the field (most
+# bundled templates set ``additionalProperties: false``) still rejects it.
 ASSET_URL_FIELDS = ("image_url", "icon_url", "__image_url__", "__icon_url__")
 
 

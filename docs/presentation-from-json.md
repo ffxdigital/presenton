@@ -26,7 +26,11 @@ Response:
 `json_schema` is the schema the generation flow gives the LLM, except that
 resolved asset URLs (`image_url`, `icon_url`, `__image_url__`, `__icon_url__`)
 are not required: the server resolves them from `image_prompt` / `icon_query`.
-Supplying an `image_url` yourself is still allowed.
+
+Most bundled templates (e.g. `general`) also set `additionalProperties: false`
+and list only `image_prompt` for images, so send `image_prompt`, not
+`image_url`: an `image_url` is rejected with 422 unless that layout's schema
+lists it. Read each layout's `json_schema` rather than assuming.
 
 ## 2. Create
 
