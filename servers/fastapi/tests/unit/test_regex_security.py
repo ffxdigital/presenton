@@ -11,11 +11,15 @@ from services.chat.tools import ChatTools
 def _run_bounded(code: str) -> None:
     # Bound hostile-input probes in a separate process so a regression cannot
     # stall the whole test suite, including on platforms without SIGALRM.
+    # O subprocesso importa services.chat.tools (~6,5 s só no import); com 10 s o
+    # teste ficava instável sob a carga da suíte inteira. A sonda em si leva
+    # milissegundos, e uma regex catastrófica em 8 000 caracteres não termina em
+    # 60 s, então o limite ainda pega a regressão.
     result = subprocess.run(
         [sys.executable, "-B", "-c", textwrap.dedent(code)],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=60,
     )
     assert result.returncode == 0, result.stderr
 
