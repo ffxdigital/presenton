@@ -29,10 +29,11 @@ interface Props {
   clientSecret: string;
   publishableKey: string;
   onClose: () => void;
+  title?: string;
 }
 
 /** Formulário de pagamento do Stripe dentro da página (cartão), sem sair do site. */
-export default function EmbeddedCheckout({ clientSecret, publishableKey, onClose }: Props) {
+export default function EmbeddedCheckout({ clientSecret, publishableKey, onClose, title = "Pagamento da assinatura" }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,7 +70,7 @@ export default function EmbeddedCheckout({ clientSecret, publishableKey, onClose
   return (
     <Dialog open onOpenChange={(open) => (!open ? onClose() : undefined)}>
       <DialogContent className="max-h-[92vh] max-w-xl overflow-y-auto font-syne">
-        <DialogTitle className="sr-only">Pagamento da assinatura</DialogTitle>
+        <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">Pague com cartão sem sair da página.</DialogDescription>
         {error ? (
           <p role="alert" className="py-6 text-sm text-red-600">

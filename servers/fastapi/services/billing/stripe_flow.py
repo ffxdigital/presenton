@@ -87,6 +87,7 @@ def build_topup_checkout(
     owner_id: uuid.UUID,
     base_url: str,
     customer_id: Optional[str] = None,
+    embedded: bool = False,
 ) -> dict[str, Any]:
     credits, price_cents = TOPUP_PACKS[pack]
     params: dict[str, Any] = {
@@ -107,10 +108,15 @@ def build_topup_checkout(
             "owner_id": str(owner_id),
             "credits": str(credits),
         },
-        "success_url": f"{base_url}/creditos?checkout=sucesso",
-        "cancel_url": f"{base_url}/creditos?checkout=cancelado",
+        "allowed_payment_method_types": ["card"],
         "locale": "pt-BR",
     }
+    if embedded:
+        params["ui_mode"] = "embedded_page"
+        params["return_url"] = f"{base_url}/creditos?checkout=sucesso"
+    else:
+        params["success_url"] = f"{base_url}/creditos?checkout=sucesso"
+        params["cancel_url"] = f"{base_url}/creditos?checkout=cancelado"
     if customer_id:
         params["customer"] = customer_id
     return params

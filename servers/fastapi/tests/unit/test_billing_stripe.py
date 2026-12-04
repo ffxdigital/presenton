@@ -788,3 +788,45 @@ def test_embedded_checkout_returns_client_secret_and_only_allows_card(db, monkey
     monkeypatch.delenv("STRIPE_PUBLISHABLE_KEY")
     assert "url" in checkout(True).json()  # sem chave publicável: página do Stripe
     assert "ui_mode" not in created[-1]
+
+
+def test_topup_checkout_can_be_embedded_and_only_allows_card(db, monkeypatch):
+    """Compra avulsa: com a chave publicável abre dentro da página (volta em /creditos); sem ela, hospedada."""
+    from api.v1.auth.users import get_current_user
+
+    created = []
+
+    async def fake_create(params):
+        created.append(params)
+        if params.get("ui_mode") == "embedded_page":
+            return {"client_secret": "cs_test_topup"}
+        return {"url": "https://checkout.stripe.com/c/pay/t"}
+
+    monkeypatch.setattr(stripe_client, "create_checkout_session", fake_create)
+    owner = asyncio.run(_user(db))
+    app = FastAPI()
+    app.include_router(API_V1_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    app.dependency_overrides[get_current_user] = lambda: type("Who", (), {"id": owner, "is_superuser": False})()
+    client = TestClient(app)
+
+    monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "pk_test_abc")
+    body = client.post("/api/v1/billing/topup", json={"pack": "small", "embedded": True}).json()
+    assert body == {"client_secret": "cs_test_topup", "publishable_key": "pk_test_abc"}
+    params = created[-1]
+    assert params["ui_mode"] == "embedded_page"
+    assert params["return_url"].endswith("/creditos?checkout=sucesso")
+    assert "success_url" not in params and "cancel_url" not in params
+    assert params["allowed_payment_method_types"] == ["card"]
+    assert params["metadata"]["kind"] == "topup"
+
+    assert "url" in client.post("/api/v1/billing/topup", json={"pack": "small"}).json()
+    assert "success_url" in created[-1] and "ui_mode" not in created[-1]
+
+    monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "")
+    assert "url" in client.post("/api/v1/billing/topup", json={"pack": "small", "embedded": True}).json()

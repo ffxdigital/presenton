@@ -100,3 +100,20 @@ test("fechar o modal volta à página de planos sem assinar", async () => {
   await page.getByRole("dialog").waitFor({ state: "detached", timeout: 10000 });
   await page.getByText("Você ainda não tem um plano ativo").waitFor({ timeout: 10000 });
 });
+
+test("Comprar créditos avulsos abre o checkout embutido em /creditos", async () => {
+  await page.goto(`${BASE}/creditos`);
+  await page.getByRole("button", { name: "Comprar" }).first().click();
+
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor({ timeout: 20000 });
+  assert.match(page.url(), /\/creditos/, "não deve sair do site");
+
+  const frame = dialog.frameLocator("iframe").first();
+  await frame.getByText("200 créditos avulsos", { exact: false }).first().waitFor({ timeout: 45000 });
+  await frame.getByText("19,00", { exact: false }).first().waitFor({ timeout: 15000 });
+
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached", timeout: 10000 });
+  await page.getByRole("heading", { name: "Histórico de créditos" }).waitFor({ timeout: 10000 });
+});

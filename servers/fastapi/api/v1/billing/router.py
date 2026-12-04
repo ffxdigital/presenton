@@ -101,6 +101,7 @@ class CheckoutRequest(BaseModel):
 
 class TopupRequest(BaseModel):
     pack: str
+    embedded: bool = False
 
 
 def _base_url(request: Request) -> str:
@@ -201,6 +202,7 @@ async def create_topup(
             owner_id=user.id,
             base_url=_base_url(request),
             customer_id=await _customer_id(session, user.id),
+            embedded=body.embedded and bool(get_stripe_publishable_key()),
         )
     )
 

@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useBilling } from "@/hooks/useBilling";
 import { getApiUrl } from "@/utils/api";
-import { redirectToCheckout } from "@/utils/billingCheckout";
+import EmbeddedCheckout from "@/components/billing/EmbeddedCheckout";
+import { requestCheckout } from "@/utils/billingCheckout";
 import {
   CreditGrantRow,
   formatCredits,
@@ -28,6 +29,7 @@ export default function CreditosPage() {
   const [history, setHistory] = useState<CreditGrantRow[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [embedded, setEmbedded] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
 
   useEffect(() => {
     fetch(getApiUrl("/api/v1/billing/topup-packs"), { credentials: "include" })
@@ -43,9 +45,12 @@ export default function CreditosPage() {
   const buy = async (pack: string) => {
     setBusy(pack);
     setError(null);
-    const failure = await redirectToCheckout("/api/v1/billing/topup", { pack });
-    if (failure) {
-      setError(failure);
+    const result = await requestCheckout("/api/v1/billing/topup", { pack, embedded: true });
+    if (result.kind === "embedded") {
+      setEmbedded({ clientSecret: result.clientSecret, publishableKey: result.publishableKey });
+      setBusy(null);
+    } else if (result.kind === "error") {
+      setError(result.message);
       setBusy(null);
     }
   };
@@ -205,6 +210,14 @@ export default function CreditosPage() {
           </table>
         </div>
       </section>
+      {embedded ? (
+        <EmbeddedCheckout
+          title="Pagamento dos créditos avulsos"
+          clientSecret={embedded.clientSecret}
+          publishableKey={embedded.publishableKey}
+          onClose={() => setEmbedded(null)}
+        />
+      ) : null}
     </main>
   );
 }
