@@ -137,6 +137,7 @@ logger = logging.getLogger(__name__)
 
 PRESENTATION_ROUTER = APIRouter(prefix="/presentation", tags=["Presentation"])
 ASYNC_TASK_TYPE_PRESENTATION_GENERATE = "presentation.generate"
+ASYNC_TASK_TYPE_PRESENTATION_FROM_JSON = "presentation.from_json"
 CUSTOM_TEMPLATE_PREFIX = "custom-"
 BLANK_PRESENTATION_LAYOUT_GROUP = "blank"
 BLANK_PRESENTATION_LAYOUT_ID = "__blank_slide__"
@@ -1852,49 +1853,111 @@ async def create_presentation_from_json(
     ``GET /template/{id}/schemas``). ``image_prompt`` / ``icon_query`` fields
     are resolved to assets exactly as in the generation flow.
     """
-    (
-        layout_payload,
-        layout_model,
-        template_fonts,
-        template_theme,
-    ) = await _resolve_generation_layout(data.template, sql_session)
-    validate_from_json_slides(
-        data.slides, layout_model, max_slides=MAX_NUMBER_OF_SLIDES
+    prepared = await _prepare_from_json(data, sql_session)
+    response = await _build_presentation_from_json(
+        data,
+        prepared,
+        uuid.uuid4(),
+        sql_session,
+        export_cookie_header=build_export_cookie_header(request_http),
     )
-
-    presentation_id = uuid.uuid4()
-    presentation = PresentationModel(
-        id=presentation_id,
-        version=PresentationVersion.V2_STANDARD,
-        content="",
-        n_slides=len(data.slides),
-        language=data.language,
-        title=data.title,
-        layout=layout_payload,
-        fonts=template_fonts,
-        theme=template_theme,
-        include_title_slide=False,
-    )
-
-    slides: List[SlideModel] = []
-    for index, slide_data in enumerate(data.slides):
-        slide_kwargs: dict[str, Any] = {}
-        if slide_data.id is not None:
-            slide_kwargs["id"] = slide_data.id
-        slides.append(
-            SlideModel(
-                presentation=presentation_id,
-                layout_group=layout_model.name,
-                layout=slide_data.layout,
-                index=index,
-                speaker_note=slide_data.speaker_note,
-                content=copy.deepcopy(slide_data.content),
-                ui=_template_slide_ui(layout_payload, slide_data.layout),
-                **slide_kwargs,
-            )
+    return response.model_copy(
+        update=absolute_mcp_result_links(
+            request_http,
+            {"path": response.path, "edit_path": response.edit_path},
         )
+    )
+
+
+async def _prepare_from_json(
+    data: CreatePresentationFromJsonRequest,
+    sql_session: AsyncSession,
+) -> tuple[
+    dict[str, Any],
+    PresentationLayoutModel,
+    Optional[dict[str, str]],
+    Optional[dict[str, Any]],
+]:
+    """Resolve the template and validate every slide before anything is written."""
+    prepared = await _resolve_generation_layout(data.template, sql_session)
+    validate_from_json_slides(
+        data.slides, prepared[1], max_slides=MAX_NUMBER_OF_SLIDES
+    )
+    return prepared
+
+
+async def _build_presentation_from_json(
+    data: CreatePresentationFromJsonRequest,
+    prepared: tuple[
+        dict[str, Any],
+        PresentationLayoutModel,
+        Optional[dict[str, str]],
+        Optional[dict[str, Any]],
+    ],
+    presentation_id: uuid.UUID,
+    sql_session: AsyncSession,
+    *,
+    export_cookie_header: Optional[str],
+    async_status: Optional[AsyncTaskModel] = None,
+) -> PresentationPathAndEditPath:
+    """Persist and export a validated from-json request.
+
+    Sends the completion/failure webhook. With ``async_status`` it also keeps
+    that task row current; failures are recorded on it instead of raised.
+    """
+    layout_payload, layout_model, template_fonts, template_theme = prepared
+
+    async def update_task(message: str, **fields: Any) -> None:
+        if async_status is None:
+            return
+        async_status.message = message
+        for key, value in fields.items():
+            setattr(async_status, key, value)
+        async_status.updated_at = datetime.now()
+        sql_session.add(async_status)
+        await sql_session.commit()
 
     try:
+        presentation = PresentationModel(
+            id=presentation_id,
+            version=PresentationVersion.V2_STANDARD,
+            content="",
+            n_slides=len(data.slides),
+            language=data.language,
+            title=data.title,
+            layout=layout_payload,
+            fonts=template_fonts,
+            theme=template_theme,
+            include_title_slide=False,
+        )
+
+        slides: List[SlideModel] = []
+        for index, slide_data in enumerate(data.slides):
+            slide_kwargs: dict[str, Any] = {}
+            if slide_data.id is not None:
+                slide_kwargs["id"] = slide_data.id
+            slides.append(
+                SlideModel(
+                    presentation=presentation_id,
+                    layout_group=layout_model.name,
+                    layout=slide_data.layout,
+                    index=index,
+                    speaker_note=slide_data.speaker_note,
+                    content=copy.deepcopy(slide_data.content),
+                    ui=_template_slide_ui(layout_payload, slide_data.layout),
+                    **slide_kwargs,
+                )
+            )
+
+        await update_task(
+            "Fetching assets for slides",
+            data=presentation_task_progress_data(
+                created_slides=len(slides),
+                remaining_slides=0,
+                presentation_id=presentation_id,
+            ),
+        )
+
         image_generation_service = ImageGenerationService(get_images_directory())
         image_warnings: List[dict] = []
         assets_per_slide = await asyncio.gather(
@@ -1928,11 +1991,12 @@ async def create_presentation_from_json(
             sql_session.add_all(assets)
         await sql_session.commit()
 
+        await update_task("Exporting presentation")
         presentation_and_path = await export_presentation(
             presentation_id,
             presentation.title or str(uuid.uuid4()),
             data.export_as,
-            cookie_header=build_export_cookie_header(request_http),
+            cookie_header=export_cookie_header,
         )
         response = PresentationPathAndEditPath(
             **presentation_and_path.model_dump(),
@@ -1942,26 +2006,136 @@ async def create_presentation_from_json(
         if not isinstance(exc, HTTPException):
             traceback.print_exc()
             exc = HTTPException(status_code=500, detail="Presentation creation failed")
+        api_error = APIErrorModel.from_exception(exc)
         CONCURRENT_SERVICE.run_task(
             None,
             WebhookService.send_webhook,
             WebhookEvent.PRESENTATION_GENERATION_FAILED,
-            APIErrorModel.from_exception(exc).model_dump(mode="json"),
+            api_error.model_dump(mode="json"),
+        )
+        if async_status is None:
+            raise exc
+        await sql_session.rollback()
+        await update_task(
+            "Presentation creation failed",
+            status=AsyncTaskStatus.ERROR,
+            error=api_error.model_dump(mode="json"),
         )
         raise exc
 
+    await update_task(
+        "Presentation creation completed",
+        status=AsyncTaskStatus.COMPLETED,
+        data={
+            **presentation_task_progress_data(
+                created_slides=len(data.slides),
+                remaining_slides=0,
+                presentation_id=presentation_id,
+            ),
+            "path": response.path,
+            "edit_path": response.edit_path,
+        },
+    )
     CONCURRENT_SERVICE.run_task(
         None,
         WebhookService.send_webhook,
         WebhookEvent.PRESENTATION_GENERATION_COMPLETED,
         response.model_dump(mode="json"),
     )
-    return response.model_copy(
-        update=absolute_mcp_result_links(
-            request_http,
-            {"path": response.path, "edit_path": response.edit_path},
-        )
+    return response
+
+
+async def _run_from_json_task(
+    data: CreatePresentationFromJsonRequest,
+    presentation_id: uuid.UUID,
+    task_id: str,
+    export_cookie_header: Optional[str],
+    owner_id: uuid.UUID | None = None,
+) -> None:
+    owner_token = set_current_owner_id(owner_id)
+    admin_token = set_current_owner_is_admin(False)
+    try:
+        async with async_session_maker() as sql_session:
+            async_status = await sql_session.get(AsyncTaskModel, task_id)
+            if not async_status:
+                logger.warning(
+                    "[presentation.from_json.async] task missing task_id=%s", task_id
+                )
+                return
+            try:
+                prepared = await _prepare_from_json(data, sql_session)
+                await _build_presentation_from_json(
+                    data,
+                    prepared,
+                    presentation_id,
+                    sql_session,
+                    export_cookie_header=export_cookie_header,
+                    async_status=async_status,
+                )
+            except Exception as exc:
+                # Failures inside the build are already recorded on the task
+                # by the builder; a failure before it (template resolution) is
+                # recorded here so a polling caller never sees "pending" forever.
+                await sql_session.refresh(async_status)
+                if async_status.status != AsyncTaskStatus.ERROR:
+                    if not isinstance(exc, HTTPException):
+                        traceback.print_exc()
+                        exc = HTTPException(
+                            status_code=500, detail="Presentation creation failed"
+                        )
+                    async_status.status = AsyncTaskStatus.ERROR
+                    async_status.message = "Presentation creation failed"
+                    async_status.error = APIErrorModel.from_exception(exc).model_dump(
+                        mode="json"
+                    )
+                    async_status.updated_at = datetime.now()
+                    sql_session.add(async_status)
+                    await sql_session.commit()
+    finally:
+        reset_current_owner_is_admin(admin_token)
+        reset_current_owner_id(owner_token)
+
+
+@PRESENTATION_ROUTER.post("/from-json/async", response_model=AsyncTaskModel)
+async def create_presentation_from_json_async(
+    request_http: Request,
+    data: Annotated[CreatePresentationFromJsonRequest, Body()],
+    background_tasks: BackgroundTasks,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Same as ``/from-json`` but returns a task immediately.
+
+    Template and content are validated before the task is created, so a bad
+    request fails here with 400/422. Poll ``GET /presentation/status/{id}``;
+    on completion ``data`` carries ``presentation_id``, ``path`` and
+    ``edit_path``.
+    """
+    await _prepare_from_json(data, sql_session)
+
+    presentation_id = uuid.uuid4()
+    async_status = AsyncTaskModel(
+        type=ASYNC_TASK_TYPE_PRESENTATION_FROM_JSON,
+        status=AsyncTaskStatus.PENDING,
+        message="Queued for creation",
+        data=presentation_task_progress_data(
+            created_slides=0,
+            remaining_slides=len(data.slides),
+            presentation_id=presentation_id,
+        ),
     )
+    sql_session.add(async_status)
+    await sql_session.commit()
+    await sql_session.refresh(async_status)
+
+    background_tasks.add_task(
+        _run_from_json_task,
+        data,
+        presentation_id,
+        async_status.id,
+        build_export_cookie_header(request_http),
+        get_current_owner_id(),
+    )
+    return async_status
 
 
 @PRESENTATION_ROUTER.post("/prepare", response_model=PresentationPrepareResponse)

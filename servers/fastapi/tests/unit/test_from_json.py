@@ -4,11 +4,18 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from fastapi import HTTPException
+from contextlib import ExitStack, asynccontextmanager as contextlib_asynccontextmanager
+
+from fastapi import BackgroundTasks, HTTPException
 from pydantic import ValidationError
 
 from api.v1.ppt.endpoints import presentation as presentation_endpoints
-from api.v1.ppt.endpoints.presentation import create_presentation_from_json
+from api.v1.ppt.endpoints.presentation import (
+    create_presentation_from_json,
+    create_presentation_from_json_async,
+)
+from enums.async_task_status import AsyncTaskStatus
+from models.sql.async_task import AsyncTaskModel
 from api.v1.ppt.endpoints.template import get_template_layout_schemas
 from models.create_presentation_from_json import (
     CreatePresentationFromJsonRequest,
@@ -207,6 +214,7 @@ class FakeSession:
     def __init__(self):
         self.added: list = []
         self.commits = 0
+        self.rollbacks = 0
 
     def add(self, obj):
         self.added.append(obj)
@@ -216,6 +224,17 @@ class FakeSession:
 
     async def commit(self):
         self.commits += 1
+
+    async def rollback(self):
+        self.rollbacks += 1
+
+    async def refresh(self, _obj):
+        return None
+
+    async def get(self, _model, key):
+        return next(
+            (o for o in self.added if getattr(o, "id", None) == key), None
+        )
 
 
 def _layout_payload() -> dict:
@@ -388,3 +407,185 @@ def test_template_schemas_endpoint_propagates_unknown_template():
             asyncio.run(get_template_layout_schemas("missing", FakeSession()))
 
     assert exc_info.value.status_code == 400
+
+
+# --- async variant ---------------------------------------------------------
+
+
+def _patches(*, export=None, process=None, webhooks=None, resolver=None) -> ExitStack:
+    export = export or AsyncMock(
+        return_value=PresentationAndPath(
+            presentation_id=uuid.uuid4(), path="/app_data/exports/deck.pptx"
+        )
+    )
+    webhooks = webhooks if webhooks is not None else []
+    stack = ExitStack()
+    for target, value in [
+        ("_resolve_generation_layout", resolver or _resolver()),
+        ("export_presentation", export),
+        ("process_slide_and_fetch_assets", process or AsyncMock(return_value=[])),
+        ("build_export_cookie_header", lambda _r: None),
+        ("absolute_mcp_result_links", lambda _r, links: links),
+        ("get_images_directory", lambda: "/tmp"),
+    ]:
+        stack.enter_context(patch.object(presentation_endpoints, target, value))
+    stack.enter_context(patch.object(presentation_endpoints, "ImageGenerationService"))
+    stack.enter_context(
+        patch.object(
+            presentation_endpoints.CONCURRENT_SERVICE,
+            "run_task",
+            lambda *args, **kwargs: webhooks.append(args),
+        )
+    )
+    return stack
+
+
+def _http_request():
+    return SimpleNamespace(headers={}, cookies={}, state=SimpleNamespace())
+
+
+def _task(session: FakeSession) -> AsyncTaskModel:
+    return next(o for o in session.added if isinstance(o, AsyncTaskModel))
+
+
+def test_async_returns_a_pending_task_and_schedules_the_work():
+    session = FakeSession()
+    background = BackgroundTasks()
+    request = CreatePresentationFromJsonRequest(slides=[_slide(), _slide()])
+
+    with _patches():
+        task = asyncio.run(
+            create_presentation_from_json_async(
+                _http_request(), request, background, session
+            )
+        )
+
+    assert task.type == "presentation.from_json"
+    assert task.status == AsyncTaskStatus.PENDING
+    assert task.data["remaining_slides"] == 2
+    uuid.UUID(task.data["presentation_id"])
+    assert len(background.tasks) == 1
+    # nothing but the task row is written before the background run
+    assert [type(o) for o in session.added] == [AsyncTaskModel]
+
+
+def test_async_rejects_invalid_content_before_creating_a_task():
+    session = FakeSession()
+    background = BackgroundTasks()
+    request = CreatePresentationFromJsonRequest(slides=[_slide(content={})])
+
+    with _patches(), pytest.raises(HTTPException) as exc_info:
+        asyncio.run(
+            create_presentation_from_json_async(
+                _http_request(), request, background, session
+            )
+        )
+
+    assert exc_info.value.status_code == 422
+    assert session.added == [] and background.tasks == []
+
+
+def _run_task(request, session, task, **patch_kwargs):
+    @contextlib_asynccontextmanager
+    async def maker():
+        yield session
+
+    with _patches(**patch_kwargs), patch.object(
+        presentation_endpoints, "async_session_maker", maker
+    ):
+        asyncio.run(
+            presentation_endpoints._run_from_json_task(
+                request, uuid.uuid4(), task.id, None, None
+            )
+        )
+
+
+def _pending_task() -> AsyncTaskModel:
+    return AsyncTaskModel(
+        type="presentation.from_json",
+        status=AsyncTaskStatus.PENDING,
+        message="Queued for creation",
+    )
+
+
+def test_async_task_completes_with_path_and_edit_path():
+    session = FakeSession()
+    task = _pending_task()
+    session.add(task)
+    webhooks: list = []
+
+    _run_task(
+        CreatePresentationFromJsonRequest(slides=[_slide()], title="Deck"),
+        session,
+        task,
+        webhooks=webhooks,
+    )
+
+    assert task.status == AsyncTaskStatus.COMPLETED
+    assert task.data["path"] == "/app_data/exports/deck.pptx"
+    assert task.data["edit_path"] == f"/presentation?id={task.data['presentation_id']}"
+    assert task.data["created_slides"] == 1
+    assert task.error is None
+    assert len(webhooks) == 1
+    assert len([o for o in session.added if isinstance(o, SlideModel)]) == 1
+
+
+def test_async_task_records_an_export_failure_and_sends_the_failure_webhook():
+    session = FakeSession()
+    task = _pending_task()
+    session.add(task)
+    webhooks: list = []
+
+    _run_task(
+        CreatePresentationFromJsonRequest(slides=[_slide()]),
+        session,
+        task,
+        export=AsyncMock(side_effect=RuntimeError("boom")),
+        webhooks=webhooks,
+    )
+
+    assert task.status == AsyncTaskStatus.ERROR
+    assert task.error is not None
+    assert task.message == "Presentation creation failed"
+    assert len(webhooks) == 1  # only the failure webhook
+    assert session.rollbacks >= 1
+
+
+def test_async_task_never_stays_pending_when_the_template_cannot_be_resolved():
+    session = FakeSession()
+    task = _pending_task()
+    session.add(task)
+    resolver = AsyncMock(
+        side_effect=HTTPException(status_code=400, detail="Template not found.")
+    )
+
+    _run_task(
+        CreatePresentationFromJsonRequest(slides=[_slide()]),
+        session,
+        task,
+        resolver=resolver,
+    )
+
+    assert task.status == AsyncTaskStatus.ERROR
+    assert "Template not found" in str(task.error)
+
+
+def test_async_task_that_is_missing_is_ignored():
+    session = FakeSession()
+
+    @contextlib_asynccontextmanager
+    async def maker():
+        yield session
+
+    with _patches(), patch.object(presentation_endpoints, "async_session_maker", maker):
+        asyncio.run(
+            presentation_endpoints._run_from_json_task(
+                CreatePresentationFromJsonRequest(slides=[_slide()]),
+                uuid.uuid4(),
+                "task-missing",
+                None,
+                None,
+            )
+        )
+
+    assert session.added == []

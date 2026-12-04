@@ -68,7 +68,35 @@ is sent.
 - The deck has no outline or structure, so it cannot be regenerated from the
   editor (`can_regenerate` is false). `include_title_slide` is `false`: you
   decide the slides.
-- Not implemented: an async variant (`/from-json/async`) and `png` export.
+- Not implemented: `png` export.
+
+## Async variant
+
+```
+POST /api/v1/ppt/presentation/from-json/async
+GET  /api/v1/ppt/presentation/status/{task_id}
+```
+
+Same body as `/from-json`. The template and every slide are validated before
+the task is created, so a bad request fails immediately with the same 400/422
+and no task is left behind. A valid request returns an `AsyncTaskModel`
+(`type: "presentation.from_json"`, `status: "pending"`) right away and the
+deck is built in the background.
+
+Poll the status endpoint (the same one `generate/async` uses). While running,
+`status` stays `pending` and `message` moves through `Queued for creation`,
+`Fetching assets for slides` and `Exporting presentation`. Then:
+
+- `completed`: `data` has `presentation_id`, `path`, `edit_path`,
+  `created_slides`, `remaining_slides` (`0`).
+- `error`: `error` holds the same body the synchronous endpoint would have
+  returned (`status_code`, `detail`). A task never stays `pending` after a
+  failure, including when the template cannot be resolved in the background.
+
+`data.presentation_id` is present from the moment the task is created, so it
+can be read even when the task ends in `error`. The failure/completion
+webhooks fire exactly as in `/from-json`. Unlike `/from-json`, the `path`
+is not rewritten to an absolute MCP link, same as `generate/async`.
 
 Code: `utils/from_json.py` (validation), `models/create_presentation_from_json.py`,
 `create_presentation_from_json` in `api/v1/ppt/endpoints/presentation.py`,
