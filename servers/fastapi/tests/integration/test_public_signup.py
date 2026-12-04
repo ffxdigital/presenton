@@ -107,6 +107,16 @@ def test_duplicate_username_or_email_conflicts(client):
     assert client.post("/api/v1/auth/register", json=other_user).status_code == 409
 
 
+def test_duplicate_ignores_letter_case(client):
+    assert client.post("/api/v1/auth/register", json=GOOD).status_code == 202
+    upper_user = {**GOOD, "username": "ANA", "email": "outra@example.com"}
+    assert client.post("/api/v1/auth/register", json=upper_user).status_code == 409
+    lower_email = {**GOOD, "username": "bia", "email": GOOD["email"].lower()}
+    assert client.post("/api/v1/auth/register", json=lower_email).status_code == 409
+    upper_email = {**GOOD, "username": "bia", "email": GOOD["email"].upper()}
+    assert client.post("/api/v1/auth/register", json=upper_email).status_code == 409
+
+
 def test_invalid_input_and_rate_limit(client):
     assert client.post("/api/v1/auth/register", json={**GOOD, "email": "sem-arroba"}).status_code == 422
     assert client.post("/api/v1/auth/register", json={**GOOD, "password": "curta"}).status_code == 422
