@@ -104,6 +104,45 @@ class PptxToJsonDocument(BaseModel):
 
 class PresentationExportTaskResult(BaseModel):
     path: str
+    # Resumo da verificação de renderização (PRESENTON_RENDER_CHECK=1 no runner).
+    # None quando a verificação está desligada ou o runner não a devolveu.
+    render_check: dict[str, Any] | None = None
+
+
+_RENDER_CHECK_STATUSES = {"ok", "issues", "unavailable", "error"}
+
+
+def summarize_render_check(raw: Any) -> dict[str, Any] | None:
+    """Normaliza o `render_check` do runner para um resumo seguro de registrar.
+
+    Descarta trechos de texto e nomes de elementos (conteúdo do usuário): ficam só
+    o status, as contagens e os tipos de problema por slide.
+    """
+    if not isinstance(raw, dict):
+        return None
+    status = raw.get("status")
+    if status not in _RENDER_CHECK_STATUSES:
+        return None
+    slides: list[dict[str, Any]] = []
+    for slide in raw.get("slides") or []:
+        if not isinstance(slide, dict):
+            continue
+        kinds: dict[str, int] = {}
+        for issue in slide.get("issues") or []:
+            kind = issue.get("kind") if isinstance(issue, dict) else None
+            if isinstance(kind, str) and kind:
+                kinds[kind] = kinds.get(kind, 0) + 1
+        if kinds:
+            slides.append({"index": slide.get("index"), "issues": kinds})
+    fonts = raw.get("fonts") if isinstance(raw.get("fonts"), dict) else {}
+    failed_fonts = [f for f in (fonts.get("failed") or []) if isinstance(f, str)]
+    issue_count = raw.get("issueCount")
+    return {
+        "status": status,
+        "issue_count": issue_count if isinstance(issue_count, int) else 0,
+        "slides": slides,
+        "failed_fonts": failed_fonts,
+    }
 
 
 class HtmlToImageTaskResult(BaseModel):
@@ -450,8 +489,18 @@ class ExportTaskService:
         output_path = self._move_export_to_owner(output_path)
         self._ensure_output_readable(output_path)
 
+        render_check = summarize_render_check(response_data.get("render_check"))
+        if render_check is not None and render_check["status"] == "issues":
+            LOGGER.warning(
+                "[export_runtime] render_check issues=%s slides=%s failed_fonts=%s",
+                render_check["issue_count"],
+                [slide["index"] for slide in render_check["slides"]],
+                render_check["failed_fonts"],
+            )
+
         return PresentationExportTaskResult(
             path=output_path,
+            render_check=render_check,
         )
 
     async def convert_pptx_to_html(

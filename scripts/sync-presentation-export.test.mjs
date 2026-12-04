@@ -23,6 +23,7 @@ for (const variant of ["linux", "windows-npm-cli", "windows-cmd"]) {
       fs.mkdirSync(scripts);
       fs.writeFileSync(path.join(scripts, "run-presentation-export.mjs"), "// fixture");
       fs.writeFileSync(path.join(scripts, "export-permissions.cjs"), "// fixture");
+      fs.writeFileSync(path.join(scripts, "render-check.mjs"), "// fixture");
       const npmCli = path.join(root, "npm-cli.js");
       fs.writeFileSync(npmCli, "// fixture");
       const calls = [];
@@ -157,6 +158,7 @@ test("reusing a pinned export package refreshes its application runner", () => {
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ presentationExportVersion: "v1.0.34" }));
     fs.copyFileSync(fileURLToPath(new URL("./sync-presentation-export.cjs", import.meta.url)), path.join(scripts, "sync-presentation-export.cjs"));
     fs.copyFileSync(fileURLToPath(new URL("./export-permissions.cjs", import.meta.url)), path.join(scripts, "export-permissions.cjs"));
+    fs.copyFileSync(fileURLToPath(new URL("./render-check.mjs", import.meta.url)), path.join(scripts, "render-check.mjs"));
     const runner = fs.readFileSync(fileURLToPath(new URL("./run-presentation-export.mjs", import.meta.url)), "utf8");
     fs.writeFileSync(path.join(scripts, "run-presentation-export.mjs"), runner);
     writePackage(runtime, "@presenton/export-core", { version: "1.0.34" });
@@ -171,6 +173,7 @@ test("reusing a pinned export package refreshes its application runner", () => {
     assert.match(output, /Using export-core 1\.0\.34/);
     assert.equal(fs.readFileSync(path.join(runtime, "runner.mjs"), "utf8"), runner);
     assert.ok(fs.existsSync(path.join(runtime, "export-permissions.cjs")));
+    assert.ok(fs.existsSync(path.join(runtime, "render-check.mjs")), "render-check.mjs precisa acompanhar o runner no runtime");
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

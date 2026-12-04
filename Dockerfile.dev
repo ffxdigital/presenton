@@ -57,6 +57,7 @@ RUN node /app/scripts/sync-document-dependencies.cjs
 COPY scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 COPY scripts/run-presentation-export.mjs /app/scripts/run-presentation-export.mjs
 COPY scripts/export-permissions.cjs /app/scripts/export-permissions.cjs
+COPY scripts/render-check.mjs /app/scripts/render-check.mjs
 COPY scripts/presenton-terminal-banner.mjs /app/scripts/presenton-terminal-banner.mjs
 COPY scripts/user-config-env.cjs /app/scripts/user-config-env.cjs
 COPY scripts/run-node-script.mjs /app/scripts/run-node-script.mjs

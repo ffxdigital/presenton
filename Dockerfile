@@ -69,6 +69,7 @@ COPY electron/resources/document-extraction/liteparse_runner.mjs /app/document-e
 COPY scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 COPY scripts/run-presentation-export.mjs /app/scripts/run-presentation-export.mjs
 COPY scripts/export-permissions.cjs /app/scripts/export-permissions.cjs
+COPY scripts/render-check.mjs /app/scripts/render-check.mjs
 RUN rm -rf /app/presentation-export \
     && node /app/scripts/sync-presentation-export.cjs --force
 
@@ -138,6 +139,7 @@ COPY --from=assets-builder /app/document-extraction-liteparse /app/document-extr
 COPY --from=assets-builder /app/presentation-export /app/presentation-export
 COPY --from=assets-builder /app/scripts/sync-presentation-export.cjs /app/scripts/sync-presentation-export.cjs
 COPY --from=assets-builder /app/scripts/export-permissions.cjs /app/scripts/export-permissions.cjs
+COPY --from=assets-builder /app/scripts/render-check.mjs /app/scripts/render-check.mjs
 
 RUN test -f /app/presentation-export/runner.mjs \
     && test -f /app/presentation-export/node_modules/@presenton/export-core/dist/index.js

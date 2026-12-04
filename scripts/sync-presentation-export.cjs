@@ -26,6 +26,8 @@ const installedPackageJson = path.join(
 const sourceRunner = path.join(repoRoot, "scripts", "run-presentation-export.mjs");
 const sourcePermissions = path.join(repoRoot, "scripts", "export-permissions.cjs");
 const targetPermissions = path.join(targetRoot, "export-permissions.cjs");
+const sourceRenderCheck = path.join(repoRoot, "scripts", "render-check.mjs");
+const targetRenderCheck = path.join(targetRoot, "render-check.mjs");
 const versionManifestPath = path.join(targetRoot, "presenton-export-version.json");
 const packageJsonFile = path.join(repoRoot, "package.json");
 const cacheDir = path.join(repoRoot, ".cache", "presentation-export");
@@ -298,6 +300,7 @@ function installRuntime(version, archivePath) {
   clearDirectoryContents(targetRoot);
   fs.copyFileSync(sourceRunner, targetRunner);
   fs.copyFileSync(sourcePermissions, targetPermissions);
+  fs.copyFileSync(sourceRenderCheck, targetRenderCheck);
   fs.writeFileSync(
     path.join(targetRoot, "package.json"),
     `${JSON.stringify(
@@ -362,6 +365,7 @@ async function main() {
   if (checkOnly) {
     if (!existing.ok) throw new Error(existing.reason);
     if (!fs.existsSync(targetPermissions)) throw new Error(`Missing export permissions helper: ${targetPermissions}`);
+    if (!fs.existsSync(targetRenderCheck)) throw new Error(`Missing export render check: ${targetRenderCheck}`);
     console.log(`[presentation-export] OK (${existing.packageVersion})`);
     return;
   }
@@ -370,6 +374,7 @@ async function main() {
     // bridge changes. Refresh that bridge before Electron copies the runtime.
     fs.copyFileSync(sourceRunner, targetRunner);
     fs.copyFileSync(sourcePermissions, targetPermissions);
+    fs.copyFileSync(sourceRenderCheck, targetRenderCheck);
     console.log(`[presentation-export] Using export-core ${existing.packageVersion}`);
     return;
   }

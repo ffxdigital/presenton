@@ -98,6 +98,28 @@ function normalizeResponse(response) {
   };
 }
 
+// Protótipo, desligado por padrão (PRESENTON_RENDER_CHECK=1). Só relata: uma falha
+// aqui nunca derruba nem altera o export.
+async function maybeCheckRender(task, cookieHeader) {
+  if (process.env.PRESENTON_RENDER_CHECK !== "1") return undefined;
+  if (task.type !== "export" || typeof task.url !== "string") return undefined;
+  try {
+    // Import tardio: o runner é copiado sozinho para o runtime de export e não pode
+    // quebrar quando render-check.mjs não foi empacotado junto.
+    const { checkRender } = await import("./render-check.mjs");
+    const cookies = parseCookieHeader(cookieHeader);
+    if (cookies) delete cookies.presenton_desktop_session;
+    const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH?.trim();
+    return await checkRender({
+      url: task.url,
+      cookies,
+      launchOptions: executablePath ? { executablePath } : {},
+    });
+  } catch (error) {
+    return { status: "error", reason: String(error?.message || error).slice(0, 200), slides: [], issueCount: 0 };
+  }
+}
+
 async function main() {
   const taskPath = process.argv[2];
   if (!taskPath) {
@@ -126,7 +148,10 @@ async function main() {
     }
   }
   const responsePath = taskPath.replace(/\.json$/i, ".response.json");
-  await fs.writeFile(responsePath, JSON.stringify(normalizeResponse(response)), "utf8");
+  const normalized = normalizeResponse(response);
+  const renderCheck = await maybeCheckRender(task, cookieHeader);
+  if (renderCheck) normalized.render_check = renderCheck;
+  await fs.writeFile(responsePath, JSON.stringify(normalized), "utf8");
 }
 
 main().catch((error) => {
