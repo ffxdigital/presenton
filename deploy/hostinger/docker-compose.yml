@@ -26,6 +26,21 @@ services:
       - AUTH_PASSWORD=${AUTH_PASSWORD}
       - AUTH_OVERRIDE_FROM_ENV=${AUTH_OVERRIDE_FROM_ENV:-}
       - RESET_AUTH=${RESET_AUTH:-}
+      # Cadastro público e cobrança. O cadastro exige confirmação por e-mail (SMTP);
+      # sem SMTP_HOST o link só aparece no log do container.
+      - ENABLE_PUBLIC_SIGNUP=${ENABLE_PUBLIC_SIGNUP:-true}
+      - BILLING_ENABLED=${BILLING_ENABLED:-true}
+      - BILLING_PUBLIC_URL=${BILLING_PUBLIC_URL:-https://${DOMAIN}}
+      - WELCOME_CREDITS=${WELCOME_CREDITS:-}
+      - WELCOME_CREDITS_DAYS=${WELCOME_CREDITS_DAYS:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-}
       # LLM
       - LLM=${LLM}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}

@@ -445,7 +445,7 @@ export default function AuthGate() {
             </div>
           ) : null}
 
-          {!isSetupMode && status.configured ? (
+          {!isSetupMode && status.configured && !status.signup_enabled ? (
             <p className="rounded-lg border border-[#EDEEEF] bg-white px-4 py-3 text-xs leading-relaxed text-[#6B7280]">
               Use o usuário e a senha fornecidos pela administração.
             </p>
@@ -464,6 +464,20 @@ export default function AuthGate() {
                 ? "Criar conta"
                 : "Entrar"}
           </button>
+
+          {!isSetupMode && status.configured && status.signup_enabled ? (
+            <p className="text-center text-sm text-[#6B7280]">
+              Ainda não tem conta?{" "}
+              <button
+                type="button"
+                onClick={() => setShowSignup(true)}
+                disabled={isSubmitting}
+                className="font-semibold text-[#0078D4] hover:underline disabled:opacity-60"
+              >
+                Criar conta
+              </button>
+            </p>
+          ) : null}
         </form>
       </section>
     </main>
