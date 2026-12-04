@@ -23,6 +23,13 @@ test("produção aceita chaves live", () => {
   assert.deepEqual(checkEnvMode("production", { STRIPE_SECRET_KEY: "sk_live_x", STRIPE_PUBLISHABLE_KEY: "pk_live_x", SMTP_HOST: "smtp.hostinger.com" }), []);
 });
 
+test("chave restrita rk_ segue a mesma regra de live e teste", () => {
+  assert.deepEqual(checkEnvMode("production", { STRIPE_SECRET_KEY: "rk_live_x" }), []);
+  assert.equal(checkEnvMode("production", { STRIPE_SECRET_KEY: "rk_test_x" }).length, 1);
+  assert.deepEqual(checkEnvMode("local", { STRIPE_SECRET_KEY: "rk_test_x" }), []);
+  assert.equal(checkEnvMode("local", { STRIPE_SECRET_KEY: "rk_live_x" }).length, 1);
+});
+
 test("modo desconhecido é erro", () => {
   assert.equal(checkEnvMode("staging", {}).length, 1);
 });

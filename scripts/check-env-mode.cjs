@@ -18,8 +18,8 @@ function parseEnv(text) {
 }
 
 const RULES = {
-  local: { SECRET: "sk_test_", PUBLISHABLE: "pk_test_", other: "live" },
-  production: { SECRET: "sk_live_", PUBLISHABLE: "pk_live_", other: "teste" },
+  local: { SECRET: ["sk_test_", "rk_test_"], PUBLISHABLE: "pk_test_", other: "live" },
+  production: { SECRET: ["sk_live_", "rk_live_"], PUBLISHABLE: "pk_live_", other: "teste" },
 };
 
 function checkEnvMode(mode, env) {
@@ -28,8 +28,8 @@ function checkEnvMode(mode, env) {
   const errors = [];
   const secret = (env.STRIPE_SECRET_KEY || "").trim();
   const publishable = (env.STRIPE_PUBLISHABLE_KEY || "").trim();
-  if (secret && !secret.startsWith(rule.SECRET)) {
-    errors.push(`STRIPE_SECRET_KEY deve começar com ${rule.SECRET} em ${mode} (chave ${rule.other} recusada)`);
+  if (secret && !rule.SECRET.some((prefix) => secret.startsWith(prefix))) {
+    errors.push(`STRIPE_SECRET_KEY deve começar com ${rule.SECRET.join(" ou ")} em ${mode} (chave ${rule.other} recusada)`);
   }
   if (publishable && !publishable.startsWith(rule.PUBLISHABLE)) {
     errors.push(`STRIPE_PUBLISHABLE_KEY deve começar com ${rule.PUBLISHABLE} em ${mode} (chave ${rule.other} recusada)`);
