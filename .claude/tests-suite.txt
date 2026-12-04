@@ -1,0 +1,7 @@
+# e2e-suite-tests: gate=v1
+#
+# Suíte integral local: pytest do backend (tudo em servers/fastapi/tests, exceto os
+# cenários sob demanda com o Stripe real), node --test e tsc do frontend e npm test
+# da raiz. Roda no container presentor-development-1 (docker compose up -d development).
+# Os cenários do Stripe de teste: scripts/run-stripe-live-tests.sh (sob demanda).
+bash scripts/run-full-suite.sh

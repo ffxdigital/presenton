@@ -1,0 +1,27 @@
+# O que conta como implementação e o que conta como teste (ver .claude/tests-suite.txt).
+# Formato: "<tipo> <glob>", tipo impl ou test. Mantida estreita de propósito.
+
+test servers/fastapi/tests/*
+test servers/nextjs/tests/*
+test servers/nextjs/cypress/*
+test scripts/*.test.mjs
+test *.test.mjs
+test *.cy.ts
+test *.cy.tsx
+
+impl servers/fastapi/api/*.py
+impl servers/fastapi/services/*.py
+impl servers/fastapi/models/*.py
+impl servers/fastapi/utils/*.py
+impl servers/fastapi/alembic/versions/*.py
+impl servers/nextjs/app/*.ts
+impl servers/nextjs/app/*.tsx
+impl servers/nextjs/components/*.ts
+impl servers/nextjs/components/*.tsx
+impl servers/nextjs/hooks/*.ts
+impl servers/nextjs/lib/*.ts
+impl servers/nextjs/utils/*.ts
+impl servers/nextjs/store/*.ts
+impl scripts/*.mjs
+impl scripts/*.cjs
+impl scripts/*.sh

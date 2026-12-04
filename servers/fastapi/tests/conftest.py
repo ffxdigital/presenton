@@ -72,5 +72,10 @@ def load_snapshot(snapshots_dir: Path):
 
 @pytest.fixture(autouse=True)
 def _billing_off_by_default(monkeypatch):
-    """Isola os testes do BILLING_ENABLED do ambiente; os de cobrança o ligam."""
-    monkeypatch.delenv("BILLING_ENABLED", raising=False)
+    """Isola os testes da configuração do ambiente (container, .env); os que dependem dela a definem."""
+    for name in (
+        "BILLING_ENABLED",
+        "PRESENTON_COMMUNITY_ENABLED",
+        "STRIPE_PUBLISHABLE_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)

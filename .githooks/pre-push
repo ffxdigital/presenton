@@ -1,0 +1,16 @@
+#!/bin/sh
+#
+# pre-push — ponto autoritativo do portão de testes.
+#
+# Recebe as refs que estão sendo enviadas em stdin e vale para qualquer
+# ferramenta ou pessoa que use este clone: Claude Code, Codex, Cursor, script ou
+# push manual. Instalado por e2e-suite-tests.
+
+set -eu
+
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+nucleo="$repo_root/scripts/check-tests-pass.sh"
+
+[ -f "$nucleo" ] || exit 0
+
+exec sh "$nucleo" --stdin
