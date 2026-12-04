@@ -171,6 +171,51 @@ def test_topup_grants_credits_only_when_paid(db):
     assert paid == pytest.approx(200.0)
 
 
+def test_repurchasing_topup_adds_one_lot_per_payment_and_never_duplicates(db):
+    """Recompra: cada pagamento (evento novo) vira um lote; reentrega do mesmo evento não repete."""
+
+    async def scenario():
+        owner = await _user(db)
+
+        def paid(event_id, credits):
+            meta = {"kind": "topup", "owner_id": str(owner), "credits": str(float(credits))}
+            return _event(event_id, "checkout.session.completed", {
+                "mode": "payment", "payment_status": "paid", "metadata": meta})
+
+        async def deliver(event):
+            async with db() as session:
+                return await stripe_flow.process_event(session, event)
+
+        async def snapshot():
+            async with db() as session:
+                balance = await wallet.get_balance(session, owner)
+                lots = (await session.scalars(
+                    select(CreditGrant).where(CreditGrant.owner_id == owner).order_by(CreditGrant.created_at)
+                )).all()
+            return balance, [(g.source, g.credits, g.remaining) for g in lots]
+
+        await deliver(paid("evt_t1", 200))
+        await deliver(paid("evt_t2", 200))  # mesma compra de novo, outro pagamento
+        redelivered = await deliver(paid("evt_t2", 200))  # Stripe reenviou o evento
+        after_two = await snapshot()
+        await deliver(paid("evt_t3", 600))  # pacote maior
+        after_three = await snapshot()
+
+        async with db() as session:
+            remaining_after_debit = await wallet.debit_credits(session, owner, 250)
+            await session.commit()
+        return redelivered, after_two, after_three, remaining_after_debit, await snapshot()
+
+    redelivered, after_two, after_three, remaining, final = asyncio.run(scenario())
+    assert redelivered is False
+    assert after_two[0] == pytest.approx(400.0)
+    assert [lot[:2] for lot in after_two[1]] == [("topup", 200.0), ("topup", 200.0)]
+    assert after_three[0] == pytest.approx(1000.0)
+    assert remaining == pytest.approx(750.0)
+    # o débito consome primeiro o lote que vence antes (a primeira compra), depois a segunda
+    assert [lot[2] for lot in final[1]] == [0.0, 150.0, 600.0]
+
+
 def test_webhook_endpoint_requires_valid_signature_and_is_idempotent(db):
     app = FastAPI()
     app.include_router(API_V1_BILLING_ROUTER)
