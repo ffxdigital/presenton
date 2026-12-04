@@ -120,6 +120,22 @@ browserTest("extractCharts lê tipo, dados, cores, título e posição relativa 
   assert.deepEqual(chart.slideSize, { w: 1280, h: 720 });
 });
 
+browserTest("extractCharts lê rótulos de valor (com sufixo do formatador) e escala do eixo, sem executar funções do resolvedor", async () => {
+  const config = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A","B"],datasets:[{data:[1,2],backgroundColor:["#111","#222"]}]},options:{indexAxis:"y",scales:{x:{min:0,max:55,ticks:{stepSize:10}}},plugins:{datalabels:{display:true,anchor:"end",align:"end",color:"#123",font:{size:17,weight:"bold"},formatter:function(v){return v+" GW"}}}}});`;
+  const result = await extractCharts({ html: chartDeck(config), settleMs: 0 });
+  const [chart] = result.charts;
+  assert.deepEqual(chart.dataLabels, { prefix: "", suffix: " GW", color: "#123", size: 17, bold: true, anchor: "end", align: "end" });
+  assert.deepEqual(chart.valueAxis, { min: 0, max: 55, step: 10 });
+});
+
+browserTest("extractCharts sem datalabels não inventa rótulos e tolera formatador que lança", async () => {
+  const none = await extractCharts({ html: chartDeck(bar), settleMs: 0 });
+  assert.equal(none.charts[0].dataLabels, undefined);
+  const throwing = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A"],datasets:[{data:[1]}]},options:{plugins:{datalabels:{display:true,formatter:function(v,ctx){return ctx.nope.x}}}}});`;
+  const result = await extractCharts({ html: chartDeck(throwing), settleMs: 0 });
+  assert.deepEqual([result.charts.length, result.charts[0].dataLabels.suffix], [1, ""]);
+});
+
 browserTest("extractCharts pula o que não sabe reproduzir (tipo misto, dados não numéricos, tipo exótico)", async () => {
   const mixed = `new Chart(document.getElementById("c1"),{type:"bar",data:{labels:["A"],datasets:[{data:[1]},{type:"line",data:[2]}]}});`;
   const bubble = `new Chart(document.getElementById("c1"),{type:"bubble",data:{labels:["A"],datasets:[{data:[{x:1,y:1,r:3}]}]}});`;

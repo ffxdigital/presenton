@@ -57,6 +57,54 @@ def test_bar_image_becomes_editable_chart_in_same_place():
     assert list(shape.chart.plots[0].categories) == ["T1", "T2", "T3"]
 
 
+def _xml(data: bytes) -> str:
+    import zipfile
+    z = zipfile.ZipFile(io.BytesIO(data))
+    return "".join(z.read(n).decode() for n in z.namelist() if n.startswith("ppt/charts/chart"))
+
+
+def test_value_labels_carry_suffix_size_bold_and_position():
+    chart = _chart(dataLabels={"prefix": "", "suffix": " GW", "color": "#123d38", "size": 16, "bold": True,
+                               "anchor": "end", "align": "end"})
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
+    xml = _xml(out)
+    assert "<c:dLbls>" in xml and '<c:showVal val="1"/>' in xml
+    assert 'formatCode="General&quot; GW&quot;"' in xml
+    assert '<c:dLblPos val="outEnd"/>' in xml
+    assert 'sz="1200"' in xml and 'b="1"' in xml  # 16 px = 12 pt
+
+
+def test_no_value_labels_when_plugin_is_off():
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [_chart()])
+    assert "<c:dLbls>" not in _xml(out)
+
+
+def test_stacked_bar_does_not_get_an_invalid_outside_position():
+    chart = _chart(stacked=True, dataLabels={"anchor": "end", "align": "end"})
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
+    assert "outEnd" not in _xml(out)
+
+
+def test_line_label_position_follows_align():
+    chart = _chart(type="line", dataLabels={"align": "top"})
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
+    assert '<c:dLblPos val="t"/>' in _xml(out)
+
+
+def test_axis_scale_and_per_bar_colors_are_kept():
+    chart = _chart(valueAxis={"min": 0, "max": 50, "step": 10},
+                   series=[{"label": "S", "data": [1, 2, 3], "colors": ["#111111", "#EFB842", "#111111"], "borders": []}])
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
+    xml = _xml(out)
+    assert '<c:max val="50.0"/>' in xml and '<c:min val="0.0"/>' in xml and '<c:majorUnit val="10.0"/>' in xml
+    assert xml.count("<c:dPt>") == 3 and "EFB842" in xml
+
+
+def test_single_color_bar_has_no_per_point_overrides():
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [_chart()])
+    assert "<c:dPt>" not in _xml(out)
+
+
 def test_replaced_picture_is_dropped_from_the_package():
     import zipfile
     out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [_chart()])

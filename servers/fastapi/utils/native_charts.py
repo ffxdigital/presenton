@@ -15,7 +15,7 @@ from typing import Any, Iterable
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData, XyChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+from pptx.enum.chart import XL_CHART_TYPE, XL_DATA_LABEL_POSITION, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.util import Pt
 
@@ -123,6 +123,13 @@ def _style(native_chart, chart: dict[str, Any]) -> None:
         elif color is not None:
             series.format.fill.solid()
             series.format.fill.fore_color.rgb = color
+            distinct = {str(c) for c in colors if c is not None}
+            if len(distinct) > 1:  # uma cor por barra (ex.: destaque num ponto)
+                for point_index, point_color in enumerate(colors):
+                    if point_color is not None:
+                        point = series.points[point_index]
+                        point.format.fill.solid()
+                        point.format.fill.fore_color.rgb = point_color
     title = chart.get("title")
     native_chart.has_title = bool(title)
     if title:
@@ -133,6 +140,66 @@ def _style(native_chart, chart: dict[str, Any]) -> None:
         native_chart.legend.position = _LEGEND_POSITIONS.get(legend.get("position"), XL_LEGEND_POSITION.TOP)
         native_chart.legend.include_in_layout = False
     native_chart.font.size = Pt(12)
+    _style_data_labels(native_chart, chart)
+    _style_value_axis(native_chart, chart)
+
+
+def _quoted(text: str) -> str:
+    return '"' + text.replace('"', "") + '"' if text else ""
+
+
+def _label_position(chart: dict[str, Any], labels: dict[str, Any]):
+    anchor, align = labels.get("anchor"), labels.get("align")
+    kind = chart["type"]
+    if kind == "bar" and not chart.get("stacked") and anchor == "end" and align == "end":
+        return XL_DATA_LABEL_POSITION.OUTSIDE_END
+    if kind == "pie" and anchor == "end":
+        return XL_DATA_LABEL_POSITION.OUTSIDE_END
+    if kind == "line" and align in ("top", "bottom", "left", "right"):
+        return {"top": XL_DATA_LABEL_POSITION.ABOVE, "bottom": XL_DATA_LABEL_POSITION.BELOW,
+                "left": XL_DATA_LABEL_POSITION.LEFT, "right": XL_DATA_LABEL_POSITION.RIGHT}[align]
+    return None
+
+
+def _style_data_labels(native_chart, chart: dict[str, Any]) -> None:
+    labels = chart.get("dataLabels")
+    if not isinstance(labels, dict) or chart["type"] == "scatter":
+        return
+    plot = native_chart.plots[0]
+    plot.has_data_labels = True
+    data_labels = plot.data_labels
+    data_labels.show_value = True
+    prefix, suffix = str(labels.get("prefix") or ""), str(labels.get("suffix") or "")
+    if prefix or suffix:
+        data_labels.number_format = f"{_quoted(prefix)}General{_quoted(suffix)}"
+        data_labels.number_format_is_linked = False
+    size = _number(labels.get("size"))
+    if size:
+        data_labels.font.size = Pt(round(size * 0.75, 1))  # 1280 px = 13,333 pol
+    data_labels.font.bold = bool(labels.get("bold"))
+    color = parse_color(labels.get("color"))
+    if color is not None:
+        data_labels.font.color.rgb = color
+    position = _label_position(chart, labels)
+    if position is not None:
+        data_labels.position = position
+
+
+def _style_value_axis(native_chart, chart: dict[str, Any]) -> None:
+    axis = chart.get("valueAxis")
+    if not isinstance(axis, dict) or chart["type"] in ("pie", "doughnut", "scatter"):
+        return
+    try:
+        value_axis = native_chart.value_axis
+    except Exception:
+        return
+    low, high, step = _number(axis.get("min")), _number(axis.get("max")), _number(axis.get("step"))
+    if low is not None:
+        value_axis.minimum_scale = low
+    if high is not None:
+        value_axis.maximum_scale = high
+    if step:
+        value_axis.major_unit = step
 
 
 def _find_picture(slide, chart: dict[str, Any], px_to_emu: float, used: set[int]):

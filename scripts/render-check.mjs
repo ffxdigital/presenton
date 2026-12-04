@@ -187,8 +187,42 @@ export function inPageExtractCharts(wrapperSelector) {
           fill: Boolean(dataset.fill),
         };
       });
+      // Rótulos de valor do plugin datalabels (o modelo os usa em quase todo gráfico).
+      // Lê a opção BRUTA: no objeto resolvido do Chart.js, acessar uma função a executa.
+      const rawOptions = (chart.config && chart.config.options) || {};
+      const dl = rawOptions.plugins && rawOptions.plugins.datalabels;
+      let dataLabels;
+      if (dl && typeof dl === "object" && dl.display !== false && typeof dl.display !== "function") {
+        let prefix = "";
+        let suffix = "";
+        if (typeof dl.formatter === "function") {
+          try {
+            const out = String(dl.formatter(7531, { chart, dataIndex: 0, datasetIndex: 0, dataset: datasets[0] }));
+            const at = out.indexOf("7531");
+            if (at >= 0) { prefix = out.slice(0, at); suffix = out.slice(at + 4); }
+          } catch { /* formatador não reproduzível: mostra o valor puro */ }
+        }
+        const font = dl.font && typeof dl.font === "object" ? dl.font : {};
+        dataLabels = {
+          prefix, suffix,
+          color: colorOf(dl.color),
+          size: typeof font.size === "number" ? font.size : undefined,
+          bold: font.weight === "bold" || Number(font.weight) >= 600,
+          anchor: typeof dl.anchor === "string" ? dl.anchor : undefined,
+          align: typeof dl.align === "string" ? dl.align : undefined,
+        };
+      }
+      // Escala fixa do eixo de valores (y; no gráfico horizontal, x).
+      const valueScale = scales[options.indexAxis === "y" ? "x" : "y"] || {};
+      const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+      const valueAxis = {
+        min: num(valueScale.min), max: num(valueScale.max),
+        step: valueScale.ticks && typeof valueScale.ticks === "object" ? num(valueScale.ticks.stepSize) : undefined,
+      };
       charts.push({
         ...where,
+        dataLabels,
+        valueAxis,
         type,
         horizontal: options.indexAxis === "y",
         stacked: Boolean((scales.x && scales.x.stacked) || (scales.y && scales.y.stacked)),

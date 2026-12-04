@@ -529,7 +529,7 @@ How it works: after the export the runner reloads the deck in Chromium and reads
 
 Supported: `bar` (vertical, horizontal, stacked), `line`, `pie`, `doughnut`, `radar` and `scatter`, with numeric data. Anything else (`bubble`, `polarArea`, mixed dataset types, non-numeric data, scriptable data) is skipped and stays a picture, as does any chart whose picture cannot be found. A failure never breaks the export.
 
-Known limits: native charts do not match Chart.js pixel for pixel (fonts, gridlines, plugin labels, dual axes and per-point styling are not carried over), and the step costs one extra page load per PPTX export. Like the render check, it does not send the desktop credential header.
+Carried over: series data and colors (including one color per bar or slice), title, legend, value labels from the `datalabels` plugin (prefix/suffix from its `formatter`, color, size, bold, and position when PowerPoint supports it) and a fixed value-axis `min`, `max` and `stepSize`. Known limits: native charts do not match Chart.js pixel for pixel (tick fonts and colors, gridlines, area fill under lines, dual axes, scriptable options and a `formatter` that does not echo the value are not carried over), and the step costs one extra page load per PPTX export. Like the render check, it does not send the desktop credential header.
 
 #### Database
 
