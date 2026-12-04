@@ -29,7 +29,7 @@ services:
       # Cadastro público e cobrança. O cadastro exige confirmação por e-mail (SMTP);
       # sem SMTP_HOST o link só aparece no log do container.
       - ENABLE_PUBLIC_SIGNUP=${ENABLE_PUBLIC_SIGNUP:-true}
-      - BILLING_ENABLED=${BILLING_ENABLED:-true}
+      - BILLING_ENABLED=${BILLING_ENABLED:-false}
       - BILLING_PUBLIC_URL=${BILLING_PUBLIC_URL:-https://${DOMAIN}}
       - WELCOME_CREDITS=${WELCOME_CREDITS:-}
       - WELCOME_CREDITS_DAYS=${WELCOME_CREDITS_DAYS:-}

@@ -73,3 +73,9 @@ def test_env_example_traz_smtp_da_hostinger_com_remetente_igual_ao_usuario():
     assert values["SMTP_PORT"] == "465"
     assert values["SMTP_USER"] == values["SMTP_FROM"] == "contato@rainhadoppt.com.br"
     assert values["SMTP_PASSWORD"] == "", "a senha nunca vai no exemplo versionado"
+
+
+def test_cobranca_vem_desligada_por_padrao_no_deploy():
+    assert "BILLING_ENABLED:-false" in _container_env()["BILLING_ENABLED"]
+    example = (DEPLOY_DIR / "env.example").read_text().splitlines()
+    assert "BILLING_ENABLED=false" in example
