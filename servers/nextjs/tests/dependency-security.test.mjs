@@ -15,6 +15,13 @@ require("../../../scripts/glob-security-checks.cjs").registerGlobSecurityTests({
   legacyMatcherPath: fromEslint.resolve("minimatch"),
 });
 
+// Limite dos subprocessos de sonda. Cada sonda leva de 0,1 a 1 s em repouso e
+// chegou a 2,7 s com a máquina carregada; com 3 s o teste falhava de forma
+// intermitente (ETIMEDOUT) na suíte completa. Um parser com backtracking
+// catastrófico nessas entradas não termina em 20 s, então o limite ainda pega
+// a regressão que estes testes existem para pegar.
+const PROBE_TIMEOUT_MS = 20000;
+
 test("Next.js includes the November 2026 security fixes", () => {
   const { version } = require("next/package.json");
   const { satisfies } = fromParser("semver");
@@ -37,7 +44,7 @@ test("Windows service queries remove PowerShell Unicode delimiters and preserve 
       await services('Spooler');
       assert.match(commands.at(-1), /Name='spooler'/);
     })().catch(error => { console.error(error); process.exitCode = 1; });
-  `], { encoding: "utf8", timeout: 3000 });
+  `], { encoding: "utf8", timeout: PROBE_TIMEOUT_MS });
   assert.equal(probe.status, 0, String(probe.error || probe.stderr));
 });
 
@@ -81,7 +88,7 @@ test("Markdown attribute tokenizers bound repeated invalid keys and preserve val
       assert.ok(token);
       const valid=spec.markdownTokenizer.tokenize(wrap('title="valid control"'),[],lexer);
       assert.equal(valid.attributes.title,'valid control');
-    `], { encoding: "utf8", timeout: 3000 });
+    `], { encoding: "utf8", timeout: PROBE_TIMEOUT_MS });
     assert.equal(probe.status, 0, `${mode}: ${probe.error || probe.stderr}`);
   }
 });
@@ -93,7 +100,7 @@ test("typography selector parser handles flat selectors with many classes", () =
     const parser=createRequire(require.resolve('@tailwindcss/typography'))('postcss-selector-parser');
     assert.equal(parser().astSync('.a'.repeat(300000)).first.nodes.length,300000);
     assert.equal(parser().processSync('h1 > a:hover'),'h1 > a:hover');
-  `], { encoding: "utf8", timeout: 3000 });
+  `], { encoding: "utf8", timeout: PROBE_TIMEOUT_MS });
   assert.equal(probe.status, 0, String(probe.error || probe.stderr));
 });
 
