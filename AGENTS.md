@@ -22,3 +22,9 @@ Uma vez por clone: `git config core.hooksPath .githooks`.
 ## Ambiente
 
 - `servers/nextjs/node_modules` é compartilhado com o container (binários Linux). Instale dependências **de dentro do container** (`docker exec presentor-development-1 sh -c 'cd /app/servers/nextjs && npm install'`); um `npm install` no macOS troca esbuild e SWC pelos binários do Mac e quebra o frontend do container.
+
+## Ambientes (.env)
+
+- **Produção**: `deploy/hostinger/.env` (modelo em `deploy/hostinger/env.example`), só com chaves `live` do Stripe e SMTP real. Valide antes de subir: `node scripts/check-env-mode.cjs production deploy/hostinger/.env`.
+- **Homologação local**: `.env.local` na raiz (modelo em `.env.local.example`), só com chaves `test` do Stripe e SMTP do Mailpit (e-mails em `http://127.0.0.1:8025`). Suba com `bash scripts/compose-local.sh --profile mailpit up -d development mailpit`; o script recusa chave `live` antes de iniciar.
+- Nenhum `.env` é versionado; só os modelos.

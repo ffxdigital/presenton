@@ -299,6 +299,15 @@ services:
       - AUTH_OVERRIDE_FROM_ENV=${AUTH_OVERRIDE_FROM_ENV:-}
       - RESET_AUTH=${RESET_AUTH:-}
 
+  # Caixa de e-mail de homologação local: captura tudo, não envia para ninguém.
+  # Interface em http://127.0.0.1:8025; no .env.local use SMTP_HOST=mailpit, SMTP_PORT=1025.
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["mailpit"]
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
   development:
     platform: ${PRESENTON_DOCKER_PLATFORM:-linux/amd64}
     build:

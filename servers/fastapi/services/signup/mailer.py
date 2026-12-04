@@ -28,7 +28,9 @@ def _send_sync(to: str, subject: str, body: str) -> None:
         server: smtplib.SMTP = smtplib.SMTP_SSL(host, port, timeout=15)
     else:
         server = smtplib.SMTP(host, port, timeout=15)
-        server.starttls()
+        server.ehlo()
+        if server.has_extn("starttls"):
+            server.starttls()
     try:
         if user:
             server.login(user, password)
