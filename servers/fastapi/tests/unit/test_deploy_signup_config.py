@@ -61,3 +61,15 @@ def test_env_example_documenta_variavel(name):
         if "=" in line
     }
     assert name in keys, f"{name} não está documentada em env.example"
+
+
+def test_env_example_traz_smtp_da_hostinger_com_remetente_igual_ao_usuario():
+    values = dict(
+        line.split("=", 1)
+        for line in (DEPLOY_DIR / "env.example").read_text().splitlines()
+        if "=" in line and not line.startswith("#")
+    )
+    assert values["SMTP_HOST"] == "smtp.hostinger.com"
+    assert values["SMTP_PORT"] == "465"
+    assert values["SMTP_USER"] == values["SMTP_FROM"] == "contato@rainhadoppt.com.br"
+    assert values["SMTP_PASSWORD"] == "", "a senha nunca vai no exemplo versionado"
