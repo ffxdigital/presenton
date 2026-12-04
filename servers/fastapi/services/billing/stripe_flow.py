@@ -44,6 +44,7 @@ def build_subscription_checkout(
     owner_id: uuid.UUID,
     base_url: str,
     customer_id: Optional[str] = None,
+    embedded: bool = False,
 ) -> dict[str, Any]:
     metadata = {"owner_id": str(owner_id), "plan_code": plan.code}
     item: dict[str, Any] = (
@@ -65,10 +66,16 @@ def build_subscription_checkout(
         "line_items": [item],
         "metadata": metadata,
         "subscription_data": {"metadata": metadata},
-        "success_url": f"{base_url}/plano?checkout=sucesso",
-        "cancel_url": f"{base_url}/plano?checkout=cancelado",
+        "allowed_payment_method_types": ["card"],
         "locale": "pt-BR",
     }
+    if embedded:
+        # Formulário dentro da página (iframe do Stripe): sem success/cancel_url.
+        params["ui_mode"] = "embedded_page"
+        params["return_url"] = f"{base_url}/plano?checkout=sucesso"
+    else:
+        params["success_url"] = f"{base_url}/plano?checkout=sucesso"
+        params["cancel_url"] = f"{base_url}/plano?checkout=cancelado"
     if customer_id:
         params["customer"] = customer_id
     return params

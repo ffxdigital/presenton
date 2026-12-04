@@ -20,6 +20,7 @@ from services.billing.usage_report import summarize_usage
 from services.database import get_async_session
 from utils.get_env import (
     get_billing_public_url,
+    get_stripe_publishable_key,
     get_stripe_webhook_secret,
     is_billing_enabled,
 )
@@ -95,6 +96,7 @@ async def get_my_usage(
 
 class CheckoutRequest(BaseModel):
     plan_code: str
+    embedded: bool = False
 
 
 class TopupRequest(BaseModel):
@@ -129,6 +131,11 @@ async def _checkout(params: dict) -> dict:
         created = await stripe_client.create_checkout_session(params)
     except stripe_client.StripeError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
+    if params.get("ui_mode") == "embedded_page":
+        return {
+            "client_secret": created.get("client_secret"),
+            "publishable_key": get_stripe_publishable_key(),
+        }
     return {"url": created.get("url")}
 
 
@@ -164,6 +171,8 @@ async def create_checkout(
             owner_id=user.id,
             base_url=_base_url(request),
             customer_id=await _customer_id(session, user.id),
+            # Sem a chave publicável o formulário embutido não carrega: usa a página do Stripe.
+            embedded=body.embedded and bool(get_stripe_publishable_key()),
         )
     )
 

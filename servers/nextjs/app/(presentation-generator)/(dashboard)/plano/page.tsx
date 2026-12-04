@@ -8,7 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useBilling } from "@/hooks/useBilling";
 import { getApiUrl } from "@/utils/api";
-import { redirectToCheckout } from "@/utils/billingCheckout";
+import { requestCheckout } from "@/utils/billingCheckout";
+import EmbeddedCheckout from "@/components/billing/EmbeddedCheckout";
 import {
   BillingPlan,
   formatCredits,
@@ -29,6 +30,7 @@ export default function PlanoPage() {
   const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [embedded, setEmbedded] = useState<{ clientSecret: string; publishableKey: string } | null>(null);
 
   useEffect(() => {
     fetch(getApiUrl("/api/v1/billing/plans"), { credentials: "include" })
@@ -43,9 +45,12 @@ export default function PlanoPage() {
   const start = async (key: string, path: string, body?: object) => {
     setBusy(key);
     setError(null);
-    const failure = await redirectToCheckout(path, body);
-    if (failure) {
-      setError(failure);
+    const result = await requestCheckout(path, body);
+    if (result.kind === "embedded") {
+      setEmbedded({ clientSecret: result.clientSecret, publishableKey: result.publishableKey });
+      setBusy(null);
+    } else if (result.kind === "error") {
+      setError(result.message);
       setBusy(null);
     }
   };
@@ -189,7 +194,7 @@ export default function PlanoPage() {
                   onClick={() =>
                     switchesViaPortal
                       ? start(plan.code, "/api/v1/billing/portal")
-                      : start(plan.code, "/api/v1/billing/checkout", { plan_code: plan.code })
+                      : start(plan.code, "/api/v1/billing/checkout", { plan_code: plan.code, embedded: true })
                   }
                 >
                   {busy === plan.code ? "Abrindo…" : switchesViaPortal ? "Trocar de plano" : "Assinar"}
@@ -248,6 +253,14 @@ export default function PlanoPage() {
         </Link>
         .
       </p>
+
+      {embedded ? (
+        <EmbeddedCheckout
+          clientSecret={embedded.clientSecret}
+          publishableKey={embedded.publishableKey}
+          onClose={() => setEmbedded(null)}
+        />
+      ) : null}
     </main>
   );
 }

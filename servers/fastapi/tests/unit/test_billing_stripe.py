@@ -418,6 +418,8 @@ def test_checkout_is_blocked_when_user_already_has_a_stripe_subscription(db, mon
     monkeypatch.setattr(stripe_client, "create_checkout_session", fake_create)
 
     async def prepare():
+        # Checkout usa preço fixo; sem ele cairia no Stripe de verdade (502).
+        await _set_price_ids(db, starter="price_starter", pro="price_pro")
         owner = await _user(db)
         other = await _user(db)
         async with db() as session:
@@ -693,3 +695,51 @@ def test_sync_route_is_admin_only(db, monkeypatch):
     app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(is_superuser=True)
     assert client.post(url).status_code == 200
     assert calls == [1]
+
+
+def test_embedded_checkout_returns_client_secret_and_only_allows_card(db, monkeypatch):
+    """Com a chave publicável, o checkout vem para dentro da página; sem ela, cai na página do Stripe."""
+    from api.v1.auth.users import get_current_user
+
+    created = []
+
+    async def fake_create(params):
+        created.append(params)
+        if params.get("ui_mode") == "embedded_page":
+            return {"client_secret": "cs_test_secret"}
+        return {"url": "https://checkout.stripe.com/c/pay/x"}
+
+    monkeypatch.setattr(stripe_client, "create_checkout_session", fake_create)
+    asyncio.run(_set_price_ids(db, pro="price_pro"))
+    owner = asyncio.run(_user(db))
+
+    app = FastAPI()
+    app.include_router(API_V1_BILLING_ROUTER)
+
+    async def session_override():
+        async with db() as session:
+            yield session
+
+    app.dependency_overrides[get_async_session] = session_override
+    app.dependency_overrides[get_current_user] = lambda: type("Who", (), {"id": owner, "is_superuser": False})()
+    client = TestClient(app)
+
+    def checkout(embedded):
+        return client.post("/api/v1/billing/checkout", json={"plan_code": "pro", "embedded": embedded})
+
+    monkeypatch.setenv("STRIPE_PUBLISHABLE_KEY", "pk_test_abc")
+    body = checkout(True).json()
+    assert body == {"client_secret": "cs_test_secret", "publishable_key": "pk_test_abc"}
+    params = created[-1]
+    assert params["ui_mode"] == "embedded_page"
+    assert params["return_url"].endswith("/plano?checkout=sucesso")
+    assert "success_url" not in params and "cancel_url" not in params
+    assert params["allowed_payment_method_types"] == ["card"]
+
+    assert "url" in checkout(False).json()  # fluxo hospedado continua igual
+    assert "success_url" in created[-1] and "ui_mode" not in created[-1]
+    assert created[-1]["allowed_payment_method_types"] == ["card"]
+
+    monkeypatch.delenv("STRIPE_PUBLISHABLE_KEY")
+    assert "url" in checkout(True).json()  # sem chave publicável: página do Stripe
+    assert "ui_mode" not in created[-1]

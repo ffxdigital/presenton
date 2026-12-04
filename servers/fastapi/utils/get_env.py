@@ -530,6 +530,11 @@ def get_stripe_webhook_secret() -> str:
     return (_getenv("STRIPE_WEBHOOK_SECRET") or "").strip()
 
 
+def get_stripe_publishable_key() -> str:
+    """Chave publicável (pk_...) do Stripe: pública por natureza, vai para o navegador."""
+    return (_getenv("STRIPE_PUBLISHABLE_KEY") or "").strip()
+
+
 def get_billing_public_url() -> str:
     """URL pública do app, usada nos retornos do checkout (ex.: https://app.exemplo.com)."""
     return (_getenv("BILLING_PUBLIC_URL") or "").strip().rstrip("/")
