@@ -31,6 +31,13 @@ def _send_sync(to: str, subject: str, body: str) -> None:
         server.ehlo()
         if server.has_extn("starttls"):
             server.starttls()
+        elif user:
+            # Nunca manda usuário e senha em texto puro: sem STARTTLS (ou com o
+            # anúncio removido por alguém no caminho) a conexão é recusada.
+            server.quit()
+            raise smtplib.SMTPNotSupportedError(
+                "O servidor SMTP não oferece STARTTLS; recusando autenticar sem TLS"
+            )
     try:
         if user:
             server.login(user, password)
