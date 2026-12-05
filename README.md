@@ -531,6 +531,21 @@ Supported: `bar` (vertical, horizontal, stacked), `line`, `pie`, `doughnut`, `ra
 
 Carried over: series data and colors (including one color per bar or slice), title, legend, value labels from the `datalabels` plugin (prefix/suffix from its `formatter`, color, size, bold, and position when PowerPoint supports it) and a fixed value-axis `min`, `max` and `stepSize`. Known limits: native charts do not match Chart.js pixel for pixel (tick fonts and colors, gridlines, area fill under lines, dual axes, scriptable options and a `formatter` that does not echo the value are not carried over), and the step costs one extra page load per PPTX export. Like the render check, it does not send the desktop credential header.
 
+#### Embedded fonts in PPTX export (experimental)
+
+The exported PPTX only names its fonts (for example `typeface="Inter"`); a computer without that font shows a substitute and the text reflows. This optional step embeds the fonts the slides use. It is **off by default** and applies to **PPTX only**.
+
+| Variable                   | Purpose                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| **PRESENTON_EMBED_FONTS**  | Set to **`1`** to enable. Any other value, or unset, leaves the file as exported (compose default empty). |
+| **FONT_ASSETS_DIR**        | Optional. The `public` folder that contains `vendor/fonts`; by default the bundled `servers/nextjs/public`. |
+
+After the export the backend (`servers/fastapi/utils/font_embed.py`) reads which fonts and styles (regular, bold, italic, bold italic) the slides use, finds them in the bundled catalog (`servers/fastapi/templates/assets/fonts.json`, Google Fonts under the OFL licence) and stores each one in `ppt/fonts/` as an uncompressed EOT `.fntdata`, registered in `<p:embeddedFontLst>`. Variable fonts (for example Inter) are turned into static Regular (400) and Bold (700) instances, because PowerPoint does not understand variable axes. The outcome is on `PresentationExportTaskResult.embedded_fonts` and in one `[export_runtime] embed_fonts …` log line. A font that is not in the catalog (for example a system font such as Segoe UI), a missing file or a conversion error is skipped and the file stays as exported; the export never fails because of it.
+
+Cost: roughly 150 to 180 KB per font style (Inter regular and bold added about 320 KB to a 6-slide deck).
+
+Not verified yet: no file produced by this step has been opened in PowerPoint, so it is not confirmed that PowerPoint accepts uncompressed EOT, honors the embedded font on macOS, or how it maps intermediate weights (Medium, SemiBold) onto the four style slots. Keynote and Google Slides ignore embedded fonts (Google Slides already has Google Fonts). The OFL licence allows redistribution, but check each family's `OFL.txt` before relying on it for a font added later.
+
 #### Database
 
 | Variable | Values / default | Purpose |

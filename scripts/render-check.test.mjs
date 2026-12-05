@@ -79,11 +79,11 @@ test("a flag PRESENTON_RENDER_CHECK chega ao container e está documentada", asy
   const { readFileSync } = await import("node:fs");
   const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
   for (const compose of ["docker-compose.yml", "deploy/hostinger/docker-compose.yml"]) {
-    for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS"]) {
+    for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS", "PRESENTON_EMBED_FONTS"]) {
       assert.match(read(compose), new RegExp(`${flag}=\\$\\{${flag}:-\\}`), `${compose} ${flag}`);
     }
   }
-  for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS"]) assert.match(read("README.md"), new RegExp(flag));
+  for (const flag of ["PRESENTON_RENDER_CHECK", "PRESENTON_NATIVE_CHARTS", "PRESENTON_EMBED_FONTS"]) assert.match(read("README.md"), new RegExp(flag));
 });
 
 import { extractCharts } from "./render-check.mjs";

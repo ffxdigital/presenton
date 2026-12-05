@@ -6,7 +6,7 @@ Base de instruções compartilhada por todos os agentes. O Claude Code a lê atr
 
 - O Presentor é um fork do Presenton (gerador de apresentações com IA, Apache 2.0): backend FastAPI, frontend Next.js, app desktop Electron e runtime de exportação em `presentation-export/`.
 - Preserve a compatibilidade com o upstream: mudança do fork entra com teste e sem reescrever o que não precisa mudar.
-- Recursos experimentais ficam desligados por padrão e são ligados por variável de ambiente (`PRESENTON_RENDER_CHECK`, `PRESENTON_NATIVE_CHARTS`). Não inverta esses padrões sem pedido explícito.
+- Recursos experimentais ficam desligados por padrão e são ligados por variável de ambiente (`PRESENTON_RENDER_CHECK`, `PRESENTON_NATIVE_CHARTS`, `PRESENTON_EMBED_FONTS`). Não inverta esses padrões sem pedido explícito.
 - Cobrança (Stripe), cadastro público e e-mail só se comportam como em produção com `BILLING_ENABLED`/`ENABLE_PUBLIC_SIGNUP`; trate qualquer mudança nessa área como sensível.
 - Pergunte antes de: mexer em `deploy/hostinger`, trocar chave ou modo de ambiente, alterar migração Alembic já publicada, ou ampliar o que `.claude/tests-paths.txt` classifica como implementação.
 

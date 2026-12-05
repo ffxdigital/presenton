@@ -25,7 +25,7 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 ## Fluxos de dados
 
 - **Geração**: dois modos escolhidos por `PRESENTATION_GENERATION_MODE` (`both`, `standard`, `smart`); `standard` usa layouts fixos com etapa de outline, `smart` gera direto no editor. Ver `docs/presentation-generation-modes.md`.
-- **Export**: o backend monta o deck e chama o runtime de exportação. Duas flags experimentais, desligadas por padrão: `PRESENTON_RENDER_CHECK=1` (mede o deck num Chromium e só relata) e `PRESENTON_NATIVE_CHARTS=1` (gráficos Chart.js editáveis no PPTX, em `servers/fastapi/utils/native_charts.py`).
+- **Export**: o backend monta o deck e chama o runtime de exportação. Três flags experimentais, desligadas por padrão: `PRESENTON_RENDER_CHECK=1` (mede o deck num Chromium e só relata) e `PRESENTON_NATIVE_CHARTS=1` (gráficos Chart.js editáveis no PPTX, em `servers/fastapi/utils/native_charts.py`) e `PRESENTON_EMBED_FONTS=1` (embute no PPTX as fontes do catálogo local como `.fntdata`, em `servers/fastapi/utils/font_embed.py`).
 - **Cobrança**: checkout embutido em `/plano`, webhook em `/api/v1/billing/webhook/stripe`, carteira e medição em `servers/fastapi/services` e testes `test_billing_*`.
 
 ## Dependências internas e externas

@@ -25,6 +25,7 @@ from utils.runtime_limits import (
     log_memory,
 )
 from utils.export_permissions import finalize_export_permissions
+from utils.font_embed import embed_fonts, format_summary as format_font_summary
 from utils.native_charts import apply_native_charts
 from utils.safe_logging import safe_log
 
@@ -110,6 +111,8 @@ class PresentationExportTaskResult(BaseModel):
     render_check: dict[str, Any] | None = None
     # Resumo da troca de imagens por gráficos nativos (PRESENTON_NATIVE_CHARTS=1).
     native_charts: dict[str, Any] | None = None
+    # Resumo das fontes embutidas no PPTX (PRESENTON_EMBED_FONTS=1).
+    embedded_fonts: dict[str, Any] | None = None
 
 
 _RENDER_CHECK_STATUSES = {"ok", "issues", "unavailable", "error"}
@@ -501,6 +504,53 @@ class ExportTaskService:
         )
         return result
 
+    @staticmethod
+    def _font_assets_dir() -> str | None:
+        """Pasta `public` do Next.js que serve /vendor/fonts (catálogo local de fontes)."""
+        from pathlib import Path
+
+        configured = os.getenv("FONT_ASSETS_DIR", "").strip()
+        candidates = [configured] if configured else []
+        here = Path(__file__).resolve()
+        candidates += [
+            str(here.parents[2] / "nextjs" / "public"),
+            "/app/servers/nextjs/public",
+        ]
+        return next((c for c in candidates if c and os.path.isdir(os.path.join(c, "vendor", "fonts"))), None)
+
+    @staticmethod
+    async def _embed_fonts(output_path: str) -> dict[str, Any] | None:
+        """Embute no PPTX as fontes do catálogo local; nunca derruba o export."""
+        from pathlib import Path
+
+        from templates.pptx_font_utils import get_static_font_catalog
+
+        assets = ExportTaskService._font_assets_dir()
+        if assets is None:
+            LOGGER.warning("[export_runtime] embed_fonts: font assets directory not found")
+            return None
+
+        def convert() -> dict[str, Any]:
+            with open(output_path, "rb") as source:
+                original = source.read()
+            converted, summary = embed_fonts(original, get_static_font_catalog(), Path(assets))
+            if summary["embedded"]:
+                with open(output_path, "wb") as target:
+                    target.write(converted)
+            return format_font_summary(summary)
+
+        try:
+            summary = await asyncio.to_thread(convert)
+        except Exception as error:
+            LOGGER.warning("[export_runtime] embed_fonts failed: %s", type(error).__name__)
+            return {"embedded": {}, "skipped": [], "error": type(error).__name__}
+        LOGGER.info(
+            "[export_runtime] embed_fonts embedded=%s skipped=%s",
+            sorted(summary["embedded"]),
+            [item["font"] for item in summary["skipped"]],
+        )
+        return summary
+
     async def export_from_url(
         self,
         url: str,
@@ -530,10 +580,13 @@ class ExportTaskService:
 
         output_path = self._resolve_output_path(response_data)
         native_charts = None
+        embedded_fonts = None
         if export_as == "pptx":
             native_charts = await self._apply_native_charts(
                 output_path, response_data.get("native_charts")
             )
+            if os.getenv("PRESENTON_EMBED_FONTS", "").strip() == "1":
+                embedded_fonts = await self._embed_fonts(output_path)
         output_path = self._move_export_to_owner(output_path)
         self._ensure_output_readable(output_path)
 
@@ -550,6 +603,7 @@ class ExportTaskService:
             path=output_path,
             render_check=render_check,
             native_charts=native_charts,
+            embedded_fonts=embedded_fonts,
         )
 
     async def convert_pptx_to_html(
