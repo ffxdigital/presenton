@@ -110,8 +110,17 @@ Como confirmar pelo log da VPS: `sudo docker logs --since 10m presenton-presento
 
 Limite conhecido: a OpenAI só aceita `http://localhost:1455/auth/callback` como retorno para o `client_id` do Codex (testado em 2026-12-07: o mesmo pedido com `https://slides.rainhadoppt.com.br/auth/callback` volta `400 invalid_request_error`). Por isso o login no subdomínio não é possível sem um `client_id` próprio cadastrado pela OpenAI.
 
+Verificado em produção em 2026-12-07 (imagem `pt-br-20261207c`):
+
+- Com o ChatGPT desconectado, a tela "Aguardando login…" mostra o passo a passo, mantém o botão Enviar desabilitado com o campo vazio e, ao colar uma URL sem `code=` (por exemplo a de login da OpenAI), exibe o erro "Essa URL não tem o parâmetro code=…" sem habilitar o envio.
+- Login pelo túnel SSH: a conexão se completa sozinha (`oauth/token` e `codex/models` com 200, tela "Login no ChatGPT realizado").
+- Não verificado nessa versão: o envio de uma URL válida colada no campo (o caminho `/exchange` por colagem não mudou, mas só foi exercitado em versões anteriores).
+
 Cuidados:
 
+- Desconectar (ícone de lixeira na tela de configurações) desconecta a instalação inteira: as gerações de todos os usuários ficam sem IA até um novo login. Isso também **limpa o modelo selecionado** ("Selecione um modelo"): depois de reconectar, escolha o modelo e clique em "Salvar configurações".
+- Sem túnel, a primeira tentativa termina na página de erro de `localhost:1455` e o código da URL expira em poucos minutos; se demorar, clique em Cancelar, inicie o login de novo e cole a URL nova.
+- A URL de retorno contém um código de login de uma conta real: cole-a só no campo da tela de configurações, nunca em chat, ticket ou log.
 - Não dispare chamadas de teste em `localhost:1455/auth/callback` com `code` ou `state` inventados enquanto há um login em andamento: o servidor de callback aceita o código e estraga a tentativa.
 - Um `401` em `chatgpt.com/backend-api/codex/models` indica token expirado ou revogado; refaça o login.
 - Só um login fica ativo por vez; iniciar outro (`initiate`) substitui o servidor de callback anterior.
