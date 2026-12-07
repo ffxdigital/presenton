@@ -22,8 +22,8 @@ Mapa de recuperação: o que um agente ou pessoa precisa saber para retomar o pr
 
 - Arquivos não rastreados que provavelmente não devem ser commitados: `.build.log` e `.claude/settings.json.tests-bak`.
 - Deploy na VPS (build da imagem na própria VPS, troca de `PRESENTON_IMAGE`, rollback) e login do ChatGPT em produção por túnel SSH estão documentados no `RUNBOOK.md`; o script de backup da VPS não está versionado no repositório.
-- Login do ChatGPT: a tela de configurações explica o fluxo de colar a URL de retorno e valida a entrada (`lib/codex-manual-input.ts`, teste `tests/codex-manual-input.test.mjs`); ainda não publicado na VPS.
-- Produção (VPS `rppg-vps`) roda a imagem `pt-br-20261207b` (commit `82d504a2`) com `PRESENTON_NATIVE_CHARTS=1`; exportação pelo botão com gráficos nativos ainda não foi testada na produção.
+- Login do ChatGPT: a tela de configurações explica o fluxo de colar a URL de retorno e valida a entrada (`lib/codex-manual-input.ts`, teste `tests/codex-manual-input.test.mjs`). Publicado na VPS na imagem `pt-br-20261207c`; a tela nova ainda não foi exercitada em produção.
+- Produção (VPS `rppg-vps`) roda a imagem `pt-br-20261207c` (commit `bbad438a`) com `PRESENTON_NATIVE_CHARTS=1` e `PRESENTON_EMBED_FONTS=1`. Exportação PPTX pelo botão testada em 2026-12-07 com um deck real: 2 gráficos nativos editáveis (planilha embutida) e a fonte Inter embutida; o arquivo abriu no PowerPoint sem reparo (confirmado pelo usuário). Sem teste: Keynote, Google Slides, itálico e decks com muitas fontes.
 - Modelo de ameaças formal e desenho de autorização por usuário não escritos (ver `SECURITY.md`).
 
 ## Próximos documentos e arquivos a ler

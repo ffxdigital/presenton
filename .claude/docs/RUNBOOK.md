@@ -41,6 +41,18 @@ Armadilhas já vistas:
 - As flags `PRESENTON_RENDER_CHECK`, `PRESENTON_NATIVE_CHARTS` e `PRESENTON_EMBED_FONTS` ficam desligadas se ausentes do `.env`. Gráficos nativos exigem `PRESENTON_NATIVE_CHARTS=1` e o commit `82d504a2` ou posterior (a exportação pelo botão da interface passa por `/api/v1/ppt/export/postprocess-pptx`).
 - `ubuntu` não tem acesso ao socket do Docker sem `sudo`; use `sudo docker ...`.
 
+### Flags de exportação em produção (comprovado em 2026-12-07)
+
+`PRESENTON_NATIVE_CHARTS=1` e `PRESENTON_EMBED_FONTS=1` estão ligadas no `.env` da VPS. Para ligar ou desligar uma flag: faça backup do `.env` (`sudo cp -p .env .env.bak-$(date +%Y%m%d%H%M)`), ajuste a linha (confira a quebra de linha final, ver armadilhas acima) e recrie o container com `--force-recreate`.
+
+Como verificar uma exportação feita pelo botão da interface:
+
+1. Exporte o deck em PPTX na tela da apresentação (menu Exportar).
+2. No log (`sudo docker logs --since 5m presenton-presenton-1`), procure `native_charts replaced=N skipped=0`, `embed_fonts embedded=[...] skipped=[]` e `pptx postprocess { chartsReplaced, fontsEmbedded }`, além de `POST /api/v1/ppt/export/postprocess-pptx` com 200.
+3. Abra o arquivo mais recente de `/opt/presenton/app_data/exports/` como zip (a VPS não tem `unzip`; use `python3 -c` com `zipfile`): gráficos nativos aparecem como `ppt/charts/chartN.xml` com `ppt/embeddings/*.xlsx`; fontes como `ppt/fonts/fontN.fntdata`, com `<p:embeddedFontLst>` em `ppt/presentation.xml` e `fntdata` em `[Content_Types].xml`. Cuidado ao escolher o arquivo: ordene por data de modificação, porque exportações anteriores continuam na pasta.
+
+Resultado comprovado com o deck "Palmeiras: do Palestra ao Verdão": 2 gráficos nativos editáveis e a fonte Inter embutida (arquivo de 35 KB para 364 KB, cerca de 330 KB por variante de fonte); o PowerPoint abriu sem reparo (confirmado pelo usuário). Não testados: Keynote, Google Slides, itálico e decks com muitas fontes (o arquivo cresce por fonte). Se o PowerPoint passar a pedir reparo ou ignorar a fonte, desligue `PRESENTON_EMBED_FONTS`.
+
 ## Rotinas recorrentes
 
 - Suíte integral antes de push (portão automático em `.githooks/pre-push`).
