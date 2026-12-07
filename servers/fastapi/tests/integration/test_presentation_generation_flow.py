@@ -539,6 +539,118 @@ def test_create_presentation_stores_current_version(fake_async_session):
     assert fake_async_session.commit_count == 1
 
 
+def _brand_application():
+    from services.brand_kit_service import BrandKitApplication
+
+    return BrandKitApplication(
+        theme={
+            "name": "Acme Theme",
+            "source": "brand_kit",
+            "data": {"fonts": {"textFont": {"name": "Acme Sans", "url": "/f.woff2"}}},
+        },
+        font={"Acme Sans": "/f.woff2"},
+        voice="Tom direto.",
+    )
+
+
+def test_create_presentation_applies_brand_theme_and_voice(fake_async_session):
+    from services.brand_kit_service import BRAND_VOICE_HEADING
+
+    application = _brand_application()
+    with patch.object(
+        presentation_endpoint,
+        "resolve_brand_kit_application",
+        new=AsyncMock(return_value=application),
+    ) as resolver:
+        presentation = _run(
+            presentation_endpoint.create_presentation(
+                content="Create a short deck.",
+                instructions="Foque em dados.",
+                sql_session=fake_async_session,
+            )
+        )
+
+    assert resolver.await_args.args[1] is True
+    assert presentation.theme == application.theme
+    assert presentation.instructions == (
+        f"Foque em dados.\n\n{BRAND_VOICE_HEADING}\nTom direto."
+    )
+
+
+def test_create_presentation_without_brand_kit_keeps_theme_and_instructions(
+    fake_async_session,
+):
+    with patch.object(
+        presentation_endpoint,
+        "resolve_brand_kit_application",
+        new=AsyncMock(return_value=None),
+    ) as resolver:
+        presentation = _run(
+            presentation_endpoint.create_presentation(
+                content="Create a short deck.",
+                instructions="Foque em dados.",
+                use_brand_kit=False,
+                sql_session=fake_async_session,
+            )
+        )
+
+    assert resolver.await_args.args[1] is False
+    assert presentation.theme is None
+    assert presentation.instructions == "Foque em dados."
+
+
+def _prepare(presentation, template, template_id, presentation_id):
+    session = FakeAsyncSession(
+        get_results={presentation_id: presentation, template_id: template}
+    )
+    with patch.object(
+        presentation_endpoint,
+        "generate_presentation_structure",
+        new=AsyncMock(return_value=PresentationStructureModel(slides=[0])),
+    ), patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generated_outlines",
+        new=AsyncMock(),
+    ):
+        _run(
+            presentation_endpoint.prepare_presentation(
+                presentation_id=presentation_id,
+                outlines=[SlideOutlineModel(content="## Causes")],
+                layout=template_id,
+                sql_session=session,
+            )
+        )
+
+
+@pytest.mark.parametrize("brand", [True, False])
+def test_prepare_adds_brand_font_only_for_brand_kit_themes(brand):
+    presentation_id = uuid.uuid4()
+    template_id = str(uuid.uuid4())
+    presentation = PresentationModel(
+        id=presentation_id,
+        content="deck",
+        n_slides=1,
+        language="English",
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        theme=_brand_application().theme if brand else None,
+    )
+    template = TemplateV2(
+        id=template_id,
+        name="Swift",
+        layouts=_template_layout_payload(),
+        assets={"fonts": {"Inter": "https://example.com/inter.css"}},
+    )
+
+    _prepare(presentation, template, template_id, presentation_id)
+
+    expected = {"Inter": "https://example.com/inter.css"}
+    if brand:
+        expected["Acme Sans"] = "/f.woff2"
+    assert presentation.fonts == expected
+
+
 class BlankPresentationSession(FakeAsyncSession):
     async def refresh(self, obj):
         now = datetime.now()

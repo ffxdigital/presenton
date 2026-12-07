@@ -33,6 +33,7 @@ from models.create_presentation_from_json import CreatePresentationFromJsonReque
 from utils.from_json import validate_from_json_slides
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
+    brand_font_from_theme,
     merge_brand_voice,
     resolve_brand_kit_application,
 )
@@ -1700,6 +1701,7 @@ async def create_presentation(
     web_search: Annotated[bool, Body()] = False,
     generation_mode: Annotated[Literal["standard", "smart"], Body()] = "standard",
     community_design_ids: Annotated[Optional[List[int]], Body()] = None,
+    use_brand_kit: Annotated[bool, Body()] = True,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
 
@@ -1749,6 +1751,7 @@ async def create_presentation(
     )
     # DB schema stores an int; 0 is used as internal marker for auto slide count.
     n_slides_to_store = n_slides if n_slides is not None else 0
+    brand_kit = await resolve_brand_kit_application(sql_session, use_brand_kit)
 
     presentation = PresentationModel(
         id=presentation_id,
@@ -1759,7 +1762,8 @@ async def create_presentation(
         file_paths=validated_file_paths,
         tone=tone.value,
         verbosity=verbosity.value,
-        instructions=instructions,
+        instructions=merge_brand_voice(instructions, brand_kit),
+        theme=brand_kit.theme if brand_kit else None,
         include_table_of_contents=include_table_of_contents,
         include_title_slide=include_title_slide,
         web_search=web_search,
@@ -2227,7 +2231,10 @@ async def prepare_presentation(
     # as "convert these to Chinese".
     presentation.language = ""
     presentation.layout = layout_payload
-    presentation.fonts = template_fonts
+    brand_font = brand_font_from_theme(presentation.theme)
+    presentation.fonts = (
+        {**(template_fonts or {}), **brand_font} if brand_font else template_fonts
+    )
     presentation.set_structure(presentation_structure)
     await sql_session.commit()
 

@@ -1,0 +1,180 @@
+import {
+  DEFAULT_TEMPLATE_THEME,
+  contrastRatio,
+  mixColors,
+  type TemplateTheme,
+} from "@/lib/template-theme";
+
+export const BRAND_VOICE_MAX_LENGTH = 2000;
+export const BRAND_NAME_MAX_LENGTH = 80;
+export const MIN_TEXT_CONTRAST = 4.5;
+
+export type BrandFont = { name: string; url: string };
+
+/** Estado do formulário; cores vazias significam "deixar o sistema escolher". */
+export type BrandKitForm = {
+  name: string;
+  enabled: boolean;
+  primary: string;
+  background: string;
+  text: string;
+  bodyFont: BrandFont | null;
+  voice: string;
+};
+
+export type BrandKitPayload = {
+  name: string;
+  enabled: boolean;
+  colors: { primary: string; background?: string; text?: string };
+  body_font?: BrandFont;
+  voice?: string;
+};
+
+export const EMPTY_BRAND_FORM: BrandKitForm = {
+  name: "",
+  enabled: true,
+  primary: "#0078D4",
+  background: "",
+  text: "",
+  bodyFont: null,
+  voice: "",
+};
+
+const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** Normaliza "#0a5", "0A5" ou "#00aa55" para "#00aa55"; null se inválido. */
+export function normalizeHexInput(value: string): string | null {
+  const trimmed = value.trim();
+  const match = HEX.exec(trimmed);
+  if (!match) return null;
+  let digits = match[1].toLowerCase();
+  if (digits.length === 3) digits = [...digits].map((c) => c + c).join("");
+  return `#${digits}`;
+}
+
+export function bestTextOn(surface: string): string {
+  return contrastRatio("#000000", surface) >= contrastRatio("#ffffff", surface)
+    ? "#000000"
+    : "#ffffff";
+}
+
+export type BrandFormIssues = {
+  primary?: string;
+  background?: string;
+  text?: string;
+  name?: string;
+  voice?: string;
+  textContrast?: string;
+};
+
+/** Validação do formulário, espelhando as regras do backend. */
+export function validateBrandForm(form: BrandKitForm): BrandFormIssues {
+  const issues: BrandFormIssues = {};
+  if (!normalizeHexInput(form.primary)) issues.primary = "Informe uma cor hexadecimal, como #0078D4.";
+  if (form.background.trim() && !normalizeHexInput(form.background)) {
+    issues.background = "Cor de fundo inválida.";
+  }
+  if (form.text.trim() && !normalizeHexInput(form.text)) issues.text = "Cor de texto inválida.";
+  if (form.name.length > BRAND_NAME_MAX_LENGTH) {
+    issues.name = `O nome aceita até ${BRAND_NAME_MAX_LENGTH} caracteres.`;
+  }
+  if (form.voice.length > BRAND_VOICE_MAX_LENGTH) {
+    issues.voice = `O tom de voz aceita até ${BRAND_VOICE_MAX_LENGTH} caracteres.`;
+  }
+  const background = normalizeHexInput(form.background) ?? "#ffffff";
+  const text = normalizeHexInput(form.text);
+  if (text && contrastRatio(text, background) < MIN_TEXT_CONTRAST) {
+    issues.textContrast =
+      "Contraste do texto abaixo de 4,5:1 sobre o fundo: o sistema vai trocar por preto ou branco.";
+  }
+  return issues;
+}
+
+export function hasBlockingIssues(issues: BrandFormIssues): boolean {
+  return Boolean(issues.primary || issues.background || issues.text || issues.name || issues.voice);
+}
+
+export function toBrandKitPayload(form: BrandKitForm): BrandKitPayload {
+  const colors: BrandKitPayload["colors"] = {
+    primary: normalizeHexInput(form.primary) ?? form.primary,
+  };
+  const background = normalizeHexInput(form.background);
+  const text = normalizeHexInput(form.text);
+  if (background) colors.background = background;
+  if (text) colors.text = text;
+  const payload: BrandKitPayload = {
+    name: form.name.trim(),
+    enabled: form.enabled,
+    colors,
+  };
+  if (form.bodyFont) payload.body_font = form.bodyFont;
+  const voice = form.voice.trim();
+  if (voice) payload.voice = voice;
+  return payload;
+}
+
+type KitLike = {
+  name: string;
+  enabled: boolean;
+  colors: Record<string, unknown>;
+  body_font?: { name?: string; url?: string } | null;
+  voice?: string | null;
+};
+
+export function brandFormFromKit(kit: KitLike): BrandKitForm {
+  const color = (key: string) => (typeof kit.colors[key] === "string" ? (kit.colors[key] as string) : "");
+  return {
+    name: kit.name ?? "",
+    enabled: kit.enabled,
+    primary: color("primary") || EMPTY_BRAND_FORM.primary,
+    background: color("background"),
+    text: color("text"),
+    bodyFont: kit.body_font?.name
+      ? { name: kit.body_font.name, url: kit.body_font.url ?? "" }
+      : null,
+    voice: kit.voice ?? "",
+  };
+}
+
+/** Tema de prévia aproximado do que o backend deriva; válido mesmo com campos vazios. */
+export function buildPreviewTheme(form: BrandKitForm): TemplateTheme {
+  const primary = normalizeHexInput(form.primary) ?? DEFAULT_TEMPLATE_THEME.primary;
+  const background = normalizeHexInput(form.background) ?? "#ffffff";
+  const wantedText = normalizeHexInput(form.text);
+  const backgroundText =
+    wantedText && contrastRatio(wantedText, background) >= MIN_TEXT_CONTRAST
+      ? wantedText
+      : bestTextOn(background);
+  const theme: TemplateTheme = {
+    ...DEFAULT_TEMPLATE_THEME,
+    primary,
+    background,
+    card: mixColors(background, backgroundText, 0.06),
+    stroke: mixColors(background, backgroundText, 0.16),
+    primary_text: bestTextOn(primary),
+    background_text: backgroundText,
+  };
+  const graph = [primary, mixColors(primary, "#ffffff", 0.25), mixColors(primary, "#000000", 0.25), mixColors(primary, "#ffffff", 0.5)];
+  graph.forEach((color, index) => {
+    theme[`graph_${index}` as "graph_0"] = color;
+  });
+  if (form.bodyFont?.name && form.bodyFont.url) {
+    theme.fonts = { textFont: { name: form.bodyFont.name, url: form.bodyFont.url } };
+  }
+  return theme;
+}
+
+export type LogoPair = { forLight: string | null; forDark: string | null };
+
+/**
+ * Escolhe o logo pela luminância do fundo. `forLight` é o logo para fundo claro
+ * (API: variant=light); `forDark`, para fundo escuro (variant=dark). Sem o
+ * logo ideal, usa o outro.
+ */
+export function pickLogoForBackground(background: string, logos: LogoPair): string | null {
+  const hex = normalizeHexInput(background) ?? "#ffffff";
+  const isLightBackground = contrastRatio(hex, "#000000") > contrastRatio(hex, "#ffffff");
+  return isLightBackground
+    ? logos.forLight ?? logos.forDark
+    : logos.forDark ?? logos.forLight;
+}

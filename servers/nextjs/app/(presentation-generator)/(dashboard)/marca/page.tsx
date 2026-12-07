@@ -1,0 +1,422 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  BrandKitApi,
+  type BrandKitRecord,
+  type LogoVariant,
+  type UploadedFont,
+} from "../../services/api/brand-kit";
+import { applyPresentationThemeToElement } from "../../presentation/utils/applyPresentationThemeDom";
+import {
+  BRAND_VOICE_MAX_LENGTH,
+  EMPTY_BRAND_FORM,
+  brandFormFromKit,
+  buildPreviewTheme,
+  hasBlockingIssues,
+  normalizeHexInput,
+  pickLogoForBackground,
+  toBrandKitPayload,
+  validateBrandForm,
+  type BrandKitForm,
+} from "@/lib/brand-kit";
+
+type Notice = { kind: "ok" | "error"; text: string };
+
+const LOGO_SLOTS: { variant: LogoVariant; title: string; hint: string; previewBg: string }[] = [
+  { variant: "light", title: "Logo para fundo claro", hint: "Versão escura do logo", previewBg: "#ffffff" },
+  { variant: "dark", title: "Logo para fundo escuro", hint: "Versão clara do logo", previewBg: "#101418" },
+];
+
+const errorText = (error: unknown) =>
+  error instanceof Error && error.message ? error.message : "Não foi possível concluir a ação.";
+
+function ColorField({
+  label,
+  value,
+  onChange,
+  error,
+  optional,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  optional?: boolean;
+}) {
+  const normalized = normalizeHexInput(value);
+  return (
+    <div>
+      <label className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
+        {label}
+        {optional ? <span className="font-normal text-[#6B6B6B]"> (opcional)</span> : null}
+      </label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          aria-label={`Seletor de cor: ${label}`}
+          value={normalized ?? "#ffffff"}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-9 w-12 cursor-pointer rounded border border-[#E1E1E5] bg-white p-0.5"
+        />
+        <Input
+          aria-label={label}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={optional ? "Automático" : "#0078D4"}
+          className="font-mono"
+        />
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+    </div>
+  );
+}
+
+export default function MarcaPage() {
+  const [loading, setLoading] = useState(true);
+  const [kit, setKit] = useState<BrandKitRecord | null>(null);
+  const [form, setForm] = useState<BrandKitForm>(EMPTY_BRAND_FORM);
+  const [fonts, setFonts] = useState<UploadedFont[]>([]);
+  const [generationEnabled, setGenerationEnabled] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+
+  const flash = (kind: Notice["kind"], text: string) => setNotice({ kind, text });
+
+  const load = useCallback(async () => {
+    try {
+      const [record, status, fontList] = await Promise.all([
+        BrandKitApi.get(),
+        BrandKitApi.status().catch(() => ({ generation_enabled: false })),
+        BrandKitApi.listFonts().catch(() => []),
+      ]);
+      setKit(record);
+      if (record) setForm(brandFormFromKit(record));
+      setGenerationEnabled(status.generation_enabled);
+      setFonts(fontList);
+    } catch (error) {
+      flash("error", errorText(error));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const issues = useMemo(() => validateBrandForm(form), [form]);
+  const previewTheme = useMemo(() => buildPreviewTheme(form), [form]);
+
+  useEffect(() => {
+    applyPresentationThemeToElement(previewRef.current, previewTheme);
+  }, [previewTheme, loading]);
+
+  const update = (patch: Partial<BrandKitForm>) => setForm((current) => ({ ...current, ...patch }));
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      await action();
+    } catch (error) {
+      flash("error", errorText(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () =>
+    run(async () => {
+      const saved = await BrandKitApi.save(toBrandKitPayload(form));
+      setKit(saved);
+      setForm(brandFormFromKit(saved));
+      flash("ok", "Kit de marca salvo.");
+    });
+
+  const remove = () =>
+    run(async () => {
+      if (!window.confirm("Apagar o kit de marca e os logos enviados? Esta ação não pode ser desfeita.")) return;
+      await BrandKitApi.remove();
+      setKit(null);
+      setForm(EMPTY_BRAND_FORM);
+      flash("ok", "Kit de marca apagado.");
+    });
+
+  const uploadLogo = (variant: LogoVariant, file: File | undefined) =>
+    run(async () => {
+      if (!file) return;
+      setKit(await BrandKitApi.uploadLogo(variant, file));
+      flash("ok", "Logo enviado.");
+    });
+
+  const removeLogo = (variant: LogoVariant) =>
+    run(async () => {
+      setKit(await BrandKitApi.removeLogo(variant));
+    });
+
+  const uploadFont = (file: File | undefined) =>
+    run(async () => {
+      if (!file) return;
+      const uploaded = await BrandKitApi.uploadFont(file);
+      setFonts(await BrandKitApi.listFonts());
+      update({ bodyFont: { name: uploaded.font_name, url: uploaded.font_url } });
+      flash("ok", `Fonte "${uploaded.font_name}" enviada. Salve o kit para usá-la.`);
+    });
+
+  if (loading) {
+    return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
+  }
+
+  const logoUrl = (variant: LogoVariant) =>
+    (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ?? null;
+  const previewLogo = pickLogoForBackground(previewTheme.background, {
+    forLight: logoUrl("light"),
+    forDark: logoUrl("dark"),
+  });
+  const fontOptions = fonts.filter((font) => font.font_name && font.font_url);
+  const selectedFontValue = form.bodyFont ? form.bodyFont.url : "";
+  const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
+
+  return (
+    <div className="mx-auto max-w-6xl p-6 font-syne sm:p-10">
+      <header className="mb-6 flex items-center gap-3">
+        <Palette className="h-6 w-6 text-[#0064B0]" aria-hidden="true" />
+        <div>
+          <h1 className="text-xl font-semibold text-[#1F1D2A]">Kit de marca</h1>
+          <p className="text-sm text-[#6B6B6B]">
+            Cores, fonte, logo e tom de voz da sua empresa para as novas apresentações.
+          </p>
+        </div>
+      </header>
+
+      {generationEnabled === false ? (
+        <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          Você pode salvar o kit, mas este servidor ainda não o aplica ao gerar apresentações
+          (recurso desligado por <code>PRESENTON_BRAND_KIT</code>).
+        </p>
+      ) : null}
+      {notice ? (
+        <p
+          role={notice.kind === "error" ? "alert" : "status"}
+          className={`mb-4 rounded-lg border p-3 text-sm ${notice.kind === "error" ? "border-red-300 bg-red-50 text-red-800" : "border-green-300 bg-green-50 text-green-800"}`}
+        >
+          {notice.text}
+        </p>
+      ) : null}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <Card className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-[#1F1D2A]">Usar nas novas apresentações</p>
+                <p className="text-xs text-[#6B6B6B]">Desligado, o kit fica salvo mas não é aplicado.</p>
+              </div>
+              <Switch
+                aria-label="Usar o kit de marca nas novas apresentações"
+                checked={form.enabled}
+                onCheckedChange={(enabled) => update({ enabled })}
+              />
+            </div>
+            <div>
+              <label htmlFor="brand-name" className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
+                Nome da marca
+              </label>
+              <Input id="brand-name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
+              {issues.name ? <p className="mt-1 text-xs text-red-600">{issues.name}</p> : null}
+            </div>
+          </Card>
+
+          <Card className="space-y-4 p-5">
+            <p className="text-sm font-semibold text-[#1F1D2A]">Cores</p>
+            <ColorField label="Cor principal" value={form.primary} onChange={(primary) => update({ primary })} error={issues.primary} />
+            <ColorField label="Cor de fundo" optional value={form.background} onChange={(background) => update({ background })} error={issues.background} />
+            <ColorField label="Cor do texto" optional value={form.text} onChange={(text) => update({ text })} error={issues.text} />
+            {warnings.map((warning) => (
+              <p key={warning} role="status" className="text-xs text-amber-800">
+                {warning}
+              </p>
+            ))}
+          </Card>
+
+          <Card className="space-y-3 p-5">
+            <p className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+            <select
+              aria-label="Fonte do texto"
+              value={selectedFontValue}
+              onChange={(event) => {
+                const chosen = fontOptions.find((font) => font.font_url === event.target.value);
+                update({ bodyFont: chosen ? { name: chosen.font_name, url: chosen.font_url } : null });
+              }}
+              className="h-9 w-full rounded-md border border-input bg-white px-3 text-sm"
+            >
+              <option value="">Padrão do template</option>
+              {form.bodyFont && !fontOptions.some((font) => font.font_url === form.bodyFont?.url) ? (
+                <option value={form.bodyFont.url}>{form.bodyFont.name}</option>
+              ) : null}
+              {fontOptions.map((font) => (
+                <option key={font.id} value={font.font_url}>
+                  {font.font_name}
+                </option>
+              ))}
+            </select>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              Enviar arquivo de fonte (.ttf, .otf, .woff, .woff2)
+              <input
+                type="file"
+                accept=".ttf,.otf,.woff,.woff2"
+                className="sr-only"
+                disabled={busy}
+                onChange={(event) => {
+                  void uploadFont(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+            </label>
+            <p className="text-xs text-[#6B6B6B]">
+              Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
+            </p>
+          </Card>
+
+          <Card className="space-y-2 p-5">
+            <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
+              Tom de voz e regras de redação
+            </label>
+            <Textarea
+              id="brand-voice"
+              rows={5}
+              value={form.voice}
+              onChange={(event) => update({ voice: event.target.value })}
+              placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
+            />
+            <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
+              {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
+            </p>
+          </Card>
+
+          <Card className="space-y-3 p-5">
+            <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
+            {!kit ? (
+              <p className="text-xs text-[#6B6B6B]">Salve o kit primeiro para enviar os logos.</p>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {LOGO_SLOTS.map((slot) => {
+                const url = logoUrl(slot.variant);
+                return (
+                  <div key={slot.variant} className="rounded-lg border border-[#E1E1E5] p-3">
+                    <p className="text-xs font-semibold text-[#1F1D2A]">{slot.title}</p>
+                    <p className="mb-2 text-xs text-[#6B6B6B]">{slot.hint}</p>
+                    <div
+                      className="mb-2 flex h-20 items-center justify-center rounded"
+                      style={{ background: slot.previewBg }}
+                    >
+                      {url ? (
+                        <img src={url} alt={slot.title} className="max-h-16 max-w-full object-contain" />
+                      ) : (
+                        <ImagePlus className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label
+                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        {url ? "Trocar" : "Enviar"} (PNG, JPG ou SVG)
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.svg"
+                          className="sr-only"
+                          disabled={!kit || busy}
+                          onChange={(event) => {
+                            void uploadLogo(slot.variant, event.target.files?.[0]);
+                            event.target.value = "";
+                          }}
+                        />
+                      </label>
+                      {url ? (
+                        <button
+                          type="button"
+                          className="ml-auto text-xs text-red-600"
+                          disabled={busy}
+                          onClick={() => void removeLogo(slot.variant)}
+                        >
+                          Remover
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          <div className="flex items-center gap-3">
+            <Button onClick={() => void save()} disabled={busy || hasBlockingIssues(issues)}>
+              {busy ? "Salvando…" : "Salvar kit"}
+            </Button>
+            {kit ? (
+              <Button variant="outline" onClick={() => void remove()} disabled={busy}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Apagar kit
+              </Button>
+            ) : null}
+          </div>
+        </div>
+
+        <aside aria-label="Prévia" className="lg:sticky lg:top-6 lg:self-start">
+          <p className="mb-2 text-sm font-semibold text-[#1F1D2A]">Prévia</p>
+          <div
+            ref={previewRef}
+            data-testid="brand-preview"
+            className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#E1E1E5] p-6"
+            style={{ background: "var(--background-color)", color: "var(--background-text)" }}
+          >
+            <h2 className="text-2xl font-bold" style={{ color: "var(--primary-color)" }}>
+              {form.name.trim() || "Sua marca"}
+            </h2>
+            <p className="mt-2 max-w-[70%] text-sm">
+              Assim ficam o texto e as cores dos slides gerados com o seu kit.
+            </p>
+            <div
+              className="mt-4 inline-block rounded-md px-3 py-1.5 text-xs font-semibold"
+              style={{ background: "var(--primary-color)", color: "var(--primary-text)" }}
+            >
+              Destaque
+            </div>
+            <div
+              className="mt-4 flex h-16 w-40 items-end gap-1.5 rounded-md p-2"
+              style={{ background: "var(--card-color)", border: "1px solid var(--stroke)" }}
+            >
+              {[0, 1, 2, 3].map((index) => (
+                <div
+                  key={index}
+                  className="flex-1 rounded-sm"
+                  style={{ background: `var(--graph-${index})`, height: `${40 + index * 15}%` }}
+                />
+              ))}
+            </div>
+            {previewLogo ? (
+              <img
+                src={previewLogo}
+                alt="Logo da marca"
+                className="absolute bottom-4 right-4 max-h-10 max-w-[25%] object-contain"
+              />
+            ) : null}
+          </div>
+          <p className="mt-2 text-xs text-[#6B6B6B]">
+            Prévia aproximada. O logo ainda não é inserido automaticamente nos slides.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

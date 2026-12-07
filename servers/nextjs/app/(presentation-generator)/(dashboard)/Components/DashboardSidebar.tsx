@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LayoutDashboard, Star, Brain, Settings, UsersRound } from "lucide-react";
+import { LayoutDashboard, Star, Brain, Settings, UsersRound, Palette } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import TemplateNavIcon from "./TemplateNavIcon";
@@ -101,6 +101,18 @@ const DashboardSidebar = ({
                             <UsersRound className={`h-4 w-4 ${pathname === "/community" ? "text-[#0064B0]" : "text-slate-600"}`} />
                             <span className="text-[11px] text-slate-800">Comunidade</span>
                         </Link> : null}
+
+                        {/* Kit de marca */}
+                        <Link
+                            prefetch={false}
+                            href="/marca"
+                            className="flex flex-col items-center gap-2 text-center transition-colors"
+                            aria-label="Marca"
+                            title="Kit de marca"
+                        >
+                            <Palette className={`h-4 w-4 ${pathname === "/marca" ? "text-[#0064B0]" : "text-slate-600"}`} />
+                            <span className="text-[11px] text-slate-800">Marca</span>
+                        </Link>
 
                     </div>
                 </nav>

@@ -20,6 +20,7 @@ from services.brand_kit_service import (
     BRAND_VOICE_HEADING,
     BrandKitApplication,
     apply_brand_theme_and_fonts,
+    brand_font_from_theme,
     brand_kit_enabled,
     merge_brand_voice,
     resolve_brand_kit_application,
@@ -222,3 +223,20 @@ def test_from_json_is_unchanged_without_application_and_forwards_opt_out():
     prepared, result, resolver = _prepare_from_json(None, use_brand_kit=False)
     assert result == prepared
     assert resolver.await_args.args[1] is False
+
+
+@pytest.mark.parametrize(
+    "theme,expected",
+    [
+        (None, None),
+        ({"source": "template", "data": {}}, None),
+        ({"source": "brand_kit", "data": {"fonts": {"textFont": {"name": "A", "url": ""}}}}, None),
+        ({"source": "brand_kit", "data": {}}, None),
+        (
+            {"source": "brand_kit", "data": {"fonts": {"textFont": {"name": "A", "url": "/a.woff2"}}}},
+            {"A": "/a.woff2"},
+        ),
+    ],
+)
+def test_brand_font_from_theme_only_reads_brand_kit_themes_with_a_url(theme, expected):
+    assert brand_font_from_theme(theme) == expected

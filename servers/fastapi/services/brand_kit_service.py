@@ -83,6 +83,15 @@ def apply_brand_theme_and_fonts(
     return application.theme, fonts
 
 
+def brand_font_from_theme(theme: Any) -> Optional[dict[str, str]]:
+    """Fonte do kit já gravada em ``presentation.theme`` (usada no /prepare)."""
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return None
+    font = ((theme.get("data") or {}).get("fonts") or {}).get("textFont") or {}
+    name, url = font.get("name"), font.get("url")
+    return {name: url} if name and url else None
+
+
 def merge_brand_voice(
     instructions: Optional[str], application: Optional[BrandKitApplication]
 ) -> Optional[str]:

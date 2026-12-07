@@ -13,7 +13,7 @@ from sqlmodel import select
 
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
-from services.brand_kit_service import get_owner_brand_kit
+from services.brand_kit_service import brand_kit_enabled, get_owner_brand_kit
 from services.database import get_async_session
 from utils.asset_directory_utils import (
     filesystem_image_path_to_app_data_url,
@@ -114,6 +114,16 @@ def _validate_raster(content: bytes, kind: str) -> None:
         raise
     except Exception as exc:  # PIL levanta vários tipos para arquivo inválido
         raise LogoValidationError("invalid logo image") from exc
+
+
+class BrandKitStatusResponse(BaseModel):
+    generation_enabled: bool
+
+
+@BRAND_KIT_ROUTER.get("/status", response_model=BrandKitStatusResponse)
+async def get_brand_kit_status():
+    """Diz à interface se o servidor aplica o kit na geração (flag ligada)."""
+    return BrandKitStatusResponse(generation_enabled=brand_kit_enabled())
 
 
 @BRAND_KIT_ROUTER.get("", response_model=Optional[BrandKitResponse])

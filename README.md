@@ -541,7 +541,7 @@ A user can save a brand kit (primary color and optional palette, body font, tone
 | ---------------------- | --------------------------------------------------------------------------------------------- |
 | **PRESENTON_BRAND_KIT** | Set to **`1`** to apply the kit when generating (compose default empty). Any other value leaves generation as before. |
 
-When enabled and the user has an enabled kit, `POST /api/v1/ppt/presentation/generate` (and `/from-json`) store the kit theme (colors and font) instead of the template theme, and the kit's tone of voice is appended to the instructions sent to the model. Send `"use_brand_kit": false` to skip it for one request. Text colors below 4.5:1 contrast are corrected automatically. The logo is not placed on slides yet.
+When enabled and the user has an enabled kit, `POST /api/v1/ppt/presentation/generate` (and `/from-json`) store the kit theme (colors and font) instead of the template theme, and the kit's tone of voice is appended to the instructions sent to the model. Send `"use_brand_kit": false` to skip it for one request. Text colors below 4.5:1 contrast are corrected automatically. The UI flow (`/create` then `/prepare`) applies the kit the same way; manage it at **Marca** in the sidebar (`/marca`). The logo is not placed on slides yet.
 
 #### Embedded fonts in PPTX export (experimental)
 

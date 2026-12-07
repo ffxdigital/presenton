@@ -81,6 +81,15 @@ def test_requires_authentication(env):
     assert client.delete("/brand-kit").status_code == 401
 
 
+@pytest.mark.parametrize("value,expected", [("1", True), ("", False), ("true", False)])
+def test_status_reports_whether_generation_applies_the_kit(env, monkeypatch, value, expected):
+    client, _ = env
+    monkeypatch.setenv("PRESENTON_BRAND_KIT", value)
+    response = client.get("/brand-kit/status", headers=as_(OWNER_A))
+    assert response.status_code == 200
+    assert response.json() == {"generation_enabled": expected}
+
+
 def test_get_without_kit_returns_null(env):
     client, _ = env
     response = client.get("/brand-kit", headers=as_(OWNER_A))

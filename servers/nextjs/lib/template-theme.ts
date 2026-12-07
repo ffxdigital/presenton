@@ -116,6 +116,24 @@ export function templateThemeGraphColors(theme: TemplateTheme): string[] {
   );
 }
 
+/**
+ * Tema que a tela do editor aplica. O tema do template vence o salvo na
+ * apresentação, exceto quando o salvo vem do kit de marca (`source:
+ * "brand_kit"`): a escolha do cliente prevalece sobre o template.
+ */
+export function pickPresentationTheme({
+  storedTheme,
+  templateTheme,
+}: {
+  storedTheme: unknown;
+  templateTheme: TemplateTheme | null;
+}): TemplateTheme {
+  const stored = normalizeTemplateTheme(storedTheme);
+  const fromBrandKit = asRecord(storedTheme)?.source === "brand_kit";
+  if (fromBrandKit && stored) return stored;
+  return templateTheme ?? stored ?? DEFAULT_TEMPLATE_THEME;
+}
+
 export function resolvePresentationTheme(value: unknown): TemplateTheme {
   const presentation = asRecord(value);
   return normalizeTemplateTheme(presentation?.theme) ?? DEFAULT_TEMPLATE_THEME;
@@ -171,7 +189,7 @@ function relativeLuminance(color: string) {
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
 
-function contrastRatio(first: string, second: string) {
+export function contrastRatio(first: string, second: string) {
   const a = relativeLuminance(first);
   const b = relativeLuminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -186,7 +204,7 @@ function colorSaturation(color: string) {
   return (max - min) / (1 - Math.abs(2 * lightness - 1));
 }
 
-function mixColors(first: string, second: string, secondWeight: number) {
+export function mixColors(first: string, second: string, secondWeight: number) {
   const a = colorChannels(first);
   const b = colorChannels(second);
   const channels = a.map((channel, index) =>

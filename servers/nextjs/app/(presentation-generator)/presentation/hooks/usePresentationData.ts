@@ -10,8 +10,7 @@ import { useFontLoader } from "../../hooks/useFontLoad";
 import { DashboardApi } from "../../services/api/dashboard";
 import TemplateService from "../../services/api/template";
 import {
-  DEFAULT_TEMPLATE_THEME,
-  normalizeTemplateTheme,
+  pickPresentationTheme,
   resolveTemplateIdFromPresentation,
 } from "@/lib/template-theme";
 
@@ -45,11 +44,13 @@ export const usePresentationData = (
 
       if (normalizedData) {
         const templateId = resolveTemplateIdFromPresentation(normalizedData);
-        const responseTheme = normalizeTemplateTheme(normalizedData.theme);
         const fetchedTheme = templateId
           ? await TemplateService.getTemplateTheme(templateId)
           : null;
-        const theme = fetchedTheme ?? responseTheme ?? DEFAULT_TEMPLATE_THEME;
+        const theme = pickPresentationTheme({
+          storedTheme: normalizedData.theme,
+          templateTheme: fetchedTheme,
+        });
         const themedData = {
           ...normalizedData,
           ...(templateId && !normalizedData.template_id
