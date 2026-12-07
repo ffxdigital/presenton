@@ -31,6 +31,11 @@ from models.generate_presentation_request import GeneratePresentationRequest
 from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
+from services.brand_kit_service import (
+    apply_brand_theme_and_fonts,
+    merge_brand_voice,
+    resolve_brand_kit_application,
+)
 from models.presentation_from_template import EditPresentationRequest
 from models.presentation_outline_model import (
     PresentationOutlineModel,
@@ -1883,7 +1888,12 @@ async def _prepare_from_json(
     validate_from_json_slides(
         data.slides, prepared[1], max_slides=MAX_NUMBER_OF_SLIDES
     )
-    return prepared
+    brand = await resolve_brand_kit_application(sql_session, data.use_brand_kit)
+    layout_payload, layout_model, template_fonts, template_theme = prepared
+    template_theme, template_fonts = apply_brand_theme_and_fonts(
+        template_theme, template_fonts, brand
+    )
+    return layout_payload, layout_model, template_fonts, template_theme
 
 
 async def _build_presentation_from_json(
@@ -3004,6 +3014,15 @@ async def generate_presentation_handler(
                 raise asyncio.CancelledError
 
         await raise_if_client_disconnected()
+        brand_kit = await resolve_brand_kit_application(
+            sql_session, request.use_brand_kit
+        )
+        if brand_kit is not None and brand_kit.voice:
+            request = request.model_copy(
+                update={
+                    "instructions": merge_brand_voice(request.instructions, brand_kit)
+                }
+            )
         using_slides_markdown = False
         language_to_use = (request.language or "").strip() or None
         additional_context = ""
@@ -3179,6 +3198,9 @@ async def generate_presentation_handler(
             template_fonts,
             template_theme,
         ) = await _resolve_generation_layout(request.template, sql_session)
+        template_theme, template_fonts = apply_brand_theme_and_fonts(
+            template_theme, template_fonts, brand_kit
+        )
         safe_log(logger, logging.INFO,
             "[presentation.generate] layout ready template=%r slides=%d ordered=%s icon_weight=%s",
             request.template,

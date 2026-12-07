@@ -44,6 +44,13 @@ class GeneratePresentationRequest(BaseModel):
     trigger_webhook: bool = Field(
         default=False, description="Whether to trigger subscribed webhooks"
     )
+    use_brand_kit: bool = Field(
+        default=True,
+        description=(
+            "Apply the user's brand kit (colors, font and voice) when the "
+            "brand kit feature is enabled and the user has an enabled kit"
+        ),
+    )
 
 
 class GenerateSmartPresentationRequest(BaseModel):

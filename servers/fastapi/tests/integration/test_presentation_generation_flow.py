@@ -402,6 +402,106 @@ def test_generate_presentation_handler_uses_template_layout():
     assert slide.ui["components"][0]["elements"][0]["runs"][0]["text"] == "V2 headline"
 
 
+def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice():
+    from services.brand_kit_service import BRAND_VOICE_HEADING, BrandKitApplication
+
+    template_id = str(uuid.uuid4())
+    presentation_id = uuid.uuid4()
+    template = TemplateV2(
+        id=template_id,
+        name="Custom V2",
+        layouts=_template_layout_payload(),
+        theme=_template_theme_data(),
+        assets={"fonts": {"Inter": "https://example.com/inter.css"}},
+    )
+    session = FakeAsyncSession(get_results={template_id: template})
+    request = GeneratePresentationRequest(
+        content="Create a one-slide deck about climate risk.",
+        instructions="Foque em dados.",
+        n_slides=1,
+        language="English",
+        export_as="pptx",
+        template=f"custom-{template_id}",
+    )
+    brand_theme = {"name": "Acme Theme", "source": "brand_kit", "data": {"x": 1}}
+    application = BrandKitApplication(
+        theme=brand_theme, font={"Acme Sans": "/f.woff2"}, voice="Tom direto."
+    )
+    outline_calls = []
+
+    async def fake_outline_stream(*args, **_kwargs):
+        outline_calls.append(args)
+        yield '{"slides":[{"content":"## Climate risk"}]}'
+
+    with patch.object(
+        presentation_endpoint,
+        "resolve_brand_kit_application",
+        new=AsyncMock(return_value=application),
+    ) as resolver, patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generation_context",
+        new=AsyncMock(),
+    ), patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generated_outlines",
+        new=AsyncMock(),
+    ), patch.object(
+        presentation_endpoint,
+        "generate_ppt_outline",
+        side_effect=fake_outline_stream,
+    ), patch.object(
+        presentation_endpoint,
+        "generate_presentation_structure",
+        new=AsyncMock(return_value=PresentationStructureModel(slides=[0])),
+    ), patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=AsyncMock(return_value={"hero": {"headline": "V2 headline"}}),
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=AsyncMock(return_value=[]),
+    ), patch.object(
+        presentation_endpoint, "get_images_directory", return_value="/tmp"
+    ), patch.object(
+        presentation_endpoint, "ImageGenerationService", return_value=Mock()
+    ), patch.object(
+        presentation_endpoint,
+        "export_presentation",
+        new=AsyncMock(
+            return_value=PresentationAndPath(
+                presentation_id=presentation_id, path="/tmp/generated/deck.pptx"
+            )
+        ),
+    ), patch.object(
+        presentation_endpoint.CONCURRENT_SERVICE, "run_task", new=Mock()
+    ), patch.object(
+        presentation_endpoint, "random", new=Mock(randint=Mock(return_value=0))
+    ):
+        _run(
+            presentation_endpoint.generate_presentation_handler(
+                request=request,
+                presentation_id=presentation_id,
+                async_status=None,
+                sql_session=session,
+            )
+        )
+
+    assert resolver.await_args.args[1] is True
+    presentation = next(
+        item for item in session.added if isinstance(item, PresentationModel)
+    )
+    assert presentation.theme == brand_theme
+    assert presentation.fonts == {
+        "Inter": "https://example.com/inter.css",
+        "Acme Sans": "/f.woff2",
+    }
+    instructions_sent_to_llm = outline_calls[0][6]
+    assert instructions_sent_to_llm.startswith("Foque em dados.")
+    assert f"{BRAND_VOICE_HEADING}\nTom direto." in instructions_sent_to_llm
+    assert presentation.instructions == instructions_sent_to_llm
+
+
 def test_default_template_name_resolves_bundled_template_without_schema_page():
     template_id = "general"
     template = TemplateV2(

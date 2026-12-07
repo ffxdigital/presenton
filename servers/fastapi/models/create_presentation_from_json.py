@@ -25,6 +25,10 @@ class CreatePresentationFromJsonRequest(BaseModel):
     )
     slides: List[FromJsonSlide] = Field(min_length=1)
     export_as: Literal["pptx", "pdf"] = "pptx"
+    use_brand_kit: bool = Field(
+        default=True,
+        description="Apply the user's brand kit theme and font when enabled",
+    )
 
 
 class TemplateLayoutSchema(BaseModel):

@@ -13,6 +13,7 @@ from sqlmodel import select
 
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
+from services.brand_kit_service import get_owner_brand_kit
 from services.database import get_async_session
 from utils.asset_directory_utils import (
     filesystem_image_path_to_app_data_url,
@@ -63,11 +64,7 @@ def _require_owner_id() -> uuid.UUID:
     return owner_id
 
 
-async def _get_kit(session: AsyncSession, owner_id: uuid.UUID) -> Optional[BrandKit]:
-    result = await session.execute(
-        select(BrandKit).where(BrandKit.owner_id == owner_id)
-    )
-    return result.scalars().first()
+_get_kit = get_owner_brand_kit
 
 
 def _to_response(kit: BrandKit) -> BrandKitResponse:

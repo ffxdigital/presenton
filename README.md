@@ -533,6 +533,16 @@ Supported: `bar` (vertical, horizontal, stacked), `line`, `pie`, `doughnut`, `ra
 
 Carried over: series data and colors (including one color per bar or slice), title, legend, value labels from the `datalabels` plugin (prefix/suffix from its `formatter`, color, size, bold, and position when PowerPoint supports it) and a fixed value-axis `min`, `max` and `stepSize`. Known limits: native charts do not match Chart.js pixel for pixel (tick fonts and colors, gridlines, area fill under lines, dual axes, scriptable options and a `formatter` that does not echo the value are not carried over), and the step costs one extra page load per PPTX export. Like the render check, it does not send the desktop credential header.
 
+#### Brand kit (experimental)
+
+A user can save a brand kit (primary color and optional palette, body font, tone of voice, light and dark logo) through `GET/PUT/DELETE /api/v1/ppt/brand-kit` and `POST/DELETE /api/v1/ppt/brand-kit/logo?variant=light|dark`. It is **off by default**: with the flag below unset, generation ignores the kit.
+
+| Variable               | Purpose                                                                                       |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| **PRESENTON_BRAND_KIT** | Set to **`1`** to apply the kit when generating (compose default empty). Any other value leaves generation as before. |
+
+When enabled and the user has an enabled kit, `POST /api/v1/ppt/presentation/generate` (and `/from-json`) store the kit theme (colors and font) instead of the template theme, and the kit's tone of voice is appended to the instructions sent to the model. Send `"use_brand_kit": false` to skip it for one request. Text colors below 4.5:1 contrast are corrected automatically. The logo is not placed on slides yet.
+
 #### Embedded fonts in PPTX export (experimental)
 
 The exported PPTX only names its fonts (for example `typeface="Inter"`); a computer without that font shows a substitute and the text reflows. This optional step embeds the fonts the slides use. It is **off by default** and applies to **PPTX only**.
