@@ -4,6 +4,7 @@ import fs from "fs/promises";
 import { spawn } from "child_process";
 import { sanitizeFilename } from "@/app/(presentation-generator)/utils/others";
 import { desktopCookieHeader } from "@/lib/desktop-auth";
+import { postprocessPptxExport } from "@/lib/postprocess-pptx-export";
 import {
   BoundedTextBuffer,
   memorySnapshotMb,
@@ -251,7 +252,11 @@ async function runBundledPresentationExportLocked(params: {
     });
 
     const responseRaw = await fs.readFile(responsePath, "utf8");
-    const responseData = JSON.parse(responseRaw) as { path?: string; url?: string };
+    const responseData = JSON.parse(responseRaw) as {
+      path?: string;
+      url?: string;
+      native_charts?: unknown;
+    };
 
     const outPath = normalizeExportOutputPath({
       pathValue: responseData?.path,
@@ -259,6 +264,13 @@ async function runBundledPresentationExportLocked(params: {
     });
 
     await ensureExportFileReadable(outPath);
+    if (format === "pptx") {
+      await postprocessPptxExport({
+        path: outPath,
+        nativeCharts: responseData?.native_charts,
+        cookieHeader,
+      });
+    }
     console.info("[bundled-export] finish", {
       presentationId,
       format,

@@ -8,6 +8,7 @@ from api.v1.ppt.endpoints.generation import GENERATION_ROUTER
 from api.v1.ppt.endpoints.google import GOOGLE_ROUTER
 from api.v1.ppt.endpoints.openai import OPENAI_ROUTER
 from api.v1.ppt.endpoints.openrouter import OPENROUTER_ROUTER
+from api.v1.ppt.endpoints.export_postprocess import EXPORT_POSTPROCESS_ROUTER
 from api.v1.ppt.endpoints.files import FILES_ROUTER
 from api.v1.ppt.endpoints.fonts import FONTS_ROUTER
 from api.v1.ppt.endpoints.icons import ICONS_ROUTER
@@ -22,6 +23,7 @@ from api.v1.ppt.endpoints.presentation import PRESENTATION_ROUTER
 API_V1_PPT_ROUTER = APIRouter(prefix="/api/v1/ppt")
 
 API_V1_PPT_ROUTER.include_router(FILES_ROUTER)
+API_V1_PPT_ROUTER.include_router(EXPORT_POSTPROCESS_ROUTER)
 API_V1_PPT_ROUTER.include_router(FONTS_ROUTER)
 API_V1_PPT_ROUTER.include_router(OUTLINES_ROUTER)
 API_V1_PPT_ROUTER.include_router(SLIDE_ROUTER)

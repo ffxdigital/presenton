@@ -551,6 +551,22 @@ class ExportTaskService:
         )
         return summary
 
+    async def postprocess_pptx(
+        self, output_path: str, native_charts_payload: Any
+    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+        """Pós-processa um PPTX já exportado, no próprio arquivo.
+
+        Troca as imagens de gráficos por gráficos nativos (`PRESENTON_NATIVE_CHARTS`,
+        decidido pelo runner, que só envia o payload com a flag ligada) e embute as
+        fontes do catálogo (`PRESENTON_EMBED_FONTS=1`). Nunca derruba o export.
+        Compartilhado entre `export_from_url` e o endpoint chamado pelo Next.js.
+        """
+        native_charts = await self._apply_native_charts(output_path, native_charts_payload)
+        embedded_fonts = None
+        if os.getenv("PRESENTON_EMBED_FONTS", "").strip() == "1":
+            embedded_fonts = await self._embed_fonts(output_path)
+        return native_charts, embedded_fonts
+
     async def export_from_url(
         self,
         url: str,
@@ -582,11 +598,9 @@ class ExportTaskService:
         native_charts = None
         embedded_fonts = None
         if export_as == "pptx":
-            native_charts = await self._apply_native_charts(
+            native_charts, embedded_fonts = await self.postprocess_pptx(
                 output_path, response_data.get("native_charts")
             )
-            if os.getenv("PRESENTON_EMBED_FONTS", "").strip() == "1":
-                embedded_fonts = await self._embed_fonts(output_path)
         output_path = self._move_export_to_owner(output_path)
         self._ensure_output_readable(output_path)
 

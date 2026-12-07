@@ -4,7 +4,7 @@ Mapa de recuperação: o que um agente ou pessoa precisa saber para retomar o pr
 
 ## Trabalho ativo
 
-- Export de apresentações: verificação de renderização (`scripts/render-check.mjs`) gráficos Chart.js editáveis no PPTX (`servers/fastapi/utils/native_charts.py`) e fontes embutidas no PPTX (`servers/fastapi/utils/font_embed.py`, `PRESENTON_EMBED_FONTS`), todos atrás de flag e desligados por padrão. Fonte embutida ainda não foi aberta no PowerPoint.
+- Export de apresentações: verificação de renderização (`scripts/render-check.mjs`) gráficos Chart.js editáveis no PPTX (`servers/fastapi/utils/native_charts.py`) e fontes embutidas no PPTX (`servers/fastapi/utils/font_embed.py`, `PRESENTON_EMBED_FONTS`), todos atrás de flag e desligados por padrão. Fonte embutida ainda não foi aberta no PowerPoint. Correção de 2026-12-07: o botão de exportar da interface usa a rota do Next.js e nunca aplicava gráficos nativos nem fontes; agora o Next chama o endpoint de pós-processamento do FastAPI (ver ARCHITECTURE). Ainda não validado ponta a ponta pela interface nem na VPS.
 - O ajuste mais recente dos gráficos nativos (rótulos de valor, cor por barra e escala dos eixos) está no commit `b0e4e4df`.
 - Padronização do layout `.claude/` (este documento, `ARCHITECTURE.md`, `RUNBOOK.md`, `SECURITY.md`, `.claude/CLAUDE.md`, `.claude/rules/`) e instalação do guard de documentação.
 

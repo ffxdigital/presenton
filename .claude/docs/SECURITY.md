@@ -23,6 +23,7 @@ Superfície evidenciada no repositório: API pública (FastAPI), cadastro públi
 - Login do administrador por `AUTH_USERNAME` e `AUTH_PASSWORD`; cadastro público controlado por `ENABLE_PUBLIC_SIGNUP`; o mailer recusa autenticar sem TLS (commit `c628853c`).
 - `PRESENTATION_GENERATION_MODE` configura a UI e as ferramentas MCP, mas não autoriza a API REST (`docs/presentation-generation-modes.md`).
 - Controle de permissão de exportação em `scripts/export-permissions.cjs` e `servers/fastapi/utils/export_permissions.py`.
+- `POST /api/v1/ppt/export/postprocess-pptx` reescreve um `.pptx` no lugar e exige sessão (o middleware cobre todo `/api/`). O caminho é resolvido com `realpath` e só vale dentro de `<APP_DATA_DIRECTORY>/exports`: recusa symlink que escapa, extensão diferente de `.pptx` e a pasta `users/<outro>` (admin alcança todas).
 - Lacuna: o desenho completo de autorização por usuário não foi documentado aqui.
 
 ## Cadeia de suprimentos
