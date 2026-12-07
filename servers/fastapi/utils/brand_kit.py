@@ -1,0 +1,271 @@
+"""Validação do Kit de Marca e conversão kit -> tema de apresentação.
+
+Funções puras (sem banco nem rede) para que as regras de contraste, paleta e
+sanitização de logo sejam testáveis isoladamente.
+"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from typing import Any, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from models.theme_data import (
+    PresentationThemeColors,
+    PresentationThemeData,
+    PresentationThemeFonts,
+    PresentationThemeTextFont,
+)
+from templates.v2.theme import (
+    _complete_graph_colors,
+    _normalize_hex,
+    _rgb_distance,
+    _surface_variant,
+    contrast_ratio,
+)
+
+MIN_TEXT_CONTRAST = 4.5
+DEFAULT_BACKGROUND = "#FFFFFF"
+DEFAULT_FONT_NAME = "Inter"
+MAX_VOICE_LENGTH = 2000
+MAX_NAME_LENGTH = 80
+MAX_GRAPH_COLORS = 10
+MAX_RASTER_LOGO_BYTES = 2 * 1024 * 1024
+MAX_SVG_LOGO_BYTES = 512 * 1024
+
+# O nome da fonte vai para `font-family: "<nome>"` no CSS: nada de aspas,
+# barra invertida, ponto e vírgula ou chaves.
+_FONT_NAME_PATTERN = re.compile(r"^[\w .\-]{1,100}$")
+_FONT_URL_PATTERN = re.compile(r"^(https?://|/)[^\s\"'<>\\]{1,500}$")
+
+
+class BrandFont(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    url: str = ""
+
+    @field_validator("name")
+    @classmethod
+    def _valid_name(cls, value: str) -> str:
+        value = value.strip()
+        if not _FONT_NAME_PATTERN.fullmatch(value):
+            raise ValueError("invalid font name")
+        return value
+
+    @field_validator("url")
+    @classmethod
+    def _valid_url(cls, value: str) -> str:
+        value = value.strip()
+        if value and not _FONT_URL_PATTERN.fullmatch(value):
+            raise ValueError("invalid font url")
+        return value
+
+
+class BrandColors(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    primary: str
+    background: Optional[str] = None
+    text: Optional[str] = None
+    card: Optional[str] = None
+    stroke: Optional[str] = None
+    graph: list[str] = Field(default_factory=list, max_length=MAX_GRAPH_COLORS)
+
+    @field_validator("primary", "background", "text", "card", "stroke")
+    @classmethod
+    def _valid_hex(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        normalized = _normalize_hex(value)
+        if normalized is None:
+            raise ValueError(f"invalid hex color: {value!r}")
+        return normalized
+
+    @field_validator("graph")
+    @classmethod
+    def _valid_graph(cls, values: list[str]) -> list[str]:
+        normalized: list[str] = []
+        for value in values:
+            color = _normalize_hex(value)
+            if color is None:
+                raise ValueError(f"invalid hex color: {value!r}")
+            normalized.append(color)
+        return normalized
+
+
+class BrandKitInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(default="", max_length=MAX_NAME_LENGTH)
+    enabled: bool = True
+    colors: BrandColors
+    heading_font: Optional[BrandFont] = None
+    body_font: Optional[BrandFont] = None
+    voice: Optional[str] = Field(default=None, max_length=MAX_VOICE_LENGTH)
+
+
+def _best_text_on(surface: str) -> str:
+    return max(("#000000", "#FFFFFF"), key=lambda color: contrast_ratio(color, surface))
+
+
+def _readable_text(
+    wanted: Optional[str], surface: str, label: str, warnings: list[str]
+) -> str:
+    if wanted is None:
+        return _best_text_on(surface)
+    if contrast_ratio(wanted, surface) >= MIN_TEXT_CONTRAST:
+        return wanted
+    fixed = _best_text_on(surface)
+    warnings.append(
+        f"{label}: contraste de {wanted} sobre {surface} abaixo de "
+        f"{MIN_TEXT_CONTRAST}:1; usando {fixed}."
+    )
+    return fixed
+
+
+def build_brand_theme(
+    colors: BrandColors,
+    body_font: Optional[BrandFont] = None,
+) -> tuple[PresentationThemeData, list[str]]:
+    """Completa a paleta do kit e devolve (tema, avisos de contraste).
+
+    Só ``primary`` é obrigatório. Cores de texto sem contraste mínimo (WCAG AA,
+    4.5:1) são trocadas por preto ou branco e geram aviso.
+    """
+    warnings: list[str] = []
+    primary = colors.primary
+    background = colors.background or DEFAULT_BACKGROUND
+
+    card = colors.card
+    if card is None or _rgb_distance(card, background) < 10:
+        card = _surface_variant(background, 0.06)
+    stroke = colors.stroke
+    if stroke is None or _rgb_distance(stroke, background) < 12:
+        stroke = _surface_variant(background, 0.14)
+
+    background_text = _readable_text(
+        colors.text, background, "Texto sobre o fundo", warnings
+    )
+    primary_text = _readable_text(None, primary, "Texto sobre a cor primária", warnings)
+    graph = _complete_graph_colors(colors.graph, primary)
+
+    font = body_font or BrandFont(name=DEFAULT_FONT_NAME)
+    theme = PresentationThemeData(
+        colors=PresentationThemeColors(
+            primary=primary,
+            background=background,
+            card=card,
+            stroke=stroke,
+            background_text=background_text,
+            primary_text=primary_text,
+            **{f"graph_{index}": graph[index] for index in range(10)},
+        ),
+        fonts=PresentationThemeFonts(
+            textFont=PresentationThemeTextFont(name=font.name, url=font.url)
+        ),
+    )
+    return theme, warnings
+
+
+def brand_theme_payload(theme: PresentationThemeData, kit_name: str) -> dict[str, Any]:
+    """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit."""
+    return {
+        "name": f"{kit_name or 'Marca'} Theme",
+        "description": "Theme generated from the brand kit",
+        "data": theme.model_dump(),
+        "source": "brand_kit",
+    }
+
+
+# --- Logo -------------------------------------------------------------------
+
+
+class LogoValidationError(ValueError):
+    pass
+
+
+_PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+_JPEG_MAGIC = b"\xff\xd8\xff"
+
+_SVG_ALLOWED_TAGS = frozenset(
+    {
+        "svg", "g", "defs", "title", "desc", "path", "rect", "circle", "ellipse",
+        "line", "polyline", "polygon", "text", "tspan", "lineargradient",
+        "radialgradient", "stop", "clippath", "mask", "use", "symbol",
+    }
+)
+_SVG_NS = "{http://www.w3.org/2000/svg}"
+_XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
+_UNSAFE_STYLE = re.compile(r"(javascript:|expression\(|@import|url\(\s*[\"']?(?!#))", re.I)
+
+
+def detect_logo_format(data: bytes) -> str:
+    """Devolve 'png', 'jpeg' ou 'svg'; levanta LogoValidationError caso contrário."""
+    if data.startswith(_PNG_MAGIC):
+        kind = "png"
+    elif data.startswith(_JPEG_MAGIC):
+        kind = "jpeg"
+    elif b"<svg" in data[:4096].lower():
+        kind = "svg"
+    else:
+        raise LogoValidationError("unsupported logo format")
+    limit = MAX_SVG_LOGO_BYTES if kind == "svg" else MAX_RASTER_LOGO_BYTES
+    if len(data) > limit:
+        raise LogoValidationError("logo file too large")
+    return kind
+
+
+def sanitize_svg(data: bytes) -> bytes:
+    """Reescreve o SVG mantendo só tags e atributos seguros.
+
+    Rejeita DTD/entidades (XXE e billion laughs), remove ``on*``, referências
+    externas e ``url()`` fora do próprio documento. Tags fora da lista
+    (script, foreignObject, image, style, animate...) são descartadas com os
+    filhos.
+    """
+    if len(data) > MAX_SVG_LOGO_BYTES:
+        raise LogoValidationError("logo file too large")
+    lowered = data.lower()
+    if b"<!doctype" in lowered or b"<!entity" in lowered:
+        raise LogoValidationError("svg with DTD or entities is not allowed")
+    try:
+        root = ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise LogoValidationError("invalid svg") from exc
+    if _local_name(root.tag) != "svg":
+        raise LogoValidationError("not an svg document")
+
+    _clean_children(root)
+    _clean_attributes(root)
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+    return ET.tostring(root, encoding="utf-8")
+
+
+def _local_name(tag: Any) -> str:
+    return tag.rsplit("}", 1)[-1].lower() if isinstance(tag, str) else ""
+
+
+def _clean_children(element: ET.Element) -> None:
+    for child in list(element):
+        if _local_name(child.tag) not in _SVG_ALLOWED_TAGS:
+            element.remove(child)
+            continue
+        _clean_attributes(child)
+        _clean_children(child)
+
+
+def _clean_attributes(element: ET.Element) -> None:
+    for name in list(element.attrib):
+        value = element.attrib[name]
+        local = name.rsplit("}", 1)[-1].lower()
+        if local.startswith("on"):
+            del element.attrib[name]
+        elif local == "href" or name == _XLINK_HREF:
+            if not value.strip().startswith("#"):
+                del element.attrib[name]
+        elif _UNSAFE_STYLE.search(value):
+            del element.attrib[name]

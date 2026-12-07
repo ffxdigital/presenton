@@ -17,6 +17,7 @@ from models.sql.async_presentation_generation_status import (  # noqa: F401, E40
     AsyncPresentationGenerationTaskModel,
 )
 from models.sql.chat_history_message import ChatHistoryMessageModel  # noqa: F401, E402
+from models.sql.brand_kit import BrandKit  # noqa: F401, E402
 from models.sql.font_upload import FontUpload  # noqa: F401, E402
 from models.sql.image_asset import ImageAsset  # noqa: F401, E402
 from models.sql.key_value import KeyValueSqlModel  # noqa: F401, E402

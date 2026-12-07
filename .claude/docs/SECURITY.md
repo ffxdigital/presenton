@@ -26,6 +26,13 @@ Superfície evidenciada no repositório: API pública (FastAPI), cadastro públi
 - `POST /api/v1/ppt/export/postprocess-pptx` reescreve um `.pptx` no lugar e exige sessão (o middleware cobre todo `/api/`). O caminho é resolvido com `realpath` e só vale dentro de `<APP_DATA_DIRECTORY>/exports`: recusa symlink que escapa, extensão diferente de `.pptx` e a pasta `users/<outro>` (admin alcança todas).
 - Lacuna: o desenho completo de autorização por usuário não foi documentado aqui.
 
+## Kit de Marca
+
+- O kit é isolado por `owner_id` (consultas escopadas e carimbo automático). Hoje só o modelo existe; os endpoints entram na Fase 2.
+- Nome de fonte do kit só aceita letras, dígitos, espaço, ponto e hífen, porque vai para `font-family` no CSS; URL de fonte só `http(s)://` ou caminho absoluto, sem aspas nem espaços.
+- Logo SVG passa por `utils/brand_kit.sanitize_svg` (sem DTD/entidades, sem `script`, `foreignObject`, `image`, `style`, sem `on*` e sem referência externa). Lacuna: não há verificação de dimensões de logo PNG/JPEG nem de licença de fonte.
+- Lacuna conhecida: `font_uploads` não tem `owner_id`, então fontes enviadas por um cliente ficam visíveis a outros; decisão pendente antes de ligar o kit para vários clientes.
+
 ## Cadeia de suprimentos
 
 - CodeQL em Python, JavaScript/TypeScript e GitHub Actions (`.github/workflows/codeql.yml`).
