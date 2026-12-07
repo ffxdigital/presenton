@@ -1,0 +1,226 @@
+import logging
+import os
+import uuid
+from io import BytesIO
+from typing import Any, Literal, Optional
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from PIL import Image
+from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlmodel import select
+
+from api.v1.auth.context import get_current_owner_id
+from models.sql.brand_kit import BrandKit
+from services.database import get_async_session
+from utils.asset_directory_utils import (
+    filesystem_image_path_to_app_data_url,
+    get_images_directory,
+)
+from utils.datetime_utils import get_current_utc_datetime
+from utils.brand_kit import (
+    MAX_RASTER_LOGO_BYTES,
+    MAX_SVG_LOGO_BYTES,
+    BrandColors,
+    BrandFont,
+    BrandKitInput,
+    LogoValidationError,
+    build_brand_theme,
+    detect_logo_format,
+    sanitize_svg,
+)
+
+LOGGER = logging.getLogger(__name__)
+
+BRAND_KIT_ROUTER = APIRouter(prefix="/brand-kit", tags=["Brand Kit"])
+
+MAX_LOGO_SIDE_PX = 4096
+_LOGO_EXTENSIONS = {"png": ".png", "jpeg": ".jpg", "svg": ".svg"}
+_LOGO_FIELDS = {"light": "logo_light_path", "dark": "logo_dark_path"}
+
+LogoVariant = Literal["light", "dark"]
+
+
+class BrandKitResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    enabled: bool
+    colors: dict[str, Any]
+    heading_font: Optional[dict[str, Any]] = None
+    body_font: Optional[dict[str, Any]] = None
+    voice: Optional[str] = None
+    logo_light_url: Optional[str] = None
+    logo_dark_url: Optional[str] = None
+    theme: dict[str, Any]
+    warnings: list[str]
+
+
+def _require_owner_id() -> uuid.UUID:
+    owner_id = get_current_owner_id()
+    if owner_id is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    return owner_id
+
+
+async def _get_kit(session: AsyncSession, owner_id: uuid.UUID) -> Optional[BrandKit]:
+    result = await session.execute(
+        select(BrandKit).where(BrandKit.owner_id == owner_id)
+    )
+    return result.scalars().first()
+
+
+def _to_response(kit: BrandKit) -> BrandKitResponse:
+    body_font = BrandFont(**kit.body_font) if kit.body_font else None
+    theme, warnings = build_brand_theme(BrandColors(**kit.colors), body_font)
+
+    def url(path: Optional[str]) -> Optional[str]:
+        return filesystem_image_path_to_app_data_url(path) if path else None
+
+    return BrandKitResponse(
+        id=kit.id,
+        name=kit.name,
+        enabled=kit.enabled,
+        colors=kit.colors,
+        heading_font=kit.heading_font,
+        body_font=kit.body_font,
+        voice=kit.voice,
+        logo_light_url=url(kit.logo_light_path),
+        logo_dark_url=url(kit.logo_dark_path),
+        theme=theme.model_dump(),
+        warnings=warnings,
+    )
+
+
+def _remove_file(path: Optional[str]) -> None:
+    if not path:
+        return
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        pass
+    except OSError:
+        LOGGER.warning("Could not remove brand logo file %s", path)
+
+
+def _validate_raster(content: bytes, kind: str) -> None:
+    expected = {"png": "PNG", "jpeg": "JPEG"}[kind]
+    try:
+        with Image.open(BytesIO(content)) as image:
+            if image.format != expected:
+                raise LogoValidationError("logo content does not match its format")
+            width, height = image.size
+            if max(width, height) > MAX_LOGO_SIDE_PX:
+                raise LogoValidationError("logo dimensions too large")
+            image.verify()
+    except LogoValidationError:
+        raise
+    except Exception as exc:  # PIL levanta vários tipos para arquivo inválido
+        raise LogoValidationError("invalid logo image") from exc
+
+
+@BRAND_KIT_ROUTER.get("", response_model=Optional[BrandKitResponse])
+async def get_brand_kit(sql_session: AsyncSession = Depends(get_async_session)):
+    kit = await _get_kit(sql_session, _require_owner_id())
+    return _to_response(kit) if kit else None
+
+
+@BRAND_KIT_ROUTER.put("", response_model=BrandKitResponse)
+async def put_brand_kit(
+    data: BrandKitInput, sql_session: AsyncSession = Depends(get_async_session)
+):
+    owner_id = _require_owner_id()
+    kit = await _get_kit(sql_session, owner_id)
+    if kit is None:
+        kit = BrandKit(owner_id=owner_id, created_at=get_current_utc_datetime(),
+            updated_at=get_current_utc_datetime(),)
+    kit.name = data.name.strip()
+    kit.enabled = data.enabled
+    kit.colors = data.colors.model_dump(exclude_none=True)
+    kit.heading_font = data.heading_font.model_dump() if data.heading_font else None
+    kit.body_font = data.body_font.model_dump() if data.body_font else None
+    kit.voice = data.voice.strip() if data.voice and data.voice.strip() else None
+    sql_session.add(kit)
+    try:
+        await sql_session.commit()
+    except IntegrityError:
+        await sql_session.rollback()
+        raise HTTPException(status_code=409, detail="Brand kit already exists")
+    return _to_response(kit)
+
+
+@BRAND_KIT_ROUTER.delete("", status_code=204)
+async def delete_brand_kit(sql_session: AsyncSession = Depends(get_async_session)):
+    kit = await _get_kit(sql_session, _require_owner_id())
+    if kit is None:
+        return None
+    paths = [kit.logo_light_path, kit.logo_dark_path]
+    await sql_session.delete(kit)
+    await sql_session.commit()
+    for path in paths:
+        _remove_file(path)
+    return None
+
+
+@BRAND_KIT_ROUTER.post("/logo", response_model=BrandKitResponse)
+async def upload_brand_logo(
+    variant: LogoVariant = Query(...),
+    file: UploadFile = File(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    owner_id = _require_owner_id()
+    kit = await _get_kit(sql_session, owner_id)
+    if kit is None:
+        raise HTTPException(
+            status_code=404, detail="Create the brand kit before uploading a logo"
+        )
+
+    content = await file.read(max(MAX_RASTER_LOGO_BYTES, MAX_SVG_LOGO_BYTES) + 1)
+    if not content:
+        raise HTTPException(status_code=400, detail="Uploaded logo is empty")
+    try:
+        kind = detect_logo_format(content)
+        if kind == "svg":
+            content = sanitize_svg(content)
+        else:
+            _validate_raster(content, kind)
+    except LogoValidationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    directory = os.path.join(get_images_directory(), "brand")
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(
+        directory, f"logo-{variant}-{uuid.uuid4().hex[:12]}{_LOGO_EXTENSIONS[kind]}"
+    )
+    with open(path, "wb") as handle:
+        handle.write(content)
+
+    field = _LOGO_FIELDS[variant]
+    previous = getattr(kit, field)
+    setattr(kit, field, path)
+    sql_session.add(kit)
+    try:
+        await sql_session.commit()
+    except Exception:
+        await sql_session.rollback()
+        _remove_file(path)
+        raise
+    _remove_file(previous)
+    return _to_response(kit)
+
+
+@BRAND_KIT_ROUTER.delete("/logo", response_model=BrandKitResponse)
+async def delete_brand_logo(
+    variant: LogoVariant = Query(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    kit = await _get_kit(sql_session, _require_owner_id())
+    if kit is None:
+        raise HTTPException(status_code=404, detail="Brand kit not found")
+    field = _LOGO_FIELDS[variant]
+    previous = getattr(kit, field)
+    setattr(kit, field, None)
+    sql_session.add(kit)
+    await sql_session.commit()
+    _remove_file(previous)
+    return _to_response(kit)

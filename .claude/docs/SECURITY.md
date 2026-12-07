@@ -28,9 +28,9 @@ Superfície evidenciada no repositório: API pública (FastAPI), cadastro públi
 
 ## Kit de Marca
 
-- O kit é isolado por `owner_id` (consultas escopadas e carimbo automático). Hoje só o modelo existe; os endpoints entram na Fase 2.
+- O kit é isolado por `owner_id` (consultas escopadas e carimbo automático). Os endpoints exigem usuário autenticado (401 sem dono) e consultam sempre por `owner_id`; testes cobrem o isolamento entre dois donos.
 - Nome de fonte do kit só aceita letras, dígitos, espaço, ponto e hífen, porque vai para `font-family` no CSS; URL de fonte só `http(s)://` ou caminho absoluto, sem aspas nem espaços.
-- Logo SVG passa por `utils/brand_kit.sanitize_svg` (sem DTD/entidades, sem `script`, `foreignObject`, `image`, `style`, sem `on*` e sem referência externa). Lacuna: não há verificação de dimensões de logo PNG/JPEG nem de licença de fonte.
+- Logo SVG passa por `utils/brand_kit.sanitize_svg` (sem DTD/entidades, sem `script`, `foreignObject`, `image`, `style`, sem `on*` e sem referência externa). O upload de logo limita tamanho (2 MB raster, 512 KB SVG), confere o conteúdo com o Pillow e recusa lado acima de 4096 px; o arquivo é salvo em `images/users/<owner>/brand/`, servido só ao dono. Lacuna: não há verificação de licença de fonte.
 - Lacuna conhecida: `font_uploads` não tem `owner_id`, então fontes enviadas por um cliente ficam visíveis a outros; decisão pendente antes de ligar o kit para vários clientes.
 
 ## Cadeia de suprimentos

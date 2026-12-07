@@ -1,0 +1,251 @@
+import io
+import os
+import uuid
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from PIL import Image
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
+
+import asyncio
+
+from api.v1.auth.context import reset_current_owner_id, set_current_owner_id
+from api.v1.ppt.endpoints.brand_kit import BRAND_KIT_ROUTER
+from models.sql.brand_kit import BrandKit
+from models.sql.user import User
+from services import database as _database_events  # noqa: F401
+from services.database import get_async_session
+
+OWNER_A, OWNER_B = uuid.uuid4(), uuid.uuid4()
+KIT = {
+    "name": "Acme",
+    "colors": {"primary": "#0a5", "text": "#EEEEEE"},
+    "body_font": {"name": "Acme Sans", "url": "/app_data/fonts/acme.woff2"},
+    "voice": "  Tom direto e sem jargão.  ",
+}
+
+
+def _png(side: int = 8, fmt: str = "PNG") -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", (side, side), color=(255, 0, 0)).save(buffer, format=fmt)
+    return buffer.getvalue()
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    engine = create_async_engine(
+        "sqlite+aiosqlite://",
+        poolclass=StaticPool,
+        connect_args={"check_same_thread": False},
+    )
+    maker = async_sessionmaker(engine, expire_on_commit=False)
+
+    async def setup():
+        async with engine.begin() as conn:
+            await conn.run_sync(User.__table__.create)
+            await conn.run_sync(BrandKit.__table__.create)
+
+    asyncio.run(setup())
+
+    async def session_dep():
+        async with maker() as session:
+            yield session
+
+    app = FastAPI()
+
+    @app.middleware("http")
+    async def fake_auth(request, call_next):
+        owner = request.headers.get("x-owner")
+        token = set_current_owner_id(uuid.UUID(owner) if owner else None)
+        try:
+            return await call_next(request)
+        finally:
+            reset_current_owner_id(token)
+
+    app.include_router(BRAND_KIT_ROUTER)
+    app.dependency_overrides[get_async_session] = session_dep
+    return TestClient(app), tmp_path
+
+
+def as_(owner):
+    return {"x-owner": str(owner)}
+
+
+def test_requires_authentication(env):
+    client, _ = env
+    assert client.get("/brand-kit").status_code == 401
+    assert client.put("/brand-kit", json=KIT).status_code == 401
+    assert client.delete("/brand-kit").status_code == 401
+
+
+def test_get_without_kit_returns_null(env):
+    client, _ = env
+    response = client.get("/brand-kit", headers=as_(OWNER_A))
+    assert response.status_code == 200 and response.json() is None
+
+
+def test_put_creates_then_updates_one_kit_and_derives_theme(env):
+    client, _ = env
+    created = client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    assert created.status_code == 200
+    body = created.json()
+    assert body["colors"]["primary"] == "#00AA55"
+    assert body["voice"] == "Tom direto e sem jargão."
+    assert body["theme"]["colors"]["primary"] == "#00AA55"
+    assert body["theme"]["fonts"]["textFont"]["name"] == "Acme Sans"
+    assert body["theme"]["colors"]["background_text"] == "#000000"
+    assert len(body["warnings"]) == 1
+
+    updated = client.put(
+        "/brand-kit",
+        json={**KIT, "name": "Acme 2", "colors": {"primary": "#112233"}},
+        headers=as_(OWNER_A),
+    )
+    assert updated.status_code == 200
+    assert updated.json()["id"] == body["id"]
+    assert updated.json()["name"] == "Acme 2"
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["name"] == "Acme 2"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {**KIT, "colors": {"primary": "red"}},
+        {**KIT, "body_font": {"name": 'A"; x', "url": ""}},
+        {**KIT, "voice": "x" * 2001},
+        {**KIT, "owner_id": str(OWNER_B)},
+    ],
+)
+def test_put_rejects_invalid_payloads(env, payload):
+    client, _ = env
+    assert client.put("/brand-kit", json=payload, headers=as_(OWNER_A)).status_code == 422
+
+
+def test_kits_are_isolated_between_owners(env):
+    client, _ = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    assert client.get("/brand-kit", headers=as_(OWNER_B)).json() is None
+    client.put("/brand-kit", json={**KIT, "name": "Beta"}, headers=as_(OWNER_B))
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["name"] == "Acme"
+    assert client.get("/brand-kit", headers=as_(OWNER_B)).json()["name"] == "Beta"
+    client.delete("/brand-kit", headers=as_(OWNER_B))
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["name"] == "Acme"
+    assert client.get("/brand-kit", headers=as_(OWNER_B)).json() is None
+
+
+def test_logo_upload_requires_existing_kit(env):
+    client, _ = env
+    response = client.post(
+        "/brand-kit/logo?variant=light",
+        files={"file": ("l.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    assert response.status_code == 404
+
+
+def test_logo_upload_replace_and_delete_manage_files_under_owner_directory(env):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+
+    first = client.post(
+        "/brand-kit/logo?variant=light",
+        files={"file": ("l.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    assert first.status_code == 200
+    url = first.json()["logo_light_url"]
+    assert f"/app_data/images/users/{OWNER_A}/brand/logo-light-" in url
+    brand_dir = root / "images" / "users" / str(OWNER_A) / "brand"
+    assert len(list(brand_dir.iterdir())) == 1
+
+    second = client.post(
+        "/brand-kit/logo?variant=light",
+        files={"file": ("l.jpg", _png(fmt="JPEG"), "image/jpeg")},
+        headers=as_(OWNER_A),
+    )
+    assert second.status_code == 200
+    files = list(brand_dir.iterdir())
+    assert len(files) == 1 and files[0].suffix == ".jpg"
+
+    removed = client.delete("/brand-kit/logo?variant=light", headers=as_(OWNER_A))
+    assert removed.status_code == 200 and removed.json()["logo_light_url"] is None
+    assert list(brand_dir.iterdir()) == []
+
+
+def test_delete_kit_removes_logo_files(env):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    for variant in ("light", "dark"):
+        client.post(
+            f"/brand-kit/logo?variant={variant}",
+            files={"file": ("l.png", _png(), "image/png")},
+            headers=as_(OWNER_A),
+        )
+    brand_dir = root / "images" / "users" / str(OWNER_A) / "brand"
+    assert len(list(brand_dir.iterdir())) == 2
+    assert client.delete("/brand-kit", headers=as_(OWNER_A)).status_code == 204
+    assert list(brand_dir.iterdir()) == []
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json() is None
+
+
+def test_svg_logo_is_sanitized_before_storing(env):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    svg = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)">'
+        b"<script>alert(1)</script><rect width='4' height='4'/></svg>"
+    )
+    response = client.post(
+        "/brand-kit/logo?variant=dark",
+        files={"file": ("l.svg", svg, "image/svg+xml")},
+        headers=as_(OWNER_A),
+    )
+    assert response.status_code == 200
+    stored = next((root / "images" / "users" / str(OWNER_A) / "brand").iterdir())
+    text = stored.read_text().lower()
+    assert "script" not in text and "onload" not in text and "<rect" in text
+
+
+@pytest.mark.parametrize(
+    "name,content",
+    [
+        ("l.gif", b"GIF89a" + b"0" * 20),
+        ("l.png", b"\x89PNG\r\n\x1a\n" + b"junk"),
+        ("l.png", _png(side=4200)),
+        ("l.png", b"\x89PNG\r\n\x1a\n" + b"0" * (2 * 1024 * 1024)),
+        ("l.svg", b"<!DOCTYPE svg [<!ENTITY a 'x'>]><svg>&a;</svg>"),
+    ],
+)
+def test_invalid_logos_are_rejected_without_leaving_files(env, name, content):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    response = client.post(
+        "/brand-kit/logo?variant=light",
+        files={"file": (name, content, "application/octet-stream")},
+        headers=as_(OWNER_A),
+    )
+    assert response.status_code == 400
+    assert not (root / "images").exists() or not any(
+        (root / "images").rglob("logo-*")
+    )
+
+
+def test_logo_variant_is_validated(env):
+    client, _ = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    response = client.post(
+        "/brand-kit/logo?variant=../x",
+        files={"file": ("l.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    assert response.status_code == 422
+
+
+def test_router_is_mounted_in_the_v1_ppt_api():
+    from api.v1.ppt.router import API_V1_PPT_ROUTER
+
+    paths = {route.path for route in API_V1_PPT_ROUTER.routes}
+    assert {"/api/v1/ppt/brand-kit", "/api/v1/ppt/brand-kit/logo"} <= paths
