@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { V1ContentRender } from "../../(presentation-generator)/components/V1ContentRender";
 import SmartHtmlEditor from "./SmartHtmlEditor";
 import SmartHtmlSlide from "./SmartHtmlSlide";
+import BrandLogoOverlay from "./BrandLogoOverlay";
 
 const BASE_WIDTH = 1280;
 const BASE_HEIGHT = 720;
@@ -170,6 +171,7 @@ const SlideScale = ({
                 onTemplatePromptOverlayDismiss={onTemplatePromptOverlayDismiss}
               />
             )}
+            <BrandLogoOverlay theme={theme} />
             {showEditScan && (
               <div
                 className="slide-edit-overlay pointer-events-none absolute inset-0 overflow-hidden"

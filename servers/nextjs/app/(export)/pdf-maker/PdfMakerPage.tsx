@@ -15,6 +15,7 @@ import { ApiResponseHandler } from "@/app/(presentation-generator)/services/api/
 import { useFontLoader } from "@/app/(presentation-generator)/hooks/useFontLoad";
 import { applyPresentationThemeToElement } from "@/app/(presentation-generator)/presentation/utils/applyPresentationThemeDom";
 import SlideScale from "@/app/(presentation-generator)/components/PresentationRender";
+import BrandLogoOverlay from "@/app/(presentation-generator)/components/BrandLogoOverlay";
 import {
   shouldRenderTemplateV2HtmlPreview,
   TemplateV2HtmlSlidePreview,
@@ -68,6 +69,7 @@ const PDF_PRINT_STYLE = `
   }
 
   #presentation-slides-wrapper .slide-export-inner {
+    position: relative !important;
     width: 1280px !important;
     height: 720px !important;
     margin: 0 !important;
@@ -290,14 +292,20 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
                       data-group={slide.layout_group}
                     >
                       {useTemplateV2HtmlPreview ? (
-                        <TemplateV2HtmlSlidePreview
-                          slide={slide}
-                          fonts={presentationData?.fonts}
-                          fixedSize
-                        />
+                        <>
+                          <TemplateV2HtmlSlidePreview
+                            slide={slide}
+                            fonts={presentationData?.fonts}
+                            fixedSize
+                          />
+                          <BrandLogoOverlay theme={presentationData?.theme} />
+                        </>
                       ) : typeof slide?.html_content === "string" &&
                         slide.html_content.trim() ? (
-                        <SmartHtmlPdfSlide slide={slide} index={index} />
+                        <>
+                          <SmartHtmlPdfSlide slide={slide} index={index} />
+                          <BrandLogoOverlay theme={presentationData?.theme} />
+                        </>
                       ) : (
                         <SlideScale
                           slide={slide}

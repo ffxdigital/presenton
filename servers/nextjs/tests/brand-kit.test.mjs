@@ -183,3 +183,38 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
 });
+
+// --- logo sobre os slides (Fase 5) -------------------------------------------
+
+const brandTheme = (logo, background = "#ffffff", source = "brand_kit") => ({
+  source,
+  logo,
+  data: { colors: { background } },
+});
+
+test("pickBrandLogoSrc picks by theme background and falls back to the other logo", () => {
+  const both = { light: "/app_data/l.png", dark: "/app_data/d.png" };
+  assert.equal(lib.pickBrandLogoSrc(brandTheme(both, "#ffffff")), "/app_data/l.png");
+  assert.equal(lib.pickBrandLogoSrc(brandTheme(both, "#101010")), "/app_data/d.png");
+  assert.equal(lib.pickBrandLogoSrc(brandTheme({ light: "/app_data/l.png", dark: null }, "#101010")), "/app_data/l.png");
+  assert.equal(lib.pickBrandLogoSrc(brandTheme({ light: null, dark: "/app_data/d.png" }, "#ffffff")), "/app_data/d.png");
+});
+
+test("pickBrandLogoSrc draws nothing without a brand-kit logo", () => {
+  assert.equal(lib.pickBrandLogoSrc(null), null);
+  assert.equal(lib.pickBrandLogoSrc(undefined), null);
+  assert.equal(lib.pickBrandLogoSrc("x"), null);
+  assert.equal(lib.pickBrandLogoSrc(brandTheme(undefined)), null);
+  assert.equal(lib.pickBrandLogoSrc(brandTheme({ light: " ", dark: null })), null);
+  // tema de template com logo plantado não conta: só source=brand_kit
+  assert.equal(lib.pickBrandLogoSrc(brandTheme({ light: "/x.png", dark: null }, "#fff", "template")), null);
+});
+
+test("logo overlay is wired into slides, editor render and export page", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const render = await readFile("app/(presentation-generator)/components/PresentationRender.tsx", "utf8");
+  const pdf = await readFile("app/(export)/pdf-maker/PdfMakerPage.tsx", "utf8");
+  assert.match(render, /<BrandLogoOverlay theme=\{theme\} \/>/);
+  assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} \/>/g) ?? []).length, 2);
+  assert.match(pdf, /\.slide-export-inner \{\s*position: relative !important;/);
+});

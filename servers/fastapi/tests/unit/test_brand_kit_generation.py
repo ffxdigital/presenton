@@ -100,6 +100,29 @@ def test_flag_on_resolves_theme_font_and_voice(flag_on):
     assert application.voice == "Tom direto."
 
 
+def test_theme_carries_logo_urls_only_when_the_kit_has_a_logo(flag_on, tmp_path, monkeypatch):
+    monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
+    assert "logo" not in _resolve([_kit()]).theme
+
+    light = tmp_path / "images" / "users" / "o" / "brand" / "logo-light-aa.png"
+    application = _resolve([_kit(logo_light_path=str(light))])
+    logo = application.theme["logo"]
+    assert logo["light"].endswith("/app_data/images/users/o/brand/logo-light-aa.png")
+    assert logo["dark"] is None
+
+
+def test_theme_payload_logo_shape_and_opt_out(flag_on):
+    from utils.brand_kit import BrandColors, brand_theme_payload, build_brand_theme
+
+    theme, _ = build_brand_theme(BrandColors(primary="#112233"))
+    assert "logo" not in brand_theme_payload(theme, "Acme")
+    payload = brand_theme_payload(theme, "Acme", None, "/app_data/d.png")
+    assert payload["logo"] == {"light": None, "dark": "/app_data/d.png"}
+    # kit desligado ou use_brand_kit=false não deixa logo para a apresentação
+    assert _resolve([_kit(logo_light_path="/x/logo.png", enabled=False)]) is None
+    assert _resolve([_kit(logo_light_path="/x/logo.png")], use_brand_kit=False) is None
+
+
 @pytest.mark.parametrize(
     "kits,owner,use_brand_kit",
     [

@@ -170,14 +170,26 @@ def build_brand_theme(
     return theme, warnings
 
 
-def brand_theme_payload(theme: PresentationThemeData, kit_name: str) -> dict[str, Any]:
-    """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit."""
-    return {
+def brand_theme_payload(
+    theme: PresentationThemeData,
+    kit_name: str,
+    logo_light_url: Optional[str] = None,
+    logo_dark_url: Optional[str] = None,
+) -> dict[str, Any]:
+    """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit.
+
+    ``logo`` só existe quando o kit tem ao menos um logo: ``light`` é o logo para
+    fundo claro e ``dark``, para fundo escuro (mesma convenção do upload).
+    """
+    payload: dict[str, Any] = {
         "name": f"{kit_name or 'Marca'} Theme",
         "description": "Theme generated from the brand kit",
         "data": theme.model_dump(),
         "source": "brand_kit",
     }
+    if logo_light_url or logo_dark_url:
+        payload["logo"] = {"light": logo_light_url, "dark": logo_dark_url}
+    return payload
 
 
 # --- Logo -------------------------------------------------------------------

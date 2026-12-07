@@ -16,6 +16,7 @@ from sqlmodel import select
 
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
+from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
     BrandColors,
     BrandFont,
@@ -64,8 +65,18 @@ async def resolve_brand_kit_application(
     font = (
         {body_font.name: body_font.url} if body_font and body_font.url else None
     )
+    def logo_url(path: Optional[str]) -> Optional[str]:
+        return filesystem_image_path_to_app_data_url(path) if path else None
+
     return BrandKitApplication(
-        theme=brand_theme_payload(theme, kit.name), font=font, voice=kit.voice
+        theme=brand_theme_payload(
+            theme,
+            kit.name,
+            logo_url(kit.logo_light_path),
+            logo_url(kit.logo_dark_path),
+        ),
+        font=font,
+        voice=kit.voice,
     )
 
 
