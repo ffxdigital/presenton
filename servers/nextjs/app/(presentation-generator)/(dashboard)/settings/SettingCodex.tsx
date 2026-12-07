@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { syncStoreAfterCodexSignOut } from "@/utils/storeHelpers";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
+import { checkCodexManualInput } from "@/lib/codex-manual-input";
 import {
     isChatGptAuthRequiredResponse,
     normalizeChatGptAuthMessage,
@@ -153,8 +154,11 @@ export default function CodexConfig({
         }
     };
 
+    const manualCheck = checkCodexManualInput(manualCode);
+    const manualError = manualCheck.ok ? null : manualCheck.error;
+
     const handleManualExchange = async () => {
-        if (!sessionId || !manualCode.trim()) return;
+        if (!sessionId || !manualCode.trim() || !manualCheck.ok) return;
         const signal = signInRequest.current?.signal;
         setIsExchanging(true);
         try {
@@ -329,21 +333,38 @@ export default function CodexConfig({
                     </button>
                 </div>
 
-                <div className="space-y-2">
-                    <p className="text-xs text-gray-400">
-                        Cole a URL de redirecionamento ou o código se não for redirecionado automaticamente
-                    </p>
+                <div className="space-y-3">
+                    <div className="rounded-lg bg-[#F7F7F8] p-3 space-y-1.5">
+                        <p className="text-xs font-medium text-gray-600">
+                            Se a página depois do login não carregar
+                        </p>
+                        <ol className="list-decimal pl-4 space-y-1 text-xs text-gray-500">
+                            <li>
+                                Faça o login e autorize na aba da OpenAI. No final, ela abre um endereço
+                                {" "}<code className="text-[11px]">localhost:1455</code>{" "}
+                                e mostra erro de página. Isso é esperado quando o app não roda no seu computador.
+                            </li>
+                            <li>
+                                Copie o endereço inteiro da barra de endereços dessa aba
+                                (ele contém <code className="text-[11px]">code=</code> e{" "}
+                                <code className="text-[11px]">state=</code>).
+                            </li>
+                            <li>Cole abaixo e clique em Enviar. Faça isso em poucos minutos e sem iniciar outro login.</li>
+                        </ol>
+                    </div>
                     <div className="flex gap-2">
                         <input
                             type="text"
-                            placeholder="Cole a URL ou o código…"
+                            placeholder="Cole aqui o endereço da barra (http://localhost:1455/auth/callback?code=…)"
+                            aria-label="URL de redirecionamento do login"
+                            aria-invalid={manualError ? true : undefined}
                             className="flex-1 px-2 py-2 outline-none border border-gray-300 rounded-lg text-xs focus:border-gray-400 transition-colors"
                             value={manualCode}
                             onChange={(e) => setManualCode(e.target.value)}
                         />
                         <button
                             onClick={handleManualExchange}
-                            disabled={isExchanging || !manualCode.trim()}
+                            disabled={isExchanging || !manualCheck.ok}
                             className="px-3 py-2 bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 rounded-lg text-xs font-medium text-[#101323] transition-colors"
                         >
                             {isExchanging ? (
@@ -353,6 +374,9 @@ export default function CodexConfig({
                             )}
                         </button>
                     </div>
+                    {manualError && (
+                        <p role="alert" className="text-xs text-red-600">{manualError}</p>
+                    )}
                 </div>
             </div>
         );

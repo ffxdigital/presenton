@@ -16,7 +16,30 @@ E-mails da homologação aparecem em `http://127.0.0.1:8025` (Mailpit). Nenhum `
 
 - Antes de subir produção, valide: `node scripts/check-env-mode.cjs production deploy/hostinger/.env`.
 - Rode a suíte integral: `bash scripts/run-full-suite.sh`.
-- Lacuna: o passo a passo de publicação na Hostinger e o rollback não estão registrados no repositório; documente aqui quando forem executados e comprovados.
+### Publicação na VPS (comprovada em 2026-12-07)
+
+A VPS é acessada pelo alias SSH `rppg-vps` (usuário `ubuntu`, com `sudo`; o login de root está desligado). O app roda em `/opt/presenton`, que **não é um clone git**: só tem `docker-compose.yml`, `.env` (root, modo 600), `Caddyfile`, `slides.nginx.conf` e `app_data`. O compose usa uma imagem pronta (`PRESENTON_IMAGE`, hoje `ghcr.io/ffxdigital/presenton:<tag>`), sem `build:`. Publicar significa construir uma imagem nova na própria VPS e trocar a tag.
+
+1. Garanta que o HEAD está commitado e enviado (`git status -sb`). O build usa o HEAD, não o working tree.
+2. Envie o código e inicie o build em segundo plano (leva alguns minutos; a imagem passa de 7 GB):
+
+```bash
+git archive HEAD | ssh rppg-vps 'sudo rm -rf /opt/presenton-src && sudo mkdir -p /opt/presenton-src && sudo tar -x -C /opt/presenton-src && cd /opt/presenton-src && (sudo nohup nice -n 15 docker build -t ghcr.io/ffxdigital/presenton:pt-br-AAAAMMDD -f Dockerfile . > /tmp/presenton-build.log 2>&1 &)'
+```
+
+3. Espere o log terminar com `naming to ...pt-br-AAAAMMDD done` (`ssh rppg-vps 'tail -3 /tmp/presenton-build.log'`).
+4. Backup antes de trocar: `ssh rppg-vps 'sudo /usr/local/sbin/presenton-backup.sh'` (SQLite, `app_data`, `.env` e compose; envia ao R2) e `sudo cp -p /opt/presenton/.env /opt/presenton/.env.bak-$(date +%Y%m%d%H%M)`.
+5. Troque a tag: ajuste `PRESENTON_IMAGE` no `.env` da VPS e rode `cd /opt/presenton && sudo docker compose up -d --no-build --pull never --force-recreate presenton`. O `--force-recreate` é obrigatório para o container ler o `.env` novo.
+6. Verifique: container `healthy` (`sudo docker ps`), `https://slides.rainhadoppt.com.br/` com 200 e, para uma flag, `sudo docker exec presenton-presenton-1 sh -c 'echo [$PRESENTON_NATIVE_CHARTS]'`.
+
+**Rollback:** volte `PRESENTON_IMAGE` para a tag anterior (as imagens antigas permanecem na VPS até um `docker image prune`) e repita o passo 5. Os dados ficam em `app_data`; o backup do passo 4 cobre o caso de migração de banco.
+
+Armadilhas já vistas:
+
+- O `.env` da VPS pode terminar **sem quebra de linha**. Um `echo VAR=1 >> .env` cola a variável no fim da última linha, e o container sobe sem a flag. Confira o último byte antes de acrescentar e confirme com `docker exec ... printenv` depois do restart.
+- Não imprima o `.env` ao conferir: use contagens (`grep -c '^VAR=1$'`) ou `diff` contra o backup.
+- As flags `PRESENTON_RENDER_CHECK`, `PRESENTON_NATIVE_CHARTS` e `PRESENTON_EMBED_FONTS` ficam desligadas se ausentes do `.env`. Gráficos nativos exigem `PRESENTON_NATIVE_CHARTS=1` e o commit `82d504a2` ou posterior (a exportação pelo botão da interface passa por `/api/v1/ppt/export/postprocess-pptx`).
+- `ubuntu` não tem acesso ao socket do Docker sem `sudo`; use `sudo docker ...`.
 
 ## Rotinas recorrentes
 
@@ -61,7 +84,27 @@ sh scripts/check-docs-update.sh ''       # avalia o índice corrente
 bash ~/.claude/skills/claude-docs-organizer/scripts/docs-audit.sh .   # audita o layout inteiro
 ```
 
+## Login com ChatGPT (Codex) em produção
+
+A OpenAI redireciona o navegador para `http://localhost:1455/auth/callback`. Esse `localhost` é o computador de quem faz o login, não a VPS. Na VPS a porta 1455 só escuta em loopback (`127.0.0.1:1455`, ver `deploy/hostinger/docker-compose.yml`), então o callback automático só funciona com um túnel SSH. O login vale para a instalação inteira: a conta conectada passa a ser a usada nas gerações de todos os usuários. Procedimento comprovado em 2026-12-07:
+
+1. Libere a porta 1455 do seu computador. O container `presentor-development-1` a publica; pare-o antes (`docker stop presentor-development-1`) e religue depois (`docker compose up -d development`).
+2. Abra o túnel e deixe-o rodando: `ssh -N -L 1455:127.0.0.1:1455 rppg-vps`.
+3. Em `https://slides.rainhadoppt.com.br/settings` (como admin), escolha o provedor ChatGPT e clique em "Entrar com o ChatGPT". Conclua o login na OpenAI com a sua conta. A tela de configurações sai de "Aguardando login…" sozinha.
+4. Sem túnel, o caminho alternativo é colar a URL completa do redirecionamento (a que tem `code=` e `state=`) no campo da tela "Aguardando login…". A tela mostra o passo a passo e valida o texto antes de enviar (`servers/nextjs/lib/codex-manual-input.ts`): URL sem `code=` ou com `error=` é recusada com uma mensagem, e o botão Enviar só habilita com entrada válida. O código expira em poucos minutos e vale só para a sessão de login em andamento.
+5. Feche o túnel quando terminar.
+
+Como confirmar pelo log da VPS: `sudo docker logs --since 10m presenton-presenton-1 | grep -v -E 'auth/status|billing'` deve mostrar `POST https://auth.openai.com/oauth/token` e `GET https://chatgpt.com/backend-api/codex/models` com 200.
+
+Limite conhecido: a OpenAI só aceita `http://localhost:1455/auth/callback` como retorno para o `client_id` do Codex (testado em 2026-12-07: o mesmo pedido com `https://slides.rainhadoppt.com.br/auth/callback` volta `400 invalid_request_error`). Por isso o login no subdomínio não é possível sem um `client_id` próprio cadastrado pela OpenAI.
+
+Cuidados:
+
+- Não dispare chamadas de teste em `localhost:1455/auth/callback` com `code` ou `state` inventados enquanto há um login em andamento: o servidor de callback aceita o código e estraga a tentativa.
+- Um `401` em `chatgpt.com/backend-api/codex/models` indica token expirado ou revogado; refaça o login.
+- Só um login fica ativo por vez; iniciar outro (`initiate`) substitui o servidor de callback anterior.
+
 ## Observabilidade, backups e jobs
 
 - CI: `.github/workflows/test-all.yml` (ferramentas do repositório, FastAPI, Next.js), `codeql.yml` e `export-runtime-regressions.yml`; descrição em `.github/workflows/README.md`.
-- Lacuna: backup de `app_data` e observabilidade de produção não estão documentados no repositório.
+- Backup da VPS: script `/usr/local/sbin/presenton-backup.sh` (fora do repositório), agendado por cron, com cópias em `/var/backups/presenton` e envio ao R2; credenciais em `/etc/presenton-backup.r2.env` (root). Lacuna: o script e o agendamento não estão versionados aqui, e a observabilidade de produção não está documentada.
