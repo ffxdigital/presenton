@@ -170,3 +170,9 @@ Cuidados:
 
 - Para usar um modelo mais barato no modo padrão e outro no Modo Inteligente, defina o do provedor e o do Modo Inteligente, por exemplo `LLM=anthropic`, `ANTHROPIC_MODEL=claude-haiku-5-5` e `SMART_LLM_MODEL=claude-sonnet-5-5`. Ambos precisam existir no mesmo provedor e a chave da Anthropic precisa estar vinculada a um workspace.
 - Em homologação local, ponha as variáveis em `.env.local`; o `docker-compose.yml` as repassa. Em produção, `deploy/hostinger/docker-compose.yml` repassa a variável e `env.example` a traz comentada; para valer, defina-a em `deploy/hostinger/.env` e recrie o contêiner do app.
+
+## Comparativo de modelos
+
+- Roda a geração do Modo Inteligente com os mesmos temas para cada candidato e grava tempo, tokens, custo, tentativas extras e variedade de layouts: `docker exec -e ANTHROPIC_API_KEY -e OPENAI_API_KEY presentor-development-1 sh -c 'cd /app/servers/fastapi && python scripts/benchmark_models.py scripts/benchmark_candidates.json --decks 5 --slides 8 --out /tmp/bench'`.
+- As chaves vêm do ambiente do comando, nunca do arquivo de candidatos. Preencha `price` (`input_per_mtok`, `output_per_mtok`, em US$) por candidato; sem preço o custo sai `n/d`.
+- Cada execução consome a API do provedor (custo real, poucos dólares com 5 decks por modelo). Use chaves de teste ou de um projeto separado e não coloque chave em documento ou log.
