@@ -190,3 +190,73 @@ def test_invalid_explicit_settings_fail_before_sdk_network(configured_codex, cha
     with pytest.raises(HTTPException) as error:
         configured_llm.validate_codex_configuration({**config, **change}, credentials=snapshot)
     assert error.value.status_code == 400
+
+
+def test_model_override_replaces_only_the_model_of_a_non_codex_provider(monkeypatch):
+    monkeypatch.setenv("LLM", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture-api-key")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "modelo-do-modo-padrao")
+    factory = lambda config: SimpleNamespace()
+    padrao = configured_llm.resolve_configured_llm(client_factory=factory)
+    smart = configured_llm.resolve_configured_llm(
+        client_factory=factory, model_override="modelo-do-modo-inteligente",
+    )
+    assert padrao.model == "modelo-do-modo-padrao"
+    assert smart.model == "modelo-do-modo-inteligente"
+    assert os.environ["ANTHROPIC_MODEL"] == "modelo-do-modo-padrao"
+
+
+@pytest.mark.parametrize("override", [None, "", "   "])
+def test_model_override_vazio_mantem_o_modelo_configurado(monkeypatch, override):
+    monkeypatch.setenv("LLM", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "fixture-api-key")
+    monkeypatch.setenv("ANTHROPIC_MODEL", "modelo-do-modo-padrao")
+    resolved = configured_llm.resolve_configured_llm(
+        client_factory=lambda config: SimpleNamespace(), model_override=override,
+    )
+    assert resolved.model == "modelo-do-modo-padrao"
+
+
+def test_model_override_nao_vale_para_codex_que_valida_o_modelo_no_catalogo(configured_codex):
+    resolved = configured_llm.resolve_configured_llm(model_override="outro-modelo")
+    assert resolved.model == "future-account-model"
+
+
+def test_get_smart_model_env_le_smart_llm_model_e_ignora_vazio(monkeypatch):
+    from utils.get_env import get_smart_model_env
+    monkeypatch.delenv("SMART_LLM_MODEL", raising=False)
+    assert get_smart_model_env() is None
+    monkeypatch.setenv("SMART_LLM_MODEL", "   ")
+    assert get_smart_model_env() is None
+    monkeypatch.setenv("SMART_LLM_MODEL", " claude-sonnet-5-5 ")
+    assert get_smart_model_env() == "claude-sonnet-5-5"
+
+
+def test_geracao_inteligente_pede_o_modelo_proprio_e_a_padrao_nao(monkeypatch):
+    import asyncio
+    from utils.llm_calls import generate_smart_presentation as smart
+
+    pedidos = []
+
+    class Parar(Exception):
+        pass
+
+    def capturar(**kwargs):
+        pedidos.append(kwargs)
+        raise Parar
+
+    monkeypatch.setattr(smart, "resolve_configured_llm", capturar)
+    monkeypatch.setenv("SMART_LLM_MODEL", "claude-sonnet-5-5")
+    argumentos = dict(
+        content="tema", n_slides=3, language="Portuguese", tone=None, verbosity=None,
+        instructions=None, include_title_slide=True, include_table_of_contents=False,
+    )
+    with pytest.raises(Parar):
+        asyncio.run(smart.generate_smart_presentation(**argumentos))
+    assert pedidos[0]["model_override"] == "claude-sonnet-5-5"
+    assert pedidos[0]["use_openai_responses_api"] is True
+
+    monkeypatch.delenv("SMART_LLM_MODEL")
+    with pytest.raises(Parar):
+        asyncio.run(smart.generate_smart_presentation(**argumentos))
+    assert pedidos[1]["model_override"] is None

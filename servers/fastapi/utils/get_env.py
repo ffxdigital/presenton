@@ -126,6 +126,15 @@ def get_anthropic_model_env():
     return _getenv("ANTHROPIC_MODEL")
 
 
+def get_smart_model_env():
+    """Modelo próprio do Modo Inteligente (``SMART_LLM_MODEL``), no provedor já configurado.
+
+    Vazio ou ausente mantém o modelo do provedor. Não vale para ``codex``, cujo
+    modelo é validado contra o catálogo da conta.
+    """
+    return (_getenv("SMART_LLM_MODEL") or "").strip() or None
+
+
 def get_ollama_url_env():
     return _getenv("OLLAMA_URL")
 

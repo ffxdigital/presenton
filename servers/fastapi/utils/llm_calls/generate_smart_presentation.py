@@ -24,6 +24,7 @@ from llmai.shared import (
 from constants.presentation import MAX_NUMBER_OF_SLIDES
 from services.configured_llm import resolve_configured_llm
 from utils.llm_client_error_handler import handle_llm_client_exceptions
+from utils.get_env import get_smart_model_env
 from utils.llm_config import (
     disable_thinking,
     has_explicit_reasoning_settings,
@@ -855,7 +856,11 @@ async def generate_smart_presentation(
     on_metrics: SmartMetricsCallback | None = None,
     on_retry: SmartRetryCallback | None = None,
 ) -> dict[str, Any]:
-    resolved = await asyncio.to_thread(resolve_configured_llm, use_openai_responses_api=True)
+    resolved = await asyncio.to_thread(
+        resolve_configured_llm,
+        use_openai_responses_api=True,
+        model_override=get_smart_model_env(),
+    )
     client, model, client_config = resolved.client, resolved.model, resolved.client_config
     configured_output_token_limit = getattr(
         getattr(client_config, "generation", None),

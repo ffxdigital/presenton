@@ -165,3 +165,8 @@ Cuidados:
 
 - CI: `.github/workflows/test-all.yml` (ferramentas do repositório, FastAPI, Next.js), `codeql.yml` e `export-runtime-regressions.yml`; descrição em `.github/workflows/README.md`.
 - Backup da VPS: script `/usr/local/sbin/presenton-backup.sh` (fora do repositório), agendado por cron, com cópias em `/var/backups/presenton` e envio ao R2; credenciais em `/etc/presenton-backup.r2.env` (root). Lacuna: o script e o agendamento não estão versionados aqui, e a observabilidade de produção não está documentada.
+
+## Modelo por modo
+
+- Para usar um modelo mais barato no modo padrão e outro no Modo Inteligente, defina o do provedor e o do Modo Inteligente, por exemplo `LLM=anthropic`, `ANTHROPIC_MODEL=claude-haiku-5-5` e `SMART_LLM_MODEL=claude-sonnet-5-5`. Ambos precisam existir no mesmo provedor e a chave da Anthropic precisa estar vinculada a um workspace.
+- Em homologação local, ponha as variáveis em `.env.local`; o `docker-compose.yml` as repassa. Em produção, `deploy/hostinger/docker-compose.yml` repassa a variável e `env.example` a traz comentada; para valer, defina-a em `deploy/hostinger/.env` e recrie o contêiner do app.

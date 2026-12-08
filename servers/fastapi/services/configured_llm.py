@@ -112,6 +112,7 @@ def validate_codex_configuration(config: dict[str, Any], *, credentials=None) ->
 def resolve_configured_llm(
     *, use_openai_responses_api: bool = False,
     client_factory=None, config_factory=None, model_factory=None,
+    model_override: str | None = None,
 ) -> ResolvedLLM:
     # Other providers retain their existing env contract, captured once. Codex
     # reads its authoritative DB config together with the credential revision.
@@ -134,6 +135,10 @@ def resolve_configured_llm(
         codex_credentials.ensure_current(credentials)
     with use_environment_snapshot(effective):
         model = (model_factory or get_model)()
+        # Só troca o nome do modelo; credenciais e demais opções seguem as do provedor.
+        # O codex não entra: o modelo dele já foi validado contra o catálogo da conta.
+        if metadata is None and model_override and model_override.strip():
+            model = model_override.strip()
         build_config = config_factory or get_llm_config
         config = build_config(use_openai_responses_api=True) if use_openai_responses_api else build_config()
         if metadata is not None:
