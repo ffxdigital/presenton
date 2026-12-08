@@ -50,7 +50,15 @@ Verificado em 2026-12-07: a imagem `pt-br-20261207d` (commit `7256e409`, com o K
 
 `PRESENTON_BRAND_KIT=1` está no `.env` da VPS e o recurso está ativo na imagem `pt-br-20261207d`. O compose da VPS (`/opt/presenton/docker-compose.yml`, cópia fora do git) precisou de uma linha própria, `- PRESENTON_BRAND_KIT=${PRESENTON_BRAND_KIT:-}`, depois da de `PRESENTON_EMBED_FONTS`: **uma variável no `.env` só chega ao container se o compose a repassar**. Backups: `docker-compose.yml.bak-20261207222131` e `.env.bak-20261207222131`. Para ligar uma flag nova, confira com `grep -n NOME /opt/presenton/docker-compose.yml` antes e, depois do `--force-recreate`, com `docker exec presenton-presenton-1 sh -c 'echo [$NOME]'`.
 
-Lacuna: `deploy/hostinger/docker-compose.yml` e `env.example` do repositório não têm a flag (mexer ali pede autorização), então um compose recopiado do repositório para a VPS desliga o recurso sem aviso. Verificado só o ambiente (`BRAND=[1]`, container `healthy`, página com 200); a tela Marca e a geração com kit não foram exercitadas em produção.
+Lacuna: `deploy/hostinger/docker-compose.yml` e `env.example` do repositório não têm a flag (mexer ali pede autorização), então um compose recopiado do repositório para a VPS desliga o recurso sem aviso. Ambiente verificado (`BRAND=[1]`, container `healthy`, página com 200).
+
+Teste do kit em produção (2026-12-07, conta `admin`, imagem `pt-br-20261207d`):
+
+- **Funcionou:** a tela `/marca` abre, salva (`PUT /api/v1/ppt/brand-kit` 200, linha em `brand_kits`) e mostra a prévia. A geração pela interface (modelo do ChatGPT, template Momentum, 5 slides) gravou em `presentations.theme` o tema `source: brand_kit` e a página recebeu `--primary-color` e `--graph-0` com a cor do kit.
+- **Limite observado:** no template Momentum as barras do gráfico (Chart.js em canvas) saíram em `rgb(0,55,194)` e a arte do slide de abertura continuou azul do template, não a cor `#0B5FA5` do kit, mesmo depois de recarregar. O conteúdo dos slides não traz cor fixa, então a cor vem do layout, que não usa as variáveis do tema nesses elementos (inferência; o código do layout não foi lido). Outros templates não foram testados.
+- **Não testado:** logo (a Fase 5 não está publicada), exportação PPTX/PDF com o kit, fonte do kit e tom de voz.
+- **Resíduo deixado:** o kit "Teste kit" (`#0B5FA5`) segue salvo na conta `admin`, com "Usar nas novas apresentações" desligado, e o deck "Reuniões objetivas, resultados melhores" (`af8ab7d3…`) ficou no Painel. O botão "Apagar kit" da tela remove o kit.
+- **Verificação de cor sem abrir o arquivo:** com o deck aberto, `getComputedStyle` não enxerga o Chart.js; amostre os pixels do `<canvas>` (`getImageData`) para ver a cor real das barras.
 
 ### Flags de exportação em produção (comprovado em 2026-12-07)
 
