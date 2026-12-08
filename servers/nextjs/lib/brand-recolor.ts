@@ -174,3 +174,16 @@ export function recolorUi<T>(value: T, recolor: BrandRecolor): T {
   }
   return result as T;
 }
+
+/** Marca gravada no layout já recolorido, para não aplicar a troca duas vezes. */
+export const RECOLORED_MARK = "brandRecolored";
+
+/**
+ * Recolore o layout de um slide uma única vez: se ele já leva a marca (por
+ * exemplo, depois de uma edição salva no editor), devolve o mesmo objeto.
+ */
+export function recolorLayout<T>(layout: T, recolor: BrandRecolor | null): T {
+  const record = asRecord(layout);
+  if (!recolor || !record || record[RECOLORED_MARK] === true) return layout;
+  return { ...(recolorUi(record, recolor) as Record<string, unknown>), [RECOLORED_MARK]: true } as T;
+}

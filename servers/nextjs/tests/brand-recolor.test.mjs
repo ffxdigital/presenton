@@ -151,10 +151,25 @@ test("editor, exportação e prévia ligam o kit à renderização dos slides", 
   const read = (file) => readFile(path.resolve(file), "utf8");
   const preview = await read("app/(presentation-generator)/components/TemplateV2HtmlSlidePreview.tsx");
   assert.match(preview, /useBrandRecolor\(\)/);
-  assert.match(preview, /recolorUi\(ui, brandRecolor\)/);
+  assert.match(preview, /recolorLayout\(ui, brandRecolor\)/);
+  // O editor de slides (Konva) é outro caminho de renderização: precisa da mesma troca.
+  const konvaEntry = await read("app/(presentation-generator)/components/V1ContentRender.tsx");
+  assert.match(konvaEntry, /useBrandRecolor\(\)/);
+  assert.match(konvaEntry, /recolorLayout\(templateV2Layout, brandRecolor\)/);
   const editor = await read("app/(presentation-generator)/presentation/components/PresentationPage.tsx");
   assert.ok((editor.match(/<BrandRecolorProvider theme=\{presentationData\?\.theme\}>/g) ?? []).length >= 2,
     "editor e modo apresentação");
   const pdfMaker = await read("app/(export)/pdf-maker/PdfMakerPage.tsx");
   assert.match(pdfMaker, /<BrandRecolorProvider theme=\{presentationData\?\.theme\}>/);
+});
+
+test("recolorLayout troca o layout uma única vez e não repete em layout já marcado", () => {
+  const recolor = mod.buildBrandRecolor(kitTheme());
+  const layout = { components: [{ chart: { colors: ["#2444B8"] } }] };
+  const first = mod.recolorLayout(layout, recolor);
+  assert.notEqual(first.components[0].chart.colors[0].toLowerCase(), "#2444b8");
+  assert.equal(first[mod.RECOLORED_MARK], true);
+  assert.equal(layout[mod.RECOLORED_MARK], undefined, "o original não muda");
+  assert.equal(mod.recolorLayout(first, recolor), first, "já recolorido: mesmo objeto");
+  assert.equal(mod.recolorLayout(layout, null), layout, "sem kit: mesmo objeto");
 });

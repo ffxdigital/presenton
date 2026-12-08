@@ -9,6 +9,8 @@ import {
 } from "@/components/slide-editor/importing/template-v2-import";
 import { TemplateV2KonvaSlide } from "@/components/slide-editor/surface/TemplateV2KonvaSlide";
 import { TemplateV2HtmlSlidePreview } from "./TemplateV2HtmlSlidePreview";
+import { useBrandRecolor } from "./BrandRecolorProvider";
+import { recolorLayout } from "@/lib/brand-recolor";
 import {
     BLANK_TEMPLATE_V2_LAYOUT,
     isBlankPresentationSlide,
@@ -208,6 +210,12 @@ export const V1ContentRender = ({
             : null;
     }, [isTemplateV2Slide, safeSlide.ui]);
 
+    const brandRecolor = useBrandRecolor();
+    const brandLayout = useMemo(
+        () => recolorLayout(templateV2Layout, brandRecolor),
+        [templateV2Layout, brandRecolor],
+    );
+
 
 
     if (isBlankSlide) {
@@ -216,8 +224,9 @@ export const V1ContentRender = ({
         }
     }
 
-    const directLayout = templateV2Layout ??
-        (isBlankSlide ? BLANK_TEMPLATE_V2_LAYOUT : null);
+    const directLayout = templateV2Layout
+        ? brandLayout
+        : (isBlankSlide ? BLANK_TEMPLATE_V2_LAYOUT : null);
 
 
     return (
