@@ -46,6 +46,12 @@ Armadilhas já vistas:
 
 Verificado em 2026-12-07: a imagem `pt-br-20261207d` (commit `7256e409`, com o Kit de Marca e a migração `a1b2c3d4e5f6`, `add brand_kits`) foi publicada por este procedimento. Backup `presenton-202612072216.tgz` (281 MB, também no R2); o `.env` mudou só na linha `PRESENTON_IMAGE`; container `healthy`, página com 200, migração aplicada no banco real e tabela `brand_kits` criada. `PRESENTON_BRAND_KIT` não foi definida, então o recurso segue desligado em produção. Rollback não foi necessário nem exercitado.
 
+### Kit de Marca em produção (ligado em 2026-12-07)
+
+`PRESENTON_BRAND_KIT=1` está no `.env` da VPS e o recurso está ativo na imagem `pt-br-20261207d`. O compose da VPS (`/opt/presenton/docker-compose.yml`, cópia fora do git) precisou de uma linha própria, `- PRESENTON_BRAND_KIT=${PRESENTON_BRAND_KIT:-}`, depois da de `PRESENTON_EMBED_FONTS`: **uma variável no `.env` só chega ao container se o compose a repassar**. Backups: `docker-compose.yml.bak-20261207222131` e `.env.bak-20261207222131`. Para ligar uma flag nova, confira com `grep -n NOME /opt/presenton/docker-compose.yml` antes e, depois do `--force-recreate`, com `docker exec presenton-presenton-1 sh -c 'echo [$NOME]'`.
+
+Lacuna: `deploy/hostinger/docker-compose.yml` e `env.example` do repositório não têm a flag (mexer ali pede autorização), então um compose recopiado do repositório para a VPS desliga o recurso sem aviso. Verificado só o ambiente (`BRAND=[1]`, container `healthy`, página com 200); a tela Marca e a geração com kit não foram exercitadas em produção.
+
 ### Flags de exportação em produção (comprovado em 2026-12-07)
 
 `PRESENTON_NATIVE_CHARTS=1` e `PRESENTON_EMBED_FONTS=1` estão ligadas no `.env` da VPS. Para ligar ou desligar uma flag: faça backup do `.env` (`sudo cp -p .env .env.bak-$(date +%Y%m%d%H%M)`), ajuste a linha (confira a quebra de linha final, ver armadilhas acima) e recrie o container com `--force-recreate`.
