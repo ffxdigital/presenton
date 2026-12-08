@@ -20,7 +20,7 @@ E-mails da homologação aparecem em `http://127.0.0.1:8025` (Mailpit). Nenhum `
 
 A VPS é acessada pelo alias SSH `rppg-vps` (usuário `ubuntu`, com `sudo`; o login de root está desligado). O app roda em `/opt/presenton`, que **não é um clone git**: só tem `docker-compose.yml`, `.env` (root, modo 600), `Caddyfile`, `slides.nginx.conf` e `app_data`. O compose usa uma imagem pronta (`PRESENTON_IMAGE`, hoje `ghcr.io/ffxdigital/presenton:<tag>`), sem `build:`. Publicar significa construir uma imagem nova na própria VPS e trocar a tag.
 
-1. Garanta que o HEAD está commitado e enviado (`git status -sb`). O build usa o HEAD, não o working tree.
+1. Garanta que o commit a publicar está enviado ao remoto (`git status -sb`). O build usa o commit informado ao `git archive`, não o working tree. Se o checkout tiver commits locais ainda não enviados (por exemplo de outra sessão), use o hash do commit enviado no lugar de `HEAD` no passo 2, para não publicar código sem passar pelo portão.
 2. Envie o código e inicie o build em segundo plano (leva alguns minutos; a imagem passa de 7 GB):
 
 ```bash
@@ -31,6 +31,7 @@ git archive HEAD | ssh rppg-vps 'sudo rm -rf /opt/presenton-src && sudo mkdir -p
 4. Backup antes de trocar: `ssh rppg-vps 'sudo /usr/local/sbin/presenton-backup.sh'` (SQLite, `app_data`, `.env` e compose; envia ao R2) e `sudo cp -p /opt/presenton/.env /opt/presenton/.env.bak-$(date +%Y%m%d%H%M)`.
 5. Troque a tag: ajuste `PRESENTON_IMAGE` no `.env` da VPS e rode `cd /opt/presenton && sudo docker compose up -d --no-build --pull never --force-recreate presenton`. O `--force-recreate` é obrigatório para o container ler o `.env` novo.
 6. Verifique: container `healthy` (`sudo docker ps`), `https://slides.rainhadoppt.com.br/` com 200 e, para uma flag, `sudo docker exec presenton-presenton-1 sh -c 'echo [$PRESENTON_NATIVE_CHARTS]'`.
+7. Se a versão traz migração Alembic, confira no banco real, não pela CLI: `sudo docker exec presenton-presenton-1 python -c "import sqlite3;print(sqlite3.connect('/app_data/fastapi.db').execute('select * from alembic_version').fetchall())"` deve mostrar o head novo, e o log do container traz `Running upgrade <antigo> -> <novo>`.
 
 **Rollback:** volte `PRESENTON_IMAGE` para a tag anterior (as imagens antigas permanecem na VPS até um `docker image prune`) e repita o passo 5. Os dados ficam em `app_data`; o backup do passo 4 cobre o caso de migração de banco.
 
@@ -40,6 +41,10 @@ Armadilhas já vistas:
 - Não imprima o `.env` ao conferir: use contagens (`grep -c '^VAR=1$'`) ou `diff` contra o backup.
 - As flags `PRESENTON_RENDER_CHECK`, `PRESENTON_NATIVE_CHARTS` e `PRESENTON_EMBED_FONTS` ficam desligadas se ausentes do `.env`. Gráficos nativos exigem `PRESENTON_NATIVE_CHARTS=1` e o commit `82d504a2` ou posterior (a exportação pelo botão da interface passa por `/api/v1/ppt/export/postprocess-pptx`).
 - `ubuntu` não tem acesso ao socket do Docker sem `sudo`; use `sudo docker ...`.
+- `docker exec ... python -m alembic current` **não serve** para conferir migração: a CLI usa um banco placeholder e mostra a revisão antiga mesmo com o banco do app atualizado. Use o `select` do passo 7.
+- Ao esperar o build, `pgrep -f "docker build"` dentro de `ssh ... 'bash -c ...'` casa com o próprio comando e nunca termina. Confira o fim do log (`naming to ... done`) ou use `pgrep -x docker`.
+
+Verificado em 2026-12-07: a imagem `pt-br-20261207d` (commit `7256e409`, com o Kit de Marca e a migração `a1b2c3d4e5f6`, `add brand_kits`) foi publicada por este procedimento. Backup `presenton-202612072216.tgz` (281 MB, também no R2); o `.env` mudou só na linha `PRESENTON_IMAGE`; container `healthy`, página com 200, migração aplicada no banco real e tabela `brand_kits` criada. `PRESENTON_BRAND_KIT` não foi definida, então o recurso segue desligado em produção. Rollback não foi necessário nem exercitado.
 
 ### Flags de exportação em produção (comprovado em 2026-12-07)
 
