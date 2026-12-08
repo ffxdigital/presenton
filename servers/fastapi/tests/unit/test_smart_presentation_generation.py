@@ -874,3 +874,65 @@ def test_default_smart_slide_count_is_bounded():
     assert resolve_smart_slide_count(0) == 8
     assert resolve_smart_slide_count(None) == 8
     assert resolve_smart_slide_count(200) == 50
+
+
+def _layout_slide(layout: str, title: str, color: str = "#112233") -> dict[str, str]:
+    return {
+        "title": title,
+        "slide_type": "content",
+        "speaker_note": "",
+        "html": (
+            f'<section data-slide-type="content" data-layout="{layout}" '
+            f'data-slide-title="{title}" class="relative h-[720px] w-[1280px] '
+            f'overflow-hidden"><h1 style="color:{color}">{title}</h1></section>'
+        ),
+    }
+
+
+def _messages(**overrides):
+    kwargs = dict(
+        content="Build an investor update",
+        n_slides=6,
+        language="English",
+        tone=None,
+        verbosity=None,
+        instructions=None,
+        include_title_slide=True,
+        include_table_of_contents=False,
+        source_context="",
+        community_design_context="",
+    )
+    kwargs.update(overrides)
+    return str(get_smart_messages(**kwargs)[1].content)
+
+
+def test_smart_prompt_lists_layout_archetypes_and_requires_data_layout():
+    from utils.llm_calls.generate_smart_presentation import (
+        SMART_LAYOUT_ARCHETYPES,
+    )
+
+    prompt = _messages()
+
+    for archetype in SMART_LAYOUT_ARCHETYPES:
+        assert f"- {archetype}:" in prompt
+    assert "data-layout" in prompt
+    assert "Layout planning" in prompt
+    assert "Never use the same archetype on two consecutive slides" in prompt
+
+
+def test_smart_continuation_forbids_repeating_layouts_without_copying_html():
+    slides = [
+        _layout_slide("timeline", "A", "#aa0000"),
+        _layout_slide("metric-grid", "B"),
+        _layout_slide("timeline", "C"),
+    ]
+
+    prompt = _messages(completed_slides=slides)
+
+    assert "layout=timeline; title=A" in prompt
+    assert "do not use it for the next slide" in prompt.lower()
+    assert "timeline" in prompt.split("forbidden):")[1].splitlines()[1]
+    assert "#aa0000" in prompt
+    assert "layout rhythm" not in prompt
+    assert "Accepted slide 1 HTML" not in prompt
+    assert "<h1" not in prompt
