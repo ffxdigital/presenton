@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { OverlayLoader } from "@/components/ui/overlay-loader";
 import PresentationMode from "./PresentationMode";
 import SidePanel from "./SidePanel";
+import { BrandRecolorProvider } from "@/app/(presentation-generator)/components/BrandRecolorProvider";
 import SlideContent from "./SlideContent";
 import { Button } from "@/components/ui/button";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -793,16 +794,18 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   // Presentation Mode View
   if (isPresentMode) {
     return (
-      <PresentationMode
-        slides={presentationData?.slides!}
-        currentSlide={presentSlideFromUrl}
-        theme={presentationData?.theme ?? undefined}
-        fonts={presentationData?.fonts}
-        isFullscreen={isFullscreen}
-        onFullscreenToggle={toggleFullscreen}
-        onExit={handlePresentExit}
-        onSlideChange={onSlideChange}
-      />
+      <BrandRecolorProvider theme={presentationData?.theme}>
+        <PresentationMode
+          slides={presentationData?.slides!}
+          currentSlide={presentSlideFromUrl}
+          theme={presentationData?.theme ?? undefined}
+          fonts={presentationData?.fonts}
+          isFullscreen={isFullscreen}
+          onFullscreenToggle={toggleFullscreen}
+          onExit={handlePresentExit}
+          onSlideChange={onSlideChange}
+        />
+      </BrandRecolorProvider>
     );
   }
 
@@ -848,6 +851,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   }
 
   return (
+    <BrandRecolorProvider theme={presentationData?.theme}>
     <div className="h-dvh overflow-hidden font-syne">
       <OverlayLoader
         show={loadingState.isLoading}
@@ -1049,6 +1053,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
         </div>
       </div>
     </div>
+    </BrandRecolorProvider>
   );
 };
 

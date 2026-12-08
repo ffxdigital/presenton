@@ -7,6 +7,8 @@ import {
   type ChartConfigurationLike as ChartConfiguration,
   type ChartInstanceLike as ChartInstance,
 } from "@/lib/chart-browser";
+import { recolorUi } from "@/lib/brand-recolor";
+import { useBrandRecolor } from "@/app/(presentation-generator)/components/BrandRecolorProvider";
 import {
   hasTemplateV2RenderableUi,
   TEMPLATE_V2_HTML_HEIGHT,
@@ -244,12 +246,15 @@ export function TemplateV2HtmlSlidePreview({
   const containerWidth = containerSize.width;
 
 
+  const brandRecolor = useBrandRecolor();
   const html = useMemo(() => {
     if (!slide || typeof slide !== "object") return null;
-    return templateV2UiToHtmlFragment((slide as Record<string, unknown>).ui, {
-      fonts,
-    });
-  }, [fonts, slide]);
+    const ui = (slide as Record<string, unknown>).ui;
+    return templateV2UiToHtmlFragment(
+      brandRecolor ? recolorUi(ui, brandRecolor) : ui,
+      { fonts },
+    );
+  }, [brandRecolor, fonts, slide]);
   const htmlMarkup = useMemo(
     () => ({ __html: html ?? "" }),
     [html]

@@ -33,6 +33,7 @@ from models.create_presentation_from_json import CreatePresentationFromJsonReque
 from utils.from_json import validate_from_json_slides
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
+    attach_template_palette,
     brand_font_from_theme,
     merge_brand_voice,
     resolve_brand_kit_application,
@@ -1479,6 +1480,21 @@ async def _resolve_prepare_layout(
     )
 
 
+async def _prepare_template_theme(
+    layout: str, sql_session: AsyncSession
+) -> Optional[dict[str, Any]]:
+    """Tema do template do ``/prepare``, para o kit de marca guardar a paleta."""
+    template = await sql_session.get(TemplateV2, _extract_template_id(layout))
+    if template is None:
+        return None
+    return template_theme_for_presentation(
+        template_id=template.id,
+        template_name=template.name,
+        template_description=template.description,
+        theme=template.theme,
+    )
+
+
 def build_export_cookie_header(request: Request) -> Optional[str]:
     from api.v1.auth.desktop import desktop_cookie_header
 
@@ -2231,6 +2247,9 @@ async def prepare_presentation(
     # as "convert these to Chinese".
     presentation.language = ""
     presentation.layout = layout_payload
+    presentation.theme = attach_template_palette(
+        presentation.theme, await _prepare_template_theme(layout, sql_session)
+    )
     brand_font = brand_font_from_theme(presentation.theme)
     presentation.fonts = (
         {**(template_fonts or {}), **brand_font} if brand_font else template_fonts

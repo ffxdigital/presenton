@@ -7,6 +7,7 @@ entram no tema por código (determinístico); só o tom de voz vai ao prompt.
 from __future__ import annotations
 
 import os
+import re
 import uuid
 from dataclasses import dataclass
 from typing import Any, Optional
@@ -25,6 +26,42 @@ from utils.brand_kit import (
 )
 
 BRAND_VOICE_HEADING = "Diretrizes de marca (tom de voz e regras de redação):"
+
+# Chave, dentro do tema do kit, com a paleta do template escolhido. O editor e a
+# exportação usam as duas paletas para trocar as cores fixas dos layouts pelas
+# do kit (ver ``servers/nextjs/lib/brand-recolor.ts``).
+TEMPLATE_PALETTE_KEY = "template_colors"
+_HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def template_palette_from_theme(template_theme: Any) -> Optional[dict[str, str]]:
+    """Cores do tema do template (``{"primary": "#213ebb", ...}``) ou ``None``."""
+    data = template_theme.get("data") if isinstance(template_theme, dict) else None
+    colors = data.get("colors") if isinstance(data, dict) else None
+    if not isinstance(colors, dict):
+        return None
+    palette = {
+        key: value.lower()
+        for key, value in colors.items()
+        if isinstance(key, str) and isinstance(value, str) and _HEX_COLOR.match(value)
+    }
+    return palette or None
+
+
+def attach_template_palette(
+    brand_theme: Optional[dict[str, Any]], template_theme: Any
+) -> Optional[dict[str, Any]]:
+    """Acrescenta a paleta do template ao tema do kit, sem alterar o original.
+
+    Só atua em tema com ``source == "brand_kit"`` e quando o template tem
+    paleta; nos demais casos devolve o tema como veio.
+    """
+    if not isinstance(brand_theme, dict) or brand_theme.get("source") != "brand_kit":
+        return brand_theme
+    palette = template_palette_from_theme(template_theme)
+    if palette is None:
+        return brand_theme
+    return {**brand_theme, TEMPLATE_PALETTE_KEY: palette}
 
 
 def brand_kit_enabled() -> bool:
@@ -91,7 +128,7 @@ def apply_brand_theme_and_fonts(
     fonts = template_fonts
     if application.font:
         fonts = {**(template_fonts or {}), **application.font}
-    return application.theme, fonts
+    return attach_template_palette(application.theme, template_theme), fonts
 
 
 def brand_font_from_theme(theme: Any) -> Optional[dict[str, str]]:

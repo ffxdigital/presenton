@@ -19,11 +19,14 @@ from services import database as _database_events  # noqa: F401
 from services.brand_kit_service import (
     BRAND_VOICE_HEADING,
     BrandKitApplication,
+    TEMPLATE_PALETTE_KEY,
     apply_brand_theme_and_fonts,
+    attach_template_palette,
     brand_font_from_theme,
     brand_kit_enabled,
     merge_brand_voice,
     resolve_brand_kit_application,
+    template_palette_from_theme,
 )
 from utils.datetime_utils import get_current_utc_datetime
 
@@ -263,3 +266,94 @@ def test_from_json_is_unchanged_without_application_and_forwards_opt_out():
 )
 def test_brand_font_from_theme_only_reads_brand_kit_themes_with_a_url(theme, expected):
     assert brand_font_from_theme(theme) == expected
+
+
+# --- Paleta do template dentro do tema do kit ---------------------------------
+
+TEMPLATE_THEME = {
+    "source": "template",
+    "data": {
+        "colors": {
+            "primary": "#213EBB",
+            "graph_0": "#4F68C4",
+            "background": "#F6F7FC",
+            "broken": "azul",
+            "also_broken": "#12345",
+            "not_text": 7,
+        }
+    },
+}
+BRAND_THEME = {"source": "brand_kit", "name": "Acme Theme", "data": {"colors": {}}}
+
+
+def test_template_palette_keeps_only_valid_hex_in_lowercase():
+    assert template_palette_from_theme(TEMPLATE_THEME) == {
+        "primary": "#213ebb",
+        "graph_0": "#4f68c4",
+        "background": "#f6f7fc",
+    }
+
+
+@pytest.mark.parametrize(
+    "template_theme",
+    [None, {}, {"data": None}, {"data": {"colors": []}}, {"data": {"colors": {"a": "x"}}}],
+)
+def test_template_palette_is_none_without_usable_colors(template_theme):
+    assert template_palette_from_theme(template_theme) is None
+
+
+def test_attach_palette_adds_it_to_the_brand_theme_without_mutating():
+    original = {**BRAND_THEME}
+    result = attach_template_palette(BRAND_THEME, TEMPLATE_THEME)
+    assert result[TEMPLATE_PALETTE_KEY]["primary"] == "#213ebb"
+    assert result["source"] == "brand_kit"
+    assert BRAND_THEME == original and TEMPLATE_PALETTE_KEY not in BRAND_THEME
+
+
+def test_attach_palette_leaves_other_themes_and_missing_palettes_alone():
+    template_only = {"source": "template", "data": {}}
+    assert attach_template_palette(template_only, TEMPLATE_THEME) is template_only
+    assert attach_template_palette(None, TEMPLATE_THEME) is None
+    assert attach_template_palette(BRAND_THEME, None) is BRAND_THEME
+    assert attach_template_palette(BRAND_THEME, {"source": "template"}) is BRAND_THEME
+
+
+def test_generation_theme_carries_the_template_palette():
+    theme, _ = apply_brand_theme_and_fonts(TEMPLATE_THEME, None, APPLICATION)
+    assert theme["source"] == "brand_kit"
+    assert theme[TEMPLATE_PALETTE_KEY]["primary"] == "#213ebb"
+    assert TEMPLATE_PALETTE_KEY not in APPLICATION.theme
+
+
+class _FakeTemplate:
+    id = "tpl-1"
+    name = "Momentum"
+    description = "Azul"
+    theme = {"colors": {"primary": "#213EBB"}}
+
+
+class _FakeSession:
+    def __init__(self, template):
+        self.template = template
+        self.asked = []
+
+    async def get(self, model, key):
+        self.asked.append(key)
+        return self.template
+
+
+def test_prepare_template_theme_reads_the_chosen_template():
+    session = _FakeSession(_FakeTemplate())
+    result = asyncio.run(
+        presentation_endpoint._prepare_template_theme("template:tpl-1", session)
+    )
+    assert session.asked == [presentation_endpoint._extract_template_id("template:tpl-1")]
+    assert result["data"]["colors"]["primary"] == "#213EBB"
+    attached = attach_template_palette(BRAND_THEME, result)
+    assert attached[TEMPLATE_PALETTE_KEY] == {"primary": "#213ebb"}
+
+
+def test_prepare_template_theme_is_none_when_the_template_is_gone():
+    assert asyncio.run(
+        presentation_endpoint._prepare_template_theme("template:x", _FakeSession(None))
+    ) is None

@@ -20,6 +20,7 @@ import {
   shouldRenderTemplateV2HtmlPreview,
   TemplateV2HtmlSlidePreview,
 } from "@/app/(presentation-generator)/components/TemplateV2HtmlSlidePreview";
+import { BrandRecolorProvider } from "@/app/(presentation-generator)/components/BrandRecolorProvider";
 import { normalizeBackendAssetUrls } from "@/utils/api";
 import { ensureTailwindBrowserScript } from "@/lib/tailwind-browser";
 import { useSmartChartInjection } from "@/app/(presentation-generator)/components/useSmartChartInjection";
@@ -292,14 +293,14 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
                       data-group={slide.layout_group}
                     >
                       {useTemplateV2HtmlPreview ? (
-                        <>
+                        <BrandRecolorProvider theme={presentationData?.theme}>
                           <TemplateV2HtmlSlidePreview
                             slide={slide}
                             fonts={presentationData?.fonts}
                             fixedSize
                           />
                           <BrandLogoOverlay theme={presentationData?.theme} />
-                        </>
+                        </BrandRecolorProvider>
                       ) : typeof slide?.html_content === "string" &&
                         slide.html_content.trim() ? (
                         <>

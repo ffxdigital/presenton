@@ -491,7 +491,15 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
     presentation = next(
         item for item in session.added if isinstance(item, PresentationModel)
     )
-    assert presentation.theme == brand_theme
+    # O kit vence o tema do template, mas leva a paleta do template junto para o
+    # editor e a exportação trocarem as cores fixas dos layouts pelas do kit.
+    assert presentation.theme == {
+        **brand_theme,
+        "template_colors": {
+            key: value.lower()
+            for key, value in _template_theme_data()["colors"].items()
+        },
+    }
     assert presentation.fonts == {
         "Inter": "https://example.com/inter.css",
         "Acme Sans": "/f.woff2",
