@@ -35,6 +35,13 @@ export type TemplateTheme = Record<TemplateThemeColorKey, string> & {
    * editor guarda o tema já normalizado, então o logo precisa viajar aqui.
    */
   brandLogo?: BrandLogoUrls;
+  /**
+   * Paleta do template em que o deck foi gerado (`theme.template_colors`),
+   * presente só em tema do kit de marca. A recolorização dos layouts a usa para
+   * saber quais cores trocar; o store guarda o tema normalizado, então ela
+   * precisa viajar aqui.
+   */
+  brandTemplateColors?: Record<string, string>;
 };
 
 export const DEFAULT_TEMPLATE_THEME: TemplateTheme = {
@@ -115,11 +122,35 @@ export function normalizeTemplateTheme(value: unknown): TemplateTheme | null {
     asRecord(nestedTheme?.fonts) ?? asRecord(root.fonts) ?? asRecord(data?.fonts);
   const textFont = normalizeTextFont(fonts?.textFont);
   const brandLogo = extractBrandLogo(root);
+  const brandTemplateColors = extractBrandTemplateColors(root);
   return {
     ...normalized,
     ...(textFont ? { fonts: { textFont } } : {}),
     ...(brandLogo ? { brandLogo } : {}),
+    ...(brandTemplateColors ? { brandTemplateColors } : {}),
   };
+}
+
+/**
+ * Paleta do template guardada num tema do kit (`source: "brand_kit"` +
+ * `template_colors`) ou num tema já normalizado (`brandTemplateColors`).
+ */
+export function extractBrandTemplateColors(
+  theme: unknown,
+): Record<string, string> | null {
+  const record = asRecord(theme);
+  if (!record) return null;
+  const raw =
+    record.source === "brand_kit"
+      ? asRecord(record.template_colors)
+      : asRecord(record.brandTemplateColors);
+  if (!raw) return null;
+  const palette: Record<string, string> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    const hex = normalizedHex(value);
+    if (hex) palette[key] = hex;
+  }
+  return Object.keys(palette).length ? palette : null;
 }
 
 export function templateThemeGraphColors(theme: TemplateTheme): string[] {

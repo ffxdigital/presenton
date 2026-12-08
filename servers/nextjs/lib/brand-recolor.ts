@@ -17,6 +17,7 @@
 
 import {
   TEMPLATE_THEME_COLOR_KEYS,
+  extractBrandTemplateColors,
   normalizeTemplateTheme,
 } from "@/lib/template-theme";
 
@@ -109,9 +110,8 @@ function clamp(value: number, min: number, max: number): number {
  * anteriores a esta função) ou quando as paletas não trocam nenhuma cor.
  */
 export function buildBrandRecolor(theme: unknown): BrandRecolor | null {
-  const root = asRecord(theme);
-  if (!root || root.source !== "brand_kit") return null;
-  const templateColors = asRecord(root[TEMPLATE_PALETTE_KEY]);
+  // Tema cru da API (`source: "brand_kit"`) ou tema normalizado do store.
+  const templateColors = extractBrandTemplateColors(theme);
   const kit = normalizeTemplateTheme(theme);
   if (!templateColors || !kit) return null;
 

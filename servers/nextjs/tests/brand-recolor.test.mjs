@@ -173,3 +173,31 @@ test("recolorLayout troca o layout uma única vez e não repete em layout já ma
   assert.equal(mod.recolorLayout(first, recolor), first, "já recolorido: mesmo objeto");
   assert.equal(mod.recolorLayout(layout, null), layout, "sem kit: mesmo objeto");
 });
+
+test("o tema normalizado do store ainda recolore (a paleta do template atravessa o normalizador)", async () => {
+  const out = path.join(dir, "theme-bundle.mjs");
+  await build({
+    entryPoints: [path.resolve("lib/template-theme.ts")],
+    outfile: out,
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    tsconfig: path.resolve("tsconfig.json"),
+    logLevel: "silent",
+  });
+  const themeMod = await import(`${pathToFileURL(out).href}?cache=${Date.now()}`);
+
+  // O store guarda `normalizeTemplateTheme(theme)`: sem `source` nem `template_colors`.
+  const stored = themeMod.normalizeTemplateTheme(kitTheme());
+  assert.equal(stored.source, undefined);
+  assert.equal(stored.template_colors, undefined);
+  const recolor = mod.buildBrandRecolor(stored);
+  assert.notEqual(recolor, null, "tema normalizado do kit precisa gerar a regra");
+  assert.equal(mod.recolorHex("#213EBB", recolor), "#0b5fa5");
+  assert.equal(mod.recolorHex("#0037C2", recolor).toLowerCase() !== "#0037c2", true);
+
+  // Tema comum de template não carrega paleta e não recolore.
+  const plain = themeMod.normalizeTemplateTheme({ ...kitTheme(), source: "template" });
+  assert.equal(plain.brandTemplateColors, undefined);
+  assert.equal(mod.buildBrandRecolor(plain), null);
+});
