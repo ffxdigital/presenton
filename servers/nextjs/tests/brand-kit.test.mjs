@@ -19,6 +19,7 @@ test.before(async () => {
     [
       `export * from ${JSON.stringify(path.resolve("lib/brand-kit.ts"))};`,
       `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio, normalizeTemplateTheme } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
+      `export { createBrandLogoInsertContent, createImageInsertContent } from ${JSON.stringify(path.resolve("components/slide-editor/insert/insert-elements.ts"))};`,
       `export { default as presentationReducer, setPresentationData } from ${JSON.stringify(path.resolve("store/slices/presentationGeneration.ts"))};`,
     ].join("\n"),
   );
@@ -215,8 +216,8 @@ test("logo overlay is wired into slides, editor render and export page", async (
   const { readFile } = await import("node:fs/promises");
   const render = await readFile("app/(presentation-generator)/components/PresentationRender.tsx", "utf8");
   const pdf = await readFile("app/(export)/pdf-maker/PdfMakerPage.tsx", "utf8");
-  assert.match(render, /<BrandLogoOverlay theme=\{theme\} \/>/);
-  assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} \/>/g) ?? []).length, 2);
+  assert.match(render, /<BrandLogoOverlay theme=\{theme\} slide=\{slide\} \/>/);
+  assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} slide=\{slide\} \/>/g) ?? []).length, 2);
   assert.match(pdf, /\.slide-export-inner \{\s*position: relative !important;/);
 });
 
@@ -243,4 +244,87 @@ test("the Redux theme (what editor and export page render with) keeps the brand 
   assert.equal(lib.pickBrandLogoSrc(reduce({ ...stored, logo: undefined })), null);
   assert.equal(lib.pickBrandLogoSrc(reduce({ ...stored, source: "template" })), null);
   assert.equal(lib.pickBrandLogoSrc(reduce(null)), null);
+});
+
+// --- logo como elemento do slide ------------------------------------------------
+
+const elementTheme = (overrides = {}) => ({
+  source: "brand_kit",
+  logo: {
+    light: "/app_data/l.png",
+    dark: "/app_data/d.png",
+    mode: "element",
+    size: { light: [180, 52], dark: [56, 56] },
+  },
+  data: { colors: { primary: "#112233", background: "#ffffff" } },
+  ...overrides,
+});
+const reduceTheme = (theme) =>
+  lib.presentationReducer(undefined, lib.setPresentationData({ id: "p", slides: [], theme }))
+    .presentationData.theme;
+
+test("the Redux theme keeps the logo mode and sizes", () => {
+  const logo = reduceTheme(elementTheme()).brandLogo;
+  assert.equal(logo.mode, "element");
+  assert.deepEqual(logo.size, { light: [180, 52], dark: [56, 56] });
+  // tamanho inválido é descartado, o logo continua
+  const bad = reduceTheme(elementTheme({ logo: { light: "/l.png", dark: null, mode: "element", size: { light: [0, "x"], dark: null } } })).brandLogo;
+  assert.equal(bad.size, undefined);
+  assert.equal(bad.light, "/l.png");
+});
+
+test("shouldDrawBrandLogoOverlay: only where the logo is not a slide element", () => {
+  const withUi = { ui: { components: [], elements: [] } };
+  const old = { source: "brand_kit", logo: { light: "/l.png", dark: null } };
+  // apresentação antiga (sem mode=element): camada fixa em qualquer slide
+  assert.equal(lib.shouldDrawBrandLogoOverlay(old, withUi), true);
+  // nova: o logo é elemento do slide, nada de camada por cima
+  assert.equal(lib.shouldDrawBrandLogoOverlay(elementTheme(), withUi), false);
+  assert.equal(lib.shouldDrawBrandLogoOverlay(reduceTheme(elementTheme()), withUi), false);
+  // modo Inteligente (HTML) e slide sem ui editável não têm onde guardar o elemento
+  assert.equal(lib.shouldDrawBrandLogoOverlay(elementTheme(), { html_content: "<div/>", ui: { components: [] } }), true);
+  assert.equal(lib.shouldDrawBrandLogoOverlay(elementTheme(), {}), true);
+  assert.equal(lib.shouldDrawBrandLogoOverlay(elementTheme(), undefined), true);
+  // sem logo ou tema de template: nunca
+  assert.equal(lib.shouldDrawBrandLogoOverlay({ source: "brand_kit" }, {}), false);
+  assert.equal(lib.shouldDrawBrandLogoOverlay(null, {}), false);
+  assert.equal(lib.shouldDrawBrandLogoOverlay({ ...old, source: "template" }, {}), false);
+});
+
+test("the Logo da marca panel item inserts a movable image at the bottom-right", () => {
+  const content = lib.createImageInsertContent("brand-logo", reduceTheme(elementTheme()));
+  const [component] = content.components;
+  const [image] = component.elements;
+  assert.equal(image.type, "image");
+  assert.equal(image.name, "brand-logo");
+  assert.equal(image.data, "/app_data/l.png");
+  assert.equal(image.decorative, true);
+  assert.deepEqual(image.size, { width: 180, height: 52 });
+  assert.deepEqual(component.position, { x: 1280 - 32 - 180, y: 720 - 32 - 52 });
+  // fundo escuro: logo escuro, com o próprio tamanho
+  const dark = lib.createImageInsertContent(
+    "brand-logo",
+    reduceTheme(elementTheme({ data: { colors: { primary: "#112233", background: "#101010" } } })),
+  ).components[0];
+  assert.equal(dark.elements[0].data, "/app_data/d.png");
+  assert.deepEqual(dark.position, { x: 1280 - 32 - 56, y: 720 - 32 - 56 });
+  // sem tamanho conhecido: caixa padrão 180x56
+  const noSize = lib.createBrandLogoInsertContent(
+    reduceTheme({ source: "brand_kit", logo: { light: "/l.png", dark: null, mode: "element" }, data: { colors: { primary: "#112233" } } }),
+  ).components[0];
+  assert.deepEqual(noSize.elements[0].size, { width: 180, height: 56 });
+  // sem logo no tema: nada a inserir
+  assert.deepEqual(lib.createImageInsertContent("brand-logo", reduceTheme(null)), {});
+  assert.deepEqual(lib.createImageInsertContent("brand-logo", lib.DEFAULT_TEMPLATE_THEME), {});
+});
+
+test("panel item and overlay rule are wired", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const actions = await readFile("app/(presentation-generator)/presentation/components/PresentationActions.tsx", "utf8");
+  assert.match(actions, /theme\.brandLogo \? \[brandLogoItem\] : \[\]/);
+  assert.match(actions, /\.filter\(\(group\) => group\.items\.length > 0\)/);
+  const render = await readFile("app/(presentation-generator)/components/PresentationRender.tsx", "utf8");
+  assert.match(render, /<BrandLogoOverlay theme=\{theme\} slide=\{slide\} \/>/);
+  const pdf = await readFile("app/(export)/pdf-maker/PdfMakerPage.tsx", "utf8");
+  assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} slide=\{slide\} \/>/g) ?? []).length, 2);
 });

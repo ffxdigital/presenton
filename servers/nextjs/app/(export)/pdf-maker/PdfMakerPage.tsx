@@ -299,13 +299,13 @@ const PresentationPage = ({ presentation_id, exportCookie }: PresentationPagePro
                             fonts={presentationData?.fonts}
                             fixedSize
                           />
-                          <BrandLogoOverlay theme={presentationData?.theme} />
+                          <BrandLogoOverlay theme={presentationData?.theme} slide={slide} />
                         </BrandRecolorProvider>
                       ) : typeof slide?.html_content === "string" &&
                         slide.html_content.trim() ? (
                         <>
                           <SmartHtmlPdfSlide slide={slide} index={index} />
-                          <BrandLogoOverlay theme={presentationData?.theme} />
+                          <BrandLogoOverlay theme={presentationData?.theme} slide={slide} />
                         </>
                       ) : (
                         <SlideScale

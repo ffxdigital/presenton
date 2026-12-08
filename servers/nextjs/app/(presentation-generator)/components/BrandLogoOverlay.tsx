@@ -6,16 +6,24 @@ import {
   BRAND_LOGO_MAX_HEIGHT,
   BRAND_LOGO_MAX_WIDTH,
   pickBrandLogoSrc,
+  shouldDrawBrandLogoOverlay,
 } from "@/lib/brand-kit";
 
 /**
- * Logo do kit de marca no canto inferior direito do slide (canvas 1280x720).
- * Mesmo componente no editor, no modo apresentação e na página de exportação,
- * para o PPTX/PDF sair igual ao que se vê na tela. Sem logo no tema, não
- * renderiza nada; se a imagem falhar ao carregar, some em vez de quebrar.
+ * Camada fixa com o logo do kit no canto inferior direito do slide (canvas
+ * 1280x720), só para o que não tem o logo como elemento próprio: apresentações
+ * criadas antes do logo virar elemento e slides em HTML do modo Inteligente
+ * (ver `shouldDrawBrandLogoOverlay`). Sem logo no tema, não renderiza nada; se a
+ * imagem falhar ao carregar, some em vez de quebrar.
  */
-export default function BrandLogoOverlay({ theme }: { theme?: unknown }) {
-  const src = pickBrandLogoSrc(theme);
+export default function BrandLogoOverlay({
+  theme,
+  slide,
+}: {
+  theme?: unknown;
+  slide?: unknown;
+}) {
+  const src = shouldDrawBrandLogoOverlay(theme, slide) ? pickBrandLogoSrc(theme) : null;
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [src]);
   if (!src || failed) return null;

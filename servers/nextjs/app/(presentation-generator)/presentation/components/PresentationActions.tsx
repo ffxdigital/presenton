@@ -371,6 +371,13 @@ const compactImageCardClassNames: Record<string, string> = {
   "image-triple-strip": "col-span-2",
 };
 
+/** Só aparece quando o tema da apresentação tem logo do kit de marca. */
+export const brandLogoItem = {
+  id: "brand-logo",
+  label: "Logo da marca",
+  icon: Image,
+} satisfies PaletteItem;
+
 const compactImageItems = imageItems.slice(0, 14);
 const compositionImageItems = imageItems.slice(14);
 
@@ -868,6 +875,12 @@ function ImagesPanel({
       <div className="space-y-[18px] px-4 pb-8 pt-[10px]">
         {[
           {
+            items: theme.brandLogo ? [brandLogoItem] : [],
+            gridClassName:
+              "auto-rows-[96px] grid-cols-[repeat(2,129px)] gap-[9px]",
+            cardClassName: () => "",
+          },
+          {
             items: compactImageItems,
             gridClassName:
               "auto-rows-[60px] grid-cols-[repeat(4,60px)] gap-[9px]",
@@ -880,7 +893,9 @@ function ImagesPanel({
               "auto-rows-[96px] grid-cols-[repeat(2,129px)] gap-[9px]",
             cardClassName: () => "",
           },
-        ].map((group, groupIndex) => (
+        ]
+          .filter((group) => group.items.length > 0)
+          .map((group, groupIndex) => (
           <div
             key={groupIndex}
             className={cn("grid grid-flow-row", group.gridClassName)}

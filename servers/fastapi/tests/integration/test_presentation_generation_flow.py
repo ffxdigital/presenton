@@ -1,4 +1,5 @@
 import asyncio
+import json
 import uuid
 from datetime import datetime
 from types import SimpleNamespace
@@ -423,7 +424,17 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
         export_as="pptx",
         template=f"custom-{template_id}",
     )
-    brand_theme = {"name": "Acme Theme", "source": "brand_kit", "data": {"x": 1}}
+    brand_theme = {
+        "name": "Acme Theme",
+        "source": "brand_kit",
+        "data": {"x": 1},
+        "logo": {
+            "light": "/app_data/images/brand/logo-light.png",
+            "dark": None,
+            "mode": "element",
+            "size": {"light": [180, 52], "dark": None},
+        },
+    }
     application = BrandKitApplication(
         theme=brand_theme, font={"Acme Sans": "/f.woff2"}, voice="Tom direto."
     )
@@ -504,6 +515,20 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
         "Inter": "https://example.com/inter.css",
         "Acme Sans": "/f.woff2",
     }
+    # O logo do kit entra em cada slide como elemento próprio (movível no editor),
+    # a 32 px do canto inferior direito, sem substituir os elementos do template.
+    slides = [item for item in session.added_all if isinstance(item, SlideModel)]
+    assert len(slides) == 1
+    logos = [
+        element
+        for element in slides[0].ui.get("elements", [])
+        if element.get("name") == "brand-logo"
+    ]
+    assert len(logos) == 1
+    assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
+    assert logos[0]["decorative"] is True
+    assert logos[0]["size"] == {"width": 180, "height": 52}
+    assert logos[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
     instructions_sent_to_llm = outline_calls[0][6]
     assert instructions_sent_to_llm.startswith("Foque em dados.")
     assert f"{BRAND_VOICE_HEADING}\nTom direto." in instructions_sent_to_llm
@@ -1787,3 +1812,101 @@ def test_export_existing_presentation_404s_for_unknown_id():
         )
 
     assert exc_info.value.status_code == 404
+
+
+def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content():
+    """Caminho da interface: o logo do kit entra em cada slide do /stream.
+
+    O stream reaplica o conteúdo ao `ui` várias vezes; o logo (elemento da raiz)
+    precisa sobreviver a isso, e o conteúdo gerado não pode sobrescrevê-lo.
+    """
+    presentation_id = uuid.uuid4()
+    now = datetime.now()
+    template_layouts = {
+        "layouts": [
+            {
+                "id": "template-layout-1",
+                "description": "Hero layout",
+                "components": [
+                    {
+                        "id": "hero",
+                        "description": "Hero content",
+                        "elements": [
+                            {
+                                "type": "text",
+                                "decorative": False,
+                                "name": "headline",
+                                "min_length": 2,
+                                "max_length": 32,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+    brand_theme = {
+        "name": "Acme Theme",
+        "source": "brand_kit",
+        "data": {"colors": {"background": "#FFFFFF"}},
+        "logo": {
+            "light": "/app_data/images/brand/logo-light.png",
+            "dark": None,
+            "mode": "element",
+            "size": {"light": [180, 52], "dark": None},
+        },
+    }
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=1,
+        language="English",
+        title="Deck",
+        outlines={"slides": [{"content": "## Causes"}]},
+        layout=template_layouts,
+        structure={"slides": [-1]},
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        theme=brand_theme,
+        created_at=now,
+        updated_at=now,
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation})
+
+    async def fake_slide_content(*_args, **_kwargs):
+        return {"hero": {"headline": "Causes"}, "__speaker_note__": "Nota."}
+
+    async def consume_stream():
+        response = await presentation_endpoint.stream_presentation(
+            id=presentation_id, sql_session=session
+        )
+        return [chunk async for chunk in response.body_iterator]
+
+    with patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=fake_slide_content,
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=AsyncMock(return_value=[]),
+    ), patch.object(
+        presentation_endpoint, "get_images_directory", return_value="/tmp"
+    ), patch.object(
+        presentation_endpoint, "ImageGenerationService", return_value=Mock()
+    ), patch.object(
+        presentation_endpoint.random, "randrange", return_value=0
+    ):
+        assert _run(consume_stream())
+
+    slides = [item for item in session.added_all if isinstance(item, SlideModel)]
+    assert len(slides) == 1
+    ui = slides[0].ui
+    assert "Causes" in json.dumps(ui["components"])  # conteúdo gerado aplicado
+    logos = [e for e in ui["elements"] if e.get("name") == "brand-logo"]
+    assert len(logos) == 1
+    assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
+    assert logos[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    assert logos[0]["decorative"] is True

@@ -171,7 +171,7 @@ const SlideScale = ({
                 onTemplatePromptOverlayDismiss={onTemplatePromptOverlayDismiss}
               />
             )}
-            <BrandLogoOverlay theme={theme} />
+            <BrandLogoOverlay theme={theme} slide={slide} />
             {showEditScan && (
               <div
                 className="slide-edit-overlay pointer-events-none absolute inset-0 overflow-hidden"

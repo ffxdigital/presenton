@@ -31,6 +31,7 @@ from models.generate_presentation_request import GeneratePresentationRequest
 from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
+from utils.brand_kit import attach_brand_logo
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
@@ -2014,6 +2015,7 @@ async def _build_presentation_from_json(
 
         for slide in slides:
             _hydrate_template_slide_ui(slide, layout_payload)
+            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
 
         sql_session.add(presentation)
         sql_session.add_all(slides)
@@ -2731,6 +2733,7 @@ async def stream_presentation(
             # This will mutate slide and add placeholder assets
             process_slide_add_placeholder_assets(slide)
             slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
             image_target_sizes = image_target_sizes_from_template(
                 slide.ui, slide.content, _apply_template_content_to_ui
             )
@@ -3432,6 +3435,7 @@ async def generate_presentation_handler(
 
         for slide in slides:
             _hydrate_template_slide_ui(slide, layout_payload)
+            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
 
         # 8. Save PresentationModel and Slides
         sql_session.add(presentation)

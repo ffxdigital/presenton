@@ -5,6 +5,7 @@ import {
   rawFont,
 } from "@/components/slide-editor/text/template-v2-text";
 import { measureMathLatex } from "@/lib/math";
+import { pickBrandLogoVariant } from "@/lib/brand-kit";
 import type {
   BorderRadius,
   ChartType,
@@ -3352,10 +3353,58 @@ export function createTableInsertElements(
   return themeElements(createDefaultTableInsertElements(kind), theme);
 }
 
+/** Mesmo nome e posição do logo que o servidor grava nos slides novos. */
+export const BRAND_LOGO_ELEMENT_NAME = "brand-logo";
+const BRAND_LOGO_BOX = { width: 180, height: 56, margin: 32 };
+
+/**
+ * Logo do kit de marca como componente inserível: canto inferior direito, a
+ * 32 px das bordas, escolhido pela cor de fundo do tema (como o servidor faz).
+ * Vazio quando o tema não traz logo.
+ */
+export function createBrandLogoInsertContent(
+  theme: TemplateTheme | null = DEFAULT_TEMPLATE_THEME,
+): EditorInsertContent {
+  const logo = theme?.brandLogo;
+  const variant = pickBrandLogoVariant(theme?.background, logo);
+  if (!logo || !variant) return {};
+  const [width, height] = logo.size?.[variant] ?? [
+    BRAND_LOGO_BOX.width,
+    BRAND_LOGO_BOX.height,
+  ];
+  const src = logo[variant] as string;
+  return {
+    components: [
+      {
+        id: "brand_logo",
+        description: "Logo da marca",
+        position: {
+          x: 1280 - BRAND_LOGO_BOX.margin - width,
+          y: 720 - BRAND_LOGO_BOX.margin - height,
+        },
+        elements: [
+          {
+            type: "image",
+            position: { x: 0, y: 0 },
+            size: { width, height },
+            data: src,
+            fit: "contain",
+            decorative: true,
+            name: BRAND_LOGO_ELEMENT_NAME,
+            is_icon: false,
+            border_radius: { tl: 0, tr: 0, bl: 0, br: 0 },
+          },
+        ],
+      },
+    ],
+  };
+}
+
 export function createImageInsertContent(
   kind?: string,
   theme: TemplateTheme = DEFAULT_TEMPLATE_THEME,
 ): EditorInsertContent {
+  if (kind === "brand-logo") return createBrandLogoInsertContent(theme);
   const content = createDefaultImageInsertContent(kind);
   return {
     ...content,

@@ -23,6 +23,7 @@ from utils.brand_kit import (
     BrandFont,
     brand_theme_payload,
     build_brand_theme,
+    read_logo_size,
 )
 
 BRAND_VOICE_HEADING = "Diretrizes de marca (tom de voz e regras de redação):"
@@ -105,12 +106,17 @@ async def resolve_brand_kit_application(
     def logo_url(path: Optional[str]) -> Optional[str]:
         return filesystem_image_path_to_app_data_url(path) if path else None
 
+    def logo_size(path: Optional[str]) -> Optional[tuple[int, int]]:
+        return read_logo_size(path) if path else None
+
     return BrandKitApplication(
         theme=brand_theme_payload(
             theme,
             kit.name,
             logo_url(kit.logo_light_path),
             logo_url(kit.logo_dark_path),
+            logo_size(kit.logo_light_path),
+            logo_size(kit.logo_dark_path),
         ),
         font=font,
         voice=kit.voice,

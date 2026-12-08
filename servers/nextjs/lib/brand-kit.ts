@@ -3,6 +3,7 @@ import {
   contrastRatio,
   extractBrandLogo,
   mixColors,
+  type BrandLogoUrls,
   type TemplateTheme,
 } from "@/lib/template-theme";
 
@@ -197,8 +198,39 @@ export function pickBrandLogoSrc(theme: unknown): string | null {
   if (!logo) return null;
   const record = theme as Record<string, any>;
   const background = record.data?.colors?.background ?? record.background;
-  return pickLogoForBackground(typeof background === "string" ? background : "#ffffff", {
-    forLight: logo.light,
-    forDark: logo.dark,
-  });
+  const variant = pickBrandLogoVariant(background, logo);
+  return variant ? logo[variant] : null;
+}
+
+/**
+ * `light` (logo para fundo claro) ou `dark`, pela luminância do fundo, com o
+ * outro como reserva. Mesma regra de `pick_logo_variant` no servidor.
+ */
+export function pickBrandLogoVariant(
+  background: unknown,
+  logo: Pick<BrandLogoUrls, "light" | "dark"> | null | undefined,
+): "light" | "dark" | null {
+  if (!logo) return null;
+  const hex = normalizeHexInput(typeof background === "string" ? background : "") ?? "#ffffff";
+  const isLight = contrastRatio(hex, "#000000") > contrastRatio(hex, "#ffffff");
+  const order: Array<"light" | "dark"> = isLight ? ["light", "dark"] : ["dark", "light"];
+  return order.find((variant) => !!logo[variant]) ?? null;
+}
+
+/**
+ * A camada fixa do logo (`BrandLogoOverlay`) só vale onde o logo não é um
+ * elemento do slide: apresentações antigas (sem `mode: "element"`) e slides em
+ * HTML do modo Inteligente. Nos demais, o logo está no `ui` do slide e quem
+ * decide onde ele fica (ou se existe) é o usuário.
+ */
+export function shouldDrawBrandLogoOverlay(theme: unknown, slide?: unknown): boolean {
+  const logo = extractBrandLogo(theme);
+  if (!logo) return false;
+  if (logo.mode !== "element") return true;
+  const record = slide && typeof slide === "object" ? (slide as Record<string, any>) : null;
+  const html = record?.html_content;
+  const ui = record?.ui;
+  const hasEditableUi =
+    !!ui && typeof ui === "object" && (Array.isArray(ui.components) || Array.isArray(ui.elements));
+  return (typeof html === "string" && html.trim() !== "") || !hasEditableUi;
 }

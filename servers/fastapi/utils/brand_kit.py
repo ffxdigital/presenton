@@ -175,11 +175,16 @@ def brand_theme_payload(
     kit_name: str,
     logo_light_url: Optional[str] = None,
     logo_dark_url: Optional[str] = None,
+    logo_light_size: Optional[tuple[int, int]] = None,
+    logo_dark_size: Optional[tuple[int, int]] = None,
 ) -> dict[str, Any]:
     """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit.
 
     ``logo`` só existe quando o kit tem ao menos um logo: ``light`` é o logo para
     fundo claro e ``dark``, para fundo escuro (mesma convenção do upload).
+    ``mode: "element"`` diz que cada slide novo carrega o logo como elemento
+    próprio (editável), então a interface não desenha a camada fixa sobre ele;
+    ``size`` são as dimensões em px já ajustadas à caixa do logo.
     """
     payload: dict[str, Any] = {
         "name": f"{kit_name or 'Marca'} Theme",
@@ -188,8 +193,139 @@ def brand_theme_payload(
         "source": "brand_kit",
     }
     if logo_light_url or logo_dark_url:
-        payload["logo"] = {"light": logo_light_url, "dark": logo_dark_url}
+        payload["logo"] = {
+            "light": logo_light_url,
+            "dark": logo_dark_url,
+            "mode": "element",
+            "size": {
+                "light": list(logo_light_size) if logo_light_size else None,
+                "dark": list(logo_dark_size) if logo_dark_size else None,
+            },
+        }
     return payload
+
+
+# --- Logo como elemento do slide ---------------------------------------------
+
+BRAND_LOGO_ELEMENT_NAME = "brand-logo"
+SLIDE_WIDTH = 1280
+SLIDE_HEIGHT = 720
+LOGO_BOX_WIDTH = 180
+LOGO_BOX_HEIGHT = 56
+LOGO_MARGIN = 32
+
+
+def fit_logo_box(width: float, height: float) -> tuple[int, int]:
+    """Ajusta (width, height) à caixa 180x56 mantendo a proporção; nunca amplia."""
+    if width <= 0 or height <= 0:
+        return LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
+    scale = min(LOGO_BOX_WIDTH / width, LOGO_BOX_HEIGHT / height, 1.0)
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
+def read_logo_size(path: str) -> Optional[tuple[int, int]]:
+    """Dimensões do logo gravado em disco, já ajustadas à caixa; None se ilegível."""
+    try:
+        with open(path, "rb") as handle:
+            head = handle.read(MAX_SVG_LOGO_BYTES + 1)
+        kind = detect_logo_format(head)
+        if kind == "svg":
+            root = ET.fromstring(head)
+            width = _svg_length(root.get("width"))
+            height = _svg_length(root.get("height"))
+            if not (width and height):
+                box = (root.get("viewBox") or "").replace(",", " ").split()
+                if len(box) == 4:
+                    width, height = float(box[2]), float(box[3])
+            return fit_logo_box(width, height) if width and height else None
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(head)) as image:
+            return fit_logo_box(*image.size)
+    except Exception:  # arquivo sumiu ou corrompido: cai na caixa padrão
+        return None
+
+
+def _svg_length(value: Optional[str]) -> Optional[float]:
+    match = re.match(r"^\s*([0-9]*\.?[0-9]+)\s*(px)?\s*$", value or "")
+    return float(match.group(1)) if match else None
+
+
+def pick_logo_variant(
+    background: str, light: Optional[str], dark: Optional[str]
+) -> Optional[str]:
+    """``light`` (logo para fundo claro) ou ``dark``, pela luminância do fundo."""
+    hex_color = _normalize_hex(background) or DEFAULT_BACKGROUND
+    is_light = contrast_ratio(hex_color, "#000000") > contrast_ratio(hex_color, "#FFFFFF")
+    first, second = ("light", "dark") if is_light else ("dark", "light")
+    chosen = {"light": light, "dark": dark}
+    if chosen[first]:
+        return first
+    return second if chosen[second] else None
+
+
+def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
+    """Elemento ``image`` do logo para o ``ui`` de um slide, ou None.
+
+    Só para tema ``source: brand_kit`` com ``logo.mode == "element"``. Posição
+    padrão: canto inferior direito, a 32 px das bordas, como a camada antiga.
+    ``decorative: true`` impede que o conteúdo gerado sobrescreva a imagem.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return None
+    logo = theme.get("logo")
+    if not isinstance(logo, dict) or logo.get("mode") != "element":
+        return None
+    colors = (theme.get("data") or {}).get("colors") or {}
+    variant = pick_logo_variant(
+        str(colors.get("background") or DEFAULT_BACKGROUND),
+        logo.get("light"),
+        logo.get("dark"),
+    )
+    if variant is None:
+        return None
+    size = (logo.get("size") or {}).get(variant)
+    try:
+        width, height = int(size[0]), int(size[1])
+    except (TypeError, ValueError, IndexError):
+        width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
+    return {
+        "type": "image",
+        "name": BRAND_LOGO_ELEMENT_NAME,
+        "position": {
+            "x": SLIDE_WIDTH - LOGO_MARGIN - width,
+            "y": SLIDE_HEIGHT - LOGO_MARGIN - height,
+        },
+        "size": {"width": width, "height": height},
+        "data": logo[variant],
+        "fit": "contain",
+        "decorative": True,
+        "is_icon": False,
+        "border_radius": {"tl": 0, "tr": 0, "bl": 0, "br": 0},
+    }
+
+
+def attach_brand_logo(ui: Any, theme: Any) -> Any:
+    """Acrescenta o logo aos ``elements`` da raiz do ``ui`` (só na criação do slide).
+
+    Idempotente: se o slide já tem o elemento, não duplica. Não chamar ao
+    atualizar um slide existente, senão um logo apagado pelo usuário volta.
+    """
+    if not isinstance(ui, dict):
+        return ui
+    element = brand_logo_element(theme)
+    if element is None:
+        return ui
+    elements = ui.get("elements")
+    elements = list(elements) if isinstance(elements, list) else []
+    if any(
+        isinstance(item, dict) and item.get("name") == BRAND_LOGO_ELEMENT_NAME
+        for item in elements
+    ):
+        return ui
+    return {**ui, "elements": [*elements, element]}
 
 
 # --- Logo -------------------------------------------------------------------

@@ -120,7 +120,14 @@ def test_theme_payload_logo_shape_and_opt_out(flag_on):
     theme, _ = build_brand_theme(BrandColors(primary="#112233"))
     assert "logo" not in brand_theme_payload(theme, "Acme")
     payload = brand_theme_payload(theme, "Acme", None, "/app_data/d.png")
-    assert payload["logo"] == {"light": None, "dark": "/app_data/d.png"}
+    assert payload["logo"] == {
+        "light": None,
+        "dark": "/app_data/d.png",
+        "mode": "element",
+        "size": {"light": None, "dark": None},
+    }
+    sized = brand_theme_payload(theme, "Acme", "/l.png", None, (180, 52), None)
+    assert sized["logo"]["size"] == {"light": [180, 52], "dark": None}
     # kit desligado ou use_brand_kit=false não deixa logo para a apresentação
     assert _resolve([_kit(logo_light_path="/x/logo.png", enabled=False)]) is None
     assert _resolve([_kit(logo_light_path="/x/logo.png")], use_brand_kit=False) is None

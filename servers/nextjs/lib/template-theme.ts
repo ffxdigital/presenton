@@ -25,7 +25,17 @@ export type TemplateThemeTextFont = {
   url: string;
 };
 
-export type BrandLogoUrls = { light: string | null; dark: string | null };
+export type BrandLogoUrls = {
+  light: string | null;
+  dark: string | null;
+  /**
+   * `"element"`: cada slide novo já carrega o logo como elemento próprio
+   * (movível no editor), então a camada fixa não deve ser desenhada por cima.
+   */
+  mode?: "element";
+  /** Dimensões (px do canvas 1280x720) de cada variante, já ajustadas à caixa. */
+  size?: { light?: [number, number] | null; dark?: [number, number] | null };
+};
 
 export type TemplateTheme = Record<TemplateThemeColorKey, string> & {
   fonts?: { textFont?: TemplateThemeTextFont };
@@ -174,6 +184,29 @@ function logoPair(value: unknown): BrandLogoUrls | null {
   if (!logo) return null;
   const light = cleanLogoUrl(logo.light);
   const dark = cleanLogoUrl(logo.dark);
+  if (!light && !dark) return null;
+  const size = logoSizes(logo.size);
+  return {
+    light,
+    dark,
+    ...(logo.mode === "element" ? { mode: "element" as const } : {}),
+    ...(size ? { size } : {}),
+  };
+}
+
+function logoSize(value: unknown): [number, number] | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [width, height] = value;
+  return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+    ? [Math.round(width), Math.round(height)]
+    : null;
+}
+
+function logoSizes(value: unknown): BrandLogoUrls["size"] | null {
+  const record = asRecord(value);
+  if (!record) return null;
+  const light = logoSize(record.light);
+  const dark = logoSize(record.dark);
   return light || dark ? { light, dark } : null;
 }
 
