@@ -18,7 +18,8 @@ test.before(async () => {
     entryFile,
     [
       `export * from ${JSON.stringify(path.resolve("lib/brand-kit.ts"))};`,
-      `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
+      `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio, normalizeTemplateTheme } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
+      `export { default as presentationReducer, setPresentationData } from ${JSON.stringify(path.resolve("store/slices/presentationGeneration.ts"))};`,
     ].join("\n"),
   );
   await build({
@@ -217,4 +218,29 @@ test("logo overlay is wired into slides, editor render and export page", async (
   assert.match(render, /<BrandLogoOverlay theme=\{theme\} \/>/);
   assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} \/>/g) ?? []).length, 2);
   assert.match(pdf, /\.slide-export-inner \{\s*position: relative !important;/);
+});
+
+test("the Redux theme (what editor and export page render with) keeps the brand logo", () => {
+  const stored = {
+    source: "brand_kit",
+    logo: { light: "/app_data/l.png", dark: null },
+    data: { colors: { primary: "#112233", background: "#ffffff" } },
+  };
+  const reduce = (theme) =>
+    lib.presentationReducer(undefined, lib.setPresentationData({ id: "p", slides: [], theme }))
+      .presentationData.theme;
+
+  // página de exportação: tema bruto da API direto no reducer
+  assert.equal(lib.pickBrandLogoSrc(reduce(stored)), "/app_data/l.png");
+  // editor: pickPresentationTheme e, em seguida, o mesmo reducer (dupla normalização)
+  const editorTheme = lib.pickPresentationTheme({ storedTheme: stored, templateTheme: null });
+  assert.equal(lib.pickBrandLogoSrc(reduce(editorTheme)), "/app_data/l.png");
+  // pelo fundo do tema: escuro usa o logo escuro e, sem ele, o claro
+  const darkBg = { ...stored, logo: { light: "/l.png", dark: "/d.png" }, data: { colors: { primary: "#112233", background: "#101010" } } };
+  assert.equal(lib.pickBrandLogoSrc(reduce(darkBg)), "/d.png");
+  assert.equal(lib.pickBrandLogoSrc(reduce({ ...darkBg, logo: { light: "/l.png", dark: null } })), "/l.png");
+  // sem logo, ou tema que não é do kit, não desenha nada
+  assert.equal(lib.pickBrandLogoSrc(reduce({ ...stored, logo: undefined })), null);
+  assert.equal(lib.pickBrandLogoSrc(reduce({ ...stored, source: "template" })), null);
+  assert.equal(lib.pickBrandLogoSrc(reduce(null)), null);
 });

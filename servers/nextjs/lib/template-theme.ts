@@ -25,8 +25,16 @@ export type TemplateThemeTextFont = {
   url: string;
 };
 
+export type BrandLogoUrls = { light: string | null; dark: string | null };
+
 export type TemplateTheme = Record<TemplateThemeColorKey, string> & {
   fonts?: { textFont?: TemplateThemeTextFont };
+  /**
+   * Logos do kit de marca (`light` = para fundo claro, `dark` = para fundo
+   * escuro). Só existe quando o tema gravado tem `source: "brand_kit"`; o
+   * editor guarda o tema já normalizado, então o logo precisa viajar aqui.
+   */
+  brandLogo?: BrandLogoUrls;
 };
 
 export const DEFAULT_TEMPLATE_THEME: TemplateTheme = {
@@ -106,7 +114,12 @@ export function normalizeTemplateTheme(value: unknown): TemplateTheme | null {
   const fonts =
     asRecord(nestedTheme?.fonts) ?? asRecord(root.fonts) ?? asRecord(data?.fonts);
   const textFont = normalizeTextFont(fonts?.textFont);
-  return textFont ? { ...normalized, fonts: { textFont } } : normalized;
+  const brandLogo = extractBrandLogo(root);
+  return {
+    ...normalized,
+    ...(textFont ? { fonts: { textFont } } : {}),
+    ...(brandLogo ? { brandLogo } : {}),
+  };
 }
 
 export function templateThemeGraphColors(theme: TemplateTheme): string[] {
@@ -121,6 +134,32 @@ export function templateThemeGraphColors(theme: TemplateTheme): string[] {
  * apresentação, exceto quando o salvo vem do kit de marca (`source:
  * "brand_kit"`): a escolha do cliente prevalece sobre o template.
  */
+function cleanLogoUrl(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function logoPair(value: unknown): BrandLogoUrls | null {
+  const logo = asRecord(value);
+  if (!logo) return null;
+  const light = cleanLogoUrl(logo.light);
+  const dark = cleanLogoUrl(logo.dark);
+  return light || dark ? { light, dark } : null;
+}
+
+/**
+ * Logos de um tema do kit de marca: do payload gravado (`source: "brand_kit"`
+ * + `logo`) ou de um tema já normalizado (`brandLogo`). null se não houver.
+ */
+export function extractBrandLogo(theme: unknown): BrandLogoUrls | null {
+  const record = asRecord(theme);
+  if (!record) return null;
+  if (record.source === "brand_kit") {
+    const stored = logoPair(record.logo);
+    if (stored) return stored;
+  }
+  return logoPair(record.brandLogo);
+}
+
 export function pickPresentationTheme({
   storedTheme,
   templateTheme,

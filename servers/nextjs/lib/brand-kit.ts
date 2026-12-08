@@ -1,6 +1,7 @@
 import {
   DEFAULT_TEMPLATE_THEME,
   contrastRatio,
+  extractBrandLogo,
   mixColors,
   type TemplateTheme,
 } from "@/lib/template-theme";
@@ -186,22 +187,18 @@ export const BRAND_LOGO_MAX_WIDTH = 180;
 export const BRAND_LOGO_MAX_HEIGHT = 56;
 
 /**
- * Escolhe o logo a desenhar sobre os slides de uma apresentação. Só vale para
- * tema vindo do kit de marca (`source: "brand_kit"`) que gravou `logo`; o fundo
- * vem das cores do próprio tema. Devolve null quando não há o que desenhar.
+ * Escolhe o logo a desenhar sobre os slides de uma apresentação, a partir do
+ * tema bruto da API ou do normalizado que o Redux guarda (os dois carregam o
+ * logo, ver `extractBrandLogo`). O fundo vem das cores do próprio tema.
+ * Devolve null quando não há o que desenhar.
  */
 export function pickBrandLogoSrc(theme: unknown): string | null {
-  if (!theme || typeof theme !== "object") return null;
+  const logo = extractBrandLogo(theme);
+  if (!logo) return null;
   const record = theme as Record<string, any>;
-  if (record.source !== "brand_kit" || !record.logo || typeof record.logo !== "object") {
-    return null;
-  }
-  const clean = (value: unknown) =>
-    typeof value === "string" && value.trim() ? value.trim() : null;
-  const logos: LogoPair = {
-    forLight: clean(record.logo.light),
-    forDark: clean(record.logo.dark),
-  };
-  const background = record.data?.colors?.background;
-  return pickLogoForBackground(typeof background === "string" ? background : "#ffffff", logos);
+  const background = record.data?.colors?.background ?? record.background;
+  return pickLogoForBackground(typeof background === "string" ? background : "#ffffff", {
+    forLight: logo.light,
+    forDark: logo.dark,
+  });
 }
