@@ -116,14 +116,20 @@ def test_no_logo_element_without_a_brand_kit_element_logo(theme):
     assert brand_logo_element(theme) is None
 
 
-def test_attach_adds_once_and_keeps_existing_root_elements():
+def test_attach_adds_a_component_once_and_keeps_the_rest():
     theme = _theme()
     ui = {"components": [{"id": "c"}], "elements": [{"type": "rectangle", "name": "bg"}]}
     once = attach_brand_logo(ui, theme)
-    assert [e["name"] for e in once["elements"]] == ["bg", BRAND_LOGO_ELEMENT_NAME]
-    assert ui["elements"] == [{"type": "rectangle", "name": "bg"}]  # entrada intacta
+    # como componente (o editor ignora elementos da raiz quando há components)
+    assert [c["id"] for c in once["components"]] == ["c", "brand_logo"]
+    logo = once["components"][-1]
+    assert logo["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 56}
+    assert logo["elements"][0]["position"] == {"x": 0, "y": 0}
+    assert logo["elements"][0]["name"] == BRAND_LOGO_ELEMENT_NAME
+    assert once["elements"] == [{"type": "rectangle", "name": "bg"}]
+    assert ui["components"] == [{"id": "c"}]  # entrada intacta
     assert attach_brand_logo(once, theme) == once  # idempotente: sem duplicar
-    assert attach_brand_logo({"components": []}, theme)["elements"][0]["name"] == BRAND_LOGO_ELEMENT_NAME
+    assert attach_brand_logo({}, theme)["components"][0]["id"] == "brand_logo"
 
 
 def test_attach_is_a_noop_without_logo_or_ui():
@@ -153,14 +159,14 @@ def test_content_hydration_keeps_the_logo_element_untouched():
         },
         theme,
     )
-    logo_before = copy.deepcopy(ui["elements"][-1])
+    logo_before = copy.deepcopy(ui["components"][-1])
     content = {"capa": {"title": "Olá", "hero": {"image_url": "/app_data/hero.png"}}}
     hydrated = _apply_template_content_to_ui(ui, content)
-    assert hydrated["elements"][-1] == logo_before
+    assert hydrated["components"][-1] == logo_before
     # e reaplicar o conteúdo muitas vezes (o /stream faz isso) não duplica nem muda
     again = _apply_template_content_to_ui(hydrated, content)
-    assert [e["name"] for e in again["elements"]] == [BRAND_LOGO_ELEMENT_NAME]
-    assert again["elements"][0] == logo_before
+    assert [c["id"] for c in again["components"]] == ["capa", "brand_logo"]
+    assert again["components"][-1] == logo_before
 
 
 def test_logo_element_does_not_become_an_image_slot():

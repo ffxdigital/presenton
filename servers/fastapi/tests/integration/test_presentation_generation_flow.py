@@ -519,16 +519,18 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
     # a 32 px do canto inferior direito, sem substituir os elementos do template.
     slides = [item for item in session.added_all if isinstance(item, SlideModel)]
     assert len(slides) == 1
-    logos = [
-        element
-        for element in slides[0].ui.get("elements", [])
-        if element.get("name") == "brand-logo"
+    logo_components = [
+        component
+        for component in slides[0].ui.get("components", [])
+        if component.get("id") == "brand_logo"
     ]
-    assert len(logos) == 1
+    assert len(logo_components) == 1
+    logos = logo_components[0]["elements"]
+    assert logos[0]["name"] == "brand-logo"
     assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
     assert logos[0]["decorative"] is True
     assert logos[0]["size"] == {"width": 180, "height": 52}
-    assert logos[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    assert logo_components[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
     instructions_sent_to_llm = outline_calls[0][6]
     assert instructions_sent_to_llm.startswith("Foque em dados.")
     assert f"{BRAND_VOICE_HEADING}\nTom direto." in instructions_sent_to_llm
@@ -1905,8 +1907,9 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
     assert len(slides) == 1
     ui = slides[0].ui
     assert "Causes" in json.dumps(ui["components"])  # conteúdo gerado aplicado
-    logos = [e for e in ui["elements"] if e.get("name") == "brand-logo"]
-    assert len(logos) == 1
+    logo_components = [c for c in ui["components"] if c.get("id") == "brand_logo"]
+    assert len(logo_components) == 1
+    logos = logo_components[0]["elements"]
     assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
-    assert logos[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    assert logo_components[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
     assert logos[0]["decorative"] is True

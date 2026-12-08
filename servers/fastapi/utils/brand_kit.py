@@ -307,25 +307,51 @@ def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
     }
 
 
-def attach_brand_logo(ui: Any, theme: Any) -> Any:
-    """Acrescenta o logo aos ``elements`` da raiz do ``ui`` (só na criação do slide).
+BRAND_LOGO_COMPONENT_ID = "brand_logo"
 
-    Idempotente: se o slide já tem o elemento, não duplica. Não chamar ao
+
+def brand_logo_component(theme: Any) -> Optional[dict[str, Any]]:
+    """O logo embrulhado em um componente (mesmo formato que o painel Imagens insere).
+
+    O editor (Konva) só lê os ``elements`` da raiz quando o slide não tem
+    ``components``; os slides de template têm, então um elemento solto na raiz
+    some do canvas. Como componente, o logo aparece e se move como os demais.
+    """
+    element = brand_logo_element(theme)
+    if element is None:
+        return None
+    return {
+        "id": BRAND_LOGO_COMPONENT_ID,
+        "description": "Logo da marca",
+        "position": dict(element["position"]),
+        "elements": [{**element, "position": {"x": 0, "y": 0}}],
+    }
+
+
+def _has_brand_logo(ui: dict[str, Any]) -> bool:
+    for component in ui.get("components") or []:
+        if isinstance(component, dict) and component.get("id") == BRAND_LOGO_COMPONENT_ID:
+            return True
+    return any(
+        isinstance(item, dict) and item.get("name") == BRAND_LOGO_ELEMENT_NAME
+        for item in ui.get("elements") or []
+    )
+
+
+def attach_brand_logo(ui: Any, theme: Any) -> Any:
+    """Acrescenta o logo como componente do ``ui`` (só na criação do slide).
+
+    Idempotente: se o slide já tem o logo, não duplica. Não chamar ao
     atualizar um slide existente, senão um logo apagado pelo usuário volta.
     """
     if not isinstance(ui, dict):
         return ui
-    element = brand_logo_element(theme)
-    if element is None:
+    component = brand_logo_component(theme)
+    if component is None or _has_brand_logo(ui):
         return ui
-    elements = ui.get("elements")
-    elements = list(elements) if isinstance(elements, list) else []
-    if any(
-        isinstance(item, dict) and item.get("name") == BRAND_LOGO_ELEMENT_NAME
-        for item in elements
-    ):
-        return ui
-    return {**ui, "elements": [*elements, element]}
+    components = ui.get("components")
+    components = list(components) if isinstance(components, list) else []
+    return {**ui, "components": [*components, component]}
 
 
 # --- Logo -------------------------------------------------------------------
