@@ -21,6 +21,7 @@ Mapa de recuperação: o que um agente ou pessoa precisa saber para retomar o pr
 ## Validações que comprovam o estado
 
 - Portão de testes de push: `bash scripts/run-full-suite.sh`.
+- Suíte integral rodada em 2026-12-08 no `main` em `fd69c077` (container `presentor-development-1`, saída 0, 3 min de `pytest`): `pytest` do backend com 1988 testes passando e 14 avisos de depreciação; `node --test` do frontend com 229 passando, 0 falhas, 0 pulados; `tsc` sem erro; `npm test` dos scripts da raiz com dois blocos, de 4 e de 75 testes, todos passando, 0 pulados. A execução não alterou nenhum arquivo rastreado. Ela cobre o código das duas sessões (kit de marca, `SMART_LLM_MODEL`, arquétipos de layout e benchmark de modelos); não cobre testes sob demanda (Stripe com test clocks e navegador com Playwright) nem nada que dependa de chamada real à API.
 - `scripts/check-docs-update.test.mjs` cobre o guard de documentação e roda no host e no container. O `Dockerfile.dev` instala `git` (camada própria, depois do Node); um container antigo precisa de rebuild ou da instalação manual descrita no `RUNBOOK.md`, senão esses testes ficam `skipped`.
 
 ## Bloqueios, riscos e lacunas conhecidas
