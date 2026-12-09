@@ -1,13 +1,15 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { getApiUrl } from "@/utils/api";
 import { formatFastApiDetail } from "@/utils/authErrors";
 import { notify } from "@/components/ui/sonner";
-
-const INPUT_CLASS =
-  "h-12 w-full rounded-lg border border-[#E1E1E5] bg-white px-4 text-sm text-[#191919] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15";
+import AuthLayout, {
+  AUTH_INPUT_CLASS,
+  AUTH_LABEL_CLASS,
+  AUTH_LINK_CLASS,
+  AUTH_PRIMARY_BUTTON_CLASS,
+} from "./AuthLayout";
 
 declare global {
   interface Window {
@@ -95,65 +97,66 @@ export default function SignupCard({
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white p-6 font-syne">
-      <section className="relative z-10 w-full max-w-lg rounded-[20px] border border-[#EDEEEF] bg-[#F9F8F8] p-7 sm:p-10">
-        <div className="mb-7 flex items-center gap-4">
-          <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[4px] bg-[#F3FAFF] p-3">
-            <Image src="/logo-with-bg.png" alt="" width={161} height={166} className="h-10 w-auto object-contain" />
-          </div>
-          <h1 className="text-xl leading-tight tracking-[-0.03em] text-black sm:text-[22px]">
-            {sentTo ? "Confira seu e-mail" : "Crie sua conta"}
-          </h1>
+    <AuthLayout
+      title={sentTo ? "Confira seu e-mail" : "Crie sua conta"}
+      description={
+        sentTo ? null : (
+          <p>Leva um minuto. Depois é só confirmar o e-mail para começar.</p>
+        )
+      }
+    >
+      {sentTo ? (
+        <div className="space-y-6 text-base leading-relaxed text-[#313957]">
+          <p>
+            Enviamos um link de confirmação para{" "}
+            <strong className="text-[#0C1421]">{sentTo}</strong>. Ao confirmar,
+            sua conta é ativada e você recebe os créditos de boas-vindas.
+          </p>
+          <button type="button" onClick={onBack} className={AUTH_PRIMARY_BUTTON_CLASS}>
+            Voltar para o login
+          </button>
         </div>
-
-        {sentTo ? (
-          <div className="space-y-5 text-sm leading-relaxed text-[#6B7280]">
-            <p>
-              Enviamos um link de confirmação para <strong className="text-[#191919]">{sentTo}</strong>.
-              Ao confirmar, sua conta é ativada e você recebe os créditos de boas-vindas.
-            </p>
-            <button type="button" onClick={onBack} className="font-semibold text-[#0078D4] hover:underline">
-              Voltar para o login
-            </button>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="space-y-2">
+            <label htmlFor="signup-username" className={AUTH_LABEL_CLASS}>Usuário</label>
+            <input id="signup-username" autoComplete="username" value={username}
+              onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
+              placeholder="Escolha um usuário"
+              minLength={3} maxLength={128} required spellCheck={false}
+              className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label htmlFor="signup-username" className="block text-sm font-medium text-[#374151]">Usuário</label>
-              <input id="signup-username" autoComplete="username" value={username}
-                onChange={(e) => setUsername(e.target.value.replace(/\s/g, ""))}
-                minLength={3} maxLength={128} required spellCheck={false}
-                className={INPUT_CLASS} disabled={isSubmitting} />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="signup-email" className="block text-sm font-medium text-[#374151]">E-mail</label>
-              <input id="signup-email" type="email" autoComplete="email" value={email}
-                onChange={(e) => setEmail(e.target.value)} maxLength={255} required
-                className={INPUT_CLASS} disabled={isSubmitting} />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="signup-password" className="block text-sm font-medium text-[#374151]">Senha</label>
-              <input id="signup-password" type="password" autoComplete="new-password" value={password}
-                onChange={(e) => setPassword(e.target.value)} placeholder="Pelo menos 8 caracteres"
-                minLength={8} maxLength={128} required className={INPUT_CLASS} disabled={isSubmitting} />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="signup-confirm" className="block text-sm font-medium text-[#374151]">Confirmar senha</label>
-              <input id="signup-confirm" type="password" autoComplete="new-password" value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} maxLength={128} required
-                className={INPUT_CLASS} disabled={isSubmitting} />
-            </div>
-            {turnstileSiteKey ? <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} /> : null}
-            <button type="submit" disabled={isSubmitting}
-              className="w-full rounded-[58px] border border-[#EDEEEF] bg-[#0078D4] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60">
-              {isSubmitting ? "Criando conta…" : "Criar conta"}
+          <div className="space-y-2">
+            <label htmlFor="signup-email" className={AUTH_LABEL_CLASS}>E-mail</label>
+            <input id="signup-email" type="email" autoComplete="email" value={email}
+              onChange={(e) => setEmail(e.target.value)} maxLength={255} required
+              placeholder="exemplo@email.com"
+              className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="signup-password" className={AUTH_LABEL_CLASS}>Senha</label>
+            <input id="signup-password" type="password" autoComplete="new-password" value={password}
+              onChange={(e) => setPassword(e.target.value)} placeholder="Pelo menos 8 caracteres"
+              minLength={8} maxLength={128} required className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="signup-confirm" className={AUTH_LABEL_CLASS}>Confirmar senha</label>
+            <input id="signup-confirm" type="password" autoComplete="new-password" value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Digite a senha novamente"
+              minLength={8} maxLength={128} required className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
+          </div>
+          {turnstileSiteKey ? <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} /> : null}
+          <button type="submit" disabled={isSubmitting} className={AUTH_PRIMARY_BUTTON_CLASS}>
+            {isSubmitting ? "Criando conta…" : "Criar conta"}
+          </button>
+          <p className="pt-6 text-center text-base text-[#313957]">
+            Já tem conta?{" "}
+            <button type="button" onClick={onBack} className={AUTH_LINK_CLASS}>
+              Entrar
             </button>
-            <button type="button" onClick={onBack} className="block w-full text-center text-xs font-semibold text-[#0078D4] hover:underline">
-              Já tenho conta
-            </button>
-          </form>
-        )}
-      </section>
-    </main>
+          </p>
+        </form>
+      )}
+    </AuthLayout>
   );
 }

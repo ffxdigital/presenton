@@ -59,3 +59,7 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 - Lacuna: os fluxos internos do editor Next.js e do app Electron não foram mapeados aqui.
 - Lacuna: o procedimento de deploy da Hostinger além dos arquivos de `deploy/hostinger` não está documentado no repositório.
 - Inferência: `docs/macos` trata de desenvolvimento no macOS; seu conteúdo não foi revisado.
+
+## Telas de login e cadastro
+
+`AuthGate` (login e configuração inicial) e `SignupCard` (cadastro público) compartilham `components/Auth/AuthLayout.tsx`, que monta o layout dividido e exporta as classes de campo, rótulo, botão e link. A imagem do painel é a constante `AUTH_COVER_IMAGE` (`/auth-cover.jpg`, servida de `servers/nextjs/public/`), aplicada como `background-image` para que a falta do arquivo caia no fundo escuro em vez de uma imagem quebrada. O login é por usuário, não por e-mail, e não há login social nem redefinição de senha.

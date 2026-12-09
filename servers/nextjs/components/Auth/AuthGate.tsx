@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import { getApiUrl } from "@/utils/api";
 import { isAuthDisabled } from "@/utils/auth";
 import { formatFastApiDetail, UNAUTHORIZED_DETAIL } from "@/utils/authErrors";
@@ -13,6 +12,12 @@ import { notify } from "@/components/ui/sonner";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import SignupCard from "./SignupCard";
+import AuthLayout, {
+  AUTH_INPUT_CLASS,
+  AUTH_LABEL_CLASS,
+  AUTH_LINK_CLASS,
+  AUTH_PRIMARY_BUTTON_CLASS,
+} from "./AuthLayout";
 
 type AuthStatus = {
   configured: boolean;
@@ -349,137 +354,131 @@ export default function AuthGate() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white p-6 font-syne">
-      <section className="relative z-10 w-full max-w-lg rounded-[20px] border border-[#EDEEEF] bg-[#F9F8F8] p-7 sm:p-10">
-        <div className="mb-7">
-          <div className="flex items-center gap-4">
-            <div className="flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[4px] bg-[#F3FAFF] p-3">
-              <Image
-                src="/logo-with-bg.png"
-                alt=""
-                width={161}
-                height={166}
-                className="h-10 w-auto object-contain"
-              />
-            </div>
-            <div>
-              <p className="font-syne text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0078D4]">
-                Instância protegida
-              </p>
-              <h1 className="mt-1 font-syne text-xl font-normal leading-tight tracking-[-0.03em] text-black sm:text-[22px]">
-                {isSetupMode ? "Crie seu login de administração" : "Entre para continuar"}
-              </h1>
-            </div>
-          </div>
+    <AuthLayout
+      title={
+        isSetupMode ? (
+          "Crie seu login de administração"
+        ) : (
+          <>
+            Bem-vindo de volta <span aria-hidden="true">👋</span>
+          </>
+        )
+      }
+      description={
+        isSetupMode ? (
+          <p>
+            Configuração única para esta instalação. Você usará o mesmo usuário e
+            senha nas próximas visitas.
+          </p>
+        ) : (
+          <p>
+            Hoje é um novo dia. É o seu dia, você decide o rumo.
+            <br className="hidden sm:inline" /> Entre para começar a criar suas
+            apresentações.
+          </p>
+        )
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="space-y-2">
+          <label htmlFor="username" className={AUTH_LABEL_CLASS}>
+            Usuário
+          </label>
+          <input
+            id="username"
+            autoComplete="username"
+            value={username}
+            onChange={(event) =>
+              setUsername(event.target.value.replace(/\s/g, ""))
+            }
+            placeholder="Seu usuário"
+            minLength={3}
+            maxLength={128}
+            pattern="\S+"
+            title="O usuário não pode conter espaços"
+            required
+            spellCheck={false}
+            className={AUTH_INPUT_CLASS}
+            disabled={isSubmitting}
+          />
         </div>
 
-        <p className="max-w-md text-sm leading-relaxed text-[#6B7280]">
-          {isSetupMode
-            ? "Configuração única para esta instalação. Você usará o mesmo usuário e senha nas próximas visitas."
-            : "Esta instalação é protegida. Informe suas credenciais para abrir o aplicativo."}
-        </p>
-
-        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <div className="space-y-2">
-            <label htmlFor="username" className="block text-sm font-medium text-[#374151]">
-              Usuário
-            </label>
-            <input
-              id="username"
-              autoComplete="username"
-              value={username}
-              onChange={(event) =>
-                setUsername(event.target.value.replace(/\s/g, ""))
-              }
-              placeholder="Usuário"
-              minLength={3}
-              maxLength={128}
-              pattern="\S+"
-              title="O usuário não pode conter espaços"
-              required
-              spellCheck={false}
-              className="h-12 w-full rounded-lg border border-[#E1E1E5] bg-white px-4 text-sm text-[#191919] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
-              disabled={isSubmitting}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-[#374151]">
-              Senha
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete={isSetupMode ? "new-password" : "current-password"}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder={
-                isSetupMode ? "Pelo menos 8 caracteres" : "Digite sua senha"
-              }
-              minLength={isSetupMode ? 8 : 6}
-              maxLength={128}
-              required
-              className="h-12 w-full rounded-lg border border-[#E1E1E5] bg-white px-4 text-sm text-[#191919] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
-              disabled={isSubmitting}
-            />
-          </div>
-
-          {isSetupMode ? (
-            <div className="space-y-2">
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-[#374151]">
-                Confirmar senha
-              </label>
-              <input
-                id="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                value={confirmPassword}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Digite a senha novamente"
-                minLength={8}
-                maxLength={128}
-                required
-                className="h-12 w-full rounded-lg border border-[#E1E1E5] bg-white px-4 text-sm text-[#191919] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#0078D4] focus:ring-2 focus:ring-[#0078D4]/15"
-                disabled={isSubmitting}
-              />
-            </div>
-          ) : null}
-
-          {!isSetupMode && status.configured && !status.signup_enabled ? (
-            <p className="rounded-lg border border-[#EDEEEF] bg-white px-4 py-3 text-xs leading-relaxed text-[#6B7280]">
-              Use o usuário e a senha fornecidos pela administração.
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
+        <div className="space-y-2">
+          <label htmlFor="password" className={AUTH_LABEL_CLASS}>
+            Senha
+          </label>
+          <input
+            id="password"
+            type="password"
+            autoComplete={isSetupMode ? "new-password" : "current-password"}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder={
+              isSetupMode ? "Pelo menos 8 caracteres" : "Digite sua senha"
+            }
+            minLength={isSetupMode ? 8 : 6}
+            maxLength={128}
+            required
+            className={AUTH_INPUT_CLASS}
             disabled={isSubmitting}
-            className="w-full rounded-[58px] border border-[#EDEEEF] bg-[#0078D4] px-5 py-3 font-syne text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting
-              ? isSetupMode
-                ? "Salvando credenciais…"
-                : "Entrando…"
-              : isSetupMode
-                ? "Criar conta"
-                : "Entrar"}
-          </button>
+          />
+        </div>
 
-          {!isSetupMode && status.configured && status.signup_enabled ? (
-            <p className="text-center text-sm text-[#6B7280]">
-              Ainda não tem conta?{" "}
-              <button
-                type="button"
-                onClick={() => setShowSignup(true)}
-                disabled={isSubmitting}
-                className="font-semibold text-[#0078D4] hover:underline disabled:opacity-60"
-              >
-                Criar conta
-              </button>
-            </p>
-          ) : null}
-        </form>
-      </section>
-    </main>
+        {isSetupMode ? (
+          <div className="space-y-2">
+            <label htmlFor="confirmPassword" className={AUTH_LABEL_CLASS}>
+              Confirmar senha
+            </label>
+            <input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Digite a senha novamente"
+              minLength={8}
+              maxLength={128}
+              required
+              className={AUTH_INPUT_CLASS}
+              disabled={isSubmitting}
+            />
+          </div>
+        ) : null}
+
+        {!isSetupMode && status.configured && !status.signup_enabled ? (
+          <p className="rounded-xl border border-[#D4D7E3] bg-[#F7FBFF] px-4 py-3 text-xs leading-relaxed text-[#313957]">
+            Use o usuário e a senha fornecidos pela administração.
+          </p>
+        ) : null}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className={AUTH_PRIMARY_BUTTON_CLASS}
+        >
+          {isSubmitting
+            ? isSetupMode
+              ? "Salvando credenciais…"
+              : "Entrando…"
+            : isSetupMode
+              ? "Criar conta"
+              : "Entrar"}
+        </button>
+
+        {!isSetupMode && status.configured && status.signup_enabled ? (
+          <p className="pt-6 text-center text-base text-[#313957]">
+            Ainda não tem conta?{" "}
+            <button
+              type="button"
+              onClick={() => setShowSignup(true)}
+              disabled={isSubmitting}
+              className={AUTH_LINK_CLASS}
+            >
+              Criar conta
+            </button>
+          </p>
+        ) : null}
+      </form>
+    </AuthLayout>
   );
 }
