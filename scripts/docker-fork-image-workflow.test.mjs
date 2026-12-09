@@ -59,3 +59,23 @@ test("cache de build fica no GitHub, não em disco de máquina própria", () => 
   assert.match(build, /cache-from: type=gha/);
   assert.match(build, /cache-to: type=gha,mode=max/);
 });
+
+// Versões com runtime Node 24 (Node 20 foi descontinuado nos runners do
+// GitHub), fixadas por SHA de commit para a execução não mudar sozinha.
+const NODE24_ACTIONS = {
+  "actions/checkout": ["3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"],
+  "docker/setup-buildx-action": ["f87e5991a6d7451dcb8d9637bfbc97413f497069", "v4.4.1"],
+  "docker/login-action": ["8aa5831fb8d48d8f76594c7ddde61ae58019f550", "v4.8.0"],
+  "docker/build-push-action": ["c3c9e263c25d99ce0380d002d59b67737d91b0dc", "v7.4.0"],
+};
+
+test("actions usam as versões com Node 24, fixadas por SHA", () => {
+  const uses = [...workflow.matchAll(/^\s+uses: (\S+)@(\S+)(?: # (\S+))?$/gm)];
+  assert.equal(uses.length, Object.keys(NODE24_ACTIONS).length, "action inesperada no workflow");
+  for (const [, name, ref, comment] of uses) {
+    assert.ok(NODE24_ACTIONS[name], `action sem versão Node 24 conhecida: ${name}`);
+    const [sha, version] = NODE24_ACTIONS[name];
+    assert.equal(ref, sha, `${name} deve estar fixada no SHA da ${version}`);
+    assert.equal(comment, version, `${name} deve indicar a versão ${version}`);
+  }
+});
