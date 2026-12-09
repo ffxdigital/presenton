@@ -1,7 +1,8 @@
 """Aplica o Kit de Marca do usuário à geração de apresentações.
 
 Atrás da flag ``PRESENTON_BRAND_KIT=1`` (desligada por padrão). Cores e fonte
-entram no tema por código (determinístico); só o tom de voz vai ao prompt.
+entram no tema por código (determinístico); só o tom de voz e as diretrizes de
+conteúdo (empresa, slogan, público, termos) vão ao prompt.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
     BrandColors,
     BrandFont,
+    brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
     read_logo_size,
@@ -83,6 +85,7 @@ class BrandKitApplication:
     theme: dict[str, Any]
     font: Optional[dict[str, str]]
     voice: Optional[str]
+    guidelines: Optional[dict[str, Any]] = None
 
 
 async def owner_can_use_brand_kit(
@@ -134,6 +137,7 @@ async def resolve_brand_kit_application(
         ),
         font=font,
         voice=kit.voice,
+        guidelines=kit.guidelines,
     )
 
 
@@ -160,11 +164,24 @@ def brand_font_from_theme(theme: Any) -> Optional[dict[str, str]]:
     return {name: url} if name and url else None
 
 
+def brand_prompt_block(application: Optional[BrandKitApplication]) -> Optional[str]:
+    """Bloco do prompt com o tom de voz e as diretrizes; None se não há nada."""
+    if application is None:
+        return None
+    lines: list[str] = []
+    if application.voice:
+        lines.append(application.voice)
+    lines.extend(brand_guidelines_lines(application.guidelines))
+    if not lines:
+        return None
+    return "\n".join([BRAND_VOICE_HEADING, *lines])
+
+
 def merge_brand_voice(
     instructions: Optional[str], application: Optional[BrandKitApplication]
 ) -> Optional[str]:
-    if application is None or not application.voice:
+    block = brand_prompt_block(application)
+    if block is None:
         return instructions
-    block = f"{BRAND_VOICE_HEADING}\n{application.voice}"
     base = (instructions or "").strip()
     return f"{base}\n\n{block}" if base else block

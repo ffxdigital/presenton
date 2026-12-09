@@ -908,3 +908,46 @@ def test_upgrade_from_template_v2_theme_adds_unified_keys_and_task_payload(tmp_p
         assert "access_tokens" not in tables
     finally:
         engine.dispose()
+
+
+def test_upgrade_from_font_owner_revision_adds_brand_kit_guidelines(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'brand-kit-guidelines.db'}"
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    "CREATE TABLE brand_kits (id VARCHAR PRIMARY KEY, "
+                    "voice VARCHAR)"
+                )
+            )
+            connection.execute(
+                text("INSERT INTO brand_kits (id, voice) VALUES ('k1', 'Tom direto.')")
+            )
+            connection.execute(
+                text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)")
+            )
+            connection.execute(
+                text("INSERT INTO alembic_version (version_num) VALUES (:revision)"),
+                {"revision": migrations.REVISION_FONT_UPLOAD_OWNERS},
+            )
+
+        command.upgrade(_alembic_config(database_url), "head")
+
+        with engine.connect() as connection:
+            version = connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+            columns = {
+                row[1]
+                for row in connection.execute(text("PRAGMA table_info(brand_kits)"))
+            }
+            kit = connection.execute(
+                text("SELECT voice, guidelines FROM brand_kits")
+            ).one()
+
+        assert version == migrations.REVISION_HEAD == "c8d2e4f6a1b3"
+        assert "guidelines" in columns
+        assert tuple(kit) == ("Tom direto.", None)
+    finally:
+        engine.dispose()

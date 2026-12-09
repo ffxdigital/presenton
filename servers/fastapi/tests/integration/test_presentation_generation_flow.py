@@ -403,7 +403,21 @@ def test_generate_presentation_handler_uses_template_layout():
     assert slide.ui["components"][0]["elements"][0]["runs"][0]["text"] == "V2 headline"
 
 
-def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice():
+@pytest.mark.parametrize(
+    "voice, guidelines, expected_block",
+    [
+        ("Tom direto.", None, "Tom direto."),
+        # Kit só com diretrizes, sem tom de voz: o bloco também vai ao prompt.
+        (
+            None,
+            {"banned_terms": ["sinergia"]},
+            "Termos proibidos (nunca use, nem em títulos): sinergia",
+        ),
+    ],
+)
+def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
+    voice, guidelines, expected_block
+):
     from services.brand_kit_service import BRAND_VOICE_HEADING, BrandKitApplication
 
     template_id = str(uuid.uuid4())
@@ -436,7 +450,10 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
         },
     }
     application = BrandKitApplication(
-        theme=brand_theme, font={"Acme Sans": "/f.woff2"}, voice="Tom direto."
+        theme=brand_theme,
+        font={"Acme Sans": "/f.woff2"},
+        voice=voice,
+        guidelines=guidelines,
     )
     outline_calls = []
 
@@ -533,7 +550,7 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice()
     assert logo_components[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
     instructions_sent_to_llm = outline_calls[0][6]
     assert instructions_sent_to_llm.startswith("Foque em dados.")
-    assert f"{BRAND_VOICE_HEADING}\nTom direto." in instructions_sent_to_llm
+    assert f"{BRAND_VOICE_HEADING}\n{expected_block}" in instructions_sent_to_llm
     assert presentation.instructions == instructions_sent_to_llm
 
 

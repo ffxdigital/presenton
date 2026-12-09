@@ -32,6 +32,11 @@ DEFAULT_FONT_NAME = "Inter"
 MAX_VOICE_LENGTH = 2000
 MAX_NAME_LENGTH = 80
 MAX_GRAPH_COLORS = 10
+MAX_COMPANY_LENGTH = 600
+MAX_TAGLINE_LENGTH = 160
+MAX_AUDIENCE_LENGTH = 600
+MAX_TERMS = 30
+MAX_TERM_LENGTH = 80
 MAX_RASTER_LOGO_BYTES = 2 * 1024 * 1024
 MAX_SVG_LOGO_BYTES = 512 * 1024
 
@@ -96,6 +101,94 @@ class BrandColors(BaseModel):
         return normalized
 
 
+class BrandGuidelines(BaseModel):
+    """Diretrizes de conteúdo da marca, enviadas à IA junto com o tom de voz.
+
+    Textos vazios viram ``None``; termos são aparados, sem repetição (ignorando
+    maiúsculas) e sem quebra de linha, para não desmontar o bloco do prompt.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    company: Optional[str] = Field(default=None, max_length=MAX_COMPANY_LENGTH)
+    tagline: Optional[str] = Field(default=None, max_length=MAX_TAGLINE_LENGTH)
+    audience: Optional[str] = Field(default=None, max_length=MAX_AUDIENCE_LENGTH)
+    preferred_terms: list[str] = Field(default_factory=list, max_length=MAX_TERMS)
+    banned_terms: list[str] = Field(default_factory=list, max_length=MAX_TERMS)
+
+    @field_validator("company", "tagline", "audience")
+    @classmethod
+    def _clean_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        value = value.strip()
+        return value or None
+
+    @field_validator("tagline")
+    @classmethod
+    def _single_line(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and ("\n" in value or "\r" in value):
+            raise ValueError("tagline must be a single line")
+        return value
+
+    @field_validator("preferred_terms", "banned_terms")
+    @classmethod
+    def _clean_terms(cls, values: list[str]) -> list[str]:
+        cleaned: list[str] = []
+        seen: set[str] = set()
+        for value in values:
+            term = value.strip()
+            if not term:
+                continue
+            if "\n" in term or "\r" in term:
+                raise ValueError("terms must be single line")
+            if len(term) > MAX_TERM_LENGTH:
+                raise ValueError(f"term longer than {MAX_TERM_LENGTH} characters")
+            key = term.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            cleaned.append(term)
+        return cleaned
+
+    def is_empty(self) -> bool:
+        return not (
+            self.company
+            or self.tagline
+            or self.audience
+            or self.preferred_terms
+            or self.banned_terms
+        )
+
+    def to_storage(self) -> Optional[dict[str, Any]]:
+        """Formato gravado no banco; ``None`` quando não há nada preenchido."""
+        return None if self.is_empty() else self.model_dump()
+
+
+def brand_guidelines_lines(guidelines: Optional[dict[str, Any]]) -> list[str]:
+    """Linhas do prompt com as diretrizes gravadas (dados já validados)."""
+    if not guidelines:
+        return []
+    data = BrandGuidelines(**guidelines)
+    lines: list[str] = []
+    if data.company:
+        lines.append(f"Sobre a empresa: {data.company}")
+    if data.tagline:
+        lines.append(
+            f"Slogan oficial (use exatamente assim, só quando fizer sentido): {data.tagline}"
+        )
+    if data.audience:
+        lines.append(f"Público-alvo: {data.audience}")
+    if data.preferred_terms:
+        lines.append("Termos preferidos: " + "; ".join(data.preferred_terms))
+    if data.banned_terms:
+        lines.append(
+            "Termos proibidos (nunca use, nem em títulos): "
+            + "; ".join(data.banned_terms)
+        )
+    return lines
+
+
 class BrandKitInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -105,6 +198,7 @@ class BrandKitInput(BaseModel):
     heading_font: Optional[BrandFont] = None
     body_font: Optional[BrandFont] = None
     voice: Optional[str] = Field(default=None, max_length=MAX_VOICE_LENGTH)
+    guidelines: Optional[BrandGuidelines] = None
 
 
 def _best_text_on(surface: str) -> str:

@@ -56,6 +56,7 @@ class BrandKitResponse(BaseModel):
     heading_font: Optional[dict[str, Any]] = None
     body_font: Optional[dict[str, Any]] = None
     voice: Optional[str] = None
+    guidelines: Optional[dict[str, Any]] = None
     logo_light_url: Optional[str] = None
     logo_dark_url: Optional[str] = None
     theme: dict[str, Any]
@@ -87,6 +88,7 @@ def _to_response(kit: BrandKit) -> BrandKitResponse:
         heading_font=kit.heading_font,
         body_font=kit.body_font,
         voice=kit.voice,
+        guidelines=kit.guidelines,
         logo_light_url=url(kit.logo_light_path),
         logo_dark_url=url(kit.logo_dark_path),
         theme=theme.model_dump(),
@@ -159,6 +161,7 @@ async def put_brand_kit(
     kit.heading_font = data.heading_font.model_dump() if data.heading_font else None
     kit.body_font = data.body_font.model_dump() if data.body_font else None
     kit.voice = data.voice.strip() if data.voice and data.voice.strip() else None
+    kit.guidelines = data.guidelines.to_storage() if data.guidelines else None
     sql_session.add(kit)
     try:
         await sql_session.commit()

@@ -15,12 +15,17 @@ import {
 } from "../../services/api/brand-kit";
 import { applyPresentationThemeToElement } from "../../presentation/utils/applyPresentationThemeDom";
 import {
+  BRAND_AUDIENCE_MAX_LENGTH,
+  BRAND_COMPANY_MAX_LENGTH,
+  BRAND_MAX_TERMS,
+  BRAND_TAGLINE_MAX_LENGTH,
   BRAND_VOICE_MAX_LENGTH,
   EMPTY_BRAND_FORM,
   brandFormFromKit,
   buildPreviewTheme,
   hasBlockingIssues,
   normalizeHexInput,
+  parseTerms,
   pickLogoForBackground,
   toBrandKitPayload,
   validateBrandForm,
@@ -73,6 +78,66 @@ function ColorField({
           placeholder={optional ? "Automático" : "#0078D4"}
           className="font-mono"
         />
+      </div>
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+    </div>
+  );
+}
+
+function GuidelineField({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  placeholder,
+  error,
+  max,
+  multiline,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  error?: string;
+  max?: number;
+  multiline?: boolean;
+}) {
+  const hintId = `${id}-hint`;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
+        {label}
+      </label>
+      {multiline ? (
+        <Textarea
+          id={id}
+          rows={3}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          aria-describedby={hint ? hintId : undefined}
+          aria-invalid={Boolean(error)}
+        />
+      ) : (
+        <Input
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          aria-describedby={hint ? hintId : undefined}
+          aria-invalid={Boolean(error)}
+        />
+      )}
+      <div className="mt-1 flex justify-between gap-2 text-xs">
+        <span id={hintId} className="text-[#6B6B6B]">{hint}</span>
+        {max ? (
+          <span className={error ? "text-red-600" : "text-[#6B6B6B]"}>
+            {value.trim().length}/{max}
+          </span>
+        ) : null}
       </div>
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
@@ -312,6 +377,66 @@ export default function MarcaPage() {
             <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
               {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
             </p>
+          </Card>
+
+          <Card className="space-y-4 p-5" aria-labelledby="brand-guidelines-title">
+            <div>
+              <p id="brand-guidelines-title" className="text-sm font-semibold text-[#1F1D2A]">
+                Diretrizes de conteúdo
+              </p>
+              <p className="text-xs text-[#6B6B6B]">
+                A IA usa estas informações ao escrever cada apresentação. Todos os campos são opcionais.
+              </p>
+            </div>
+            <GuidelineField
+              id="brand-company"
+              label="Sobre a empresa"
+              hint="O que a empresa faz e para quem, em poucas frases."
+              value={form.company}
+              max={BRAND_COMPANY_MAX_LENGTH}
+              multiline
+              error={issues.company}
+              onChange={(company) => update({ company })}
+              placeholder="Ex.: consultoria de energia solar para indústrias de médio porte."
+            />
+            <GuidelineField
+              id="brand-tagline"
+              label="Slogan"
+              hint="Usado exatamente como escrito, só quando fizer sentido."
+              value={form.tagline}
+              max={BRAND_TAGLINE_MAX_LENGTH}
+              error={issues.tagline}
+              onChange={(tagline) => update({ tagline })}
+              placeholder="Ex.: Energia que rende."
+            />
+            <GuidelineField
+              id="brand-audience"
+              label="Público-alvo"
+              value={form.audience}
+              max={BRAND_AUDIENCE_MAX_LENGTH}
+              multiline
+              error={issues.audience}
+              onChange={(audience) => update({ audience })}
+              placeholder="Ex.: diretores financeiros que avaliam investimento em energia."
+            />
+            <GuidelineField
+              id="brand-preferred-terms"
+              label="Termos preferidos"
+              hint={`Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.preferredTerms).length} agora).`}
+              value={form.preferredTerms}
+              error={issues.preferredTerms}
+              onChange={(preferredTerms) => update({ preferredTerms })}
+              placeholder="Ex.: energia limpa, economia, retorno do investimento"
+            />
+            <GuidelineField
+              id="brand-banned-terms"
+              label="Termos proibidos"
+              hint={`A IA não usa estes termos. Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.bannedTerms).length} agora).`}
+              value={form.bannedTerms}
+              error={issues.bannedTerms}
+              onChange={(bannedTerms) => update({ bannedTerms })}
+              placeholder="Ex.: sinergia, disruptivo, barato"
+            />
           </Card>
 
           <Card className="space-y-3 p-5">

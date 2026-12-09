@@ -10,6 +10,12 @@ import {
 export const BRAND_VOICE_MAX_LENGTH = 2000;
 export const BRAND_NAME_MAX_LENGTH = 80;
 export const MIN_TEXT_CONTRAST = 4.5;
+// Limites das diretrizes de conteúdo, espelhando `utils/brand_kit.py`.
+export const BRAND_COMPANY_MAX_LENGTH = 600;
+export const BRAND_TAGLINE_MAX_LENGTH = 160;
+export const BRAND_AUDIENCE_MAX_LENGTH = 600;
+export const BRAND_MAX_TERMS = 30;
+export const BRAND_TERM_MAX_LENGTH = 80;
 
 export type BrandFont = { name: string; url: string };
 
@@ -22,6 +28,20 @@ export type BrandKitForm = {
   text: string;
   bodyFont: BrandFont | null;
   voice: string;
+  /** Diretrizes de conteúdo: textos livres e termos separados por vírgula ou linha. */
+  company: string;
+  tagline: string;
+  audience: string;
+  preferredTerms: string;
+  bannedTerms: string;
+};
+
+export type BrandGuidelines = {
+  company?: string | null;
+  tagline?: string | null;
+  audience?: string | null;
+  preferred_terms?: string[];
+  banned_terms?: string[];
 };
 
 export type BrandKitPayload = {
@@ -30,6 +50,7 @@ export type BrandKitPayload = {
   colors: { primary: string; background?: string; text?: string };
   body_font?: BrandFont;
   voice?: string;
+  guidelines?: BrandGuidelines;
 };
 
 export const EMPTY_BRAND_FORM: BrandKitForm = {
@@ -40,7 +61,35 @@ export const EMPTY_BRAND_FORM: BrandKitForm = {
   text: "",
   bodyFont: null,
   voice: "",
+  company: "",
+  tagline: "",
+  audience: "",
+  preferredTerms: "",
+  bannedTerms: "",
 };
+
+/** Separa termos por vírgula, ponto e vírgula ou linha; apara e tira repetidos. */
+export function parseTerms(value: string): string[] {
+  const seen = new Set<string>();
+  const terms: string[] = [];
+  for (const raw of value.split(/[,;\n\r]+/)) {
+    const term = raw.trim();
+    const key = term.toLocaleLowerCase("pt-BR");
+    if (!term || seen.has(key)) continue;
+    seen.add(key);
+    terms.push(term);
+  }
+  return terms;
+}
+
+function termsIssue(value: string): string | undefined {
+  const terms = parseTerms(value);
+  if (terms.length > BRAND_MAX_TERMS) return `Use no máximo ${BRAND_MAX_TERMS} termos.`;
+  if (terms.some((term) => term.length > BRAND_TERM_MAX_LENGTH)) {
+    return `Cada termo aceita até ${BRAND_TERM_MAX_LENGTH} caracteres.`;
+  }
+  return undefined;
+}
 
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -66,6 +115,11 @@ export type BrandFormIssues = {
   text?: string;
   name?: string;
   voice?: string;
+  company?: string;
+  tagline?: string;
+  audience?: string;
+  preferredTerms?: string;
+  bannedTerms?: string;
   textContrast?: string;
 };
 
@@ -83,6 +137,21 @@ export function validateBrandForm(form: BrandKitForm): BrandFormIssues {
   if (form.voice.length > BRAND_VOICE_MAX_LENGTH) {
     issues.voice = `O tom de voz aceita até ${BRAND_VOICE_MAX_LENGTH} caracteres.`;
   }
+  if (form.company.trim().length > BRAND_COMPANY_MAX_LENGTH) {
+    issues.company = `A descrição aceita até ${BRAND_COMPANY_MAX_LENGTH} caracteres.`;
+  }
+  if (/[\n\r]/.test(form.tagline.trim())) {
+    issues.tagline = "O slogan precisa caber em uma linha.";
+  } else if (form.tagline.trim().length > BRAND_TAGLINE_MAX_LENGTH) {
+    issues.tagline = `O slogan aceita até ${BRAND_TAGLINE_MAX_LENGTH} caracteres.`;
+  }
+  if (form.audience.trim().length > BRAND_AUDIENCE_MAX_LENGTH) {
+    issues.audience = `O público-alvo aceita até ${BRAND_AUDIENCE_MAX_LENGTH} caracteres.`;
+  }
+  const preferredIssue = termsIssue(form.preferredTerms);
+  if (preferredIssue) issues.preferredTerms = preferredIssue;
+  const bannedIssue = termsIssue(form.bannedTerms);
+  if (bannedIssue) issues.bannedTerms = bannedIssue;
   const background = normalizeHexInput(form.background) ?? "#ffffff";
   const text = normalizeHexInput(form.text);
   if (text && contrastRatio(text, background) < MIN_TEXT_CONTRAST) {
@@ -93,7 +162,18 @@ export function validateBrandForm(form: BrandKitForm): BrandFormIssues {
 }
 
 export function hasBlockingIssues(issues: BrandFormIssues): boolean {
-  return Boolean(issues.primary || issues.background || issues.text || issues.name || issues.voice);
+  return Boolean(
+    issues.primary ||
+      issues.background ||
+      issues.text ||
+      issues.name ||
+      issues.voice ||
+      issues.company ||
+      issues.tagline ||
+      issues.audience ||
+      issues.preferredTerms ||
+      issues.bannedTerms,
+  );
 }
 
 export function toBrandKitPayload(form: BrandKitForm): BrandKitPayload {
@@ -112,6 +192,18 @@ export function toBrandKitPayload(form: BrandKitForm): BrandKitPayload {
   if (form.bodyFont) payload.body_font = form.bodyFont;
   const voice = form.voice.trim();
   if (voice) payload.voice = voice;
+  const guidelines: BrandGuidelines = {};
+  const company = form.company.trim();
+  const tagline = form.tagline.trim();
+  const audience = form.audience.trim();
+  const preferred = parseTerms(form.preferredTerms);
+  const banned = parseTerms(form.bannedTerms);
+  if (company) guidelines.company = company;
+  if (tagline) guidelines.tagline = tagline;
+  if (audience) guidelines.audience = audience;
+  if (preferred.length) guidelines.preferred_terms = preferred;
+  if (banned.length) guidelines.banned_terms = banned;
+  if (Object.keys(guidelines).length) payload.guidelines = guidelines;
   return payload;
 }
 
@@ -121,6 +213,7 @@ type KitLike = {
   colors: Record<string, unknown>;
   body_font?: { name?: string; url?: string } | null;
   voice?: string | null;
+  guidelines?: BrandGuidelines | null;
 };
 
 export function brandFormFromKit(kit: KitLike): BrandKitForm {
@@ -135,6 +228,11 @@ export function brandFormFromKit(kit: KitLike): BrandKitForm {
       ? { name: kit.body_font.name, url: kit.body_font.url ?? "" }
       : null,
     voice: kit.voice ?? "",
+    company: kit.guidelines?.company ?? "",
+    tagline: kit.guidelines?.tagline ?? "",
+    audience: kit.guidelines?.audience ?? "",
+    preferredTerms: (kit.guidelines?.preferred_terms ?? []).join(", "),
+    bannedTerms: (kit.guidelines?.banned_terms ?? []).join(", "),
   };
 }
 

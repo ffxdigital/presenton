@@ -29,6 +29,7 @@ MIGRATION = (
     / "versions"
     / "a1b2c3d4e5f6_add_brand_kits.py"
 )
+GUIDELINES_MIGRATION = MIGRATION.parent / "c8d2e4f6a1b3_add_brand_kit_guidelines.py"
 
 
 # --- build_brand_theme -------------------------------------------------------
@@ -226,8 +227,8 @@ def test_model_table_enforces_one_kit_per_owner():
             conn.execute(BrandKit.__table__.insert().values(row()))
 
 
-def _load_migration():
-    spec = importlib.util.spec_from_file_location("brand_kits_migration", MIGRATION)
+def _load_migration(path=MIGRATION):
+    spec = importlib.util.spec_from_file_location(f"migration_{path.stem}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -262,13 +263,33 @@ def test_migration_creates_and_drops_table_and_is_idempotent():
 
 
 def test_migration_matches_model_columns():
-    migration = _load_migration()
+    migrations = [_load_migration(), _load_migration(GUIDELINES_MIGRATION)]
     engine = sa.create_engine("sqlite://")
     with engine.begin() as conn:
         with Operations.context(MigrationContext.configure(conn)):
-            migration.upgrade()
+            for migration in migrations:
+                migration.upgrade()
             migrated = {c["name"] for c in sa.inspect(conn).get_columns("brand_kits")}
     assert migrated == {column.name for column in BrandKit.__table__.columns}
+
+
+def test_guidelines_migration_is_idempotent_and_reversible():
+    create, guidelines = _load_migration(), _load_migration(GUIDELINES_MIGRATION)
+    engine = sa.create_engine("sqlite://")
+    with engine.begin() as conn:
+        # Em banco real a tabela ``user`` sempre existe; o batch do SQLite a
+        # reflete por causa da chave estrangeira de ``owner_id``.
+        conn.execute(sa.text('CREATE TABLE "user" (id CHAR(32) PRIMARY KEY)'))
+        with Operations.context(MigrationContext.configure(conn)):
+            guidelines.upgrade()  # sem a tabela: não faz nada
+            create.upgrade()
+            guidelines.upgrade()
+            guidelines.upgrade()
+            columns = {c["name"] for c in sa.inspect(conn).get_columns("brand_kits")}
+            assert "guidelines" in columns
+            guidelines.downgrade()
+            columns = {c["name"] for c in sa.inspect(conn).get_columns("brand_kits")}
+            assert "guidelines" not in columns and "voice" in columns
 
 
 def test_alembic_keeps_a_single_head_and_brand_kits_is_in_the_chain():

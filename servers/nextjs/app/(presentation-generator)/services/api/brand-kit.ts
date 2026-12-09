@@ -1,6 +1,7 @@
 import { getApiUrl } from "@/utils/api";
 import { ApiResponseHandler, apiFetch } from "./api-error-handler";
 import { getHeader } from "./header";
+import type { BrandGuidelines } from "@/lib/brand-kit";
 
 export type BrandKitRecord = {
   id: string;
@@ -10,6 +11,7 @@ export type BrandKitRecord = {
   heading_font: { name: string; url: string } | null;
   body_font: { name: string; url: string } | null;
   voice: string | null;
+  guidelines: BrandGuidelines | null;
   /** Logo para fundo claro (variant=light). */
   logo_light_url: string | null;
   /** Logo para fundo escuro (variant=dark). */

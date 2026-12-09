@@ -36,6 +36,7 @@ from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
     brand_font_from_theme,
+    brand_prompt_block,
     merge_brand_voice,
     resolve_brand_kit_application,
 )
@@ -3046,7 +3047,7 @@ async def generate_presentation_handler(
         brand_kit = await resolve_brand_kit_application(
             sql_session, request.use_brand_kit
         )
-        if brand_kit is not None and brand_kit.voice:
+        if brand_prompt_block(brand_kit) is not None:
             request = request.model_copy(
                 update={
                     "instructions": merge_brand_voice(request.instructions, brand_kit)

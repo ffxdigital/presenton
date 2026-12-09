@@ -107,7 +107,78 @@ test("brandFormFromKit restores what the API returned", () => {
     text: "#111111",
     bodyFont: { name: "Acme Sans", url: "/f.woff2" },
     voice: "",
+    company: "",
+    tagline: "",
+    audience: "",
+    preferredTerms: "",
+    bannedTerms: "",
   });
+});
+
+test("parseTerms splits by comma, semicolon or line, trims and drops repeats", () => {
+  assert.deepEqual(lib.parseTerms(" economia, Economia;energia limpa\n\n , retorno "), [
+    "economia",
+    "energia limpa",
+    "retorno",
+  ]);
+  assert.deepEqual(lib.parseTerms("   "), []);
+});
+
+test("guidelines go to the payload only when filled, and come back from the API", () => {
+  const payload = lib.toBrandKitPayload(
+    form({
+      company: "  Consultoria solar. ",
+      tagline: " Energia que rende. ",
+      audience: "   ",
+      preferredTerms: "economia, energia limpa",
+      bannedTerms: "sinergia",
+    }),
+  );
+  assert.deepEqual(payload.guidelines, {
+    company: "Consultoria solar.",
+    tagline: "Energia que rende.",
+    preferred_terms: ["economia", "energia limpa"],
+    banned_terms: ["sinergia"],
+  });
+  assert.equal("guidelines" in lib.toBrandKitPayload(form({ bannedTerms: " , " })), false);
+
+  const restored = lib.brandFormFromKit({
+    name: "Acme",
+    enabled: true,
+    colors: { primary: "#00AA55" },
+    guidelines: {
+      company: "Consultoria solar.",
+      tagline: null,
+      audience: null,
+      preferred_terms: ["economia", "energia limpa"],
+      banned_terms: ["sinergia"],
+    },
+  });
+  assert.equal(restored.company, "Consultoria solar.");
+  assert.equal(restored.tagline, "");
+  assert.equal(restored.preferredTerms, "economia, energia limpa");
+  assert.equal(restored.bannedTerms, "sinergia");
+});
+
+test("validateBrandForm blocks guidelines the backend would refuse", () => {
+  const issues = lib.validateBrandForm(
+    form({
+      company: "c".repeat(601),
+      tagline: "linha 1\nlinha 2",
+      audience: "a".repeat(601),
+      preferredTerms: Array.from({ length: 31 }, (_, i) => `t${i}`).join(","),
+      bannedTerms: "b".repeat(81),
+    }),
+  );
+  for (const key of ["company", "tagline", "audience", "preferredTerms", "bannedTerms"]) {
+    assert.ok(issues[key], key);
+  }
+  assert.equal(lib.hasBlockingIssues(issues), true);
+  assert.ok(lib.validateBrandForm(form({ tagline: "t".repeat(161) })).tagline);
+  assert.deepEqual(
+    lib.validateBrandForm(form({ company: "Ok", preferredTerms: "a, b", bannedTerms: "c" })),
+    {},
+  );
 });
 
 test("preview theme keeps readable text and falls back when colors are empty or invalid", () => {
@@ -184,6 +255,11 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(sidebar, /href="\/marca"/);
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
+  // Diretrizes de conteúdo: um campo para cada diretriz que o backend aceita.
+  assert.match(page, /Diretrizes de conteúdo/);
+  for (const field of ["company", "tagline", "audience", "preferredTerms", "bannedTerms"]) {
+    assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
+  }
 });
 
 // --- logo sobre os slides (Fase 5) -------------------------------------------

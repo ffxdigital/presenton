@@ -120,10 +120,64 @@ def test_put_creates_then_updates_one_kit_and_derives_theme(env):
     assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["name"] == "Acme 2"
 
 
+def test_put_stores_cleaned_guidelines_and_returns_them(env):
+    client, _ = env
+    payload = {
+        **KIT,
+        "guidelines": {
+            "company": "  Consultoria solar.  ",
+            "tagline": "Energia que rende.",
+            "audience": "   ",
+            "preferred_terms": [" economia ", "Economia", ""],
+            "banned_terms": ["sinergia"],
+        },
+    }
+    saved = client.put("/brand-kit", json=payload, headers=as_(OWNER_A))
+    assert saved.status_code == 200
+    expected = {
+        "company": "Consultoria solar.",
+        "tagline": "Energia que rende.",
+        "audience": None,
+        "preferred_terms": ["economia"],
+        "banned_terms": ["sinergia"],
+    }
+    assert saved.json()["guidelines"] == expected
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["guidelines"] == expected
+
+
+def test_put_with_blank_or_missing_guidelines_clears_them(env):
+    client, _ = env
+    client.put(
+        "/brand-kit",
+        json={**KIT, "guidelines": {"banned_terms": ["sinergia"]}},
+        headers=as_(OWNER_A),
+    )
+    blank = client.put(
+        "/brand-kit",
+        json={**KIT, "guidelines": {"company": " ", "banned_terms": [" "]}},
+        headers=as_(OWNER_A),
+    )
+    assert blank.json()["guidelines"] is None
+    client.put(
+        "/brand-kit",
+        json={**KIT, "guidelines": {"banned_terms": ["sinergia"]}},
+        headers=as_(OWNER_A),
+    )
+    missing = client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    assert missing.json()["guidelines"] is None
+
+
 @pytest.mark.parametrize(
     "payload",
     [
         {**KIT, "colors": {"primary": "red"}},
+        {**KIT, "guidelines": {"tagline": "linha 1\nlinha 2"}},
+        {**KIT, "guidelines": {"tagline": "x" * 161}},
+        {**KIT, "guidelines": {"company": "x" * 601}},
+        {**KIT, "guidelines": {"banned_terms": ["a\nb"]}},
+        {**KIT, "guidelines": {"banned_terms": ["x" * 81]}},
+        {**KIT, "guidelines": {"preferred_terms": [f"t{i}" for i in range(31)]}},
+        {**KIT, "guidelines": {"unknown": "x"}},
         {**KIT, "body_font": {"name": 'A"; x', "url": ""}},
         {**KIT, "voice": "x" * 2001},
         {**KIT, "owner_id": str(OWNER_B)},

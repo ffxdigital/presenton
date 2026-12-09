@@ -51,3 +51,6 @@ class BrandKit(SQLModel, table=True):
     logo_light_path: Optional[str] = Field(sa_column=Column(String), default=None)
     logo_dark_path: Optional[str] = Field(sa_column=Column(String), default=None)
     voice: Optional[str] = Field(sa_column=Column(String), default=None)
+    # Diretrizes de conteúdo (empresa, slogan, público, termos); formato em
+    # ``utils.brand_kit.BrandGuidelines``.
+    guidelines: Optional[dict] = Field(sa_column=Column(JSON), default=None)

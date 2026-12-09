@@ -24,6 +24,7 @@ from services.brand_kit_service import (
     attach_template_palette,
     brand_font_from_theme,
     brand_kit_enabled,
+    brand_prompt_block,
     merge_brand_voice,
     resolve_brand_kit_application,
     template_palette_from_theme,
@@ -203,6 +204,55 @@ def test_voice_is_not_added_without_application_or_voice():
     assert merge_brand_voice(None, None) is None
     silent = BrandKitApplication(theme={}, font=None, voice=None)
     assert merge_brand_voice("Foque.", silent) == "Foque."
+
+
+GUIDELINES = {
+    "company": "Consultoria de energia solar para indústrias.",
+    "tagline": "Energia que rende.",
+    "audience": "Diretores financeiros de médias empresas.",
+    "preferred_terms": ["energia limpa", "economia"],
+    "banned_terms": ["sinergia", "disruptivo"],
+}
+
+
+def test_flag_on_resolves_saved_guidelines(flag_on):
+    assert _resolve([_kit(guidelines=GUIDELINES)]).guidelines == GUIDELINES
+    assert _resolve([_kit()]).guidelines is None
+
+
+def test_prompt_block_carries_voice_then_every_guideline():
+    application = BrandKitApplication(
+        theme={}, font=None, voice="Tom direto.", guidelines=GUIDELINES
+    )
+    assert brand_prompt_block(application) == "\n".join(
+        [
+            BRAND_VOICE_HEADING,
+            "Tom direto.",
+            "Sobre a empresa: Consultoria de energia solar para indústrias.",
+            "Slogan oficial (use exatamente assim, só quando fizer sentido): "
+            "Energia que rende.",
+            "Público-alvo: Diretores financeiros de médias empresas.",
+            "Termos preferidos: energia limpa; economia",
+            "Termos proibidos (nunca use, nem em títulos): sinergia; disruptivo",
+        ]
+    )
+
+
+def test_guidelines_reach_the_prompt_even_without_voice():
+    application = BrandKitApplication(
+        theme={}, font=None, voice=None, guidelines={"banned_terms": ["sinergia"]}
+    )
+    merged = merge_brand_voice("Foque.", application)
+    assert merged == (
+        f"Foque.\n\n{BRAND_VOICE_HEADING}\n"
+        "Termos proibidos (nunca use, nem em títulos): sinergia"
+    )
+
+
+def test_empty_guidelines_add_nothing():
+    application = BrandKitApplication(theme={}, font=None, voice=None, guidelines={})
+    assert brand_prompt_block(application) is None
+    assert merge_brand_voice("Foque.", application) == "Foque."
 
 
 # --- modelos de requisição ---------------------------------------------------
