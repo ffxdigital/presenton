@@ -30,3 +30,10 @@ test("o login não oferece ações sem backend (login social, esqueci a senha)",
     assert.doesNotMatch(source, /Google|Facebook|Esqueceu a senha/i);
   }
 });
+
+test("a imagem do painel existe em public/ e é um JPEG leve", () => {
+  // Sem o arquivo, /auth-cover.jpg responde 404 e o painel fica só escuro.
+  const cover = readFileSync(new URL("../public/auth-cover.jpg", import.meta.url));
+  assert.deepEqual([...cover.subarray(0, 3)], [0xff, 0xd8, 0xff], "auth-cover.jpg não é JPEG");
+  assert.ok(cover.length < 300 * 1024, `auth-cover.jpg tem ${cover.length} bytes; mantenha abaixo de 300 KB`);
+});
