@@ -19,6 +19,11 @@ const profile = { status: "authenticated", account_id: "fixture-account-a" };
 const catalogPath = "**/api/v1/admin/codex/models";
 const authPath = "**/api/v1/ppt/codex/auth";
 const picker = '[aria-label="Modelo do ChatGPT"]';
+// O campo manual tem textos diferentes no onboarding e nas configurações.
+const manualInput = '[data-cy="codex-manual-input"]';
+// Aceita o texto traduzido (pt-BR) e o original do upstream.
+const modelSearch =
+  'input[placeholder="Buscar modelos…"], input[placeholder="Search models…"]';
 
 function AccountControl() {
   const { updateConnection } = useCodexModels();
@@ -138,7 +143,7 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.mount(<Harness flow={flow} />);
       cy.clock(Date.now(), ["setTimeout", "clearTimeout"]);
       begin();
-      cy.get('input[placeholder="Paste URL or code…"]').type("fixture-code");
+      cy.get(manualInput).type("fixture-code");
       cy.contains("button", /Submit|Enviar/).click();
       cy.wait("@exchange");
       cy.contains("Manual account").should("be.visible");
@@ -193,9 +198,9 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.wait("@models");
       cy.get(picker).click();
       cy.screenshot(`codex-${flow}-dynamic-models`, { capture: "viewport" });
-      cy.get('input[placeholder="Search models…"]').type("Future model");
+      cy.get(modelSearch).type("Future model");
       cy.contains('[cmdk-item=""]', "Future model").should("be.visible");
-      cy.get('input[placeholder="Search models…"]').clear().type(FUTURE_ID);
+      cy.get(modelSearch).clear().type(FUTURE_ID);
       cy.contains('[cmdk-item=""]', "Future model").click();
       cy.get('[data-cy="selection"]').should("have.text", FUTURE_ID);
       cy.contains("button", "Save fixture configuration").click();
@@ -253,7 +258,7 @@ for (const flow of ["settings", "onboarding"] as const) {
       cy.wait("@models");
       cy.contains("button", "Atualizar modelos").click();
       cy.wait("@models");
-      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "sua seleção salva não foi alterada");
+      cy.get('[data-cy="codex-model-picker"] [role="alert"]').should("contain.text", "seleção salva não foi alterada");
       cy.get('[data-cy="selection"]').should("have.text", FUTURE_ID);
       cy.contains("button", "Atualizar modelos").click();
       cy.wait("@models");

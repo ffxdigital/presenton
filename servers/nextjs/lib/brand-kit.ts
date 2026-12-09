@@ -234,3 +234,15 @@ export function shouldDrawBrandLogoOverlay(theme: unknown, slide?: unknown): boo
     !!ui && typeof ui === "object" && (Array.isArray(ui.components) || Array.isArray(ui.elements));
   return (typeof html === "string" && html.trim() !== "") || !hasEditableUi;
 }
+
+/** Status do kit no servidor (`GET /api/v1/ppt/brand-kit/status`). */
+export type BrandKitStatus = { generation_enabled: boolean; plan_allowed?: boolean };
+
+/**
+ * Aviso quando o plano da conta não inclui o Kit de Marca, ou null.
+ * Servidor antigo (sem `plan_allowed`) não bloqueia.
+ */
+export function brandKitPlanNotice(status: BrandKitStatus | null): string | null {
+  if (!status || status.plan_allowed !== false) return null;
+  return "O Kit de Marca está disponível nos planos pagos. Assine um plano para criar ou alterar o kit e aplicá-lo às novas apresentações.";
+}

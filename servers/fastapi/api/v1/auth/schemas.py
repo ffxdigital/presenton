@@ -98,3 +98,13 @@ class VerifyEmailRequest(BaseModel):
 class ResendVerificationRequest(BaseModel):
     email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
     turnstile_token: str | None = Field(default=None, max_length=2048)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
+    turnstile_token: str | None = Field(default=None, max_length=2048)
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=10, max_length=1024)
+    password: str = Field(min_length=8, max_length=128)

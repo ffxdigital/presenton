@@ -7,7 +7,7 @@ export type BillingPlan = {
   currency: string;
   interval: "month" | "year";
   credits_per_period: number;
-  features?: { smart_generation?: boolean; custom_templates?: boolean };
+  features?: { smart_generation?: boolean; custom_templates?: boolean; brand_kit?: boolean };
 };
 
 export type BillingMe =
@@ -18,7 +18,7 @@ export type BillingMe =
       unlimited: false;
       balance: number;
       plan: BillingPlan | null;
-      features?: { smart_generation?: boolean; custom_templates?: boolean };
+      features?: { smart_generation?: boolean; custom_templates?: boolean; brand_kit?: boolean };
       subscription: {
         status: string;
         current_period_end: string;
@@ -135,6 +135,7 @@ export function planFeatureList(plan: BillingPlan): PlanFeature[] {
     { label: "Exportar PPTX e PDF", included: true },
     { label: "Geração inteligente", included: Boolean(plan.features?.smart_generation) },
     { label: "Templates personalizados", included: Boolean(plan.features?.custom_templates) },
+    { label: "Kit de Marca", included: Boolean(plan.features?.brand_kit) },
   ];
 }
 

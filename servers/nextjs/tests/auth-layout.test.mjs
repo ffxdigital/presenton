@@ -25,9 +25,11 @@ test("o painel de imagem fica no topo no celular e à direita no desktop", () =>
   assert.match(layout, /lg:order-1/);
 });
 
-test("o login não oferece ações sem backend (login social, esqueci a senha)", () => {
+test("o login não oferece ações sem backend (login social)", () => {
+  // "Esqueceu a senha?" ganhou backend (/api/v1/auth/forgot-password) e é coberto
+  // em tests/password-reset.test.mjs.
   for (const source of [gate, signup, layout]) {
-    assert.doesNotMatch(source, /Google|Facebook|Esqueceu a senha/i);
+    assert.doesNotMatch(source, /Google|Facebook/i);
   }
 });
 

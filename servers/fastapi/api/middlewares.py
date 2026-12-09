@@ -37,6 +37,8 @@ class SessionAuthMiddleware(BaseHTTPMiddleware):
         "/api/v1/auth/register",
         "/api/v1/auth/verify-email",
         "/api/v1/auth/resend-verification",
+        "/api/v1/auth/forgot-password",
+        "/api/v1/auth/reset-password",
         # O Stripe não tem sessão: a rota valida a assinatura do webhook.
         "/api/v1/billing/webhook/stripe",
     }

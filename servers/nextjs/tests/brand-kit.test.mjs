@@ -328,3 +328,13 @@ test("panel item and overlay rule are wired", async () => {
   const pdf = await readFile("app/(export)/pdf-maker/PdfMakerPage.tsx", "utf8");
   assert.equal((pdf.match(/<BrandLogoOverlay theme=\{presentationData\?\.theme\} slide=\{slide\} \/>/g) ?? []).length, 2);
 });
+
+test("aviso de plano só aparece quando o servidor diz que o plano não inclui o kit", () => {
+  assert.equal(lib.brandKitPlanNotice(null), null);
+  assert.equal(lib.brandKitPlanNotice({ generation_enabled: true }), null);
+  assert.equal(lib.brandKitPlanNotice({ generation_enabled: true, plan_allowed: true }), null);
+  assert.match(
+    lib.brandKitPlanNotice({ generation_enabled: true, plan_allowed: false }),
+    /planos pagos/,
+  );
+});

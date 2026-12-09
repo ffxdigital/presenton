@@ -87,7 +87,8 @@ def test_status_reports_whether_generation_applies_the_kit(env, monkeypatch, val
     monkeypatch.setenv("PRESENTON_BRAND_KIT", value)
     response = client.get("/brand-kit/status", headers=as_(OWNER_A))
     assert response.status_code == 200
-    assert response.json() == {"generation_enabled": expected}
+    # Sem cobrança ligada, o plano não restringe o kit.
+    assert response.json() == {"generation_enabled": expected, "plan_allowed": True}
 
 
 def test_get_without_kit_returns_null(env):

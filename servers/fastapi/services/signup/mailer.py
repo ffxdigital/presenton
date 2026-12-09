@@ -67,3 +67,14 @@ async def send_verification_email(to: str, link: str) -> bool:
         "Se você não criou esta conta, ignore esta mensagem.\n"
     )
     return await send_email(to, subject, body)
+
+
+async def send_password_reset_email(to: str, link: str) -> bool:
+    subject = "Redefinir sua senha — Rainha do PPT"
+    body = (
+        "Olá!\n\nRecebemos um pedido para redefinir a senha da sua conta. "
+        f"Para escolher uma senha nova, abra o link:\n\n{link}\n\n"
+        "O link vale por 1 hora e só pode ser usado uma vez. "
+        "Se você não pediu a troca, ignore esta mensagem: sua senha continua a mesma.\n"
+    )
+    return await send_email(to, subject, body)

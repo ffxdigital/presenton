@@ -357,6 +357,7 @@ export default function CodexConfig({
                             type="text"
                             placeholder="Cole aqui o endereço da barra (http://localhost:1455/auth/callback?code=…)"
                             aria-label="URL de redirecionamento do login"
+                            data-cy="codex-manual-input"
                             aria-invalid={manualError ? true : undefined}
                             className="flex-1 px-2 py-2 outline-none border border-gray-300 rounded-lg text-xs focus:border-gray-400 transition-colors"
                             value={manualCode}

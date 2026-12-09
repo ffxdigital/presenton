@@ -25,6 +25,7 @@ import {
   toBrandKitPayload,
   validateBrandForm,
   type BrandKitForm,
+  brandKitPlanNotice,
 } from "@/lib/brand-kit";
 
 type Notice = { kind: "ok" | "error"; text: string };
@@ -84,6 +85,7 @@ export default function MarcaPage() {
   const [form, setForm] = useState<BrandKitForm>(EMPTY_BRAND_FORM);
   const [fonts, setFonts] = useState<UploadedFont[]>([]);
   const [generationEnabled, setGenerationEnabled] = useState<boolean | null>(null);
+  const [planNotice, setPlanNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -100,6 +102,7 @@ export default function MarcaPage() {
       setKit(record);
       if (record) setForm(brandFormFromKit(record));
       setGenerationEnabled(status.generation_enabled);
+      setPlanNotice(brandKitPlanNotice(status));
       setFonts(fontList);
     } catch (error) {
       flash("error", errorText(error));
@@ -197,6 +200,14 @@ export default function MarcaPage() {
         </div>
       </header>
 
+      {planNotice ? (
+        <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {planNotice}{" "}
+          <a href="/plano" className="font-medium underline underline-offset-2">
+            Ver planos
+          </a>
+        </p>
+      ) : null}
       {generationEnabled === false ? (
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           Você pode salvar o kit, mas este servidor ainda não o aplica ao gerar apresentações
@@ -327,7 +338,7 @@ export default function MarcaPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <label
-                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
+                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy && !planNotice ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
                       >
                         <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                         {url ? "Trocar" : "Enviar"} (PNG, JPG ou SVG)
@@ -335,7 +346,7 @@ export default function MarcaPage() {
                           type="file"
                           accept=".png,.jpg,.jpeg,.svg"
                           className="sr-only"
-                          disabled={!kit || busy}
+                          disabled={!kit || busy || Boolean(planNotice)}
                           onChange={(event) => {
                             void uploadLogo(slot.variant, event.target.files?.[0]);
                             event.target.value = "";
@@ -360,7 +371,10 @@ export default function MarcaPage() {
           </Card>
 
           <div className="flex items-center gap-3">
-            <Button onClick={() => void save()} disabled={busy || hasBlockingIssues(issues)}>
+            <Button
+              onClick={() => void save()}
+              disabled={busy || Boolean(planNotice) || hasBlockingIssues(issues)}
+            >
               {busy ? "Salvando…" : "Salvar kit"}
             </Button>
             {kit ? (

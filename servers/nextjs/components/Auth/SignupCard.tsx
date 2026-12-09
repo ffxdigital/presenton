@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-function TurnstileWidget({ siteKey, onToken }: { siteKey: string; onToken: (token: string) => void }) {
+export function TurnstileWidget({ siteKey, onToken }: { siteKey: string; onToken: (token: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

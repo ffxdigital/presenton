@@ -144,6 +144,8 @@ Resultado comprovado com o deck "Palmeiras: do Palestra ao Verdão": 2 gráficos
 
 ## Troubleshooting
 
+- Cypress no container: o CI roda `npx cypress run --component --browser electron` no job do Next.js, mas a suíte local não, então uma falha ali só aparece no GitHub. Para rodar no container, o `Dockerfile.dev` não traz o Xvfb; instale na hora com `docker exec presentor-development-1 sh -c 'apt-get update && apt-get install -y --no-install-recommends xvfb libgtk-3-0 libgbm1 libnotify4 libnss3 libxss1 libasound2t64 libxtst6 xauth'` e rode `docker exec presentor-development-1 sh -c 'cd /app/servers/nextjs && npx cypress run --component --browser electron'`. Apague `servers/nextjs/cypress/screenshots/` depois (não é ignorado pelo git). Os specs usam `data-cy` em vez de texto visível onde a tradução muda o texto.
+
 - `compose-local.sh` recusa subir: o `.env.local` tem chave `live` ou falta o arquivo; recrie com `cp .env.local.example .env.local` e use chaves `test`.
 - Frontend do container quebrado depois de instalar dependências: um `npm install` no macOS trocou os binários de esbuild e SWC; reinstale de dentro do container.
 - Push bloqueado: o portão de testes acusou implementação sem teste, suíte falhando, suíte não declarada ou arquivo rastreado alterado pela execução. Emergência: `TESTS_GATE_BYPASS='motivo' git push` (registrado em `.git/tests-gate-bypass.log`).

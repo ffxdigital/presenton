@@ -12,6 +12,7 @@ import { notify } from "@/components/ui/sonner";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 import SignupCard from "./SignupCard";
+import ForgotPasswordCard from "./ForgotPasswordCard";
 import AuthLayout, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
@@ -45,6 +46,7 @@ export default function AuthGate() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showSignup, setShowSignup] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const isSetupMode = useMemo(() => !status.configured, [status.configured]);
 
   useEffect(() => {
@@ -344,6 +346,15 @@ export default function AuthGate() {
     return <PresentonSplashLoader message="Preparando seu espaço de trabalho..." />;
   }
 
+  if (showForgot && status.signup_enabled && status.configured) {
+    return (
+      <ForgotPasswordCard
+        turnstileSiteKey={status.turnstile_site_key ?? null}
+        onBack={() => setShowForgot(false)}
+      />
+    );
+  }
+
   if (showSignup && status.signup_enabled && status.configured) {
     return (
       <SignupCard
@@ -422,6 +433,18 @@ export default function AuthGate() {
             className={AUTH_INPUT_CLASS}
             disabled={isSubmitting}
           />
+          {!isSetupMode && status.configured && status.signup_enabled ? (
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => setShowForgot(true)}
+                disabled={isSubmitting}
+                className={`${AUTH_LINK_CLASS} text-sm`}
+              >
+                Esqueceu a senha?
+              </button>
+            </div>
+          ) : null}
         </div>
 
         {isSetupMode ? (

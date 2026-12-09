@@ -69,7 +69,7 @@ export default function CodexModelPicker({ value, onChange }: {
           </Command>
         </PopoverContent>
       </Popover>
-      {catalog.error && <p role="alert" className="text-sm text-red-700">{catalog.error} Your saved model has not been changed.</p>}
+      {catalog.error && <p role="alert" className="text-sm text-red-700">{catalog.error} Sua seleção salva não foi alterada.</p>}
       {ready && catalog.models.length === 0 && <p role="alert" className="text-sm text-amber-800">Nenhum modelo do ChatGPT está disponível para esta conta.</p>}
       {ready && value && !selected && <p role="alert" className="text-sm text-amber-800">O modelo selecionado não está mais disponível. Escolha um modelo; sua seleção salva não foi alterada.</p>}
     </div>

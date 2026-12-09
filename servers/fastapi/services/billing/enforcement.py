@@ -45,6 +45,7 @@ _FEATURE_PATTERNS: tuple[tuple[re.Pattern, str], ...] = (
 FEATURE_LABELS = {
     "smart_generation": "Geração inteligente",
     "custom_templates": "Templates personalizados",
+    "brand_kit": "Kit de Marca",
 }
 
 
@@ -65,6 +66,22 @@ def feature_denied_response(feature: str) -> JSONResponse:
             "upgrade_url": "/plano",
         },
     )
+
+
+async def owner_has_feature(
+    session, owner_id: Optional[uuid.UUID], feature: str, *, is_admin: bool
+) -> bool:
+    """Diz se o dono pode usar o recurso pelo plano.
+
+    Cobrança desligada e admin sempre podem; sem dono, não pode.
+    """
+    if not is_billing_enabled() or is_admin:
+        return True
+    if owner_id is None:
+        return False
+    subscription = await wallet.get_active_subscription(session, owner_id)
+    plan = await session.get(wallet.Plan, subscription.plan_id) if subscription else None
+    return bool(wallet.effective_features(plan).get(feature))
 
 
 def is_billable_path(path: str) -> bool:

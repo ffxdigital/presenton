@@ -232,6 +232,24 @@ def test_seed_completes_features_of_existing_plans(db):
     assert asyncio.run(scenario())["smart_generation"] is True
 
 
+def test_seed_adds_new_feature_keys_without_overwriting_admin_choices(db):
+    async def scenario():
+        async with db() as session:
+            await wallet.seed_default_plans(session)
+            plan = await wallet.get_plan_by_code(session, "pro")
+            # Plano gravado antes do Kit de Marca, com uma escolha do admin.
+            plan.features = {"smart_generation": False, "custom_templates": False}
+            session.add(plan)
+            await session.commit()
+            await wallet.seed_default_plans(session)
+            await session.commit()
+            return (await wallet.get_plan_by_code(session, "pro")).features
+
+    features = asyncio.run(scenario())
+    assert features["brand_kit"] is True
+    assert features["smart_generation"] is False
+
+
 def test_persist_notifies_when_balance_crosses(db, monkeypatch):
     from services.billing import notifications
 

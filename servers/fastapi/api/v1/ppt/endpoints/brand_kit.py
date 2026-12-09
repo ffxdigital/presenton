@@ -13,7 +13,12 @@ from sqlmodel import select
 
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
-from services.brand_kit_service import brand_kit_enabled, get_owner_brand_kit
+from services.billing.enforcement import feature_denied_response
+from services.brand_kit_service import (
+    brand_kit_enabled,
+    get_owner_brand_kit,
+    owner_can_use_brand_kit,
+)
 from services.database import get_async_session
 from utils.asset_directory_utils import (
     filesystem_image_path_to_app_data_url,
@@ -118,12 +123,17 @@ def _validate_raster(content: bytes, kind: str) -> None:
 
 class BrandKitStatusResponse(BaseModel):
     generation_enabled: bool
+    # False quando o plano da conta não inclui o Kit de Marca.
+    plan_allowed: bool = True
 
 
 @BRAND_KIT_ROUTER.get("/status", response_model=BrandKitStatusResponse)
-async def get_brand_kit_status():
-    """Diz à interface se o servidor aplica o kit na geração (flag ligada)."""
-    return BrandKitStatusResponse(generation_enabled=brand_kit_enabled())
+async def get_brand_kit_status(sql_session: AsyncSession = Depends(get_async_session)):
+    """Diz à interface se o servidor aplica o kit (flag) e se o plano o inclui."""
+    return BrandKitStatusResponse(
+        generation_enabled=brand_kit_enabled(),
+        plan_allowed=await owner_can_use_brand_kit(sql_session, get_current_owner_id()),
+    )
 
 
 @BRAND_KIT_ROUTER.get("", response_model=Optional[BrandKitResponse])
@@ -137,6 +147,8 @@ async def put_brand_kit(
     data: BrandKitInput, sql_session: AsyncSession = Depends(get_async_session)
 ):
     owner_id = _require_owner_id()
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
+        return feature_denied_response("brand_kit")
     kit = await _get_kit(sql_session, owner_id)
     if kit is None:
         kit = BrandKit(owner_id=owner_id, created_at=get_current_utc_datetime(),
@@ -176,6 +188,8 @@ async def upload_brand_logo(
     sql_session: AsyncSession = Depends(get_async_session),
 ):
     owner_id = _require_owner_id()
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
+        return feature_denied_response("brand_kit")
     kit = await _get_kit(sql_session, owner_id)
     if kit is None:
         raise HTTPException(

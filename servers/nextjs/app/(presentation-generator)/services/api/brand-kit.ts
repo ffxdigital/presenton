@@ -39,7 +39,7 @@ export class BrandKitApi {
     )) as BrandKitRecord | null;
   }
 
-  static async status(): Promise<{ generation_enabled: boolean }> {
+  static async status(): Promise<{ generation_enabled: boolean; plan_allowed?: boolean }> {
     const response = await apiFetch(getApiUrl(`${BASE}/status`), {
       method: "GET",
       headers: getHeader(),

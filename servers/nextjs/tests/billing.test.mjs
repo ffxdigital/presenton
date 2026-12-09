@@ -131,6 +131,9 @@ test("planos: recursos incluídos dependem do plano", () => {
   assert.equal(byLabel["Geração inteligente"], true);
   assert.equal(byLabel["Templates personalizados"], false);
   assert.equal(byLabel["Templates padrão"], true);
+  assert.equal(byLabel["Kit de Marca"], false);
+  const paid = planFeatureList(plan("starter", "Starter", "month", 1, 1, { brand_kit: true }));
+  assert.equal(Object.fromEntries(paid.map((f) => [f.label, f.included]))["Kit de Marca"], true);
 });
 
 test("histórico: rótulos e validade dos lotes", () => {

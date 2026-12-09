@@ -24,10 +24,12 @@ Superfície evidenciada no repositório: API pública (FastAPI), cadastro públi
 - `PRESENTATION_GENERATION_MODE` configura a UI e as ferramentas MCP, mas não autoriza a API REST (`docs/presentation-generation-modes.md`).
 - Controle de permissão de exportação em `scripts/export-permissions.cjs` e `servers/fastapi/utils/export_permissions.py`.
 - `POST /api/v1/ppt/export/postprocess-pptx` reescreve um `.pptx` no lugar e exige sessão (o middleware cobre todo `/api/`). O caminho é resolvido com `realpath` e só vale dentro de `<APP_DATA_DIRECTORY>/exports`: recusa symlink que escapa, extensão diferente de `.pptx` e a pasta `users/<outro>` (admin alcança todas).
+- Redefinição de senha (`/api/v1/auth/forgot-password` e `/reset-password`, públicas no `SessionAuthMiddleware`): só existem com `ENABLE_PUBLIC_SIGNUP` e nunca valem para o admin. O pedido responde igual exista ou não a conta, passa pelo Turnstile quando configurado e tem limite em memória de 5 pedidos por IP e 3 e-mails por endereço por hora; a troca tem 10 tentativas por IP por hora. O token é assinado com o segredo de autenticação, vale 1 hora, carrega uma marca HMAC da senha atual (o link deixa de valer quando a senha muda, então serve uma vez) e não serve como token de verificação de e-mail nem o contrário. A troca incrementa `auth_version`, o que encerra as sessões abertas. O login em si continua sem limite de tentativas.
 - Lacuna: o desenho completo de autorização por usuário não foi documentado aqui.
 
 ## Kit de Marca
 
+- Com `BILLING_ENABLED`, o kit é recurso de plano pago (`brand_kit` nos `features`): sem ele, criar ou alterar o kit e enviar logo devolvem 403 e a geração não o aplica. A checagem fica no backend (`owner_can_use_brand_kit`); a tela só reflete o resultado.
 - O kit é isolado por `owner_id` (consultas escopadas e carimbo automático). Os endpoints exigem usuário autenticado (401 sem dono) e consultam sempre por `owner_id`; testes cobrem o isolamento entre dois donos.
 - Nome de fonte do kit só aceita letras, dígitos, espaço, ponto e hífen, porque vai para `font-family` no CSS; URL de fonte só `http(s)://` ou caminho absoluto, sem aspas nem espaços.
 - Logo SVG passa por `utils/brand_kit.sanitize_svg` (sem DTD/entidades, sem `script`, `foreignObject`, `image`, `style`, sem `on*` e sem referência externa). O upload de logo limita tamanho (2 MB raster, 512 KB SVG), confere o conteúdo com o Pillow e recusa lado acima de 4096 px; o arquivo é salvo em `images/users/<owner>/brand/`, servido só ao dono. Lacuna: não há verificação de licença de fonte.

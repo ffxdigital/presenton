@@ -30,7 +30,7 @@ DEFAULT_PLANS: tuple[dict, ...] = (
         "description": "Para quem apresenta de vez em quando.",
         "price_cents": 4900,
         "credits_per_period": 500.0,
-        "features": {"smart_generation": False, "custom_templates": False},
+        "features": {"smart_generation": False, "custom_templates": False, "brand_kit": True},
         "sort_order": 1,
     },
     {
@@ -39,7 +39,7 @@ DEFAULT_PLANS: tuple[dict, ...] = (
         "description": "Uso frequente, com mais criatividade.",
         "price_cents": 9900,
         "credits_per_period": 1500.0,
-        "features": {"smart_generation": True, "custom_templates": False},
+        "features": {"smart_generation": True, "custom_templates": False, "brand_kit": True},
         "sort_order": 2,
     },
     {
@@ -48,14 +48,19 @@ DEFAULT_PLANS: tuple[dict, ...] = (
         "description": "Para equipes que geram todos os dias.",
         "price_cents": 24900,
         "credits_per_period": 5000.0,
-        "features": {"smart_generation": True, "custom_templates": True},
+        "features": {"smart_generation": True, "custom_templates": True, "brand_kit": True},
         "sort_order": 3,
     },
 )
 
 
 # Recursos de quem não tem plano (só créditos de boas-vindas ou avulsos).
-NO_PLAN_FEATURES: dict[str, bool] = {"smart_generation": False, "custom_templates": False}
+# O Kit de Marca é exclusivo dos planos pagos (decisão de 2026-12-09).
+NO_PLAN_FEATURES: dict[str, bool] = {
+    "smart_generation": False,
+    "custom_templates": False,
+    "brand_kit": False,
+}
 
 
 def effective_features(plan: Optional[Plan]) -> dict[str, bool]:
@@ -216,10 +221,14 @@ async def seed_default_plans(session: AsyncSession) -> int:
         if existing is None:
             session.add(Plan(**spec))
             created += 1
-        elif not existing.features:
-            # Plano semeado antes de existirem recursos: completa sem tocar no resto.
-            existing.features = spec["features"]
-            session.add(existing)
+        else:
+            # Plano semeado antes de um recurso existir: acrescenta só as chaves
+            # que faltam, sem mudar o que o admin já definiu.
+            current = dict(existing.features or {})
+            missing = {k: v for k, v in spec["features"].items() if k not in current}
+            if missing:
+                existing.features = {**current, **missing}
+                session.add(existing)
     if created:
         await session.flush()
     return created

@@ -353,6 +353,7 @@ export default function CodexConfig({
             <input
               type="text"
               placeholder="Cole a URL ou o código…"
+              data-cy="codex-manual-input"
               className="flex-1 min-w-0 px-3 py-2.5 outline-none border border-[#EDEEEF] rounded-[8px]  text-sm text-[#191919] placeholder:text-[#666666] focus:border-[#555555] transition-colors"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}

@@ -6,9 +6,11 @@ from starlette.responses import JSONResponse
 
 from api.v1.auth.schemas import (
     AuthCredentialsRequest,
+    ForgotPasswordRequest,
     LoginCredentialsRequest,
     RegisterRequest,
     ResendVerificationRequest,
+    ResetPasswordRequest,
     VerifyEmailRequest,
 )
 from api.v1.auth.assets import is_app_data_path_authorized
@@ -24,7 +26,13 @@ from services.database import get_async_session
 import os
 
 from services.signup import mailer, ratelimit, turnstile
-from services.signup.tokens import create_verification_token, read_verification_token
+from services.signup.tokens import (
+    create_password_reset_token,
+    create_verification_token,
+    password_fingerprint,
+    read_password_reset_token,
+    read_verification_token,
+)
 from utils.get_env import (
     get_billing_public_url,
     is_disable_auth_enabled,
@@ -334,3 +342,68 @@ async def resend_verification(
         await _send_verification(request, user)
     # Resposta igual exista ou não a conta, para não revelar quem está cadastrado.
     return {"verification_sent": True}
+
+
+# --- Redefinição de senha pelo próprio usuário --------------------------------
+# Vale para as contas do cadastro público (que têm e-mail). A senha do
+# administrador continua gerenciada pelas configurações da instalação.
+
+_INVALID_RESET_LINK = "Link inválido ou expirado. Peça um novo e-mail de redefinição."
+
+
+@API_V1_AUTH_ROUTER.post("/forgot-password")
+async def forgot_password(
+    body: ForgotPasswordRequest,
+    request: Request,
+    session: AsyncSession = Depends(get_async_session),
+):
+    _require_signup()
+    ip = _client_ip(request)
+    if not ratelimit.allow(f"forgot:{ip}", limit=5, window_seconds=3600):
+        raise HTTPException(status_code=429, detail="Muitas tentativas. Tente mais tarde.")
+    if not await turnstile.verify(body.turnstile_token, ip):
+        raise HTTPException(status_code=400, detail="Falha na verificação anti-robô.")
+    email = body.email.strip().casefold()
+    user = await session.scalar(select(User).where(User.email == email))
+    # Limite por endereço, em silêncio, para ninguém lotar a caixa de outra pessoa.
+    if (
+        user is not None
+        and user.is_active
+        and not user.is_superuser
+        and ratelimit.allow(f"forgot-email:{email}", limit=3, window_seconds=3600)
+    ):
+        token = create_password_reset_token(user.id, user.hashed_password)
+        await mailer.send_password_reset_email(
+            email, f"{_base_url(request)}/redefinir-senha?token={token}"
+        )
+    # Resposta igual exista ou não a conta, para não revelar quem está cadastrado.
+    return {"reset_sent": True}
+
+
+@API_V1_AUTH_ROUTER.post("/reset-password")
+async def reset_password(
+    body: ResetPasswordRequest,
+    request: Request,
+    session: AsyncSession = Depends(get_async_session),
+):
+    _require_signup()
+    if not ratelimit.allow(f"reset:{_client_ip(request)}", limit=10, window_seconds=3600):
+        raise HTTPException(status_code=429, detail="Muitas tentativas. Tente mais tarde.")
+    parsed = read_password_reset_token(body.token)
+    if parsed is None:
+        raise HTTPException(status_code=400, detail=_INVALID_RESET_LINK)
+    user_id, fingerprint = parsed
+    user = await session.get(User, user_id)
+    if (
+        user is None
+        or not user.is_active
+        or user.is_superuser
+        # A senha mudou depois do envio: o link já foi usado ou ficou velho.
+        or password_fingerprint(user.hashed_password) != fingerprint
+    ):
+        raise HTTPException(status_code=400, detail=_INVALID_RESET_LINK)
+    user.hashed_password = PASSWORD_HELPER.hash(body.password)
+    # Encerra as sessões abertas com a senha antiga.
+    user.auth_version += 1
+    await session.commit()
+    return {"password_reset": True}

@@ -15,7 +15,7 @@ from typing import Any, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
-from api.v1.auth.context import get_current_owner_id
+from api.v1.auth.context import get_current_owner_id, get_current_owner_is_admin
 from models.sql.brand_kit import BrandKit
 from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
@@ -85,6 +85,17 @@ class BrandKitApplication:
     voice: Optional[str]
 
 
+async def owner_can_use_brand_kit(
+    sql_session: AsyncSession, owner_id: Optional[uuid.UUID]
+) -> bool:
+    """O Kit de Marca é recurso dos planos pagos (ver `services/billing/wallet.py`)."""
+    from services.billing.enforcement import owner_has_feature
+
+    return await owner_has_feature(
+        sql_session, owner_id, "brand_kit", is_admin=get_current_owner_is_admin()
+    )
+
+
 async def resolve_brand_kit_application(
     sql_session: AsyncSession, use_brand_kit: bool = True
 ) -> Optional[BrandKitApplication]:
@@ -96,6 +107,9 @@ async def resolve_brand_kit_application(
         return None
     kit = await get_owner_brand_kit(sql_session, owner_id)
     if kit is None or not kit.enabled:
+        return None
+    # Quem saiu do plano pago guarda o kit, mas a geração deixa de aplicá-lo.
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
         return None
 
     body_font = BrandFont(**kit.body_font) if kit.body_font else None
