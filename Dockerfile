@@ -22,9 +22,18 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     && /opt/venv/bin/python -c "from templates.pptx_font_utils import get_static_font_catalog; assert get_static_font_catalog(), 'Packaged font catalog is empty'"
 # mem0/spaCy BM25 lemmatization loads en_core_web_sm at runtime; spaCy tries pip to
 # download it otherwise. Runtime image has no pip in PATH (--without-pip venv).
+# INSTALL_MEM0_NLP=false drops spaCy and the packages only it uses (~200 MB); mem0
+# then disables itself ("spaCy model ... is unavailable"), as when MEM0_ENABLED=false.
+ARG INSTALL_MEM0_NLP=true
 RUN --mount=type=cache,target=/root/.cache/uv \
+    if [ "$INSTALL_MEM0_NLP" = "true" ]; then \
     uv pip install --python /opt/venv/bin/python \
-    "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+    "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"; \
+    else \
+    uv pip uninstall --python /opt/venv/bin/python \
+    spacy spacy-legacy spacy-loggers thinc blis srsly cymem preshed murmurhash \
+    wasabi weasel catalogue confection cloudpathlib smart-open; \
+    fi
 ENV HF_HOME=/root/.cache/huggingface \
     FASTEMBED_CACHE_PATH=/root/.cache/presenton/fastembed \
     PRESENTON_FASTEMBED_ICON_CACHE_DIR=/root/.cache/presenton/fastembed-icons
@@ -79,6 +88,8 @@ FROM python:3.11-slim-trixie AS runtime
 WORKDIR /app
 
 ARG INSTALL_TESSERACT=true
+# CJK fonts (~300 MB) only matter for Chinese/Japanese/Korean slide text.
+ARG INSTALL_CJK_FONTS=true
 ARG CHROMIUM_VERSION=149.0.7827.196-1~deb13u1
 ARG CHROMIUM_SNAPSHOT=20260625T180000Z
 
@@ -100,28 +111,28 @@ RUN set -eux; \
     printf 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/%s trixie-security main\n' "$CHROMIUM_SNAPSHOT" > /etc/apt/sources.list.d/chromium-snapshot.list; \
     packages="ca-certificates curl nginx fontconfig imagemagick zstd \
     fonts-liberation fonts-noto-core fonts-noto-extra fonts-noto-mono fonts-noto-ui-core fonts-noto-ui-extra \
-    fonts-noto-cjk fonts-noto-cjk-extra fonts-noto-color-emoji xdg-utils \
+    fonts-noto-color-emoji xdg-utils \
     libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 \
     libcairo2 libcups2t64 libdbus-1-3 libdrm2 libexpat1 libgbm1 \
     libglib2.0-0t64 libgtk-3-0t64 libnspr4 libnss3 libpango-1.0-0 \
     libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 \
     libxkbcommon0 libxrandr2 libxshmfence1 libxss1 libxtst6"; \
     if [ "$INSTALL_TESSERACT" = "true" ]; then packages="$packages tesseract-ocr tesseract-ocr-eng"; fi; \
+    if [ "$INSTALL_CJK_FONTS" = "true" ]; then packages="$packages fonts-noto-cjk fonts-noto-cjk-extra"; fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends --allow-downgrades \
     $packages \
     chromium="${CHROMIUM_VERSION}" \
-    chromium-common="${CHROMIUM_VERSION}" \
-    chromium-driver="${CHROMIUM_VERSION}"; \
-    apt-mark hold chromium chromium-common chromium-driver; \
-    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; \
-    apt-get install -y --no-install-recommends nodejs; \
-    rm -rf /var/lib/apt/lists/*
+    chromium-common="${CHROMIUM_VERSION}"; \
+    apt-mark hold chromium chromium-common; \
+    rm -rf /var/lib/apt/lists/*; \
+    # Remove any non-Noto fonts pulled in as dependencies, in this same layer.
+    find /usr/share/fonts -type f ! -iname 'Noto*' -delete; \
+    find /usr/share/fonts -type d -empty -delete; \
+    fc-cache -fs
 
-# Remove any non-Noto fonts that may have been installed as dependencies.
-RUN find /usr/share/fonts -type f ! -iname 'Noto*' -delete \
-    && find /usr/share/fonts -type d -empty -delete \
-    && fc-cache -fsv
+# Node runtime only (no npm/corepack): start.js, the export runner and LiteParse.
+COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 
 RUN mkdir -p /app/scripts /app/servers/fastapi /app/servers/nextjs
 RUN mkdir -p /app_data/exports /app_data/images /app_data/uploads /app_data/fonts /app_data/templates /app_data/pptx-to-html /app_data/pptx-to-json \
