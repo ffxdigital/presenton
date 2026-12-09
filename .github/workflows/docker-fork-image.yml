@@ -2,11 +2,22 @@ name: Docker Fork Image
 
 # Imagem propria do fork (interface em pt-BR) para o VPS da Hostinger.
 # Disparo manual: Actions > "Docker Fork Image" > Run workflow.
-# Publica em ghcr.io/<dono-do-fork>/presenton com as tags "pt-br" e "sha-<commit>".
-# No VPS: PRESENTON_IMAGE=ghcr.io/<dono-do-fork>/presenton:pt-br no .env do deploy.
+# Publica em ghcr.io/<dono-do-fork>/presenton com as tags imutaveis
+# "pt-br-AAAAMMDD-<commit>" e "sha-<commit>", e a tag movel "pt-br".
+# No VPS use a tag imutavel em PRESENTON_IMAGE (a movel nao permite rollback)
+# e so faca pull: o build nao roda mais na VPS (ver .claude/docs/RUNBOOK.md).
 
 on:
   workflow_dispatch:
+    inputs:
+      install_cjk_fonts:
+        description: "Incluir fontes CJK (~300 MB; texto chines, japones e coreano)"
+        type: boolean
+        default: false
+      install_mem0_nlp:
+        description: "Incluir spaCy para a memoria mem0 (~200 MB; producao usa MEM0_ENABLED=false)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,11 +58,14 @@ jobs:
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/presenton"
           SHORT_SHA="${GITHUB_SHA::7}"
+          RELEASE_TAG="pt-br-$(TZ=America/Sao_Paulo date +%Y%m%d)-${SHORT_SHA}"
           {
             echo "image=${IMAGE}"
+            echo "release_tag=${RELEASE_TAG}"
             echo "tags<<EOF"
-            echo "${IMAGE}:pt-br"
+            echo "${IMAGE}:${RELEASE_TAG}"
             echo "${IMAGE}:sha-${SHORT_SHA}"
+            echo "${IMAGE}:pt-br"
             echo "EOF"
           } >> "${GITHUB_OUTPUT}"
 
@@ -62,12 +76,31 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          build-args: |
+            INSTALL_CJK_FONTS=${{ inputs.install_cjk_fonts }}
+            INSTALL_MEM0_NLP=${{ inputs.install_mem0_nlp }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Verify image
         env:
           IMAGE: ${{ steps.meta.outputs.image }}
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
         run: |
-          docker buildx imagetools inspect "${IMAGE}:pt-br" | tee image-inspect.txt
+          docker buildx imagetools inspect "${IMAGE}:${RELEASE_TAG}" | tee image-inspect.txt
           grep -q "linux/amd64" image-inspect.txt
+
+      - name: Summary
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          RELEASE_TAG: ${{ steps.meta.outputs.release_tag }}
+          CJK: ${{ inputs.install_cjk_fonts }}
+          MEM0_NLP: ${{ inputs.install_mem0_nlp }}
+        run: |
+          {
+            echo "### Imagem publicada"
+            echo
+            echo "PRESENTON_IMAGE=${IMAGE}:${RELEASE_TAG}"
+            echo
+            echo "Commit ${GITHUB_SHA}; INSTALL_CJK_FONTS=${CJK}; INSTALL_MEM0_NLP=${MEM0_NLP}."
+          } >> "${GITHUB_STEP_SUMMARY}"
