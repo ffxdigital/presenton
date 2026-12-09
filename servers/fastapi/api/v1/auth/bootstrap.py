@@ -11,6 +11,7 @@ from models.sql.async_presentation_generation_status import (
     AsyncPresentationGenerationTaskModel,
 )
 from models.sql.chat_history_message import ChatHistoryMessageModel
+from models.sql.font_upload import FontUpload
 from models.sql.image_asset import ImageAsset
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
@@ -134,6 +135,7 @@ async def _backfill_legacy_ownership(session, admin: User) -> None:
         ChatHistoryMessageModel,
         ImageAsset,
         WebhookSubscription,
+        FontUpload,
     )
     for model in owned_models:
         await session.execute(

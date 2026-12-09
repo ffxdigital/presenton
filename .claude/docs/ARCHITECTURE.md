@@ -48,6 +48,7 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 ## Invariantes e pontos de extensão
 
 - Recurso experimental nasce desligado.
+- Tabela nova com dado de cliente entra em `_STRICT_OWNER_MODELS` (`services/database.py`), que filtra toda consulta pelo dono e carimba o dono ao gravar; código que precisa ver todas as linhas (como o registro de fontes órfãs do disco) usa `execution_options(skip_owner_scope=True)` e zera o dono do contexto antes de gravar.
 - Migração Alembic nova exige atualizar `REVISION_HEAD` em `servers/fastapi/migrations.py`; `tests/unit/test_migrations.py` falha se divergir.
 - `PRESENTATION_GENERATION_MODE` configura UI e MCP, não autoriza a API REST.
 - Novo provedor de LLM toca `servers/fastapi/utils` (por exemplo `available_models.py`, `get_dynamic_models.py`, `image_provider.py`), `docker-compose.yml`, README e testes.

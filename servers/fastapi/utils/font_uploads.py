@@ -9,7 +9,10 @@ from fastapi import HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 
+from api.v1.auth.context import reset_current_owner_id, set_current_owner_id
+
 from models.sql.font_upload import FontUpload
+from models.sql.user import User
 from services.database import async_session_maker
 from templates.pptx_font_utils import (
     FontDetail,
@@ -262,7 +265,24 @@ def _build_font_upload_from_path(
     )
 
 
+async def _primary_admin_id(session) -> Optional[uuid.UUID]:
+    result = await session.execute(
+        select(User.id)
+        .where(User.is_superuser.is_(True))
+        .order_by((User.admin_slot == "primary").desc())
+        .limit(1)
+    )
+    return result.scalars().first()
+
+
 async def backfill_font_uploads_from_disk() -> None:
+    """Registra no banco arquivos de fonte que estão no disco sem linha.
+
+    Roda em qualquer listagem, então não pode depender de quem está logado: a
+    busca dos caminhos já registrados ignora o filtro por dono (senão o arquivo
+    de outra conta pareceria órfão e seria duplicado) e o órfão vai para o
+    admin principal, como os demais dados legados (``_backfill_legacy_ownership``).
+    """
     fonts_dir = get_fonts_directory()
     if not os.path.isdir(fonts_dir):
         return
@@ -276,29 +296,39 @@ async def backfill_font_uploads_from_disk() -> None:
     if not candidate_paths:
         return
 
-    async with async_session_maker() as session:
-        result = await session.execute(select(FontUpload.path))
-        existing_paths = set(result.scalars().all())
-        existing_abs_paths = {
-            os.path.abspath(path)
-            for path in existing_paths
-            if path and os.path.isabs(path)
-        }
+    # Sem dono no contexto, o before_flush não carimba a conta atual nas linhas.
+    owner_token = set_current_owner_id(None)
+    try:
+        async with async_session_maker() as session:
+            result = await session.execute(
+                select(FontUpload.path).execution_options(skip_owner_scope=True)
+            )
+            existing_paths = set(result.scalars().all())
+            existing_abs_paths = {
+                os.path.abspath(path)
+                for path in existing_paths
+                if path and os.path.isabs(path)
+            }
 
-        added = False
-        for font_path in candidate_paths:
-            if (
-                font_path in existing_paths
-                or os.path.abspath(font_path) in existing_abs_paths
-            ):
-                continue
-            try:
-                session.add(_build_font_upload_from_path(font_path))
-                added = True
-            except HTTPException:
-                continue
-        if added:
-            await session.commit()
+            orphans = []
+            for font_path in candidate_paths:
+                if (
+                    font_path in existing_paths
+                    or os.path.abspath(font_path) in existing_abs_paths
+                ):
+                    continue
+                try:
+                    orphans.append(_build_font_upload_from_path(font_path))
+                except HTTPException:
+                    continue
+            if orphans:
+                admin_id = await _primary_admin_id(session)
+                for font_upload in orphans:
+                    font_upload.owner_id = admin_id
+                    session.add(font_upload)
+                await session.commit()
+    finally:
+        reset_current_owner_id(owner_token)
 
 
 async def _persist_built_font_upload(

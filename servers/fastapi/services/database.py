@@ -65,6 +65,7 @@ _STRICT_OWNER_MODELS = (
     ChatHistoryMessageModel,
     ImageAsset,
     BrandKit,
+    FontUpload,
     AsyncTaskModel,
     AsyncPresentationGenerationTaskModel,
     WebhookSubscription,
