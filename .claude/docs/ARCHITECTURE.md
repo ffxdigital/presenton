@@ -43,6 +43,7 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 - Ambientes separados por arquivo: `deploy/hostinger/.env` só com chaves `live`; `.env.local` só com chaves `test`. `scripts/check-env-mode.cjs` valida o modo.
 - Portão de testes: `scripts/check-tests-pass.sh` com `.githooks/pre-push` e hook `PreToolUse` (ver `AGENTS.md`).
 - Dependências do frontend vivem no container, porque `node_modules` é compartilhado com binários Linux.
+- Compressão HTTP: o Next.js já comprime as próprias páginas e chunks; o `nginx.conf` do contêiner liga `gzip` (`gzip_proxied any`, nível 5, a partir de 1 KB) para o que saía cru: JSON do FastAPI, SVG, JSON e fontes TTF/OTF de `/app_data`. `text/event-stream` fica fora de propósito (comprimir seguraria o streaming da geração) e as rotas `/mcp` têm `gzip off`, como no upstream. Não é recurso experimental, então não tem flag. Teste: `scripts/nginx-config.test.mjs`.
 
 ## Invariantes e pontos de extensão
 

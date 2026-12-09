@@ -21,7 +21,7 @@ E-mails da homologação aparecem em `http://127.0.0.1:8025` (Mailpit). Nenhum `
 A VPS é acessada pelo alias SSH `rppg-vps` (usuário `ubuntu`, com `sudo`; o login de root está desligado). O app roda em `/opt/presenton`, que **não é um clone git**: só tem `docker-compose.yml`, `.env` (root, modo 600), `Caddyfile`, `slides.nginx.conf` e `app_data`. O compose usa uma imagem pronta (`PRESENTON_IMAGE`, hoje `ghcr.io/ffxdigital/presenton:<tag>`), sem `build:`. Publicar significa construir uma imagem nova na própria VPS e trocar a tag.
 
 1. Garanta que o commit a publicar está enviado ao remoto (`git status -sb`). O build usa o commit informado ao `git archive`, não o working tree. Se o checkout tiver commits locais ainda não enviados (por exemplo de outra sessão), use o hash do commit enviado no lugar de `HEAD` no passo 2, para não publicar código sem passar pelo portão.
-2. Envie o código e inicie o build em segundo plano (leva alguns minutos; a imagem passa de 7 GB):
+2. Envie o código e inicie o build em segundo plano (leva alguns minutos; a imagem tem cerca de 5,4 GB):
 
 ```bash
 git archive HEAD | ssh rppg-vps 'sudo rm -rf /opt/presenton-src && sudo mkdir -p /opt/presenton-src && sudo tar -x -C /opt/presenton-src && cd /opt/presenton-src && (sudo nohup nice -n 15 docker build -t ghcr.io/ffxdigital/presenton:pt-br-AAAAMMDD -f Dockerfile . > /tmp/presenton-build.log 2>&1 &)'
@@ -34,6 +34,12 @@ git archive HEAD | ssh rppg-vps 'sudo rm -rf /opt/presenton-src && sudo mkdir -p
 7. Se a versão traz migração Alembic, confira no banco real, não pela CLI: `sudo docker exec presenton-presenton-1 python -c "import sqlite3;print(sqlite3.connect('/app_data/fastapi.db').execute('select * from alembic_version').fetchall())"` deve mostrar o head novo, e o log do container traz `Running upgrade <antigo> -> <novo>`.
 
 **Rollback:** volte `PRESENTON_IMAGE` para a tag anterior (as imagens antigas permanecem na VPS até um `docker image prune`) e repita o passo 5. Os dados ficam em `app_data`; o backup do passo 4 cobre o caso de migração de banco.
+
+**Limpeza de disco da VPS (2026-12-09):** o disco passou de 33 GB para 15 GB usados (de 97 GB). Removidos: as imagens `pt-br-20261208f` e `pt-br-20261208g` (`docker rmi`), todo o cache de build (`docker builder prune -af`, 17,7 GB, nenhum build rodando) e a pasta `/opt/presenton-src`, cujo código já não correspondia à imagem em uso. Ficaram a `pt-br-20261208i` (em produção) e a `pt-br-20261208h` (rollback). Tags anteriores citadas como rollback neste documento (`e`, `f`, `g`, `20261207d`) **não existem mais** na VPS. Os backups locais não foram mexidos: o `presenton-backup.sh` já guarda os 7 últimos (`KEEP=7`, cerca de 2 GB) e envia cada um ao R2; backups manuais de publicação contam nessa conta e empurram os diários para fora do disco local. Depois da limpeza o contêiner seguiu `healthy` e o site respondeu 200. Efeito colateral: o próximo build não tem cache e leva mais tempo. Para repetir depois de cada publicação: mantenha só a imagem em uso e a anterior, rode `sudo docker builder prune -af` quando não houver build em andamento e apague `/opt/presenton-src` depois do build.
+
+**Swap da VPS (2026-12-09):** a VPS (7,8 GB de RAM, 2 núcleos) não tinha swap; foi criado `/swapfile` de 4 GB (root, modo 600, ext4), ativado e gravado no `/etc/fstab` (`/swapfile none swap sw 0 0`, backup `/etc/fstab.bak-<data>`). Conferido com `swapoff -a` seguido de `swapon -a`, que leu a linha do `fstab`; não houve reinício da máquina. `vm.swappiness` ficou no padrão (60). O objetivo é que um pico de memória na exportação (Chromium) fique lento em vez de derrubar o contêiner. Conferir: `swapon --show` e `free -h`. Desfazer: `sudo swapoff /swapfile`, remover a linha do `/etc/fstab` e `sudo rm /swapfile`.
+
+Depois de publicar uma imagem com a compressão do `nginx.conf` (2026-12-09 em diante), confira na VPS que um JSON grande sai comprimido, por exemplo `curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:5001/app_data/templates/<arquivo>.json | grep -i content-encoding`, e que a geração continua chegando aos poucos na tela (o SSE não pode ser comprimido).
 
 Armadilhas já vistas:
 

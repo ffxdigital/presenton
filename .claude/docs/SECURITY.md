@@ -40,6 +40,10 @@ Superfície evidenciada no repositório: API pública (FastAPI), cadastro públi
 - Dependências travadas: `package-lock.json`, `servers/fastapi/uv.lock`, `servers/nextjs/package-lock.json`.
 - O runtime de exportação é baixado por `scripts/sync-presentation-export.cjs`, na versão fixada em `package.json`.
 
+## Compressão HTTP
+
+O nginx do contêiner comprime JSON da API (ver ARCHITECTURE). Risco do tipo BREACH avaliado como baixo: a sessão vai em cookie, não no corpo, e as respostas JSON não refletem entrada do usuário ao lado de um segredo; se algum endpoint passar a devolver token no corpo junto de dado controlado pelo usuário, tire o `application/json` desse caminho.
+
 ## Cuidados para agentes e contribuidores
 
 - Não leia nem imprima `.env`, `deploy/hostinger/.env` ou `.env.local`; trabalhe com os modelos.
