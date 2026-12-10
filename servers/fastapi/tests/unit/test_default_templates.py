@@ -1,8 +1,11 @@
 import asyncio
 import json
+import re
 import shutil
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 from models.sql.template_v2 import TemplateV2
 from templates import default_templates
@@ -391,6 +394,142 @@ def test_new_bundled_templates_load_with_layouts_and_assets():
         assert template.assets["thumbnail"] == (
             f"/app_data/templates/{name}/static/thumbnail.png"
         )
+
+
+def test_every_bundled_template_passes_template_v2_validation():
+    # Um template inválido derruba a importação de todos na inicialização.
+    templates_root = Path(__file__).resolve().parents[4] / "templates"
+    template_dirs = [
+        path
+        for path in sorted(templates_root.iterdir())
+        if (path / "template.json").is_file()
+    ]
+    assert template_dirs
+
+    for template_dir in template_dirs:
+        template = default_templates._load_default_template(template_dir)
+        assert template.layouts["layouts"], template_dir.name
+        assert template.assets["thumbnail"].endswith("/static/thumbnail.png")
+
+
+TEMPLATES_ROOT = Path(__file__).resolve().parents[4] / "templates"
+RAINHA_TEMPLATES = sorted(
+    path.name
+    for path in TEMPLATES_ROOT.glob("rainha-*")
+    if (path / "template.json").is_file()
+)
+# Polígonos superamostrados já levaram um template.json a 48 MB; o JSON é
+# validado e gravado no banco a cada inicialização.
+MAX_TEMPLATE_JSON_BYTES = 12 * 1024 * 1024
+
+
+def test_rainha_template_pack_is_bundled():
+    assert len(RAINHA_TEMPLATES) == 60
+
+
+@pytest.mark.parametrize("template_name", RAINHA_TEMPLATES)
+def test_rainha_templates_use_bundled_template_conventions(template_name):
+    template_dir = TEMPLATES_ROOT / template_name
+    template_json = template_dir / "template.json"
+    assert template_json.stat().st_size <= MAX_TEMPLATE_JSON_BYTES
+    raw = json.loads(template_json.read_text(encoding="utf-8"))
+
+    template = default_templates._load_default_template(template_dir)
+    assert template.id == template_name
+    assert template.name.startswith("Rainha do PPT - ")
+    assert (template_dir / "static" / "thumbnail.png").is_file()
+    layouts = template.layouts["layouts"]
+    assert len(layouts) >= 8
+    for layout in layouts:
+        # Descrições geradas por regra ("... with N text blocks") não orientam
+        # a escolha de layout.
+        assert not re.search(r"\bwith \d+ text blocks\b", layout["description"]), (
+            layout["id"]
+        )
+    assert raw["fonts"]
+    for font_path in raw["fonts"].values():
+        assert (template_dir / font_path).is_file(), font_path
+
+    images: list[dict[str, Any]] = []
+
+    def visit(value: Any) -> None:
+        if isinstance(value, dict):
+            if value.get("type") == "image":
+                images.append(value)
+            for child in value.values():
+                visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    visit(raw["layouts"])
+    editable = [image for image in images if image.get("decorative") is False]
+    for image in editable:
+        expected = (
+            "/static/icons/placeholder.svg"
+            if image.get("is_icon")
+            else "/static/images/replaceable_template_image.png"
+        )
+        assert image["data"] == expected, image.get("name")
+        if not image.get("is_icon"):
+            # Pictogramas minúsculos trocados por foto gerada quebram o slide.
+            assert max(image["size"].values()) >= 40, image.get("name")
+    logos = [image for image in images if image.get("name") == "logo"]
+    assert all(image["decorative"] is True for image in logos)
+    for image in images:
+        if str(image.get("data", "")).startswith("static/"):
+            assert (template_dir / image["data"]).is_file(), image["data"]
+
+    def has_editable(value: Any) -> bool:
+        if isinstance(value, dict):
+            if value.get("decorative") is False:
+                return True
+            return any(has_editable(child) for child in value.values())
+        if isinstance(value, list):
+            return any(has_editable(child) for child in value)
+        return False
+
+    for layout in raw["layouts"]:
+        assert has_editable(layout["components"]), layout["id"]
+        # Abaixo de 0,8 as linhas de um título com quebra se encavalam no
+        # editor (era o caso dos títulos do TCC, com 0,7).
+        for text in _layout_texts(layout).values():
+            assert (text["font"].get("line_height") or 1) >= 0.8, (
+                layout["id"],
+                text.get("name"),
+            )
+
+
+def _layout_texts(layout: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    texts = {}
+    for component in layout["components"]:
+        for element in component.get("elements", []):
+            if element.get("type") == "text":
+                texts[element.get("name")] = element
+    return texts
+
+
+def _first_layout_texts(template_name: str) -> dict[str, dict[str, Any]]:
+    raw = json.loads(
+        (TEMPLATES_ROOT / template_name / "template.json").read_text(encoding="utf-8")
+    )
+    return _layout_texts(raw["layouts"][0])
+
+
+def test_rainha_midia_kit_02_cover_name_fits_on_one_line():
+    # O nome quebrava em duas linhas numa caixa de 327 px e, centralizado na
+    # vertical, subia sobre "Mídia Kit". Estimativa conservadora: 0,6 em/caractere.
+    texts = _first_layout_texts("rainha-midia-kit-02")
+    name = texts["heading"]
+    text = "".join(run["text"] for run in name["runs"])
+    assert len(text) * name["font"]["size"] * 0.6 <= name["size"]["width"]
+
+
+def test_rainha_portfolio_03_cover_subtitle_starts_below_the_name():
+    texts = _first_layout_texts("rainha-portfolio-03")
+    title, subtitle = texts["title"], texts["heading"]
+    title_bottom = title["position"]["y"] + title["size"]["height"]
+    assert subtitle["position"]["y"] >= title_bottom
 
 
 def test_resolve_default_template_id_maps_public_name_to_json_id():

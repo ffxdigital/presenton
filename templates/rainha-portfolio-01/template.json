@@ -1,0 +1,7457 @@
+{
+ "id": "rainha-portfolio-01",
+ "name": "Rainha do PPT - Portfólio 01",
+ "description": "Portfólio, tom claro. Indicado para: Portfólio de projetos, cases, trabalhos de design ou arquitetura.",
+ "thumbnail": "static/thumbnail.png",
+ "merged_components": [
+  {
+   "id": "background_canvas",
+   "description": "Slide backgrounds of the template.",
+   "variants": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 49.3,
+         "y": 440.01
+        },
+        {
+         "x": 449.76,
+         "y": 440.01
+        },
+        {
+         "x": 449.76,
+         "y": 666.82
+        },
+        {
+         "x": 49.3,
+         "y": 666.82
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 470.93,
+         "y": 227.27
+        },
+        {
+         "x": 1243.61,
+         "y": 227.27
+        },
+        {
+         "x": 1243.61,
+         "y": 666.82
+        },
+        {
+         "x": 470.93,
+         "y": 666.82
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 344.94
+        },
+        {
+         "x": 652.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 651.99
+        },
+        {
+         "x": 652.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 651.99
+        },
+        {
+         "x": 140.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 344.94
+        },
+        {
+         "x": 140.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "id": "content_slide_01",
+   "description": "Portfolio cover with the owner's name, field of work, a short intro and a large photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 440.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 840.0,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 438.67,
+         "y": 0.0
+        },
+        {
+         "x": 1218.67,
+         "y": 0.0
+        },
+        {
+         "x": 1218.67,
+         "y": 720.0
+        },
+        {
+         "x": 438.67,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.5
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 161.5,
+        "y": 293.75
+       },
+       "size": {
+        "width": 530.71,
+        "height": 142.3
+       },
+       "font": {
+        "size": 117.3,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -4.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Seu nome.",
+         "font": {
+          "size": 117.3,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 25.41,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 695.06
+        },
+        {
+         "x": 25.41,
+         "y": 695.06
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.2,
+        15.2,
+        15.2,
+        15.2
+       ],
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 88.9,
+        "opacity": 0.1,
+        "offset_x": 0.0,
+        "offset_y": 0.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 142.0
+        },
+        {
+         "x": 54.13,
+         "y": 142.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": -86.55,
+        "y": 349.17
+       },
+       "size": {
+        "width": 292.63,
+        "height": 21.67
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#D9D9D9",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome - Área de atuação",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#D9D9D9",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 45,
+       "min_length": 16,
+       "rotation": 270.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 676.67
+        },
+        {
+         "x": 54.13,
+         "y": 676.67
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 169.88,
+        "y": 429.46
+       },
+       "size": {
+        "width": 459.99,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": 5.33
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "AQUI VAI SUA ÁREA DE ATUAÇÃO",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": 5.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 39,
+       "min_length": 14
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 161.5,
+        "y": 287.46
+       },
+       "size": {
+        "width": 196.59,
+        "height": 22.74
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "PORTFÓLIO",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 267.97,
+         "y": 295.6
+        },
+        {
+         "x": 337.92,
+         "y": 295.6
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_03",
+   "description": "About slide with three sections (education, experience, strengths), each with short text, beside a tall photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 610.67,
+        "y": 0.0
+       },
+       "size": {
+        "width": 540.89,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 25.41,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 695.06
+        },
+        {
+         "x": 25.41,
+         "y": 695.06
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.2,
+        15.2,
+        15.2,
+        15.2
+       ],
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 88.9,
+        "opacity": 0.1,
+        "offset_x": 0.0,
+        "offset_y": 0.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 142.0
+        },
+        {
+         "x": 54.13,
+         "y": 142.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": -86.55,
+        "y": 349.17
+       },
+       "size": {
+        "width": 292.63,
+        "height": 21.67
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#D9D9D9",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome - Área de atuação",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#D9D9D9",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 45,
+       "min_length": 16,
+       "rotation": 270.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 676.67
+        },
+        {
+         "x": 54.13,
+         "y": 676.67
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1110.75,
+         "y": 102.56
+        },
+        {
+         "x": 1189.3,
+         "y": 102.56
+        },
+        {
+         "x": 1189.3,
+         "y": 371.13
+        },
+        {
+         "x": 1110.75,
+         "y": 371.13
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        12.1,
+        12.1,
+        12.1,
+        12.1
+       ],
+       "fill": {
+        "color": "#404040",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 88.9,
+        "opacity": 0.1,
+        "offset_x": 0.0,
+        "offset_y": 0.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 1128.23,
+        "y": 288.84
+       },
+       "size": {
+        "width": 46.85,
+        "height": 46.85
+       },
+       "rotation": 0,
+       "data": "static/icon-7ed6875096.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 1128.23,
+        "y": 138.0
+       },
+       "size": {
+        "width": 46.85,
+        "height": 46.85
+       },
+       "rotation": 0,
+       "data": "static/icon-2bc1051d4d.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 1128.23,
+        "y": 213.42
+       },
+       "size": {
+        "width": 46.85,
+        "height": 46.85
+       },
+       "rotation": 0,
+       "data": "static/icon-7b7bd3c666.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_3",
+       "is_icon": true
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 114.87
+       },
+       "size": {
+        "width": 350.64,
+        "height": 114.03
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Sou formado(a) em ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir curso ou área de formação] ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "pela ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir nome da instituição],",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": " onde adquiri sólidos conhecimentos em",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": " [inserir área de estudo].",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 166,
+       "min_length": 76
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 81.24
+       },
+       "size": {
+        "width": 95.84,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Educação",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 285.9,
+         "y": 95.61
+        },
+        {
+         "x": 355.85,
+         "y": 95.61
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 304.35
+       },
+       "size": {
+        "width": 112.67,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Experiência",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 302.79,
+         "y": 318.72
+        },
+        {
+         "x": 372.74,
+         "y": 318.72
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 338.87
+       },
+       "size": {
+        "width": 360.5,
+        "height": 84.95
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Trabalhei como",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": " [inserir cargo ou função] ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "em ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir nome das empresas] ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": ", onde desenvolvi minha expertise em ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir área de atuação].",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 184,
+       "min_length": 67
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 491.02
+       },
+       "size": {
+        "width": 115.59,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Diferenciais",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 18,
+       "min_length": 6
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 302.79,
+         "y": 505.38
+        },
+        {
+         "x": 372.74,
+         "y": 505.38
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 178.7,
+        "y": 525.54
+       },
+       "size": {
+        "width": 381.39,
+        "height": 113.22
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Minha paixão pelo ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir sua área de atuação] ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "e meu comprometimento com a excelência me permitem entregar ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[inserir seu serviço] ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "de alta qualidade que superam as expectativas dos clientes.",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 257,
+       "min_length": 94
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_05",
+   "description": "Recent experience slide with three roles, each with a job title and short description, plus three portrait photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1022.67,
+         "y": 447.62
+        },
+        {
+         "x": 1277.34,
+         "y": 447.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F2F2F2",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 96.0,
+         "y": 447.62
+        },
+        {
+         "x": 256.0,
+         "y": 447.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F2F2F2",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 588.9,
+        "y": 289.45
+       },
+       "size": {
+        "width": 148.24,
+        "height": 149.07
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 263.19,
+        "y": 311.32
+       },
+       "size": {
+        "width": 102.87,
+        "height": 105.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 941.38,
+        "y": 285.64
+       },
+       "size": {
+        "width": 156.69,
+        "height": 156.69
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 256.47,
+         "y": 447.62
+        },
+        {
+         "x": 1014.67,
+         "y": 447.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#D9D9D9",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 254.2,
+        "y": 476.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 254.2,
+        "y": 522.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 294.57,
+         "y": 433.08
+        },
+        {
+         "x": 323.65,
+         "y": 433.08
+        },
+        {
+         "x": 323.65,
+         "y": 462.16
+        },
+        {
+         "x": 294.57,
+         "y": 462.16
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFC000",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 647.94,
+         "y": 433.08
+        },
+        {
+         "x": 677.02,
+         "y": 433.08
+        },
+        {
+         "x": 677.02,
+         "y": 462.16
+        },
+        {
+         "x": 647.94,
+         "y": 462.16
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFC000",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 1001.31,
+         "y": 433.08
+        },
+        {
+         "x": 1030.39,
+         "y": 433.08
+        },
+        {
+         "x": 1030.39,
+         "y": 462.16
+        },
+        {
+         "x": 1001.31,
+         "y": 462.16
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFC000",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 254.2,
+        "y": 552.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#808080",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#808080",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 25.41,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 24.94
+        },
+        {
+         "x": 94.12,
+         "y": 695.06
+        },
+        {
+         "x": 25.41,
+         "y": 695.06
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.2,
+        15.2,
+        15.2,
+        15.2
+       ],
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 88.9,
+        "opacity": 0.1,
+        "offset_x": 0.0,
+        "offset_y": 0.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 41.13
+        },
+        {
+         "x": 65.4,
+         "y": 142.0
+        },
+        {
+         "x": 54.13,
+         "y": 142.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": -86.55,
+        "y": 349.17
+       },
+       "size": {
+        "width": 292.63,
+        "height": 21.67
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#D9D9D9",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome - Área de atuação",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#D9D9D9",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 45,
+       "min_length": 16,
+       "rotation": 270.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 54.13,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 575.8
+        },
+        {
+         "x": 65.4,
+         "y": 676.67
+        },
+        {
+         "x": 54.13,
+         "y": 676.67
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        2.2,
+        2.2,
+        2.2,
+        2.2
+       ],
+       "fill": {
+        "color": "#F9AB17",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 211.74,
+        "y": 147.19
+       },
+       "size": {
+        "width": 655.74,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Últimas experiências",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 606.2,
+        "y": 476.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 606.2,
+        "y": 522.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 606.2,
+        "y": 552.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#808080",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#808080",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 959.53,
+        "y": 476.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 959.53,
+        "y": 522.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 959.53,
+        "y": 552.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#808080",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#808080",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_6",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 209.98,
+        "y": 122.07
+       },
+       "size": {
+        "width": 104.59,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "QUEM SOU EU",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 13,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 321.62,
+         "y": 130.22
+        },
+        {
+         "x": 391.57,
+         "y": 130.22
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_10",
+   "description": "Services section divider with a title, two service headings and two photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 653.88,
+         "y": 237.1
+        },
+        {
+         "x": 1151.08,
+         "y": 237.1
+        },
+        {
+         "x": 1151.08,
+         "y": 616.0
+        },
+        {
+         "x": 653.88,
+         "y": 616.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.1,
+        18.1,
+        18.1,
+        18.1
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 766.71,
+        "y": 552.68
+       },
+       "size": {
+        "width": 271.56,
+        "height": 23.82
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 2",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 875.34,
+        "y": 208.12
+       },
+       "size": {
+        "width": 54.28,
+        "height": 54.28
+       },
+       "rotation": 0,
+       "data": "static/icon-4ee32150bc.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 128.91,
+         "y": 237.1
+        },
+        {
+         "x": 626.11,
+         "y": 237.1
+        },
+        {
+         "x": 626.11,
+         "y": 616.0
+        },
+        {
+         "x": 128.91,
+         "y": 616.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.1,
+        18.1,
+        18.1,
+        18.1
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 241.74,
+        "y": 552.68
+       },
+       "size": {
+        "width": 271.56,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 350.37,
+        "y": 208.12
+       },
+       "size": {
+        "width": 54.28,
+        "height": 54.28
+       },
+       "rotation": 0,
+       "data": "static/icon-4ee32150bc.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Serviços",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 783.62,
+         "y": 113.15
+        },
+        {
+         "x": 853.57,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 426.43,
+         "y": 113.15
+        },
+        {
+         "x": 496.38,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 161.33,
+        "y": 275.78
+       },
+       "size": {
+        "width": 432.44,
+        "height": 256.22
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 686.22,
+        "y": 275.78
+       },
+       "size": {
+        "width": 432.44,
+        "height": 256.22
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_11",
+   "description": "Services slide with three services, each with a heading and a photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 115.69,
+         "y": 247.18
+        },
+        {
+         "x": 444.31,
+         "y": 247.18
+        },
+        {
+         "x": 444.31,
+         "y": 618.66
+        },
+        {
+         "x": 115.69,
+         "y": 618.66
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.7,
+        15.7,
+        15.7,
+        15.7
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 475.69,
+         "y": 247.18
+        },
+        {
+         "x": 804.31,
+         "y": 247.18
+        },
+        {
+         "x": 804.31,
+         "y": 618.66
+        },
+        {
+         "x": 475.69,
+         "y": 618.66
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.7,
+        15.7,
+        15.7,
+        15.7
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 835.69,
+         "y": 247.18
+        },
+        {
+         "x": 1164.31,
+         "y": 247.18
+        },
+        {
+         "x": 1164.31,
+         "y": 618.66
+        },
+        {
+         "x": 835.69,
+         "y": 618.66
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.7,
+        15.7,
+        15.7,
+        15.7
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Serviços",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 783.62,
+         "y": 113.15
+        },
+        {
+         "x": 853.57,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 426.43,
+         "y": 113.15
+        },
+        {
+         "x": 496.38,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 257.57,
+        "y": 219.4
+       },
+       "size": {
+        "width": 44.86,
+        "height": 44.86
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 617.57,
+        "y": 224.75
+       },
+       "size": {
+        "width": 44.86,
+        "height": 44.86
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 977.57,
+        "y": 230.11
+       },
+       "size": {
+        "width": 44.86,
+        "height": 44.86
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_3",
+       "is_icon": true
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 190.13,
+        "y": 557.96
+       },
+       "size": {
+        "width": 179.73,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 550.13,
+        "y": 557.96
+       },
+       "size": {
+        "width": 179.73,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 2",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 910.13,
+        "y": 557.96
+       },
+       "size": {
+        "width": 179.73,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 3",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 144.22,
+        "y": 273.56
+       },
+       "size": {
+        "width": 271.56,
+        "height": 260.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 504.22,
+        "y": 273.56
+       },
+       "size": {
+        "width": 271.56,
+        "height": 260.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 864.22,
+        "y": 273.56
+       },
+       "size": {
+        "width": 271.56,
+        "height": 260.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_12",
+   "description": "Services slide with four services, each with a heading and a photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Serviços",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 783.62,
+         "y": 113.15
+        },
+        {
+         "x": 853.57,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 426.43,
+         "y": 113.15
+        },
+        {
+         "x": 496.38,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 60.61,
+         "y": 246.17
+        },
+        {
+         "x": 333.85,
+         "y": 246.17
+        },
+        {
+         "x": 333.85,
+         "y": 607.2
+        },
+        {
+         "x": 60.61,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 74.89,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 179.18,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 355.79,
+         "y": 246.17
+        },
+        {
+         "x": 629.03,
+         "y": 246.17
+        },
+        {
+         "x": 629.03,
+         "y": 607.2
+        },
+        {
+         "x": 355.79,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 370.07,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 2",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 474.36,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 650.97,
+         "y": 246.17
+        },
+        {
+         "x": 924.21,
+         "y": 246.17
+        },
+        {
+         "x": 924.21,
+         "y": 607.2
+        },
+        {
+         "x": 650.97,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 665.24,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 3",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 769.54,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_3",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 946.15,
+         "y": 246.17
+        },
+        {
+         "x": 1219.39,
+         "y": 246.17
+        },
+        {
+         "x": 1219.39,
+         "y": 607.2
+        },
+        {
+         "x": 946.15,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 960.42,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 4",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 1064.72,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-3f7c0b2930.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_4",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 89.33,
+        "y": 300.0
+       },
+       "size": {
+        "width": 215.78,
+        "height": 215.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 384.67,
+        "y": 300.0
+       },
+       "size": {
+        "width": 215.56,
+        "height": 215.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 974.89,
+        "y": 300.0
+       },
+       "size": {
+        "width": 215.78,
+        "height": 215.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 679.78,
+        "y": 300.0
+       },
+       "size": {
+        "width": 215.56,
+        "height": 215.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_15",
+   "description": "Project opener with the project name, a sequence number and a large half-slide photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 640.0,
+         "y": 0.0
+        },
+        {
+         "x": 640.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 71.14,
+        "y": 276.38
+       },
+       "size": {
+        "width": 496.38,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 273.48,
+        "y": 378.9
+       },
+       "size": {
+        "width": 90.9,
+        "height": 94.91
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Heebo",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "01",
+         "font": {
+          "size": 78.2,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 6,
+       "min_length": 1
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 390.37,
+         "y": 421.48
+        },
+        {
+         "x": 504.29,
+         "y": 421.48
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 5.33
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 134.37,
+         "y": 421.48
+        },
+        {
+         "x": 248.29,
+         "y": 421.48
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 5.33
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 640.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 640.0,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_17",
+   "description": "Before-and-after project slide with a project name, a small before image and a large after image.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 49.3,
+         "y": 440.01
+        },
+        {
+         "x": 449.76,
+         "y": 440.01
+        },
+        {
+         "x": 449.76,
+         "y": 666.82
+        },
+        {
+         "x": 49.3,
+         "y": 666.82
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 470.93,
+         "y": 227.27
+        },
+        {
+         "x": 1243.61,
+         "y": 227.27
+        },
+        {
+         "x": 1243.61,
+         "y": 666.82
+        },
+        {
+         "x": 470.93,
+         "y": 666.82
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 49.19,
+        "y": 406.08
+       },
+       "size": {
+        "width": 346.22,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Antes",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 473.5,
+        "y": 189.39
+       },
+       "size": {
+        "width": 346.22,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Depois",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 426.13,
+        "y": 62.01
+       },
+       "size": {
+        "width": 427.73,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 42.7,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 19,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 387.76,
+         "y": 87.38
+        },
+        {
+         "x": 457.71,
+         "y": 87.38
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 825.1,
+         "y": 86.04
+        },
+        {
+         "x": 895.05,
+         "y": 86.04
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 49.33,
+        "y": 440.0
+       },
+       "size": {
+        "width": 400.44,
+        "height": 226.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 470.89,
+        "y": 227.33
+       },
+       "size": {
+        "width": 772.67,
+        "height": 439.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_18",
+   "description": "Project showcase with the project name, a short description and a large photo on the left.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 813.33,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 732.76,
+         "y": 168.0
+        },
+        {
+         "x": 1170.66,
+         "y": 168.0
+        },
+        {
+         "x": 1170.66,
+         "y": 552.0
+        },
+        {
+         "x": 732.76,
+         "y": 552.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 88.9,
+        "opacity": 0.11,
+        "offset_x": 0.0,
+        "offset_y": 92.4
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 784.14,
+        "y": 217.02
+       },
+       "size": {
+        "width": 357.73,
+        "height": 155.23
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 21,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 785.19,
+         "y": 395.03
+        },
+        {
+         "x": 836.29,
+         "y": 395.03
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 5.33
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 787.33,
+        "y": 418.85
+       },
+       "size": {
+        "width": 350.54,
+        "height": 84.14
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 195,
+       "min_length": 71
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1230.67,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 1230.67,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_19",
+   "description": "Project showcase with the project name, a short description and three photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 468.83
+        },
+        {
+         "x": 1280.0,
+         "y": 468.83
+        },
+        {
+         "x": 1280.0,
+         "y": 724.0
+        },
+        {
+         "x": 0.0,
+         "y": 724.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 383.47,
+        "y": 72.68
+       },
+       "size": {
+        "width": 510.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 135.47,
+        "y": 206.16
+       },
+       "size": {
+        "width": 1009.07,
+        "height": 84.14
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 556,
+       "min_length": 205
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 906.28,
+         "y": 113.15
+        },
+        {
+         "x": 976.23,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 299.32,
+         "y": 113.15
+        },
+        {
+         "x": 369.27,
+         "y": 113.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 72.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 458.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 844.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_21",
+   "description": "Project results slide with the project name, three figures with short descriptions and a large photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 750.65,
+        "y": 106.01
+       },
+       "size": {
+        "width": 408.87,
+        "height": 60.44
+       },
+       "font": {
+        "size": 49.8,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 49.8,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 826.22,
+        "y": 248.03
+       },
+       "size": {
+        "width": 400.83,
+        "height": 100.11
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 750.65,
+        "y": 246.03
+       },
+       "size": {
+        "width": 35.07,
+        "height": 94.91
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "1",
+         "font": {
+          "size": 78.2,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 826.22,
+        "y": 384.38
+       },
+       "size": {
+        "width": 400.83,
+        "height": 100.11
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 750.65,
+        "y": 388.57
+       },
+       "size": {
+        "width": 35.07,
+        "height": 94.91
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "2",
+         "font": {
+          "size": 78.2,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 826.22,
+        "y": 520.74
+       },
+       "size": {
+        "width": 400.83,
+        "height": 100.11
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 750.65,
+        "y": 518.73
+       },
+       "size": {
+        "width": 35.07,
+        "height": 94.91
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "3",
+         "font": {
+          "size": 78.2,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 754.28,
+         "y": 178.49
+        },
+        {
+         "x": 824.23,
+         "y": 178.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 44.67,
+        "y": 48.67
+       },
+       "size": {
+        "width": 632.44,
+        "height": 610.44
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_22",
+   "description": "Project showcase with the project name, a short description and a wide banner photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 551.47,
+        "y": 597.49
+       },
+       "size": {
+        "width": 694.4,
+        "height": 55.86
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 247,
+       "min_length": 91
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 62.65,
+        "y": 594.01
+       },
+       "size": {
+        "width": 443.66,
+        "height": 60.44
+       },
+       "font": {
+        "size": 49.8,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 49.8,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 17,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 66.28,
+         "y": 666.49
+        },
+        {
+         "x": 136.23,
+         "y": 666.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 1280.0,
+        "height": 540.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_23",
+   "description": "Project gallery with the project name, a short description and four square photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 84.71,
+        "y": 230.88
+       },
+       "size": {
+        "width": 418.49,
+        "height": 374.77
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui. Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui.\n\n",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui. Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui.",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 914,
+       "min_length": 338
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 81.32,
+        "y": 123.35
+       },
+       "size": {
+        "width": 408.87,
+        "height": 60.44
+       },
+       "font": {
+        "size": 49.8,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 49.8,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 84.95,
+         "y": 206.49
+        },
+        {
+         "x": 154.9,
+         "y": 206.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 563.11,
+        "y": 0.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 927.78,
+        "y": 0.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 563.11,
+        "y": 368.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 927.78,
+        "y": 368.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_24",
+   "description": "Project showcase with the project name, a short description and a tall photo on the right.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -0.0,
+         "y": 0.0
+        },
+        {
+         "x": 644.0,
+         "y": 0.0
+        },
+        {
+         "x": 644.0,
+         "y": 720.0
+        },
+        {
+         "x": -0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 98.05,
+        "y": 342.08
+       },
+       "size": {
+        "width": 465.15,
+        "height": 171.38
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto. Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto.",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 548,
+       "min_length": 202
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 93.32,
+        "y": 227.35
+       },
+       "size": {
+        "width": 493.0,
+        "height": 69.06
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Playfair Display",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 56.9,
+          "family": "Playfair Display",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 17,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 96.95,
+         "y": 310.49
+        },
+        {
+         "x": 166.9,
+         "y": 310.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 685.78,
+        "y": 56.89
+       },
+       "size": {
+        "width": 553.78,
+        "height": 612.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_25",
+   "description": "Project gallery with one wide hero photo, four smaller photos and four short captions.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 50.8,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 350.8,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 653.47,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 953.47,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 46.0,
+        "y": 46.67
+       },
+       "size": {
+        "width": 1187.11,
+        "height": 345.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 46.0,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.33,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 346.44,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.56,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 647.11,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.33,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 947.56,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.56,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_28",
+   "description": "Photo-only layout with four images, no text slots.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 344.94
+        },
+        {
+         "x": 652.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 651.99
+        },
+        {
+         "x": 652.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 651.99
+        },
+        {
+         "x": 140.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 344.94
+        },
+        {
+         "x": 140.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 652.67,
+        "y": 374.67
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 652.67,
+        "y": 67.56
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 140.67,
+        "y": 67.56
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 140.67,
+        "y": 374.67
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_29",
+   "description": "Photo-only collage with one large and two stacked images, no text slots.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 20.0,
+        "y": 38.22
+       },
+       "size": {
+        "width": 610.44,
+        "height": 643.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 650.67,
+        "y": 38.22
+       },
+       "size": {
+        "width": 609.33,
+        "height": 332.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 650.67,
+        "y": 389.33
+       },
+       "size": {
+        "width": 607.33,
+        "height": 292.44
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_30",
+   "description": "Client testimonials slide with three people, each with a photo, a name and a quote, under a title.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 480.31,
+         "y": 293.33
+        },
+        {
+         "x": 799.7,
+         "y": 293.33
+        },
+        {
+         "x": 799.7,
+         "y": 667.25
+        },
+        {
+         "x": 480.31,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 857.84,
+         "y": 293.33
+        },
+        {
+         "x": 1177.23,
+         "y": 293.33
+        },
+        {
+         "x": 1177.23,
+         "y": 667.25
+        },
+        {
+         "x": 857.84,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 102.42,
+         "y": 293.33
+        },
+        {
+         "x": 421.81,
+         "y": 293.33
+        },
+        {
+         "x": 421.81,
+         "y": 667.25
+        },
+        {
+         "x": 102.42,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 152.68,
+        "y": 416.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262520",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 134.57,
+        "y": 484.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 143.11
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 154,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 529.13,
+        "y": 416.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262520",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 511.02,
+        "y": 484.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 143.11
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 154,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 903.4,
+        "y": 416.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Heebo",
+        "color": "#262520",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262520",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 885.29,
+        "y": 484.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 143.11
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 154,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 271.47,
+        "y": 108.76
+       },
+       "size": {
+        "width": 737.07,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Playfair Display",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Dizem por aí...",
+         "font": {
+          "size": 64.0,
+          "family": "Playfair Display",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 566.88,
+         "y": 50.21
+        },
+        {
+         "x": 570.48,
+         "y": 61.28
+        },
+        {
+         "x": 582.13,
+         "y": 61.28
+        },
+        {
+         "x": 572.71,
+         "y": 68.13
+        },
+        {
+         "x": 576.3,
+         "y": 79.2
+        },
+        {
+         "x": 566.88,
+         "y": 72.36
+        },
+        {
+         "x": 557.47,
+         "y": 79.2
+        },
+        {
+         "x": 561.06,
+         "y": 68.13
+        },
+        {
+         "x": 551.64,
+         "y": 61.28
+        },
+        {
+         "x": 563.29,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 603.47,
+         "y": 50.21
+        },
+        {
+         "x": 607.06,
+         "y": 61.28
+        },
+        {
+         "x": 618.71,
+         "y": 61.28
+        },
+        {
+         "x": 609.29,
+         "y": 68.13
+        },
+        {
+         "x": 612.88,
+         "y": 79.2
+        },
+        {
+         "x": 603.47,
+         "y": 72.36
+        },
+        {
+         "x": 594.05,
+         "y": 79.2
+        },
+        {
+         "x": 597.64,
+         "y": 68.13
+        },
+        {
+         "x": 588.22,
+         "y": 61.28
+        },
+        {
+         "x": 599.87,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 640.88,
+         "y": 50.21
+        },
+        {
+         "x": 644.48,
+         "y": 61.28
+        },
+        {
+         "x": 656.13,
+         "y": 61.28
+        },
+        {
+         "x": 646.71,
+         "y": 68.13
+        },
+        {
+         "x": 650.3,
+         "y": 79.2
+        },
+        {
+         "x": 640.88,
+         "y": 72.36
+        },
+        {
+         "x": 631.47,
+         "y": 79.2
+        },
+        {
+         "x": 635.06,
+         "y": 68.13
+        },
+        {
+         "x": 625.64,
+         "y": 61.28
+        },
+        {
+         "x": 637.29,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 677.43,
+         "y": 50.21
+        },
+        {
+         "x": 681.03,
+         "y": 61.28
+        },
+        {
+         "x": 692.68,
+         "y": 61.28
+        },
+        {
+         "x": 683.26,
+         "y": 68.13
+        },
+        {
+         "x": 686.85,
+         "y": 79.2
+        },
+        {
+         "x": 677.43,
+         "y": 72.36
+        },
+        {
+         "x": 668.02,
+         "y": 79.2
+        },
+        {
+         "x": 671.61,
+         "y": 68.13
+        },
+        {
+         "x": 662.19,
+         "y": 61.28
+        },
+        {
+         "x": 673.84,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 713.45,
+         "y": 50.21
+        },
+        {
+         "x": 716.98,
+         "y": 61.43
+        },
+        {
+         "x": 728.38,
+         "y": 61.43
+        },
+        {
+         "x": 719.15,
+         "y": 68.37
+        },
+        {
+         "x": 722.68,
+         "y": 79.59
+        },
+        {
+         "x": 713.45,
+         "y": 72.65
+        },
+        {
+         "x": 704.22,
+         "y": 79.59
+        },
+        {
+         "x": 707.75,
+         "y": 68.37
+        },
+        {
+         "x": 698.52,
+         "y": 61.43
+        },
+        {
+         "x": 709.92,
+         "y": 61.43
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#262520",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 332.06,
+         "y": 153.15
+        },
+        {
+         "x": 402.01,
+         "y": 153.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 882.73,
+         "y": 153.15
+        },
+        {
+         "x": 952.68,
+         "y": 153.15
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F9AB17",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 182.22,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 559.78,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 937.11,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "fonts": {
+  "Heebo": "static/Heebo.ttf",
+  "Playfair Display": "static/Playfair Display.ttf"
+ },
+ "theme": {
+  "colors": {
+   "primary": "#262520",
+   "background": "#FFFFFF",
+   "card": "#FFFFFF",
+   "stroke": "#E7E6E6",
+   "primary_text": "#FFFFFF",
+   "background_text": "#262626",
+   "graph_0": "#262520",
+   "graph_1": "#F9AB17",
+   "graph_2": "#F4CA05",
+   "graph_3": "#B5B0A1",
+   "graph_4": "#595549",
+   "graph_5": "#FFFFFF",
+   "graph_6": "#44546A",
+   "graph_7": "#E7E6E6",
+   "graph_8": "#000000",
+   "graph_9": "#FFFFFF"
+  },
+  "fonts": {
+   "textFont": {
+    "name": "Heebo",
+    "url": "static/Heebo.ttf"
+   }
+  }
+ }
+}

@@ -1624,17 +1624,19 @@ function quotedFontFamily(family: string): string {
 }
 
 function measureRenderText(text: string, font: RenderTextFont) {
+  // O Konva (e o letter-spacing do CSS) soma o espaçamento depois de cada
+  // caractere, inclusive o último. Medir com `length - 1` faz cada palavra
+  // invadir o espaço seguinte e, com espaçamento largo, os espaços somem.
+  const spacing = (font.letterSpacing ?? 0) * text.length;
   const fallbackWidth =
-    text.length * font.size * (font.bold ? 0.58 : TEXT_AVERAGE_CHAR_EM);
+    text.length * font.size * (font.bold ? 0.58 : TEXT_AVERAGE_CHAR_EM) +
+    spacing;
   if (typeof document === "undefined") return fallbackWidth;
   renderTextMeasureCanvas ??= document.createElement("canvas");
   const context = renderTextMeasureCanvas.getContext("2d");
   if (!context) return fallbackWidth;
   context.font = richFontCss(font);
-  return (
-    context.measureText(text).width +
-    (font.letterSpacing ?? 0) * Math.max(0, text.length - 1)
-  );
+  return context.measureText(text).width + spacing;
 }
 
 function readHorizontalAlignment(

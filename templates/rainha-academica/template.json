@@ -1,0 +1,7270 @@
+{
+ "id": "rainha-academica",
+ "name": "Rainha do PPT - Acadêmica",
+ "description": "Acadêmico, tom claro. Indicado para: Aula, seminário, defesa de trabalho, apresentação de pesquisa.",
+ "thumbnail": "static/thumbnail.png",
+ "merged_components": [
+  {
+   "id": "background_canvas",
+   "description": "Slide backgrounds of the template.",
+   "variants": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 127.38,
+         "y": 192.14
+        },
+        {
+         "x": 127.38,
+         "y": 79.91
+        },
+        {
+         "x": 1154.75,
+         "y": 79.91
+        },
+        {
+         "x": 1154.75,
+         "y": 194.04
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#00C971",
+        "width": 1.78
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 127.38,
+         "y": 638.19
+        },
+        {
+         "x": 127.38,
+         "y": 525.96
+        },
+        {
+         "x": 1154.75,
+         "y": 525.96
+        },
+        {
+         "x": 1154.75,
+         "y": 640.09
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#00C971",
+        "width": 1.78
+       }
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 108.64,
+         "y": 139.05
+        },
+        {
+         "x": 385.04,
+         "y": 139.05
+        },
+        {
+         "x": 385.04,
+         "y": 212.94
+        },
+        {
+         "x": 108.64,
+         "y": 212.94
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 121.44,
+        "y": 151.85
+       },
+       "size": {
+        "width": 250.8,
+        "height": 48.29
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "índice",
+         "font": {
+          "size": 64.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": true,
+       "name": "text",
+       "max_length": 8,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 675.2
+        },
+        {
+         "x": 1280.0,
+         "y": 675.2
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 316.79,
+         "y": 91.03
+        },
+        {
+         "x": 540.79,
+         "y": 91.03
+        },
+        {
+         "x": 540.79,
+         "y": 368.36
+        },
+        {
+         "x": 316.79,
+         "y": 368.36
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "id": "title_or_section_divider_slide_02",
+   "description": "Agenda or index entry slide with a title and a short text.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 108.64,
+         "y": 139.05
+        },
+        {
+         "x": 385.04,
+         "y": 139.05
+        },
+        {
+         "x": 385.04,
+         "y": 212.94
+        },
+        {
+         "x": 108.64,
+         "y": 212.94
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 121.44,
+        "y": 151.85
+       },
+       "size": {
+        "width": 250.8,
+        "height": 48.29
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "índice",
+         "font": {
+          "size": 64.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": true,
+       "name": "text",
+       "max_length": 8,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 675.2
+        },
+        {
+         "x": 1280.0,
+         "y": 675.2
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 167.47,
+        "y": 272.62
+       },
+       "size": {
+        "width": 437.33,
+        "height": 334.31
+       },
+       "font": {
+        "size": 28.4,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 176,
+       "min_length": 64
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 675.2,
+        "y": 272.62
+       },
+       "size": {
+        "width": 437.33,
+        "height": 334.31
+       },
+       "font": {
+        "size": 28.4,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice\n",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "escreva o texto do índice",
+         "font": {
+          "size": 28.4,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 176,
+       "min_length": 64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_03",
+   "description": "Section cover with a title, a subtitle and a section number.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 151.04,
+         "y": 421.81
+        },
+        {
+         "x": 218.36,
+         "y": 421.81
+        },
+        {
+         "x": 218.36,
+         "y": 489.13
+        },
+        {
+         "x": 151.04,
+         "y": 489.13
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 152.58,
+        "y": 254.62
+       },
+       "size": {
+        "width": 818.09,
+        "height": 61.2
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título da subcapa escrito aqui",
+         "font": {
+          "size": 56.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 42,
+       "min_length": 15
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 152.63,
+        "y": 327.87
+       },
+       "size": {
+        "width": 878.37,
+        "height": 45.68
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "subtítulo da subcapa aqui",
+         "font": {
+          "size": 56.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 29,
+       "min_length": 12
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 154.1,
+        "y": 436.41
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1",
+         "font": {
+          "size": 56.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 3,
+       "min_length": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_04",
+   "description": "Content slide with a title and six headed information blocks, each with a short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 243.16,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título do slide",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 18,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 179.78,
+        "y": 252.48
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 171.83,
+         "y": 218.98
+        },
+        {
+         "x": 404.27,
+         "y": 218.98
+        },
+        {
+         "x": 404.27,
+         "y": 252.48
+        },
+        {
+         "x": 171.83,
+         "y": 252.48
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 181.91,
+        "y": 218.98
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 523.24,
+        "y": 252.48
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 515.3,
+         "y": 218.98
+        },
+        {
+         "x": 747.74,
+         "y": 218.98
+        },
+        {
+         "x": 747.74,
+         "y": 252.48
+        },
+        {
+         "x": 515.3,
+         "y": 252.48
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 525.38,
+        "y": 218.98
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 866.71,
+        "y": 252.48
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 858.76,
+         "y": 218.98
+        },
+        {
+         "x": 1091.2,
+         "y": 218.98
+        },
+        {
+         "x": 1091.2,
+         "y": 252.48
+        },
+        {
+         "x": 858.76,
+         "y": 252.48
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 868.84,
+        "y": 218.98
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 179.78,
+        "y": 487.15
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 171.83,
+         "y": 453.65
+        },
+        {
+         "x": 404.27,
+         "y": 453.65
+        },
+        {
+         "x": 404.27,
+         "y": 487.15
+        },
+        {
+         "x": 171.83,
+         "y": 487.15
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 181.91,
+        "y": 453.65
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 523.24,
+        "y": 487.15
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 515.3,
+         "y": 453.65
+        },
+        {
+         "x": 747.74,
+         "y": 453.65
+        },
+        {
+         "x": 747.74,
+         "y": 487.15
+        },
+        {
+         "x": 515.3,
+         "y": 487.15
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 525.38,
+        "y": 453.65
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 866.71,
+        "y": 487.15
+       },
+       "size": {
+        "width": 276.28,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_6",
+       "max_length": 162,
+       "min_length": 59
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 858.76,
+         "y": 453.65
+        },
+        {
+         "x": 1091.2,
+         "y": 453.65
+        },
+        {
+         "x": 1091.2,
+         "y": 487.15
+        },
+        {
+         "x": 858.76,
+         "y": 487.15
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 868.84,
+        "y": 453.65
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_6",
+       "max_length": 29,
+       "min_length": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_05",
+   "description": "Quote slide with a quote text and its author heading.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 127.38,
+         "y": 192.14
+        },
+        {
+         "x": 127.38,
+         "y": 79.91
+        },
+        {
+         "x": 1154.75,
+         "y": 79.91
+        },
+        {
+         "x": 1154.75,
+         "y": 194.04
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#00C971",
+        "width": 1.78
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 127.38,
+         "y": 638.19
+        },
+        {
+         "x": 127.38,
+         "y": 525.96
+        },
+        {
+         "x": 1154.75,
+         "y": 525.96
+        },
+        {
+         "x": 1154.75,
+         "y": 640.09
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#00C971",
+        "width": 1.78
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 469.12,
+         "y": 452.94
+        },
+        {
+         "x": 810.88,
+         "y": 452.94
+        },
+        {
+         "x": 810.88,
+         "y": 498.82
+        },
+        {
+         "x": 469.12,
+         "y": 498.82
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 481.92,
+        "y": 465.74
+       },
+       "size": {
+        "width": 316.16,
+        "height": 20.28
+       },
+       "font": {
+        "size": 28.4,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Autor da frase",
+         "font": {
+          "size": 28.4,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 20,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 257.07,
+        "y": 236.68
+       },
+       "size": {
+        "width": 765.87,
+        "height": 200.24
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Lora",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Insira aqui uma ",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9
+         }
+        },
+        {
+         "text": "frase impactante",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        },
+        {
+         "text": ", que tenha a ver com seu conteúdo, para ",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9
+         }
+        },
+        {
+         "text": "chamar a atenção ",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        },
+        {
+         "text": "do seu público. Pode ser frase de alguém famoso.",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 149,
+       "min_length": 69
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_06",
+   "description": "Content slide with a title and two or three headed information blocks.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "3",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 250.62,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título do slide",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 19,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 140.31,
+        "y": 232.22
+       },
+       "size": {
+        "width": 486.41,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 519,
+       "min_length": 191
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 132.36,
+         "y": 198.72
+        },
+        {
+         "x": 376.53,
+         "y": 198.72
+        },
+        {
+         "x": 376.53,
+         "y": 232.22
+        },
+        {
+         "x": 132.36,
+         "y": 232.22
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 142.44,
+        "y": 198.72
+       },
+       "size": {
+        "width": 224.01,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 472.53
+        },
+        {
+         "x": 1280.0,
+         "y": 472.53
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 707.78,
+        "y": 232.22
+       },
+       "size": {
+        "width": 486.41,
+        "height": 145.65
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 519,
+       "min_length": 191
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 699.83,
+         "y": 198.72
+        },
+        {
+         "x": 932.27,
+         "y": 198.72
+        },
+        {
+         "x": 932.27,
+         "y": 232.22
+        },
+        {
+         "x": 699.83,
+         "y": 232.22
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 709.91,
+        "y": 198.72
+       },
+       "size": {
+        "width": 212.28,
+        "height": 23.42
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da informação",
+         "font": {
+          "size": 21.3,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 177.01,
+        "y": 497.07
+       },
+       "size": {
+        "width": 925.97,
+        "height": 179.82
+       },
+       "font": {
+        "size": 28.4,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Aqui vai um espaço para destacar alguma informação importante!\n",
+         "font": {
+          "size": 28.4,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 330,
+       "min_length": 158
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_07",
+   "description": "Image slide with a square photo, a caption title and a short text.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 80.57,
+        "y": 66.67
+       },
+       "size": {
+        "width": 586.67,
+        "height": 586.67
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "4",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 756.31,
+        "y": 370.13
+       },
+       "size": {
+        "width": 433.04,
+        "height": 188.32
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 195,
+       "min_length": 71
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 748.36,
+         "y": 285.12
+        },
+        {
+         "x": 1187.2,
+         "y": 285.12
+        },
+        {
+         "x": 1187.2,
+         "y": 350.94
+        },
+        {
+         "x": 748.36,
+         "y": 350.94
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 758.44,
+        "y": 285.12
+       },
+       "size": {
+        "width": 418.68,
+        "height": 55.74
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título da imagem",
+         "font": {
+          "size": 42.7,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 20,
+       "min_length": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_08",
+   "description": "Full-bleed photo slide with a title over the image.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 1280.0,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 755.2,
+         "y": 481.24
+        },
+        {
+         "x": 1257.83,
+         "y": 481.24
+        },
+        {
+         "x": 1257.83,
+         "y": 697.44
+        },
+        {
+         "x": 755.2,
+         "y": 697.44
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 775.36,
+        "y": 491.32
+       },
+       "size": {
+        "width": 462.32,
+        "height": 196.04
+       },
+       "font": {
+        "size": 35.6,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "título em cima da imagem\n",
+         "font": {
+          "size": 35.6,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo",
+         "font": {
+          "size": 24.9,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 228,
+       "min_length": 84
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 24.7
+        },
+        {
+         "x": 0.0,
+         "y": 24.7
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#479BB6",
+        "opacity": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_09",
+   "description": "Diagram slide with a title and three short text points around a visual concept.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 785.33,
+         "y": 229.33
+        },
+        {
+         "x": 1148.0,
+         "y": 229.33
+        },
+        {
+         "x": 1148.0,
+         "y": 592.0
+        },
+        {
+         "x": 785.33,
+         "y": 592.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#479BB6",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 798.13,
+        "y": 235.73
+       },
+       "size": {
+        "width": 337.07,
+        "height": 349.87
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título do diagrama\n",
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "escreva aqui o conteúdo aqui escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 219,
+       "min_length": 80
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "5",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 369.02,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de diagrama",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 458.67,
+         "y": 229.33
+        },
+        {
+         "x": 821.34,
+         "y": 229.33
+        },
+        {
+         "x": 821.34,
+         "y": 592.0
+        },
+        {
+         "x": 458.67,
+         "y": 592.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 471.47,
+        "y": 235.73
+       },
+       "size": {
+        "width": 337.07,
+        "height": 349.87
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título do diagrama\n",
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "escreva aqui o conteúdo aqui escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 219,
+       "min_length": 80
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 132.0,
+         "y": 229.33
+        },
+        {
+         "x": 494.67,
+         "y": 229.33
+        },
+        {
+         "x": 494.67,
+         "y": 592.0
+        },
+        {
+         "x": 132.0,
+         "y": 592.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 144.8,
+        "y": 235.73
+       },
+       "size": {
+        "width": 337.07,
+        "height": 349.87
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título do diagrama\n",
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "escreva aqui o conteúdo aqui escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva aqui o conteúdo aqui escreva aqui o conteúdo escreva",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 219,
+       "min_length": 80
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data_slide_10",
+   "description": "Chart slide with an editable stacked bar chart, a title and three headed notes on editing.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "6",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 501.29,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de slide com gráfico",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 39,
+       "min_length": 14
+      },
+      {
+       "type": "chart",
+       "position": {
+        "x": 44.19,
+        "y": 214.7
+       },
+       "size": {
+        "width": 620.19,
+        "height": 407.3
+       },
+       "chart_type": "stacked_bar",
+       "colors": [
+        "#00C971",
+        "#00203F",
+        "#479BB6"
+       ],
+       "categories": [
+        "texto aqui",
+        "texto aqui",
+        "texto aqui",
+        "texto aqui"
+       ],
+       "series": [
+        {
+         "name": "Series 1",
+         "values": [
+          4.3,
+          2.5,
+          3.5,
+          4.5
+         ]
+        },
+        {
+         "name": "Series 2",
+         "values": [
+          2.4,
+          4.4,
+          1.8,
+          2.8
+         ]
+        },
+        {
+         "name": "Series 3",
+         "values": [
+          2.0,
+          2.0,
+          3.0,
+          5.0
+         ]
+        }
+       ],
+       "legend": true,
+       "x_axis": true,
+       "y_axis": true,
+       "axis_color": "#A7A7A7",
+       "x_axis_grid": false,
+       "y_axis_grid": true,
+       "grid_color": "#D9D9D9",
+       "text_color": "#000000",
+       "decorative": false,
+       "name": "data_chart",
+       "data_labels": "mid"
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 228.62
+       },
+       "size": {
+        "width": 411.88,
+        "height": 64.75
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Para alterar os dados do gráfico, clique no gráfico com o botão direito do mouse, editar dados e abrirá automaticamente o Excel embutido no arquivo.",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 201,
+       "min_length": 74
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 741.19,
+         "y": 182.33
+        },
+        {
+         "x": 1145.59,
+         "y": 182.33
+        },
+        {
+         "x": 1145.59,
+         "y": 224.34
+        },
+        {
+         "x": 741.19,
+         "y": 224.34
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 188.73
+       },
+       "size": {
+        "width": 378.8,
+        "height": 29.21
+       },
+       "font": {
+        "size": 24.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Como alterar os dados do gráfico",
+         "font": {
+          "size": 24.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 379.13
+       },
+       "size": {
+        "width": 411.88,
+        "height": 86.29
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Se quiser alterar o tipo de gráfico, clique no gráfico com o botão direito do mouse, alterar tipo de gráfico de série e escolha o gráfico ideal para seu slide.",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 179,
+       "min_length": 79
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 741.19,
+         "y": 332.84
+        },
+        {
+         "x": 1113.28,
+         "y": 332.84
+        },
+        {
+         "x": 1113.28,
+         "y": 374.85
+        },
+        {
+         "x": 741.19,
+         "y": 374.85
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 339.24
+       },
+       "size": {
+        "width": 346.49,
+        "height": 29.21
+       },
+       "font": {
+        "size": 24.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Como alterar o tipo do gráfico",
+         "font": {
+          "size": 24.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 42,
+       "min_length": 15
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 530.73
+       },
+       "size": {
+        "width": 411.88,
+        "height": 64.75
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Para alterar as cores, fontes e tamanho dos textos do gráfico, basta clicar no texto e fazer as alterações necessárias normalmente.",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 134,
+       "min_length": 65
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 741.19,
+         "y": 484.44
+        },
+        {
+         "x": 1231.76,
+         "y": 484.44
+        },
+        {
+         "x": 1231.76,
+         "y": 526.45
+        },
+        {
+         "x": 741.19,
+         "y": 526.45
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E6ECF1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 753.99,
+        "y": 490.84
+       },
+       "size": {
+        "width": 464.97,
+        "height": 29.21
+       },
+       "font": {
+        "size": 24.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Como alterar as cores, fontes e tamanho",
+         "font": {
+          "size": 24.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 54,
+       "min_length": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_11",
+   "description": "Computer mockup slide with two screenshot images, a title, a heading and a short text.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "7",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.63,
+        "y": 80.0
+       },
+       "size": {
+        "width": 651.64,
+        "height": 44.8
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de slide com computador",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 43,
+       "min_length": 15
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 743.19,
+         "y": 258.27
+        },
+        {
+         "x": 1179.73,
+         "y": 258.27
+        },
+        {
+         "x": 1179.73,
+         "y": 340.13
+        },
+        {
+         "x": 743.19,
+         "y": 340.13
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 755.99,
+        "y": 264.67
+       },
+       "size": {
+        "width": 410.94,
+        "height": 69.06
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Seu título aqui",
+         "font": {
+          "size": 56.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 755.99,
+        "y": 370.45
+       },
+       "size": {
+        "width": 452.01,
+        "height": 172.46
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Para alterar a imagem do computador, mova o computador para o lado, altere a imagem e mova o computador de volta.\n\n",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Depois de inserir sua imagem, caso haja a necessidade de fazer algum ajuste, basta clicar na imagem, formato de forma, cortar. Arraste a imagem de forma que fique centralizada no computador.",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 394,
+       "min_length": 152
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 265.33,
+        "y": 225.33
+       },
+       "size": {
+        "width": 361.33,
+        "height": 286.67
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 34.76,
+        "y": 193.75
+       },
+       "size": {
+        "width": 627.63,
+        "height": 436.46
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "table_slide_12",
+   "description": "Table slide with a title and an editable table.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "8",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 477.82,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de slide com tabela",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 37,
+       "min_length": 13
+      },
+      {
+       "type": "table",
+       "position": {
+        "x": 96.0,
+        "y": 203.56
+       },
+       "size": {
+        "width": 1112.0,
+        "height": 415.29
+       },
+       "columns": [
+        {
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#000000",
+          "bold": true,
+          "line_height": 1.2
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "item",
+           "font": {
+            "size": 24.9,
+            "family": "Lora",
+            "color": "#000000",
+            "bold": true,
+            "line_height": 1.2
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#000000",
+          "bold": true,
+          "line_height": 1.2
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "item",
+           "font": {
+            "size": 24.9,
+            "family": "Lora",
+            "color": "#000000",
+            "bold": true,
+            "line_height": 1.2
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#000000",
+          "bold": true,
+          "line_height": 1.2
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "item",
+           "font": {
+            "size": 24.9,
+            "family": "Lora",
+            "color": "#000000",
+            "bold": true,
+            "line_height": 1.2
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#000000",
+          "bold": true,
+          "line_height": 1.2
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "item",
+           "font": {
+            "size": 24.9,
+            "family": "Lora",
+            "color": "#000000",
+            "bold": true,
+            "line_height": 1.2
+           }
+          }
+         ]
+        },
+        {
+         "font": {
+          "size": 24.9,
+          "family": "Lora",
+          "color": "#000000",
+          "bold": true,
+          "line_height": 1.2
+         },
+         "alignment": "center",
+         "runs": [
+          {
+           "text": "item",
+           "font": {
+            "size": 24.9,
+            "family": "Lora",
+            "color": "#000000",
+            "bold": true,
+            "line_height": 1.2
+           }
+          }
+         ]
+        }
+       ],
+       "rows": [
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ],
+        [
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         },
+         {
+          "font": {
+           "size": 17.8,
+           "family": "Heebo",
+           "color": "#000000",
+           "bold": false,
+           "line_height": 1.2
+          },
+          "alignment": "left",
+          "runs": [
+           {
+            "text": "item",
+            "font": {
+             "size": 17.8,
+             "family": "Heebo",
+             "color": "#000000",
+             "bold": false,
+             "line_height": 1.2
+            }
+           }
+          ]
+         }
+        ]
+       ],
+       "decorative": false,
+       "name": "table",
+       "min_columns": 5,
+       "max_columns": 5,
+       "min_rows": 5,
+       "max_rows": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_13",
+   "description": "Infographic slide with three numbered steps, each with a heading and short descriptions.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "9",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_6",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 390.44,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de infográfico",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 30,
+       "min_length": 11
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 101.38,
+         "y": 224.8
+        },
+        {
+         "x": 250.89,
+         "y": 224.8
+        },
+        {
+         "x": 250.89,
+         "y": 386.4
+        },
+        {
+         "x": 101.38,
+         "y": 386.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F2F2F2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 91.39,
+         "y": 397.14
+        },
+        {
+         "x": 91.39,
+         "y": 256.43
+        },
+        {
+         "x": 64.38,
+         "y": 256.43
+        },
+        {
+         "x": 64.38,
+         "y": 423.55
+        },
+        {
+         "x": 219.41,
+         "y": 423.55
+        },
+        {
+         "x": 219.41,
+         "y": 397.14
+        },
+        {
+         "x": 91.39,
+         "y": 397.14
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 266.12,
+         "y": 324.32
+        },
+        {
+         "x": 266.12,
+         "y": 286.87
+        },
+        {
+         "x": 290.89,
+         "y": 305.37
+        },
+        {
+         "x": 266.12,
+         "y": 324.32
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 116.64,
+        "y": 302.86
+       },
+       "size": {
+        "width": 118.96,
+        "height": 58.29
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#44546A",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#44546A",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 43,
+       "min_length": 18
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 339.83,
+         "y": 224.8
+        },
+        {
+         "x": 489.19,
+         "y": 224.8
+        },
+        {
+         "x": 489.19,
+         "y": 386.4
+        },
+        {
+         "x": 339.83,
+         "y": 386.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F2F2F2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 329.83,
+         "y": 397.14
+        },
+        {
+         "x": 329.83,
+         "y": 256.43
+        },
+        {
+         "x": 303.12,
+         "y": 256.43
+        },
+        {
+         "x": 303.12,
+         "y": 423.55
+        },
+        {
+         "x": 457.71,
+         "y": 423.55
+        },
+        {
+         "x": 457.71,
+         "y": 397.14
+        },
+        {
+         "x": 329.83,
+         "y": 397.14
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 504.42,
+         "y": 324.32
+        },
+        {
+         "x": 504.42,
+         "y": 286.87
+        },
+        {
+         "x": 529.34,
+         "y": 305.37
+        },
+        {
+         "x": 504.42,
+         "y": 324.32
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00203F",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 578.28,
+         "y": 224.8
+        },
+        {
+         "x": 727.64,
+         "y": 224.8
+        },
+        {
+         "x": 727.64,
+         "y": 386.4
+        },
+        {
+         "x": 578.28,
+         "y": 386.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F2F2F2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 568.28,
+         "y": 397.14
+        },
+        {
+         "x": 568.28,
+         "y": 256.43
+        },
+        {
+         "x": 541.12,
+         "y": 256.43
+        },
+        {
+         "x": 541.12,
+         "y": 423.55
+        },
+        {
+         "x": 695.71,
+         "y": 423.55
+        },
+        {
+         "x": 695.71,
+         "y": 397.14
+        },
+        {
+         "x": 568.28,
+         "y": 397.14
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#C8D5E0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 742.86,
+         "y": 324.32
+        },
+        {
+         "x": 742.86,
+         "y": 286.87
+        },
+        {
+         "x": 767.63,
+         "y": 305.37
+        },
+        {
+         "x": 742.86,
+         "y": 324.32
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#C8D5E0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 817.02,
+         "y": 224.8
+        },
+        {
+         "x": 966.38,
+         "y": 224.8
+        },
+        {
+         "x": 966.38,
+         "y": 386.4
+        },
+        {
+         "x": 817.02,
+         "y": 386.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F2F2F2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 807.03,
+         "y": 397.14
+        },
+        {
+         "x": 807.03,
+         "y": 256.43
+        },
+        {
+         "x": 779.87,
+         "y": 256.43
+        },
+        {
+         "x": 779.87,
+         "y": 423.55
+        },
+        {
+         "x": 934.46,
+         "y": 423.55
+        },
+        {
+         "x": 934.46,
+         "y": 397.14
+        },
+        {
+         "x": 807.03,
+         "y": 397.14
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#479BB6",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 981.61,
+         "y": 324.32
+        },
+        {
+         "x": 981.61,
+         "y": 286.87
+        },
+        {
+         "x": 1006.38,
+         "y": 305.37
+        },
+        {
+         "x": 981.61,
+         "y": 324.32
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#479BB6",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1060.99,
+         "y": 224.8
+        },
+        {
+         "x": 1210.35,
+         "y": 224.8
+        },
+        {
+         "x": 1210.35,
+         "y": 386.4
+        },
+        {
+         "x": 1060.99,
+         "y": 386.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F2F2F2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1050.99,
+         "y": 397.14
+        },
+        {
+         "x": 1050.99,
+         "y": 256.43
+        },
+        {
+         "x": 1023.83,
+         "y": 256.43
+        },
+        {
+         "x": 1023.83,
+         "y": 423.55
+        },
+        {
+         "x": 1178.86,
+         "y": 423.55
+        },
+        {
+         "x": 1178.86,
+         "y": 397.14
+        },
+        {
+         "x": 1050.99,
+         "y": 397.14
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FE522E",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 138.46,
+        "y": 247.06
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Heebo",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "01",
+         "font": {
+          "size": 42.7,
+          "family": "Heebo",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 353.14,
+        "y": 302.86
+       },
+       "size": {
+        "width": 118.96,
+        "height": 58.29
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#44546A",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#44546A",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 43,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 374.96,
+        "y": 247.06
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Heebo",
+        "color": "#00203F",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "02",
+         "font": {
+          "size": 42.7,
+          "family": "Heebo",
+          "color": "#00203F",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 590.85,
+        "y": 302.86
+       },
+       "size": {
+        "width": 118.96,
+        "height": 58.29
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 43,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 612.67,
+        "y": 247.06
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "03",
+         "font": {
+          "size": 42.7,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 829.79,
+        "y": 302.86
+       },
+       "size": {
+        "width": 118.96,
+        "height": 58.29
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#44546A",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#44546A",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 43,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 851.61,
+        "y": 247.06
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Heebo",
+        "color": "#479BB6",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "04",
+         "font": {
+          "size": 42.7,
+          "family": "Heebo",
+          "color": "#479BB6",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_4",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1074.82,
+        "y": 302.86
+       },
+       "size": {
+        "width": 118.96,
+        "height": 58.29
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#44546A",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#44546A",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 43,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1096.64,
+        "y": 247.06
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Heebo",
+        "color": "#FE522E",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "05",
+         "font": {
+          "size": 42.7,
+          "family": "Heebo",
+          "color": "#FE522E",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_5",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 61.16,
+        "y": 456.63
+       },
+       "size": {
+        "width": 199.55,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título escrito aqui",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 66.99,
+        "y": 491.95
+       },
+       "size": {
+        "width": 187.9,
+        "height": 99.49
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_6",
+       "max_length": 137,
+       "min_length": 50
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 297.66,
+        "y": 456.63
+       },
+       "size": {
+        "width": 199.55,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título escrito aqui",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 303.48,
+        "y": 491.95
+       },
+       "size": {
+        "width": 187.9,
+        "height": 99.49
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_7",
+       "max_length": 137,
+       "min_length": 50
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 539.03,
+        "y": 456.63
+       },
+       "size": {
+        "width": 199.55,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título escrito aqui",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 544.85,
+        "y": 491.95
+       },
+       "size": {
+        "width": 187.9,
+        "height": 99.49
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_8",
+       "max_length": 137,
+       "min_length": 50
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 777.96,
+        "y": 456.63
+       },
+       "size": {
+        "width": 199.55,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título escrito aqui",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 783.79,
+        "y": 491.95
+       },
+       "size": {
+        "width": 187.9,
+        "height": 99.49
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_9",
+       "max_length": 137,
+       "min_length": 50
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1024.21,
+        "y": 456.63
+       },
+       "size": {
+        "width": 199.55,
+        "height": 25.98
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Título escrito aqui",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.04,
+        "y": 491.95
+       },
+       "size": {
+        "width": 187.9,
+        "height": 99.49
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Heebo",
+        "color": "#262626",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto escrito aqui texto ",
+         "font": {
+          "size": 16.0,
+          "family": "Heebo",
+          "color": "#262626",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_10",
+       "max_length": 137,
+       "min_length": 50
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_14",
+   "description": "Image-with-text slide with a square photo, a number, a heading and a short text.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 80.57,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 68.74
+        },
+        {
+         "x": 147.89,
+         "y": 136.06
+        },
+        {
+         "x": 80.57,
+         "y": 136.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 83.63,
+        "y": 83.35
+       },
+       "size": {
+        "width": 63.78,
+        "height": 39.39
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "10",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 80.57,
+        "y": 154.59
+       },
+       "size": {
+        "width": 508.33,
+        "height": 508.07
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 184.58,
+        "y": 79.96
+       },
+       "size": {
+        "width": 526.89,
+        "height": 44.76
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 0.9
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "exemplo de imagem com texto",
+         "font": {
+          "size": 32.0,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 0.9
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 38,
+       "min_length": 13
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 640.0,
+         "y": 278.14
+        },
+        {
+         "x": 1075.2,
+         "y": 278.14
+        },
+        {
+         "x": 1075.2,
+         "y": 360.0
+        },
+        {
+         "x": 640.0,
+         "y": 360.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 652.8,
+        "y": 284.54
+       },
+       "size": {
+        "width": 409.6,
+        "height": 69.06
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Lora",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Seu título aqui",
+         "font": {
+          "size": 56.9,
+          "family": "Lora",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 652.8,
+        "y": 390.32
+       },
+       "size": {
+        "width": 482.73,
+        "height": 129.38
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo ",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 324,
+       "min_length": 119
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_15",
+   "description": "Assignment or task slide with a photo, task details, a deadline and a format.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 316.79,
+         "y": 91.03
+        },
+        {
+         "x": 540.79,
+         "y": 91.03
+        },
+        {
+         "x": 540.79,
+         "y": 368.36
+        },
+        {
+         "x": 316.79,
+         "y": 368.36
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 54.44,
+        "y": 139.56
+       },
+       "size": {
+        "width": 441.11,
+        "height": 440.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 591.0,
+        "y": 92.86
+       },
+       "size": {
+        "width": 309.24,
+        "height": 97.06
+       },
+       "font": {
+        "size": 80.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Tarefas:",
+         "font": {
+          "size": 80.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 598.62,
+        "y": 225.6
+       },
+       "size": {
+        "width": 584.77,
+        "height": 206.92
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo\n\n",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo\n\n",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo escreva aqui o conteúdo",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 392,
+       "min_length": 144
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 926.71,
+        "y": 560.26
+       },
+       "size": {
+        "width": 155.98,
+        "height": 21.67
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Trabalho impresso",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 599.4,
+        "y": 555.51
+       },
+       "size": {
+        "width": 124.56,
+        "height": 62.06
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "dia 00/00/0000\n",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "hora: 00:00",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 37,
+       "min_length": 13
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 926.71,
+        "y": 587.69
+       },
+       "size": {
+        "width": 120.97,
+        "height": 21.67
+       },
+       "font": {
+        "size": 17.8,
+        "family": "Heebo",
+        "color": "#404040",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "A4 – com capa",
+         "font": {
+          "size": 17.8,
+          "family": "Heebo",
+          "color": "#404040",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 599.4,
+        "y": 481.83
+       },
+       "size": {
+        "width": 64.43,
+        "height": 29.21
+       },
+       "font": {
+        "size": 24.0,
+        "family": "Heebo",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Prazo",
+         "font": {
+          "size": 24.0,
+          "family": "Heebo",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 926.71,
+        "y": 481.83
+       },
+       "size": {
+        "width": 96.07,
+        "height": 29.21
+       },
+       "font": {
+        "size": 24.0,
+        "family": "Heebo",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Formato",
+         "font": {
+          "size": 24.0,
+          "family": "Heebo",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 595.71,
+         "y": 528.49
+        },
+        {
+         "x": 868.31,
+         "y": 528.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#00C971",
+        "width": 3.56
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 924.05,
+         "y": 528.49
+        },
+        {
+         "x": 1196.65,
+         "y": 528.49
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#00C971",
+        "width": 3.56
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "fonts": {
+  "Heebo": "static/Heebo.ttf",
+  "Lora": "static/Lora.ttf"
+ },
+ "theme": {
+  "colors": {
+   "primary": "#00C971",
+   "background": "#FFFFFF",
+   "card": "#FFFFFF",
+   "stroke": "#E7E6E6",
+   "primary_text": "#111111",
+   "background_text": "#404040",
+   "graph_0": "#00C971",
+   "graph_1": "#00203F",
+   "graph_2": "#E6ECF1",
+   "graph_3": "#479BB6",
+   "graph_4": "#FE522E",
+   "graph_5": "#97D9E9",
+   "graph_6": "#44546A",
+   "graph_7": "#E7E6E6",
+   "graph_8": "#000000",
+   "graph_9": "#FFFFFF"
+  },
+  "fonts": {
+   "textFont": {
+    "name": "Heebo",
+    "url": "static/Heebo.ttf"
+   }
+  }
+ }
+}

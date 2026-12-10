@@ -106,5 +106,6 @@ function agendaHeading() {
 }
 
 function measuredAgendaWidth() {
-  return 640 - 1.36 * ("TARGET AUDIENCE".length - 1);
+  // O Konva soma o letter-spacing depois de cada caractere, inclusive o último.
+  return 640 - 1.36 * "TARGET AUDIENCE".length;
 }

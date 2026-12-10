@@ -1,0 +1,8065 @@
+{
+ "id": "rainha-portfolio-03",
+ "name": "Rainha do PPT - Portfólio 03",
+ "description": "Portfólio, tom claro. Indicado para: Portfólio de projetos, cases, trabalhos de design ou arquitetura.",
+ "thumbnail": "static/thumbnail.png",
+ "merged_components": [
+  {
+   "id": "background_canvas",
+   "description": "Slide backgrounds of the template.",
+   "variants": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 344.94
+        },
+        {
+         "x": 652.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 651.99
+        },
+        {
+         "x": 652.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 651.99
+        },
+        {
+         "x": 140.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 344.94
+        },
+        {
+         "x": 140.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "id": "title_or_section_divider_slide_01",
+   "description": "Cover for a design portfolio over a full-bleed photo with the professional's name and area of expertise.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 1280.0,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#252D30",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 249.65,
+        "y": 325.96
+       },
+       "size": {
+        "width": 780.69,
+        "height": 73.28
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -2.67
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome",
+         "font": {
+          "size": 78.2,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -2.67
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 19,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 279.33,
+        "y": 413.24
+       },
+       "size": {
+        "width": 721.33,
+        "height": 29.7
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.2
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "AQUI VAI SUA ÁREA DE ATUAÇÃO",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.2
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 39,
+       "min_length": 14
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -29.79,
+         "y": 53.43
+        },
+        {
+         "x": 12.33,
+         "y": -19.28
+        },
+        {
+         "x": 92.46,
+         "y": 27.2
+        },
+        {
+         "x": 92.7,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FBA1A0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 21.87,
+         "y": 80.54
+        },
+        {
+         "x": 222.44,
+         "y": -86.61
+        },
+        {
+         "x": 222.22,
+         "y": 3.78
+        },
+        {
+         "x": 129.17,
+         "y": 57.74
+        },
+        {
+         "x": 43.71,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1310.88,
+         "y": 667.16
+        },
+        {
+         "x": 1268.76,
+         "y": 739.87
+        },
+        {
+         "x": 1188.63,
+         "y": 693.39
+        },
+        {
+         "x": 1188.39,
+         "y": 596.19
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1259.21,
+         "y": 640.05
+        },
+        {
+         "x": 1058.64,
+         "y": 807.2
+        },
+        {
+         "x": 1058.86,
+         "y": 716.81
+        },
+        {
+         "x": 1151.91,
+         "y": 662.85
+        },
+        {
+         "x": 1237.37,
+         "y": 613.84
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FBA1A0",
+        "opacity": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_02",
+   "description": "Personal introduction slide with a greeting, a short bio, a section label and a large side portrait.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 421.24,
+         "y": 439.67
+        },
+        {
+         "x": 421.24,
+         "y": 280.34
+        },
+        {
+         "x": 460.79,
+         "y": 214.07
+        },
+        {
+         "x": 1101.69,
+         "y": 214.07
+        },
+        {
+         "x": 1141.24,
+         "y": 280.34
+        },
+        {
+         "x": 1141.24,
+         "y": 439.67
+        },
+        {
+         "x": 1101.69,
+         "y": 505.94
+        },
+        {
+         "x": 460.79,
+         "y": 505.94
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.71,
+        "y": 176.35
+       },
+       "size": {
+        "width": 474.46,
+        "height": 189.69
+       },
+       "font": {
+        "size": 78.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -4.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Olá, eu sou nome aqui",
+         "font": {
+          "size": 78.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 23,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 95.31,
+        "y": 399.02
+       },
+       "size": {
+        "width": 410.55,
+        "height": 200.42
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Olá! Meu nome é ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[seu nome]",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": ", sou [",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "sua profissão ou formação]",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": " e ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "tenho [X anos/meses] ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "de experiência no mercado de ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[sua área de atuação]. \n\n",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Sou completamente apaixonado(a) pela minha profissão e estou aqui para ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "[escreva a transformação que você gera nos seus clientes]. ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 343,
+       "min_length": 133
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 126.65,
+        "y": 144.27
+       },
+       "size": {
+        "width": 120.97,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "QUEM SOU EU",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 14,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 105.13,
+         "y": 145.69
+        },
+        {
+         "x": 114.81,
+         "y": 145.69
+        },
+        {
+         "x": 119.64,
+         "y": 154.03
+        },
+        {
+         "x": 114.81,
+         "y": 162.36
+        },
+        {
+         "x": 105.13,
+         "y": 162.36
+        },
+        {
+         "x": 100.3,
+         "y": 154.03
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 607.18,
+        "y": 0.0
+       },
+       "size": {
+        "width": 672.82,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_04",
+   "description": "Education slide with a section label, a side photo and three institutions, each with a name and a short label.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 731.88,
+         "y": 473.25
+        },
+        {
+         "x": 731.88,
+         "y": 171.88
+        },
+        {
+         "x": 1451.88,
+         "y": 171.88
+        },
+        {
+         "x": 1451.88,
+         "y": 322.53
+        },
+        {
+         "x": 1451.88,
+         "y": 322.53
+        },
+        {
+         "x": 1451.88,
+         "y": 481.86
+        },
+        {
+         "x": 1412.33,
+         "y": 548.13
+        },
+        {
+         "x": 771.43,
+         "y": 548.13
+        },
+        {
+         "x": 731.88,
+         "y": 481.86
+        },
+        {
+         "x": 731.88,
+         "y": 473.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 153.63,
+         "y": 318.04
+        },
+        {
+         "x": 153.63,
+         "y": 571.64
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F86261",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 298.47
+       },
+       "size": {
+        "width": 341.09,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "NOME DA INSTITUIÇÃO",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 327.01
+       },
+       "size": {
+        "width": 341.09,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do curso - 2000",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 420.95
+       },
+       "size": {
+        "width": 341.09,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "NOME DA INSTITUIÇÃO",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 449.48
+       },
+       "size": {
+        "width": 341.09,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do curso - 2000",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 543.42
+       },
+       "size": {
+        "width": 341.09,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "NOME DA INSTITUIÇÃO",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 27,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 198.43,
+        "y": 571.95
+       },
+       "size": {
+        "width": 341.09,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do curso - 2000",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 138.41,
+        "y": 147.19
+       },
+       "size": {
+        "width": 395.77,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Educação",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 167.98,
+        "y": 120.27
+       },
+       "size": {
+        "width": 120.97,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "QUEM SOU EU",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 14,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 146.47,
+         "y": 121.69
+        },
+        {
+         "x": 156.14,
+         "y": 121.69
+        },
+        {
+         "x": 160.98,
+         "y": 130.03
+        },
+        {
+         "x": 156.14,
+         "y": 138.36
+        },
+        {
+         "x": 146.47,
+         "y": 138.36
+        },
+        {
+         "x": 141.64,
+         "y": 130.03
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 594.49,
+        "y": 45.33
+       },
+       "size": {
+        "width": 546.44,
+        "height": 629.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 145.82,
+         "y": 304.58
+        },
+        {
+         "x": 161.45,
+         "y": 304.58
+        },
+        {
+         "x": 169.26,
+         "y": 318.05
+        },
+        {
+         "x": 161.45,
+         "y": 331.52
+        },
+        {
+         "x": 145.82,
+         "y": 331.52
+        },
+        {
+         "x": 138.01,
+         "y": 318.05
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 60.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 145.82,
+         "y": 428.24
+        },
+        {
+         "x": 161.45,
+         "y": 428.24
+        },
+        {
+         "x": 169.26,
+         "y": 441.71
+        },
+        {
+         "x": 161.45,
+         "y": 455.18
+        },
+        {
+         "x": 145.82,
+         "y": 455.18
+        },
+        {
+         "x": 138.01,
+         "y": 441.71
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 60.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 145.82,
+         "y": 550.11
+        },
+        {
+         "x": 161.45,
+         "y": 550.11
+        },
+        {
+         "x": 169.26,
+         "y": 563.58
+        },
+        {
+         "x": 161.45,
+         "y": 577.05
+        },
+        {
+         "x": 145.82,
+         "y": 577.05
+        },
+        {
+         "x": 138.01,
+         "y": 563.58
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 60.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_05",
+   "description": "Recent experience slide with three roles, each with a job title, a label and a small photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1178.95,
+         "y": -95.11
+        },
+        {
+         "x": 1323.96,
+         "y": 155.16
+        },
+        {
+         "x": 1028.14,
+         "y": 326.56
+        },
+        {
+         "x": 1011.17,
+         "y": 316.72
+        },
+        {
+         "x": 1011.12,
+         "y": 297.05
+        },
+        {
+         "x": 1011.07,
+         "y": 277.38
+        },
+        {
+         "x": 1011.02,
+         "y": 257.71
+        },
+        {
+         "x": 1010.97,
+         "y": 238.04
+        },
+        {
+         "x": 1010.93,
+         "y": 218.37
+        },
+        {
+         "x": 1010.88,
+         "y": 198.7
+        },
+        {
+         "x": 1010.83,
+         "y": 179.03
+        },
+        {
+         "x": 1010.78,
+         "y": 159.36
+        },
+        {
+         "x": 1010.83,
+         "y": 139.69
+        },
+        {
+         "x": 1010.88,
+         "y": 120.02
+        },
+        {
+         "x": 1010.93,
+         "y": 100.35
+        },
+        {
+         "x": 1010.97,
+         "y": 80.68
+        },
+        {
+         "x": 1011.02,
+         "y": 61.01
+        },
+        {
+         "x": 1011.07,
+         "y": 41.34
+        },
+        {
+         "x": 1011.12,
+         "y": 21.67
+        },
+        {
+         "x": 1011.17,
+         "y": 2.0
+        },
+        {
+         "x": 1147.39,
+         "y": -77.01
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 756.9,
+         "y": -161.1
+        },
+        {
+         "x": 1127.99,
+         "y": 148.17
+        },
+        {
+         "x": 1030.0,
+         "y": 204.36
+        },
+        {
+         "x": 893.38,
+         "y": 126.02
+        },
+        {
+         "x": 757.16,
+         "y": 47.0
+        },
+        {
+         "x": 757.11,
+         "y": 27.33
+        },
+        {
+         "x": 757.06,
+         "y": 7.66
+        },
+        {
+         "x": 757.01,
+         "y": -12.01
+        },
+        {
+         "x": 756.96,
+         "y": -31.68
+        },
+        {
+         "x": 756.92,
+         "y": -51.35
+        },
+        {
+         "x": 756.87,
+         "y": -71.02
+        },
+        {
+         "x": 756.82,
+         "y": -90.69
+        },
+        {
+         "x": 756.77,
+         "y": -110.36
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 101.08,
+        "y": 124.53
+       },
+       "size": {
+        "width": 655.74,
+        "height": 155.23
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Últimas experiências",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 976.0,
+         "y": 483.62
+        },
+        {
+         "x": 1230.67,
+         "y": 483.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F2F2F2",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 49.33,
+         "y": 483.62
+        },
+        {
+         "x": 209.33,
+         "y": 483.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#F2F2F2",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 542.23,
+        "y": 325.45
+       },
+       "size": {
+        "width": 148.24,
+        "height": 149.07
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 216.52,
+        "y": 347.32
+       },
+       "size": {
+        "width": 102.87,
+        "height": 105.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 894.71,
+        "y": 321.64
+       },
+       "size": {
+        "width": 156.69,
+        "height": 156.69
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 209.8,
+         "y": 483.62
+        },
+        {
+         "x": 968.0,
+         "y": 483.62
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#D9D9D9",
+        "width": 7.11
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 207.53,
+        "y": 512.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 207.54,
+        "y": 558.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 207.54,
+        "y": 588.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 559.53,
+        "y": 512.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 559.54,
+        "y": 558.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 559.54,
+        "y": 588.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 912.87,
+        "y": 512.93
+       },
+       "size": {
+        "width": 219.86,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do cargo",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 912.87,
+        "y": 558.02
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 912.87,
+        "y": 588.15
+       },
+       "size": {
+        "width": 197.6,
+        "height": 26.78
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2016 -2018",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_6",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 127.98,
+        "y": 89.6
+       },
+       "size": {
+        "width": 120.97,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "QUEM SOU EU",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 14,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 106.47,
+         "y": 91.02
+        },
+        {
+         "x": 116.15,
+         "y": 91.02
+        },
+        {
+         "x": 120.98,
+         "y": 99.35
+        },
+        {
+         "x": 116.15,
+         "y": 107.69
+        },
+        {
+         "x": 106.47,
+         "y": 107.69
+        },
+        {
+         "x": 101.64,
+         "y": 99.35
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 254.93,
+         "y": 469.59
+        },
+        {
+         "x": 270.56,
+         "y": 469.59
+        },
+        {
+         "x": 278.37,
+         "y": 483.06
+        },
+        {
+         "x": 270.56,
+         "y": 496.53
+        },
+        {
+         "x": 254.93,
+         "y": 496.53
+        },
+        {
+         "x": 247.12,
+         "y": 483.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 612.96,
+         "y": 469.59
+        },
+        {
+         "x": 628.59,
+         "y": 469.59
+        },
+        {
+         "x": 636.4,
+         "y": 483.06
+        },
+        {
+         "x": 628.59,
+         "y": 496.53
+        },
+        {
+         "x": 612.96,
+         "y": 496.53
+        },
+        {
+         "x": 605.15,
+         "y": 483.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 970.99,
+         "y": 469.59
+        },
+        {
+         "x": 986.62,
+         "y": 469.59
+        },
+        {
+         "x": 994.43,
+         "y": 483.06
+        },
+        {
+         "x": 986.62,
+         "y": 496.53
+        },
+        {
+         "x": 970.99,
+         "y": 496.53
+        },
+        {
+         "x": 963.18,
+         "y": 483.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_07",
+   "description": "Value proposition slide asking why invest in an area, with a short text and a tall side photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 494.57,
+         "y": 439.67
+        },
+        {
+         "x": 494.57,
+         "y": 280.34
+        },
+        {
+         "x": 534.12,
+         "y": 214.07
+        },
+        {
+         "x": 1175.02,
+         "y": 214.07
+        },
+        {
+         "x": 1214.57,
+         "y": 280.34
+        },
+        {
+         "x": 1214.57,
+         "y": 439.67
+        },
+        {
+         "x": 1175.02,
+         "y": 505.94
+        },
+        {
+         "x": 534.12,
+         "y": 505.94
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 100.65,
+        "y": 450.61
+       },
+       "size": {
+        "width": 540.78,
+        "height": 113.17
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva alguma informação aqui escreva alguma informação aqui escreva alguma informação escreva alguma informação aqui escreva alguma informação aqui escreva alguma informação escreva alguma informação aqui escreva alguma informação aqui.",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 255,
+       "min_length": 119
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.99,
+        "y": 194.67
+       },
+       "size": {
+        "width": 615.87,
+        "height": 232.77
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Por que investir em [sua área de atuação]?",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 56,
+       "min_length": 21
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 122.25,
+        "y": 162.36
+       },
+       "size": {
+        "width": 165.85,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "ÁREA DE ATUAÇÃO",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 20,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 100.73,
+         "y": 163.78
+        },
+        {
+         "x": 110.41,
+         "y": 163.78
+        },
+        {
+         "x": 115.24,
+         "y": 172.12
+        },
+        {
+         "x": 110.41,
+         "y": 180.45
+        },
+        {
+         "x": 100.73,
+         "y": 180.45
+        },
+        {
+         "x": 95.9,
+         "y": 172.12
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 743.78,
+        "y": 0.0
+       },
+       "size": {
+        "width": 536.22,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -29.79,
+         "y": 53.43
+        },
+        {
+         "x": 12.33,
+         "y": -19.28
+        },
+        {
+         "x": 92.46,
+         "y": 27.2
+        },
+        {
+         "x": 92.7,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 21.87,
+         "y": 80.54
+        },
+        {
+         "x": 222.44,
+         "y": -86.61
+        },
+        {
+         "x": 222.22,
+         "y": 3.78
+        },
+        {
+         "x": 129.17,
+         "y": 57.74
+        },
+        {
+         "x": 43.71,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_10",
+   "description": "Services section divider with two service headings and two photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 653.88,
+         "y": 237.1
+        },
+        {
+         "x": 1151.08,
+         "y": 237.1
+        },
+        {
+         "x": 1151.08,
+         "y": 616.0
+        },
+        {
+         "x": 653.88,
+         "y": 616.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.1,
+        18.1,
+        18.1,
+        18.1
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 766.71,
+        "y": 552.68
+       },
+       "size": {
+        "width": 271.56,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 2",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 875.34,
+        "y": 208.12
+       },
+       "size": {
+        "width": 54.28,
+        "height": 54.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 128.91,
+         "y": 237.1
+        },
+        {
+         "x": 626.11,
+         "y": 237.1
+        },
+        {
+         "x": 626.11,
+         "y": 616.0
+        },
+        {
+         "x": 128.91,
+         "y": 616.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.1,
+        18.1,
+        18.1,
+        18.1
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 241.74,
+        "y": 552.68
+       },
+       "size": {
+        "width": 271.56,
+        "height": 30.28
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 350.37,
+        "y": 208.12
+       },
+       "size": {
+        "width": 54.28,
+        "height": 54.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Serviços",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -29.79,
+         "y": 53.43
+        },
+        {
+         "x": 12.33,
+         "y": -19.28
+        },
+        {
+         "x": 92.46,
+         "y": 27.2
+        },
+        {
+         "x": 92.7,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 21.87,
+         "y": 80.54
+        },
+        {
+         "x": 222.44,
+         "y": -86.61
+        },
+        {
+         "x": 222.22,
+         "y": 3.78
+        },
+        {
+         "x": 129.17,
+         "y": 57.74
+        },
+        {
+         "x": 43.71,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 686.2,
+        "y": 275.78
+       },
+       "size": {
+        "width": 432.57,
+        "height": 256.12
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 161.23,
+        "y": 275.78
+       },
+       "size": {
+        "width": 432.57,
+        "height": 256.12
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_12",
+   "description": "Services slide with four items, each with a heading and an image.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Serviços",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 60.61,
+         "y": 246.17
+        },
+        {
+         "x": 333.85,
+         "y": 246.17
+        },
+        {
+         "x": 333.85,
+         "y": 607.2
+        },
+        {
+         "x": 60.61,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 74.89,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 1",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 179.19,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 355.79,
+         "y": 246.17
+        },
+        {
+         "x": 629.03,
+         "y": 246.17
+        },
+        {
+         "x": 629.03,
+         "y": 607.2
+        },
+        {
+         "x": 355.79,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 370.07,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 2",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 474.36,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_2",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 650.97,
+         "y": 246.17
+        },
+        {
+         "x": 924.21,
+         "y": 246.17
+        },
+        {
+         "x": 924.21,
+         "y": 607.2
+        },
+        {
+         "x": 650.97,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 665.24,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 3",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 769.54,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_3",
+       "is_icon": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 946.15,
+         "y": 246.17
+        },
+        {
+         "x": 1219.39,
+         "y": 246.17
+        },
+        {
+         "x": 1219.39,
+         "y": 607.2
+        },
+        {
+         "x": 946.15,
+         "y": 607.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        13.0,
+        13.0,
+        13.0,
+        13.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 960.42,
+        "y": 548.49
+       },
+       "size": {
+        "width": 244.69,
+        "height": 23.82
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "item 4",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 1064.72,
+        "y": 228.67
+       },
+       "size": {
+        "width": 36.1,
+        "height": 38.28
+       },
+       "rotation": 0,
+       "data": "static/icon-ef79f1be2c.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "icon_4",
+       "is_icon": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 679.77,
+        "y": 299.99
+       },
+       "size": {
+        "width": 215.63,
+        "height": 215.63
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 974.95,
+        "y": 299.99
+       },
+       "size": {
+        "width": 215.63,
+        "height": 215.63
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 384.6,
+        "y": 299.99
+       },
+       "size": {
+        "width": 215.63,
+        "height": 215.63
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 89.42,
+        "y": 299.99
+       },
+       "size": {
+        "width": 215.63,
+        "height": 215.63
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_4",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -29.79,
+         "y": 53.43
+        },
+        {
+         "x": 12.33,
+         "y": -19.28
+        },
+        {
+         "x": 92.46,
+         "y": 27.2
+        },
+        {
+         "x": 92.7,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 21.87,
+         "y": 80.54
+        },
+        {
+         "x": 222.44,
+         "y": -86.61
+        },
+        {
+         "x": 222.22,
+         "y": 3.78
+        },
+        {
+         "x": 129.17,
+         "y": 57.74
+        },
+        {
+         "x": 43.71,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_13",
+   "description": "Work process slide with three numbered steps such as briefing, research and development, each with a short description and a photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 108.66,
+        "y": 134.69
+       },
+       "size": {
+        "width": 350.54,
+        "height": 137.99
+       },
+       "font": {
+        "size": 56.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "O processo de trabalho",
+         "font": {
+          "size": 56.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 24,
+       "min_length": 11
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 151.65
+       },
+       "size": {
+        "width": 471.36,
+        "height": 55.01
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 108,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 111.79
+       },
+       "size": {
+        "width": 334.93,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1. Briefing",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 293.7
+       },
+       "size": {
+        "width": 471.36,
+        "height": 55.01
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 108,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 253.84
+       },
+       "size": {
+        "width": 334.93,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2. Pesquisa",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 435.74
+       },
+       "size": {
+        "width": 471.36,
+        "height": 55.01
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 108,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 395.89
+       },
+       "size": {
+        "width": 334.93,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "3. Desenvolvimento",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 26,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 577.79
+       },
+       "size": {
+        "width": 471.36,
+        "height": 55.01
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 108,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.84,
+        "y": 537.94
+       },
+       "size": {
+        "width": 334.93,
+        "height": 31.23
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "4. Produto final",
+         "font": {
+          "size": 18.7,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 134.25,
+        "y": 111.24
+       },
+       "size": {
+        "width": 138.92,
+        "height": 19.51
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "MEU TRABALHO",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 16,
+       "min_length": 6
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 112.73,
+         "y": 112.66
+        },
+        {
+         "x": 122.41,
+         "y": 112.66
+        },
+        {
+         "x": 127.24,
+         "y": 121.0
+        },
+        {
+         "x": 122.41,
+         "y": 129.33
+        },
+        {
+         "x": 112.73,
+         "y": 129.33
+        },
+        {
+         "x": 107.9,
+         "y": 121.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       },
+       "rotation": 90.0
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1309.18,
+         "y": 53.43
+        },
+        {
+         "x": 1267.06,
+         "y": -19.28
+        },
+        {
+         "x": 1186.93,
+         "y": 27.2
+        },
+        {
+         "x": 1186.69,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1257.52,
+         "y": 80.54
+        },
+        {
+         "x": 1056.95,
+         "y": -86.61
+        },
+        {
+         "x": 1057.17,
+         "y": 3.78
+        },
+        {
+         "x": 1150.22,
+         "y": 57.74
+        },
+        {
+         "x": 1235.68,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#30C2EB",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 99.56,
+        "y": 306.0
+       },
+       "size": {
+        "width": 458.0,
+        "height": 329.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_14",
+   "description": "Four-step timeline of the project workflow, each with a number, a heading and a short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 301.82
+        },
+        {
+         "x": 256.0,
+         "y": 301.82
+        },
+        {
+         "x": 256.0,
+         "y": 607.07
+        },
+        {
+         "x": 0.0,
+         "y": 607.07
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#384448",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 256.0,
+         "y": 301.82
+        },
+        {
+         "x": 512.0,
+         "y": 301.82
+        },
+        {
+         "x": 512.0,
+         "y": 607.07
+        },
+        {
+         "x": 256.0,
+         "y": 607.07
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#53656C",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 512.0,
+         "y": 301.82
+        },
+        {
+         "x": 768.0,
+         "y": 301.82
+        },
+        {
+         "x": 768.0,
+         "y": 607.07
+        },
+        {
+         "x": 512.0,
+         "y": 607.07
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#879BA2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 768.0,
+         "y": 301.82
+        },
+        {
+         "x": 1024.0,
+         "y": 301.82
+        },
+        {
+         "x": 1024.0,
+         "y": 607.07
+        },
+        {
+         "x": 768.0,
+         "y": 607.07
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#C3CDD1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1024.0,
+         "y": 301.82
+        },
+        {
+         "x": 1280.0,
+         "y": 301.82
+        },
+        {
+         "x": 1280.0,
+         "y": 607.07
+        },
+        {
+         "x": 1024.0,
+         "y": 607.07
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#E7EBED",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 44.21,
+        "y": 349.64
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "01",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 44.21,
+        "y": 403.72
+       },
+       "size": {
+        "width": 199.55,
+        "height": 31.66
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Briefing",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 44.21,
+        "y": 449.27
+       },
+       "size": {
+        "width": 187.9,
+        "height": 114.53
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 145,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 292.89,
+        "y": 349.64
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "02",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 292.89,
+        "y": 403.72
+       },
+       "size": {
+        "width": 225.51,
+        "height": 31.66
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Início do Trabalho",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 22,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 292.89,
+        "y": 449.27
+       },
+       "size": {
+        "width": 187.9,
+        "height": 114.53
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 145,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 548.89,
+        "y": 349.64
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "03",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 548.89,
+        "y": 403.72
+       },
+       "size": {
+        "width": 199.55,
+        "height": 31.66
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Envio da Prévia",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 19,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 548.89,
+        "y": 449.27
+       },
+       "size": {
+        "width": 187.9,
+        "height": 114.53
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 145,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 807.33,
+        "y": 349.64
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "04",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_4",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 807.33,
+        "y": 403.72
+       },
+       "size": {
+        "width": 199.55,
+        "height": 31.66
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Revisão e Ajustes",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 19,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 807.33,
+        "y": 449.27
+       },
+       "size": {
+        "width": 187.9,
+        "height": 114.53
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 145,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1060.89,
+        "y": 349.64
+       },
+       "size": {
+        "width": 76.51,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "05",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_5",
+       "max_length": 4,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1060.89,
+        "y": 403.72
+       },
+       "size": {
+        "width": 211.43,
+        "height": 31.66
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Finalização",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1060.89,
+        "y": 449.27
+       },
+       "size": {
+        "width": 187.9,
+        "height": 114.53
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "escreva alguma informação sobre este item aqui escreva alguma informação sobre este item aqui escreva aqui",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_6",
+       "max_length": 145,
+       "min_length": 53
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 228.8,
+        "y": 74.32
+       },
+       "size": {
+        "width": 822.4,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Processo de trabalho",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 24,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 239.47,
+        "y": 162.22
+       },
+       "size": {
+        "width": 801.07,
+        "height": 48.23
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.3
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Desde a reunião inicial de briefing até a entrega final, cada etapa é cuidadosamente planejada e executada para garantir que o resultado atenda às suas necessidades e expectativas.",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.3
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 186,
+       "min_length": 90
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 686.67
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_18",
+   "description": "Project cover or divider with a large photo on the left and a project name and short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 602.67,
+         "y": 0.0
+        },
+        {
+         "x": 850.67,
+         "y": 0.0
+        },
+        {
+         "x": 850.67,
+         "y": 720.0
+        },
+        {
+         "x": 602.67,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 813.33,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 793.9,
+         "y": 85.34
+        },
+        {
+         "x": 1106.29,
+         "y": 85.34
+        },
+        {
+         "x": 1262.48,
+         "y": 354.63
+        },
+        {
+         "x": 1106.29,
+         "y": 623.93
+        },
+        {
+         "x": 793.9,
+         "y": 623.93
+        },
+        {
+         "x": 637.71,
+         "y": 354.63
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "rotation": 330.0
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 746.81,
+        "y": 273.02
+       },
+       "size": {
+        "width": 357.73,
+        "height": 126.05
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 17,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 749.99,
+        "y": 409.51
+       },
+       "size": {
+        "width": 406.54,
+        "height": 84.09
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto ",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 195,
+       "min_length": 71
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_19",
+   "description": "Project showcase with a project name, a short description and three photos side by side.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 468.83
+        },
+        {
+         "x": 1280.0,
+         "y": 468.83
+        },
+        {
+         "x": 1280.0,
+         "y": 724.0
+        },
+        {
+         "x": 0.0,
+         "y": 724.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 286.13,
+        "y": 72.68
+       },
+       "size": {
+        "width": 705.07,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 21,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 182.5,
+        "y": 187.5
+       },
+       "size": {
+        "width": 915.01,
+        "height": 113.17
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto Escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os detalhes do projeto escreva aqui os",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 432,
+       "min_length": 205
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 72.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 458.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 844.0,
+        "y": 364.89
+       },
+       "size": {
+        "width": 365.33,
+        "height": 230.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_21",
+   "description": "Project details slide with a large photo, a project name and three highlight figures with short descriptions.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -264.68,
+         "y": 455.33
+        },
+        {
+         "x": -264.68,
+         "y": 330.95
+        },
+        {
+         "x": -225.13,
+         "y": 264.68
+        },
+        {
+         "x": 415.77,
+         "y": 264.68
+        },
+        {
+         "x": 455.32,
+         "y": 330.95
+        },
+        {
+         "x": 455.32,
+         "y": 455.33
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 683.98,
+        "y": 121.57
+       },
+       "size": {
+        "width": 493.44,
+        "height": 60.44
+       },
+       "font": {
+        "size": 49.8,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 49.8,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 19,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 764.89,
+        "y": 234.63
+       },
+       "size": {
+        "width": 424.98,
+        "height": 100.25
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 764.89,
+        "y": 370.98
+       },
+       "size": {
+        "width": 424.98,
+        "height": 100.25
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 764.89,
+        "y": 507.34
+       },
+       "size": {
+        "width": 424.98,
+        "height": 100.25
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da informação\n",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 180,
+       "min_length": 66
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 44.71,
+        "y": 54.73
+       },
+       "size": {
+        "width": 556.62,
+        "height": 610.55
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 704.28,
+         "y": 235.93
+        },
+        {
+         "x": 730.24,
+         "y": 235.93
+        },
+        {
+         "x": 743.22,
+         "y": 258.31
+        },
+        {
+         "x": 730.24,
+         "y": 280.69
+        },
+        {
+         "x": 704.28,
+         "y": 280.69
+        },
+        {
+         "x": 691.3,
+         "y": 258.31
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 691.3,
+        "y": 235.93
+       },
+       "size": {
+        "width": 51.92,
+        "height": 44.76
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "1",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 704.28,
+         "y": 371.49
+        },
+        {
+         "x": 730.24,
+         "y": 371.49
+        },
+        {
+         "x": 743.22,
+         "y": 393.87
+        },
+        {
+         "x": 730.24,
+         "y": 416.25
+        },
+        {
+         "x": 704.28,
+         "y": 416.25
+        },
+        {
+         "x": 691.3,
+         "y": 393.87
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 691.3,
+        "y": 371.49
+       },
+       "size": {
+        "width": 51.92,
+        "height": 44.76
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "2",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 704.28,
+         "y": 508.38
+        },
+        {
+         "x": 730.24,
+         "y": 508.38
+        },
+        {
+         "x": 743.22,
+         "y": 530.76
+        },
+        {
+         "x": 730.24,
+         "y": 553.14
+        },
+        {
+         "x": 704.28,
+         "y": 553.14
+        },
+        {
+         "x": 691.3,
+         "y": 530.76
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 691.3,
+        "y": 508.38
+       },
+       "size": {
+        "width": 51.92,
+        "height": 44.76
+       },
+       "font": {
+        "size": 24.9,
+        "family": "Montserrat",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "3",
+         "font": {
+          "size": 24.9,
+          "family": "Montserrat",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 5,
+       "min_length": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_23",
+   "description": "Project gallery with a project name, a short description and four photos in a grid.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 86.05,
+        "y": 230.88
+       },
+       "size": {
+        "width": 399.82,
+        "height": 374.91
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui.\n\n",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        },
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui. Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui.",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 625,
+       "min_length": 281
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 81.32,
+        "y": 151.35
+       },
+       "size": {
+        "width": 484.55,
+        "height": 51.83
+       },
+       "font": {
+        "size": 42.7,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome do projeto",
+         "font": {
+          "size": 42.7,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 563.11,
+        "y": 0.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 927.78,
+        "y": 0.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 563.11,
+        "y": 368.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 927.78,
+        "y": 368.0
+       },
+       "size": {
+        "width": 352.22,
+        "height": 352.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_4",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -29.79,
+         "y": 53.43
+        },
+        {
+         "x": 12.33,
+         "y": -19.28
+        },
+        {
+         "x": 92.46,
+         "y": 27.2
+        },
+        {
+         "x": 92.7,
+         "y": 124.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#B3DA4D",
+        "opacity": 0.1
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 21.87,
+         "y": 80.54
+        },
+        {
+         "x": 222.44,
+         "y": -86.61
+        },
+        {
+         "x": 222.22,
+         "y": 3.78
+        },
+        {
+         "x": 129.17,
+         "y": 57.74
+        },
+        {
+         "x": 43.71,
+         "y": 106.75
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_25",
+   "description": "Project gallery with one wide photo, four smaller photos below and short captions.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 50.8,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 350.8,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 653.47,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 953.47,
+        "y": 621.66
+       },
+       "size": {
+        "width": 267.8,
+        "height": 60.44
+       },
+       "font": {
+        "size": 12.4,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui texto do slide escrito aqui",
+         "font": {
+          "size": 12.4,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 169,
+       "min_length": 83
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 46.0,
+        "y": 46.67
+       },
+       "size": {
+        "width": 1187.11,
+        "height": 345.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 46.0,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.33,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 346.44,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.56,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 647.11,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.33,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 947.56,
+        "y": 420.22
+       },
+       "size": {
+        "width": 285.56,
+        "height": 185.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_26",
+   "description": "Image-only project slide with two large side-by-side photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 28.0,
+        "y": 29.11
+       },
+       "size": {
+        "width": 599.33,
+        "height": 661.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 652.67,
+        "y": 29.11
+       },
+       "size": {
+        "width": 599.33,
+        "height": 661.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_28",
+   "description": "Image-only gallery slide with four photos in a two-by-two grid.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 67.63
+        },
+        {
+         "x": 1139.25,
+         "y": 344.94
+        },
+        {
+         "x": 652.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 652.76,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 374.68
+        },
+        {
+         "x": 1139.25,
+         "y": 651.99
+        },
+        {
+         "x": 652.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 374.68
+        },
+        {
+         "x": 627.25,
+         "y": 651.99
+        },
+        {
+         "x": 140.76,
+         "y": 651.99
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 140.76,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 67.63
+        },
+        {
+         "x": 627.25,
+         "y": 344.94
+        },
+        {
+         "x": 140.76,
+         "y": 344.94
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 652.67,
+        "y": 374.67
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 140.67,
+        "y": 67.56
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 652.67,
+        "y": 67.56
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 140.67,
+        "y": 374.67
+       },
+       "size": {
+        "width": 486.67,
+        "height": 277.33
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_4",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title_or_section_divider_slide_29",
+   "description": "Image-only collage slide with one tall photo and two stacked photos.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 20.0,
+        "y": 38.22
+       },
+       "size": {
+        "width": 610.44,
+        "height": 643.56
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 650.67,
+        "y": 38.22
+       },
+       "size": {
+        "width": 609.33,
+        "height": 332.89
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 650.67,
+        "y": 389.33
+       },
+       "size": {
+        "width": 607.33,
+        "height": 292.44
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_30",
+   "description": "Testimonials slide with three clients, each with a round photo, a name and a short quote.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 534.08
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 480.31,
+         "y": 293.33
+        },
+        {
+         "x": 799.7,
+         "y": 293.33
+        },
+        {
+         "x": 799.7,
+         "y": 667.25
+        },
+        {
+         "x": 480.31,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 857.84,
+         "y": 293.33
+        },
+        {
+         "x": 1177.23,
+         "y": 293.33
+        },
+        {
+         "x": 1177.23,
+         "y": 667.25
+        },
+        {
+         "x": 857.84,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 102.42,
+         "y": 293.33
+        },
+        {
+         "x": 421.81,
+         "y": 293.33
+        },
+        {
+         "x": 421.81,
+         "y": 667.25
+        },
+        {
+         "x": 102.42,
+         "y": 667.25
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#000000",
+        "blur": 40.9,
+        "opacity": 0.2,
+        "offset_x": 0.0,
+        "offset_y": 21.3
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 152.68,
+        "y": 428.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 134.57,
+        "y": 496.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 126.47
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 172,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 529.13,
+        "y": 428.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 511.02,
+        "y": 496.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 126.47
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 172,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 903.4,
+        "y": 428.21
+       },
+       "size": {
+        "width": 221.75,
+        "height": 43.21
+       },
+       "font": {
+        "size": 19.6,
+        "family": "Montserrat",
+        "color": "#F86261",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nome Sobrenome\n",
+         "font": {
+          "size": 19.6,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        },
+        {
+         "text": "Cargo, Nome da empresa",
+         "font": {
+          "size": 16.0,
+          "family": "Montserrat",
+          "color": "#F86261",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 39,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 885.29,
+        "y": 496.4
+       },
+       "size": {
+        "width": 257.97,
+        "height": 126.47
+       },
+       "font": {
+        "size": 14.2,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.5
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“Escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui escreva o depoimento da pessoa aqui”",
+         "font": {
+          "size": 14.2,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.5
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 172,
+       "min_length": 72
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 271.47,
+        "y": 108.76
+       },
+       "size": {
+        "width": 737.07,
+        "height": 77.68
+       },
+       "font": {
+        "size": 64.0,
+        "family": "Montserrat",
+        "color": "#384448",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Dizem por aí...",
+         "font": {
+          "size": 64.0,
+          "family": "Montserrat",
+          "color": "#384448",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 566.88,
+         "y": 50.21
+        },
+        {
+         "x": 570.48,
+         "y": 61.28
+        },
+        {
+         "x": 582.13,
+         "y": 61.28
+        },
+        {
+         "x": 572.71,
+         "y": 68.13
+        },
+        {
+         "x": 576.3,
+         "y": 79.2
+        },
+        {
+         "x": 566.88,
+         "y": 72.36
+        },
+        {
+         "x": 557.47,
+         "y": 79.2
+        },
+        {
+         "x": 561.06,
+         "y": 68.13
+        },
+        {
+         "x": 551.64,
+         "y": 61.28
+        },
+        {
+         "x": 563.29,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.6
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 603.47,
+         "y": 50.21
+        },
+        {
+         "x": 607.06,
+         "y": 61.28
+        },
+        {
+         "x": 618.71,
+         "y": 61.28
+        },
+        {
+         "x": 609.29,
+         "y": 68.13
+        },
+        {
+         "x": 612.88,
+         "y": 79.2
+        },
+        {
+         "x": 603.47,
+         "y": 72.36
+        },
+        {
+         "x": 594.05,
+         "y": 79.2
+        },
+        {
+         "x": 597.64,
+         "y": 68.13
+        },
+        {
+         "x": 588.22,
+         "y": 61.28
+        },
+        {
+         "x": 599.87,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 640.88,
+         "y": 50.21
+        },
+        {
+         "x": 644.48,
+         "y": 61.28
+        },
+        {
+         "x": 656.13,
+         "y": 61.28
+        },
+        {
+         "x": 646.71,
+         "y": 68.13
+        },
+        {
+         "x": 650.3,
+         "y": 79.2
+        },
+        {
+         "x": 640.88,
+         "y": 72.36
+        },
+        {
+         "x": 631.47,
+         "y": 79.2
+        },
+        {
+         "x": 635.06,
+         "y": 68.13
+        },
+        {
+         "x": 625.64,
+         "y": 61.28
+        },
+        {
+         "x": 637.29,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 677.43,
+         "y": 50.21
+        },
+        {
+         "x": 681.03,
+         "y": 61.28
+        },
+        {
+         "x": 692.68,
+         "y": 61.28
+        },
+        {
+         "x": 683.26,
+         "y": 68.13
+        },
+        {
+         "x": 686.85,
+         "y": 79.2
+        },
+        {
+         "x": 677.43,
+         "y": 72.36
+        },
+        {
+         "x": 668.02,
+         "y": 79.2
+        },
+        {
+         "x": 671.61,
+         "y": 68.13
+        },
+        {
+         "x": 662.19,
+         "y": 61.28
+        },
+        {
+         "x": 673.84,
+         "y": 61.28
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.8
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 713.45,
+         "y": 50.21
+        },
+        {
+         "x": 716.98,
+         "y": 61.43
+        },
+        {
+         "x": 728.38,
+         "y": 61.43
+        },
+        {
+         "x": 719.15,
+         "y": 68.37
+        },
+        {
+         "x": 722.68,
+         "y": 79.59
+        },
+        {
+         "x": 713.45,
+         "y": 72.65
+        },
+        {
+         "x": 704.22,
+         "y": 79.59
+        },
+        {
+         "x": 707.75,
+         "y": 68.37
+        },
+        {
+         "x": 698.52,
+         "y": 61.43
+        },
+        {
+         "x": 709.92,
+         "y": 61.43
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#F86261",
+        "opacity": 0.6
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 182.22,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 559.78,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 937.11,
+        "y": 221.33
+       },
+       "size": {
+        "width": 159.78,
+        "height": 159.78
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo_3",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "fonts": {
+  "Montserrat": "static/Montserrat.ttf"
+ },
+ "theme": {
+  "colors": {
+   "primary": "#F86261",
+   "background": "#FFFFFF",
+   "card": "#FFFFFF",
+   "stroke": "#DFDCE1",
+   "primary_text": "#111111",
+   "background_text": "#384448",
+   "graph_0": "#F86261",
+   "graph_1": "#F09E55",
+   "graph_2": "#B3DA4D",
+   "graph_3": "#4FDAB3",
+   "graph_4": "#30C2EB",
+   "graph_5": "#F86261",
+   "graph_6": "#9B999C",
+   "graph_7": "#DFDCE1",
+   "graph_8": "#252D30",
+   "graph_9": "#FFFFFF"
+  },
+  "fonts": {
+   "textFont": {
+    "name": "Montserrat",
+    "url": "static/Montserrat.ttf"
+   }
+  }
+ }
+}

@@ -1,0 +1,9242 @@
+{
+ "id": "rainha-estilo-ousado",
+ "name": "Rainha do PPT - Estilo Ousado",
+ "description": "Pitch, tom misto (capa escura). Indicado para: Pitch para investidores, lançamento, apresentação moderna de startup.",
+ "thumbnail": "static/thumbnail.png",
+ "merged_components": [
+  {
+   "id": "background_canvas",
+   "description": "Slide backgrounds of the template.",
+   "variants": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-14fdad921d.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "layouts": [
+  {
+   "id": "text_content_slide_01",
+   "description": "Bold startup pitch cover with the brand name, a plan title, a subtitle and a few small labels.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-2f8cb3fe96.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "01 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 796.8,
+         "y": 91.2
+        },
+        {
+         "x": 796.8,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 124.8
+       },
+       "size": {
+        "width": 710.4,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Apresentação para investidores · Março de 2027",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 64,
+       "min_length": 23
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 278.4
+       },
+       "size": {
+        "width": 720.0,
+        "height": 345.6
+       },
+       "font": {
+        "size": 96.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.9,
+        "letter_spacing": -2.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "bottom"
+       },
+       "runs": [
+        {
+         "text": "Plano de\n",
+         "font": {
+          "size": 96.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9,
+          "letter_spacing": -2.0
+         }
+        },
+        {
+         "text": "lançamento\n",
+         "font": {
+          "size": 96.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9,
+          "letter_spacing": -2.0
+         }
+        },
+        {
+         "text": "2027",
+         "font": {
+          "size": 96.0,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.9,
+          "letter_spacing": -2.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 34,
+       "min_length": 12
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 840.0,
+        "y": 124.8
+       },
+       "size": {
+        "width": 382.37,
+        "height": 182.4
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.05
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "A plataforma que conecta marcas a criadores que vendem de verdade.",
+         "font": {
+          "size": 32.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.05
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 91,
+       "min_length": 33
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 840.0,
+         "y": 331.2
+        },
+        {
+         "x": 1066.52,
+         "y": 331.2
+        },
+        {
+         "x": 1066.52,
+         "y": 367.68
+        },
+        {
+         "x": 840.0,
+         "y": 367.68
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.2,
+        18.2,
+        18.2,
+        18.2
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 840.0,
+        "y": 331.2
+       },
+       "size": {
+        "width": 226.52,
+        "height": 36.48
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Marketing com criadores",
+         "font": {
+          "size": 16.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 33,
+       "min_length": 11
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1078.04,
+         "y": 331.2
+        },
+        {
+         "x": 1206.41,
+         "y": 331.2
+        },
+        {
+         "x": 1206.41,
+         "y": 367.68
+        },
+        {
+         "x": 1078.04,
+         "y": 367.68
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.2,
+        18.2,
+        18.2,
+        18.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.35
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1078.04,
+        "y": 331.2
+       },
+       "size": {
+        "width": 128.37,
+        "height": 36.48
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Rodada seed",
+         "font": {
+          "size": 16.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Confidencial",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 18,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 840.0,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_02",
+   "description": "Vision slide with a large side photo, a short vision statement, two highlight figures and labels.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-aa36d030f8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 640.03,
+        "y": 0.0
+       },
+       "size": {
+        "width": 640.03,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "02 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Por que existimos",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 576.0,
+        "height": 96.0
+       },
+       "font": {
+        "size": 80.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -2.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Nossa visão",
+         "font": {
+          "size": 80.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -2.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 13,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 302.4
+       },
+       "size": {
+        "width": 518.4,
+        "height": 153.6
+       },
+       "font": {
+        "size": 26.7,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Ser o jeito mais simples de uma marca encontrar, contratar e medir criadores de conteúdo no Brasil.",
+         "font": {
+          "size": 26.7,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 135,
+       "min_length": 49
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 504.0
+        },
+        {
+         "x": 576.0,
+         "y": 504.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 523.2
+       },
+       "size": {
+        "width": 240.0,
+        "height": 57.6
+       },
+       "font": {
+        "size": 40.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "300",
+         "font": {
+          "size": 40.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 7,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 582.72
+       },
+       "size": {
+        "width": 249.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 15.3,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "marcas na lista de espera",
+         "font": {
+          "size": 15.3,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 35,
+       "min_length": 12
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 316.8,
+        "y": 523.2
+       },
+       "size": {
+        "width": 240.0,
+        "height": 57.6
+       },
+       "font": {
+        "size": 40.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1.200",
+         "font": {
+          "size": 40.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 316.8,
+        "y": 582.72
+       },
+       "size": {
+        "width": 249.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 15.3,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "criadores já cadastrados",
+         "font": {
+          "size": 15.3,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 34,
+       "min_length": 12
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 45,
+       "min_length": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_03",
+   "description": "Product flow slide with a photo and three steps, each with a heading and short description, plus a result metric.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-44ce4b90d8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#6A22E6",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#8A80A8",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "03 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#8A80A8",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 0.8,
+        "opacity": 0.2
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 0.8,
+        "opacity": 0.2
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 700.8,
+        "y": 100.8
+       },
+       "size": {
+        "width": 537.6,
+        "height": 537.6
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Como funciona",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 633.6,
+        "height": 81.6
+       },
+       "font": {
+        "size": 58.7,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.98,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Do briefing ao resultado",
+         "font": {
+          "size": 58.7,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.98,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 34,
+       "min_length": 12
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 264.0
+       },
+       "size": {
+        "width": 614.4,
+        "height": 43.2
+       },
+       "font": {
+        "size": 22.7,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Tudo em um só lugar, sem planilha e sem e-mail.",
+         "font": {
+          "size": 22.7,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 65,
+       "min_length": 23
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 384.0
+        },
+        {
+         "x": 99.84,
+         "y": 384.0
+        },
+        {
+         "x": 99.84,
+         "y": 426.24
+        },
+        {
+         "x": 57.6,
+         "y": 426.24
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 384.0
+       },
+       "size": {
+        "width": 42.24,
+        "height": 42.24
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "1",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 381.12
+       },
+       "size": {
+        "width": 528.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#1B1036",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Encontre",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#1B1036",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 411.84
+       },
+       "size": {
+        "width": 537.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Busque criadores por nicho, cidade e engajamento real.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 74,
+       "min_length": 27
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 462.72
+        },
+        {
+         "x": 99.84,
+         "y": 462.72
+        },
+        {
+         "x": 99.84,
+         "y": 504.96
+        },
+        {
+         "x": 57.6,
+         "y": 504.96
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 462.72
+       },
+       "size": {
+        "width": 42.24,
+        "height": 42.24
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "2",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 459.84
+       },
+       "size": {
+        "width": 528.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#1B1036",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Contrate",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#1B1036",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 490.56
+       },
+       "size": {
+        "width": 537.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Proposta, contrato e pagamento sem sair da plataforma.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 74,
+       "min_length": 27
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 541.44
+        },
+        {
+         "x": 99.84,
+         "y": 541.44
+        },
+        {
+         "x": 99.84,
+         "y": 583.68
+        },
+        {
+         "x": 57.6,
+         "y": 583.68
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 541.44
+       },
+       "size": {
+        "width": 42.24,
+        "height": 42.24
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "3",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 538.56
+       },
+       "size": {
+        "width": 528.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#1B1036",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Meça",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#1B1036",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 120.96,
+        "y": 569.28
+       },
+       "size": {
+        "width": 537.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Veja quanto cada criador vendeu, com cupom e link rastreado.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 82,
+       "min_length": 30
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1022.4,
+         "y": 144.0
+        },
+        {
+         "x": 1183.49,
+         "y": 144.0
+        },
+        {
+         "x": 1183.49,
+         "y": 180.48
+        },
+        {
+         "x": 1022.4,
+         "y": 180.48
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.2,
+        18.2,
+        18.2,
+        18.2
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1022.4,
+        "y": 144.0
+       },
+       "size": {
+        "width": 161.09,
+        "height": 36.48
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "4,8x de retorno",
+         "font": {
+          "size": 16.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 715.2,
+         "y": 547.2
+        },
+        {
+         "x": 868.11,
+         "y": 547.2
+        },
+        {
+         "x": 868.11,
+         "y": 583.68
+        },
+        {
+         "x": 715.2,
+         "y": 583.68
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        18.2,
+        18.2,
+        18.2,
+        18.2
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 715.2,
+        "y": 547.2
+       },
+       "size": {
+        "width": 152.91,
+        "height": 36.48
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "+38% em vendas",
+         "font": {
+          "size": 16.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_4",
+       "max_length": 20,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#8A80A8",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#8A80A8",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#8A80A8",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#8A80A8",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_04",
+   "description": "Platform features slide with four features, each with a heading and a short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-f2f92e1800.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "04 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Soluções",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 758.4,
+        "height": 148.8
+       },
+       "font": {
+        "size": 61.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.98,
+        "letter_spacing": -1.6
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Tudo o que sua\n",
+         "font": {
+          "size": 61.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.98,
+          "letter_spacing": -1.6
+         }
+        },
+        {
+         "text": "marca precisa",
+         "font": {
+          "size": 61.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.98,
+          "letter_spacing": -1.6
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 39,
+       "min_length": 14
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 859.2,
+        "y": 148.8
+       },
+       "size": {
+        "width": 363.17,
+        "height": 105.6
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Três módulos que funcionam juntos ou separados, conforme o tamanho da sua operação.",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 114,
+       "min_length": 41
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 340.8
+        },
+        {
+         "x": 428.58,
+         "y": 340.8
+        },
+        {
+         "x": 428.58,
+         "y": 624.0
+        },
+        {
+         "x": 57.6,
+         "y": 624.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 91.2,
+         "y": 371.52
+        },
+        {
+         "x": 150.72,
+         "y": 371.52
+        },
+        {
+         "x": 150.72,
+         "y": 431.04
+        },
+        {
+         "x": 91.2,
+         "y": 431.04
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 105.6,
+        "y": 385.92
+       },
+       "size": {
+        "width": 30.72,
+        "height": 30.72
+       },
+       "rotation": 0,
+       "data": "static/image-7026542d36.png",
+       "fit": "cover",
+       "decorative": true,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 448.32
+       },
+       "size": {
+        "width": 303.78,
+        "height": 43.2
+       },
+       "font": {
+        "size": 28.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Busca inteligente",
+         "font": {
+          "size": 28.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 494.4
+       },
+       "size": {
+        "width": 303.78,
+        "height": 72.0
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Filtre criadores por nicho, cidade, público e engajamento real.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 87,
+       "min_length": 31
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 91.2,
+         "y": 564.48
+        },
+        {
+         "x": 242.06,
+         "y": 564.48
+        },
+        {
+         "x": 242.06,
+         "y": 597.12
+        },
+        {
+         "x": 91.2,
+         "y": 597.12
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.35
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 564.48
+       },
+       "size": {
+        "width": 150.86,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Todos os planos",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 454.5,
+         "y": 340.8
+        },
+        {
+         "x": 825.48,
+         "y": 340.8
+        },
+        {
+         "x": 825.48,
+         "y": 624.0
+        },
+        {
+         "x": 454.5,
+         "y": 624.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 488.1,
+         "y": 371.52
+        },
+        {
+         "x": 547.62,
+         "y": 371.52
+        },
+        {
+         "x": 547.62,
+         "y": 431.04
+        },
+        {
+         "x": 488.1,
+         "y": 431.04
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 502.5,
+        "y": 385.92
+       },
+       "size": {
+        "width": 30.72,
+        "height": 30.72
+       },
+       "rotation": 0,
+       "data": "static/image-94e414b2b8.png",
+       "fit": "cover",
+       "decorative": true,
+       "name": "photo_2",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 488.1,
+        "y": 448.32
+       },
+       "size": {
+        "width": 303.78,
+        "height": 43.2
+       },
+       "font": {
+        "size": 28.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Contrato e pagamento",
+         "font": {
+          "size": 28.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 26,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 488.1,
+        "y": 494.4
+       },
+       "size": {
+        "width": 303.78,
+        "height": 72.0
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Proposta, contrato e pagamento dentro da plataforma, sem planilha.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 91,
+       "min_length": 33
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 488.1,
+         "y": 564.48
+        },
+        {
+         "x": 593.98,
+         "y": 564.48
+        },
+        {
+         "x": 593.98,
+         "y": 597.12
+        },
+        {
+         "x": 488.1,
+         "y": 597.12
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 488.1,
+        "y": 564.48
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Plano Pro",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 851.39,
+         "y": 340.8
+        },
+        {
+         "x": 1222.37,
+         "y": 340.8
+        },
+        {
+         "x": 1222.37,
+         "y": 624.0
+        },
+        {
+         "x": 851.39,
+         "y": 624.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 884.99,
+         "y": 371.52
+        },
+        {
+         "x": 944.51,
+         "y": 371.52
+        },
+        {
+         "x": 944.51,
+         "y": 431.04
+        },
+        {
+         "x": 884.99,
+         "y": 431.04
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 899.39,
+        "y": 385.92
+       },
+       "size": {
+        "width": 30.72,
+        "height": 30.72
+       },
+       "rotation": 0,
+       "data": "static/image-446dbb020b.png",
+       "fit": "cover",
+       "decorative": true,
+       "name": "photo_3",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 884.99,
+        "y": 448.32
+       },
+       "size": {
+        "width": 303.78,
+        "height": 43.2
+       },
+       "font": {
+        "size": 28.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Relatório de vendas",
+         "font": {
+          "size": 28.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 26,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 884.99,
+        "y": 494.4
+       },
+       "size": {
+        "width": 303.78,
+        "height": 72.0
+       },
+       "font": {
+        "size": 17.3,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Cupom e link rastreado mostram quanto cada criador vendeu.",
+         "font": {
+          "size": 17.3,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 80,
+       "min_length": 29
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 884.99,
+         "y": 564.48
+        },
+        {
+         "x": 990.87,
+         "y": 564.48
+        },
+        {
+         "x": 990.87,
+         "y": 597.12
+        },
+        {
+         "x": 884.99,
+         "y": 597.12
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 884.99,
+        "y": 564.48
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Plano Pro",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_6",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_05",
+   "description": "Traction slide with four key figures, each with a label and a short description of what has been achieved.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-6c86a272f8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "05 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Seis meses de piloto",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 29,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 787.2,
+        "height": 91.2
+       },
+       "font": {
+        "size": 66.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.6
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "O que já conquistamos",
+         "font": {
+          "size": 66.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.6
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 25,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 859.2,
+        "y": 148.8
+       },
+       "size": {
+        "width": 363.17,
+        "height": 105.6
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#E7E3FF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Setembro de 2026 a fevereiro de 2027, com 85 marcas no piloto.",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#E7E3FF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 85,
+       "min_length": 31
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 321.6
+        },
+        {
+         "x": 321.6,
+         "y": 321.6
+        },
+        {
+         "x": 321.6,
+         "y": 585.6
+        },
+        {
+         "x": 57.6,
+         "y": 585.6
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.45
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 396.48
+       },
+       "size": {
+        "width": 264.0,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1.200",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 470.4
+       },
+       "size": {
+        "width": 196.8,
+        "height": 57.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#E7E3FF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "criadores ativos",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#E7E3FF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 357.86,
+         "y": 321.6
+        },
+        {
+         "x": 621.86,
+         "y": 321.6
+        },
+        {
+         "x": 621.86,
+         "y": 585.6
+        },
+        {
+         "x": 357.86,
+         "y": 585.6
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.45
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 357.86,
+        "y": 396.48
+       },
+       "size": {
+        "width": 264.0,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "85",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 6,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 391.46,
+        "y": 470.4
+       },
+       "size": {
+        "width": 196.8,
+        "height": 57.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#E7E3FF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "marcas clientes",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#E7E3FF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 658.11,
+         "y": 321.6
+        },
+        {
+         "x": 922.11,
+         "y": 321.6
+        },
+        {
+         "x": 922.11,
+         "y": 585.6
+        },
+        {
+         "x": 658.11,
+         "y": 585.6
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.45
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 658.11,
+        "y": 396.48
+       },
+       "size": {
+        "width": 264.0,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "3,4 mi",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_3",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 691.71,
+        "y": 470.4
+       },
+       "size": {
+        "width": 196.8,
+        "height": 57.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#E7E3FF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "reais em vendas rastreadas",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#E7E3FF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 37,
+       "min_length": 13
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 958.37,
+         "y": 321.6
+        },
+        {
+         "x": 1222.37,
+         "y": 321.6
+        },
+        {
+         "x": 1222.37,
+         "y": 585.6
+        },
+        {
+         "x": 958.37,
+         "y": 585.6
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.12
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.45
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 958.37,
+        "y": 396.48
+       },
+       "size": {
+        "width": 264.0,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "4,8x",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_4",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 991.97,
+        "y": 470.4
+       },
+       "size": {
+        "width": 196.8,
+        "height": 57.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#E7E3FF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "retorno médio por campanha",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#E7E3FF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 37,
+       "min_length": 13
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#D5CFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Fonte: dados internos do piloto Pulso",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#D5CFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 51,
+       "min_length": 18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_06",
+   "description": "Growth roadmap slide with a timeline of stages, each with a heading, label and short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-aa36d030f8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_9",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "06 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Próximos 12 meses",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 768.0,
+        "height": 91.2
+       },
+       "font": {
+        "size": 66.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.6
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Como vamos crescer",
+         "font": {
+          "size": 66.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.6
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 25,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 859.2,
+        "y": 148.8
+       },
+       "size": {
+        "width": 363.17,
+        "height": 105.6
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Quatro etapas, cada uma com uma meta clara de marcas ativas.",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 83,
+       "min_length": 30
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 57.6,
+        "y": 347.52
+       },
+       "size": {
+        "width": 1164.77,
+        "height": 4.8
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "photo",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 286.08
+        },
+        {
+         "x": 163.48,
+         "y": 286.08
+        },
+        {
+         "x": 163.48,
+         "y": 318.72
+        },
+        {
+         "x": 57.6,
+         "y": 318.72
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 286.08
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "T1 · 2027",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 384.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 43.2
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Lançamento",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 432.0
+       },
+       "size": {
+        "width": 247.99,
+        "height": 91.2
+       },
+       "font": {
+        "size": 18.0,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Abertura para as 300 marcas da lista de espera.",
+         "font": {
+          "size": 18.0,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 65,
+       "min_length": 23
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 539.52
+        },
+        {
+         "x": 315.19,
+         "y": 539.52
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 551.04
+       },
+       "size": {
+        "width": 96.0,
+        "height": 24.0
+       },
+       "font": {
+        "size": 14.0,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Meta",
+         "font": {
+          "size": 14.0,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 576.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 48.0
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "300 marcas",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 348.79,
+         "y": 286.08
+        },
+        {
+         "x": 454.67,
+         "y": 286.08
+        },
+        {
+         "x": 454.67,
+         "y": 318.72
+        },
+        {
+         "x": 348.79,
+         "y": 318.72
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 348.79,
+        "y": 286.08
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "T2 · 2027",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label_2",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 348.79,
+        "y": 384.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 43.2
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Escala",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 348.79,
+        "y": 432.0
+       },
+       "size": {
+        "width": 247.99,
+        "height": 91.2
+       },
+       "font": {
+        "size": 18.0,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Entrada em moda, beleza e gastronomia, com time comercial.",
+         "font": {
+          "size": 18.0,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 80,
+       "min_length": 29
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 348.79,
+         "y": 539.52
+        },
+        {
+         "x": 606.38,
+         "y": 539.52
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 348.79,
+        "y": 551.04
+       },
+       "size": {
+        "width": 96.0,
+        "height": 24.0
+       },
+       "font": {
+        "size": 14.0,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Meta",
+         "font": {
+          "size": 14.0,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 348.79,
+        "y": 576.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 48.0
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "1.000 marcas",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_6",
+       "max_length": 18,
+       "min_length": 6
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 639.98,
+         "y": 286.08
+        },
+        {
+         "x": 745.86,
+         "y": 286.08
+        },
+        {
+         "x": 745.86,
+         "y": 318.72
+        },
+        {
+         "x": 639.98,
+         "y": 318.72
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 639.98,
+        "y": 286.08
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "T3 · 2027",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label_3",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 639.98,
+        "y": 384.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 43.2
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Parcerias",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 639.98,
+        "y": 432.0
+       },
+       "size": {
+        "width": 247.99,
+        "height": 91.2
+       },
+       "font": {
+        "size": 18.0,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Integração com lojas virtuais e meios de pagamento.",
+         "font": {
+          "size": 18.0,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_4",
+       "max_length": 70,
+       "min_length": 25
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 639.98,
+         "y": 539.52
+        },
+        {
+         "x": 897.57,
+         "y": 539.52
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 639.98,
+        "y": 551.04
+       },
+       "size": {
+        "width": 96.0,
+        "height": 24.0
+       },
+       "font": {
+        "size": 14.0,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Meta",
+         "font": {
+          "size": 14.0,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 639.98,
+        "y": 576.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 48.0
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "15 integrações",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_7",
+       "max_length": 20,
+       "min_length": 7
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 931.18,
+         "y": 286.08
+        },
+        {
+         "x": 1037.06,
+         "y": 286.08
+        },
+        {
+         "x": 1037.06,
+         "y": 318.72
+        },
+        {
+         "x": 931.18,
+         "y": 318.72
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        16.3,
+        16.3,
+        16.3,
+        16.3
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 931.18,
+        "y": 286.08
+       },
+       "size": {
+        "width": 105.88,
+        "height": 32.64
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "T4 · 2027",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "section_label_4",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 931.18,
+        "y": 384.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 43.2
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Expansão",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 931.18,
+        "y": 432.0
+       },
+       "size": {
+        "width": 247.99,
+        "height": 91.2
+       },
+       "font": {
+        "size": 18.0,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Primeiras operações em Portugal e no México.",
+         "font": {
+          "size": 18.0,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_5",
+       "max_length": 61,
+       "min_length": 22
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 931.18,
+         "y": 539.52
+        },
+        {
+         "x": 1188.77,
+         "y": 539.52
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 931.18,
+        "y": 551.04
+       },
+       "size": {
+        "width": 96.0,
+        "height": 24.0
+       },
+       "font": {
+        "size": 14.0,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Meta",
+         "font": {
+          "size": 14.0,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_6",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 931.18,
+        "y": 576.0
+       },
+       "size": {
+        "width": 262.39,
+        "height": 48.0
+       },
+       "font": {
+        "size": 29.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "2 países",
+         "font": {
+          "size": 29.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_8",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_6",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_7",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data_slide_07",
+   "description": "Sales slide with a stacked bar chart by month, a growth figure and a short period description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-f2f92e1800.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "07 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Tração",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 412.8,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Vendas por mês",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 16,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 251.52
+       },
+       "size": {
+        "width": 403.2,
+        "height": 38.4
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Setembro de 2026 a fevereiro de 2027.",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 51,
+       "min_length": 18
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 331.2
+       },
+       "size": {
+        "width": 374.4,
+        "height": 96.0
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Em seis meses, as vendas geradas por criadores cresceram 6,5 vezes.",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 92,
+       "min_length": 33
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 465.6
+        },
+        {
+         "x": 417.6,
+         "y": 465.6
+        },
+        {
+         "x": 417.6,
+         "y": 619.2
+        },
+        {
+         "x": 57.6,
+         "y": 619.2
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 480.0
+       },
+       "size": {
+        "width": 288.0,
+        "height": 72.0
+       },
+       "font": {
+        "size": 53.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "+38%",
+         "font": {
+          "size": 53.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 91.2,
+        "y": 556.8
+       },
+       "size": {
+        "width": 297.6,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "de crescimento médio ao mês",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 38,
+       "min_length": 13
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 480.0,
+         "y": 139.2
+        },
+        {
+         "x": 1222.37,
+         "y": 139.2
+        },
+        {
+         "x": 1222.37,
+         "y": 624.0
+        },
+        {
+         "x": 480.0,
+         "y": 624.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 513.6,
+        "y": 163.2
+       },
+       "size": {
+        "width": 192.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "R$ mil",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value_2",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "chart",
+       "position": {
+        "x": 504.0,
+        "y": 192.0
+       },
+       "size": {
+        "width": 694.37,
+        "height": 412.8
+       },
+       "chart_type": "stacked_bar",
+       "colors": [
+        "#4B3399",
+        "#8F5BFF"
+       ],
+       "categories": [
+        "Set",
+        "Out",
+        "Nov",
+        "Dez",
+        "Jan",
+        "Fev"
+       ],
+       "series": [
+        {
+         "name": "Vendas",
+         "values": [
+          120.0,
+          190.0,
+          260.0,
+          410.0,
+          560.0,
+          0.0
+         ]
+        },
+        {
+         "name": "Último mês",
+         "values": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          780.0
+         ]
+        }
+       ],
+       "legend": false,
+       "x_axis": true,
+       "y_axis": true,
+       "axis_color": "#A7A7A7",
+       "x_axis_grid": false,
+       "y_axis_grid": true,
+       "grid_color": "#D9D9D9",
+       "text_color": "#000000",
+       "decorative": false,
+       "name": "data_chart",
+       "data_labels": "mid"
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_08",
+   "description": "Founding team slide with three founders, each with a photo, a name, a role label and a short description.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-aa36d030f8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "08 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_6",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Quem faz acontecer",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 26,
+       "min_length": 9
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 672.0,
+        "height": 91.2
+       },
+       "font": {
+        "size": 66.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -1.6
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Time fundador",
+         "font": {
+          "size": 66.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -1.6
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 19,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 859.2,
+        "y": 148.8
+       },
+       "size": {
+        "width": 363.17,
+        "height": 105.6
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#D9D2F2",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.15
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Três sócios com mais de 25 anos somados em marketing, tecnologia e varejo.",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#D9D2F2",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.15
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 101,
+       "min_length": 37
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 57.6,
+        "y": 283.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 264.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 561.6
+       },
+       "size": {
+        "width": 244.8,
+        "height": 30.72
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Bianca Rocha",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 18,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 595.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 28.8
+       },
+       "font": {
+        "size": 15.3,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "CEO e cofundadora",
+         "font": {
+          "size": 15.3,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 321.6,
+        "y": 283.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 264.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_2",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 321.6,
+        "y": 561.6
+       },
+       "size": {
+        "width": 244.8,
+        "height": 30.72
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "André Lima",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 321.6,
+        "y": 595.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 28.8
+       },
+       "font": {
+        "size": 15.3,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "CTO e cofundador",
+         "font": {
+          "size": 15.3,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_4",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 585.6,
+        "y": 283.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 264.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual_3",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 585.6,
+        "y": 561.6
+       },
+       "size": {
+        "width": 244.8,
+        "height": 30.72
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Carla Mendes",
+         "font": {
+          "size": 21.3,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 18,
+       "min_length": 6
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 585.6,
+        "y": 595.2
+       },
+       "size": {
+        "width": 244.8,
+        "height": 28.8
+       },
+       "font": {
+        "size": 15.3,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Head de Parcerias",
+         "font": {
+          "size": 15.3,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_5",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 859.2,
+         "y": 283.2
+        },
+        {
+         "x": 1222.37,
+         "y": 283.2
+        },
+        {
+         "x": 1222.37,
+         "y": 624.0
+        },
+        {
+         "x": 859.2,
+         "y": 624.0
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        19.2,
+        19.2,
+        19.2,
+        19.2
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.07
+       },
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.0,
+        "opacity": 0.22
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 892.8,
+        "y": 288.0
+       },
+       "size": {
+        "width": 96.0,
+        "height": 86.4
+       },
+       "font": {
+        "size": 96.0,
+        "family": "Geist",
+        "color": "#A57BFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "“",
+         "font": {
+          "size": 96.0,
+          "family": "Geist",
+          "color": "#A57BFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 5,
+       "min_length": 1
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 892.8,
+        "y": 379.2
+       },
+       "size": {
+        "width": 297.6,
+        "height": 163.2
+       },
+       "font": {
+        "size": 26.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.1
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Criador bom é o que vende, não o que tem mais seguidores.",
+         "font": {
+          "size": 26.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.1
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 78,
+       "min_length": 28
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 892.8,
+        "y": 566.4
+       },
+       "size": {
+        "width": 297.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 16.0,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Bianca Rocha, CEO",
+         "font": {
+          "size": 16.0,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 24,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_3",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_7",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "key_metrics_slide_09",
+   "description": "Target market slide with a side photo, a heading, a headline multiple and several segment items.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-44ce4b90d8.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#6A22E6",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#8A80A8",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "09 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#8A80A8",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 0.8,
+        "opacity": 0.2
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#6A22E6",
+        "width": 0.8,
+        "opacity": 0.2
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 694.08,
+        "y": 124.8
+       },
+       "size": {
+        "width": 528.29,
+        "height": 504.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 139.2
+       },
+       "size": {
+        "width": 624.0,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Para quem é",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 172.8
+       },
+       "size": {
+        "width": 595.2,
+        "height": 206.4
+       },
+       "font": {
+        "size": 56.0,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.98,
+        "letter_spacing": -1.33
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Feito para marcas que vendem com criadores",
+         "font": {
+          "size": 56.0,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.98,
+          "letter_spacing": -1.33
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 58,
+       "min_length": 21
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 417.6
+        },
+        {
+         "x": 134.17,
+         "y": 417.6
+        },
+        {
+         "x": 134.17,
+         "y": 461.76
+        },
+        {
+         "x": 57.6,
+         "y": 461.76
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 417.6
+       },
+       "size": {
+        "width": 76.57,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Moda",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 147.61,
+         "y": 417.6
+        },
+        {
+         "x": 243.26,
+         "y": 417.6
+        },
+        {
+         "x": 243.26,
+         "y": 461.76
+        },
+        {
+         "x": 147.61,
+         "y": 461.76
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 147.61,
+        "y": 417.6
+       },
+       "size": {
+        "width": 95.65,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Beleza",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 256.7,
+         "y": 417.6
+        },
+        {
+         "x": 400.07,
+         "y": 417.6
+        },
+        {
+         "x": 400.07,
+         "y": 461.76
+        },
+        {
+         "x": 256.7,
+         "y": 461.76
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 256.7,
+        "y": 417.6
+       },
+       "size": {
+        "width": 143.37,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Gastronomia",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 16,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 413.51,
+         "y": 417.6
+        },
+        {
+         "x": 547.33,
+         "y": 417.6
+        },
+        {
+         "x": 547.33,
+         "y": 461.76
+        },
+        {
+         "x": 413.51,
+         "y": 461.76
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 413.51,
+        "y": 417.6
+       },
+       "size": {
+        "width": 133.82,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Tecnologia",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_5",
+       "max_length": 15,
+       "min_length": 5
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 473.28
+        },
+        {
+         "x": 162.8,
+         "y": 473.28
+        },
+        {
+         "x": 162.8,
+         "y": 517.44
+        },
+        {
+         "x": 57.6,
+         "y": 517.44
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 473.28
+       },
+       "size": {
+        "width": 105.2,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Fitness",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_6",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 176.24,
+         "y": 473.28
+        },
+        {
+         "x": 367.32,
+         "y": 473.28
+        },
+        {
+         "x": 367.32,
+         "y": 517.44
+        },
+        {
+         "x": 176.24,
+         "y": 517.44
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 176.24,
+        "y": 473.28
+       },
+       "size": {
+        "width": 191.08,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Casa e decoração",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_7",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 380.76,
+         "y": 473.28
+        },
+        {
+         "x": 476.41,
+         "y": 473.28
+        },
+        {
+         "x": 476.41,
+         "y": 517.44
+        },
+        {
+         "x": 380.76,
+         "y": 517.44
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#7A2EF0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 380.76,
+        "y": 473.28
+       },
+       "size": {
+        "width": 95.65,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Viagem",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_8",
+       "max_length": 10,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 489.85,
+         "y": 473.28
+        },
+        {
+         "x": 604.59,
+         "y": 473.28
+        },
+        {
+         "x": 604.59,
+         "y": 517.44
+        },
+        {
+         "x": 489.85,
+         "y": 517.44
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        22.1,
+        22.1,
+        22.1,
+        22.1
+       ],
+       "fill": {
+        "color": "#3A47FF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 489.85,
+        "y": 473.28
+       },
+       "size": {
+        "width": 114.74,
+        "height": 44.16
+       },
+       "font": {
+        "size": 18.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Educação",
+         "font": {
+          "size": 18.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_9",
+       "max_length": 12,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 538.56
+       },
+       "size": {
+        "width": 585.6,
+        "height": 33.6
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Marcas de todos os tamanhos, de lojas locais a redes nacionais.",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 87,
+       "min_length": 31
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 955.2,
+         "y": 561.6
+        },
+        {
+         "x": 1190.4,
+         "y": 561.6
+        },
+        {
+         "x": 1190.4,
+         "y": 652.8
+        },
+        {
+         "x": 955.2,
+         "y": 652.8
+        }
+       ],
+       "closed": true,
+       "corner_radii": [
+        15.4,
+        15.4,
+        15.4,
+        15.4
+       ],
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       },
+       "shadow": {
+        "color": "#6A22E6",
+        "blur": 24.0,
+        "opacity": 0.25,
+        "offset_x": 0.0,
+        "offset_y": 4.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 977.28,
+        "y": 569.28
+       },
+       "size": {
+        "width": 115.2,
+        "height": 48.0
+       },
+       "font": {
+        "size": 32.0,
+        "family": "Geist",
+        "color": "#6A22E6",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -0.67
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "4,8x",
+         "font": {
+          "size": 32.0,
+          "family": "Geist",
+          "color": "#6A22E6",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -0.67
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "metric_value",
+       "max_length": 8,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 977.28,
+        "y": 614.4
+       },
+       "size": {
+        "width": 201.6,
+        "height": 28.8
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#5A5175",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "de retorno médio",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#5A5175",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#8A80A8",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#8A80A8",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text_2",
+       "max_length": 45,
+       "min_length": 16
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_slide_10",
+   "description": "Closing contact slide for a pitch with a call to action, email and phone, beside a side photo.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 0,
+        "y": 0
+       },
+       "size": {
+        "width": 1280,
+        "height": 720
+       },
+       "rotation": 0,
+       "data": "static/bg-14fdad921d.jpg",
+       "fit": "cover",
+       "decorative": true,
+       "name": "background",
+       "is_icon": false
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 57.6,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 34.56
+        },
+        {
+         "x": 86.4,
+         "y": 63.36
+        },
+        {
+         "x": 57.6,
+         "y": 63.36
+        }
+       ],
+       "closed": true,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.67,
+        "opacity": 0.65
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "ellipse",
+       "points": [
+        {
+         "x": 66.24,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 43.2
+        },
+        {
+         "x": 77.76,
+         "y": 54.72
+        },
+        {
+         "x": 66.24,
+         "y": 54.72
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 97.92,
+        "y": 31.68
+       },
+       "size": {
+        "width": 144.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 20.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "pulso",
+         "font": {
+          "size": 20.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_4",
+       "max_length": 9,
+       "min_length": 2
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 1030.37,
+        "y": 31.68
+       },
+       "size": {
+        "width": 192.0,
+        "height": 34.56
+       },
+       "font": {
+        "size": 14.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "10 / 10",
+         "font": {
+          "size": 14.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_2",
+       "max_length": 11,
+       "min_length": 3
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 91.2
+        },
+        {
+         "x": 1279.97,
+         "y": 91.2
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 648.0
+        },
+        {
+         "x": 1279.97,
+         "y": 648.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 0.8,
+        "opacity": 0.14
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 705.6,
+        "y": 91.2
+       },
+       "size": {
+        "width": 556.8,
+        "height": 519.36
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 129.6
+       },
+       "size": {
+        "width": 691.2,
+        "height": 336.0
+       },
+       "font": {
+        "size": 88.0,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 0.92,
+        "letter_spacing": -2.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Vamos fazer\n",
+         "font": {
+          "size": 88.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.92,
+          "letter_spacing": -2.0
+         }
+        },
+        {
+         "text": "sua marca\n",
+         "font": {
+          "size": 88.0,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.92,
+          "letter_spacing": -2.0
+         }
+        },
+        {
+         "text": "vender mais?",
+         "font": {
+          "size": 88.0,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 0.92,
+          "letter_spacing": -2.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 47,
+       "min_length": 17
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 489.6
+       },
+       "size": {
+        "width": 384.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 16.7,
+        "family": "Geist",
+        "color": "#C9BEFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Fale com a gente",
+         "font": {
+          "size": 16.7,
+          "family": "Geist",
+          "color": "#C9BEFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 526.08
+       },
+       "size": {
+        "width": 249.6,
+        "height": 38.4
+       },
+       "font": {
+        "size": 22.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "bianca@pulso.app",
+         "font": {
+          "size": 22.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 23,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 321.6,
+        "y": 526.08
+       },
+       "size": {
+        "width": 220.8,
+        "height": 38.4
+       },
+       "font": {
+        "size": 22.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "(11) 90000-0000",
+         "font": {
+          "size": 22.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_2",
+       "max_length": 22,
+       "min_length": 7
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 556.8,
+        "y": 526.08
+       },
+       "size": {
+        "width": 144.0,
+        "height": 38.4
+       },
+       "font": {
+        "size": 22.7,
+        "family": "Geist",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 22.7,
+          "family": "Geist",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading_3",
+       "max_length": 14,
+       "min_length": 4
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 57.6,
+        "y": 662.4
+       },
+       "size": {
+        "width": 480.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "left",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "Pulso · Plano de lançamento 2027",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "body_text",
+       "max_length": 45,
+       "min_length": 16
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 934.37,
+        "y": 662.4
+       },
+       "size": {
+        "width": 288.0,
+        "height": 28.8
+       },
+       "font": {
+        "size": 13.3,
+        "family": "Geist",
+        "color": "#9C90CC",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "right",
+        "vertical": "top"
+       },
+       "runs": [
+        {
+         "text": "pulso.app",
+         "font": {
+          "size": 13.3,
+          "family": "Geist",
+          "color": "#9C90CC",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "label_3",
+       "max_length": 14,
+       "min_length": 4
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "fonts": {
+  "Geist": "static/Geist.ttf"
+ },
+ "theme": {
+  "colors": {
+   "primary": "#7A2EF0",
+   "background": "#FFFFFF",
+   "card": "#FFFFFF",
+   "stroke": "#E7E6E6",
+   "primary_text": "#FFFFFF",
+   "background_text": "#111111",
+   "graph_0": "#7A2EF0",
+   "graph_1": "#3A47FF",
+   "graph_2": "#6A22E6",
+   "graph_3": "#FFC000",
+   "graph_4": "#5B9BD5",
+   "graph_5": "#70AD47",
+   "graph_6": "#44546A",
+   "graph_7": "#E7E6E6",
+   "graph_8": "#000000",
+   "graph_9": "#FFFFFF"
+  },
+  "fonts": {
+   "textFont": {
+    "name": "Geist",
+    "url": "static/Geist.ttf"
+   }
+  }
+ }
+}
