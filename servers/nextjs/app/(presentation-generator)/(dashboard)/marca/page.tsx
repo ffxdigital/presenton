@@ -325,6 +325,8 @@ export default function MarcaPage() {
 
   const issues = useMemo(() => validateBrandForm(form), [form]);
   const previewTheme = useMemo(() => buildPreviewTheme(form), [form]);
+  // Antes de qualquer retorno antecipado: hooks precisam rodar sempre na mesma ordem.
+  const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
 
   useEffect(() => {
     applyPresentationThemeToElement(previewRef.current, previewTheme);
@@ -392,7 +394,6 @@ export default function MarcaPage() {
     forLight: logoUrl("light"),
     forDark: logoUrl("dark"),
   });
-  const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (

@@ -349,6 +349,12 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(sidebar, /href="\/marca"/);
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
+  // Regras dos hooks: nenhum hook depois do retorno antecipado ("Carregando…").
+  const body = page.slice(page.indexOf("export default function MarcaPage"));
+  const earlyReturn = body.search(/\n\s{2,4}return <div[^\n]*Carregando/);
+  assert.ok(earlyReturn > 0, "retorno antecipado de carregamento encontrado");
+  const finalReturn = body.indexOf("\n  return (", earlyReturn);
+  assert.doesNotMatch(body.slice(earlyReturn, finalReturn), /\buse[A-Z]\w*\(/);
   // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
   assert.match(page, /Aplicação nos slides/);
   for (const field of ["logoPosition", "logoSize", "logoScope", "footerText", "closingSlide", "closingMessage", "closingContact"]) {
