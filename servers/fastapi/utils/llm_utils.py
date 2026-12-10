@@ -24,6 +24,7 @@ from utils.llm_config import get_extra_body
 from utils.schema_utils import (
     get_control_character_errors,
     get_schema_validation_errors,
+    get_truncated_text_errors,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -369,7 +370,13 @@ async def generate_structured_with_schema_retries(
             json_schema,
             content,
             strict=strict,
-        ) + get_control_character_errors(content)
+        )
+        validation_errors += get_control_character_errors(content)
+        validation_errors += get_truncated_text_errors(
+            json_schema,
+            content,
+            strict=strict,
+        )
 
         if not validation_errors:
             return content

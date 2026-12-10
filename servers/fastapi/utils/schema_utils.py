@@ -1,7 +1,8 @@
 from copy import deepcopy
 from typing import Any, List
 
-from jsonschema.validators import validator_for
+from jsonschema.exceptions import ValidationError
+from jsonschema.validators import extend, validator_for
 from openai import NOT_GIVEN
 
 from utils.dict_utils import (
@@ -348,6 +349,84 @@ def get_schema_validation_errors(
 
     return [
         f"{format_json_path(list(error.path))}: {error.message}" for error in errors
+    ]
+
+
+# Campos curtos (rótulos, números, porcentagens) costumam encher o limite sem
+# estarem cortados; só texto a partir deste tamanho é conferido.
+TRUNCATION_MIN_MAX_LENGTH = 20
+# Ao pedir a reescrita, mira abaixo do limite para a frase caber inteira.
+TRUNCATION_TARGET_RATIO = 0.85
+_CLEAN_TEXT_ENDINGS = frozenset(".!?…:;)]}\"'»”’%")
+_TRUNCATION_MARKER = "\x00truncated\x00"
+
+
+def is_truncated_at_limit(value: str, max_length: Any) -> bool:
+    """Diz se o texto parece cortado no ``maxLength`` no meio da frase.
+
+    Com o esquema em modo estrito, alguns provedores (visto com o Codex) param
+    o campo exatamente no limite, mesmo no meio de uma palavra. O texto passa
+    no esquema, então a verificação é própria: o campo encheu o limite e não
+    termina em pontuação de fim de frase.
+    """
+
+    if not isinstance(max_length, int) or isinstance(max_length, bool):
+        return False
+    if max_length < TRUNCATION_MIN_MAX_LENGTH or len(value) < max_length:
+        return False
+    stripped = value.rstrip()
+    return bool(stripped) and stripped[-1] not in _CLEAN_TEXT_ENDINGS
+
+
+def _truncation_target(max_length: int) -> int:
+    return max(1, int(max_length * TRUNCATION_TARGET_RATIO))
+
+
+def get_truncated_text_errors(
+    schema: dict,
+    instance: Any,
+    strict: bool = False,
+) -> List[str]:
+    """Aponta campos de texto cortados no ``maxLength`` no meio da frase.
+
+    Usa o próprio validador do esquema, com o ``maxLength`` estendido, para
+    acompanhar ``$ref``, ``anyOf`` e listas sem reimplementar a resolução.
+    """
+
+    prepared_schema = prepare_schema_for_validation(schema, strict=strict)
+    validator_cls = validator_for(prepared_schema)
+    original_max_length = validator_cls.VALIDATORS.get("maxLength")
+
+    def max_length_with_truncation(validator, max_length, value, subschema):
+        if original_max_length is not None:
+            yield from original_max_length(validator, max_length, value, subschema)
+        if validator.is_type(value, "string") and is_truncated_at_limit(
+            value, max_length
+        ):
+            yield ValidationError(f"{_TRUNCATION_MARKER}{max_length}")
+
+    extended_cls = extend(validator_cls, {"maxLength": max_length_with_truncation})
+    validator = extended_cls(prepared_schema)
+
+    found: dict[str, int] = {}
+
+    def collect(error) -> None:
+        if error.validator == "maxLength" and str(error.message).startswith(
+            _TRUNCATION_MARKER
+        ):
+            limit = int(error.message[len(_TRUNCATION_MARKER) :])
+            found.setdefault(format_json_path(list(error.absolute_path)), limit)
+        for child in error.context or ():
+            collect(child)
+
+    for error in validator.iter_errors(instance):
+        collect(error)
+
+    return [
+        f"{path}: text was cut off at the {limit}-character limit in the middle "
+        f"of a sentence; rewrite it as complete text of at most "
+        f"{_truncation_target(limit)} characters that ends naturally"
+        for path, limit in sorted(found.items())
     ]
 
 
