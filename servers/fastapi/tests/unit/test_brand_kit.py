@@ -30,6 +30,7 @@ MIGRATION = (
     / "a1b2c3d4e5f6_add_brand_kits.py"
 )
 GUIDELINES_MIGRATION = MIGRATION.parent / "c8d2e4f6a1b3_add_brand_kit_guidelines.py"
+SLIDE_OPTIONS_MIGRATION = MIGRATION.parent / "d9e3f5a7b2c4_add_brand_kit_slide_options.py"
 
 
 # --- build_brand_theme -------------------------------------------------------
@@ -263,7 +264,11 @@ def test_migration_creates_and_drops_table_and_is_idempotent():
 
 
 def test_migration_matches_model_columns():
-    migrations = [_load_migration(), _load_migration(GUIDELINES_MIGRATION)]
+    migrations = [
+        _load_migration(),
+        _load_migration(GUIDELINES_MIGRATION),
+        _load_migration(SLIDE_OPTIONS_MIGRATION),
+    ]
     engine = sa.create_engine("sqlite://")
     with engine.begin() as conn:
         with Operations.context(MigrationContext.configure(conn)):
@@ -273,8 +278,12 @@ def test_migration_matches_model_columns():
     assert migrated == {column.name for column in BrandKit.__table__.columns}
 
 
-def test_guidelines_migration_is_idempotent_and_reversible():
-    create, guidelines = _load_migration(), _load_migration(GUIDELINES_MIGRATION)
+@pytest.mark.parametrize(
+    "path, column",
+    [(GUIDELINES_MIGRATION, "guidelines"), (SLIDE_OPTIONS_MIGRATION, "slide_options")],
+)
+def test_kit_column_migrations_are_idempotent_and_reversible(path, column):
+    create, guidelines = _load_migration(), _load_migration(path)
     engine = sa.create_engine("sqlite://")
     with engine.begin() as conn:
         # Em banco real a tabela ``user`` sempre existe; o batch do SQLite a
@@ -286,10 +295,10 @@ def test_guidelines_migration_is_idempotent_and_reversible():
             guidelines.upgrade()
             guidelines.upgrade()
             columns = {c["name"] for c in sa.inspect(conn).get_columns("brand_kits")}
-            assert "guidelines" in columns
+            assert column in columns
             guidelines.downgrade()
             columns = {c["name"] for c in sa.inspect(conn).get_columns("brand_kits")}
-            assert "guidelines" not in columns and "voice" in columns
+            assert column not in columns and "voice" in columns
 
 
 def test_alembic_keeps_a_single_head_and_brand_kits_is_in_the_chain():

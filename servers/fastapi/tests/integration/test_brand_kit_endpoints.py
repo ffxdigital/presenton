@@ -163,6 +163,40 @@ def test_put_stores_cleaned_guidelines_and_returns_them(env):
     assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["guidelines"] == expected
 
 
+def test_slide_options_default_round_trip_and_reset(env):
+    client, _ = env
+    defaults = client.put("/brand-kit", json=KIT, headers=as_(OWNER_A)).json()
+    assert defaults["slide_options"] == {
+        "logo_position": "bottom_right",
+        "logo_size": "medium",
+        "logo_scope": "all",
+        "footer_text": None,
+        "closing_slide": False,
+        "closing_message": None,
+        "closing_contact": None,
+    }
+    options = {
+        "logo_position": "top_left",
+        "logo_size": "large",
+        "logo_scope": "first",
+        "footer_text": " acme.com.br ",
+        "closing_slide": True,
+        "closing_message": "Vamos conversar?",
+        "closing_contact": "contato@acme.com.br\n\nacme.com.br",
+    }
+    saved = client.put(
+        "/brand-kit", json={**KIT, "slide_options": options}, headers=as_(OWNER_A)
+    ).json()["slide_options"]
+    assert saved == {
+        **options,
+        "footer_text": "acme.com.br",
+        "closing_contact": "contato@acme.com.br\nacme.com.br",
+    }
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["slide_options"] == saved
+    reset = client.put("/brand-kit", json=KIT, headers=as_(OWNER_A)).json()
+    assert reset["slide_options"] == defaults["slide_options"]
+
+
 def test_put_with_blank_or_missing_guidelines_clears_them(env):
     client, _ = env
     client.put(
@@ -196,6 +230,9 @@ def test_put_with_blank_or_missing_guidelines_clears_them(env):
         {**KIT, "guidelines": {"banned_terms": ["x" * 81]}},
         {**KIT, "guidelines": {"preferred_terms": [f"t{i}" for i in range(31)]}},
         {**KIT, "guidelines": {"unknown": "x"}},
+        {**KIT, "slide_options": {"logo_position": "center"}},
+        {**KIT, "slide_options": {"footer_text": "a\nb"}},
+        {**KIT, "slide_options": {"closing_contact": "1\n2\n3\n4"}},
         {**KIT, "body_font": {"name": 'A"; x', "url": ""}},
         {**KIT, "voice": "x" * 2001},
         {**KIT, "owner_id": str(OWNER_B)},

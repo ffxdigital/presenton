@@ -17,6 +17,52 @@ export const BRAND_TAGLINE_MAX_LENGTH = 160;
 export const BRAND_AUDIENCE_MAX_LENGTH = 600;
 export const BRAND_MAX_TERMS = 30;
 export const BRAND_TERM_MAX_LENGTH = 80;
+// Aplicação nos slides, espelhando `BrandSlideOptions` em `utils/brand_kit.py`.
+export const BRAND_FOOTER_MAX_LENGTH = 120;
+export const BRAND_CLOSING_MESSAGE_MAX_LENGTH = 80;
+export const BRAND_CLOSING_CONTACT_MAX_LENGTH = 200;
+export const BRAND_CLOSING_CONTACT_MAX_LINES = 3;
+
+export type LogoPosition = "top_left" | "top_right" | "bottom_left" | "bottom_right";
+export type LogoSize = "small" | "medium" | "large";
+export type LogoScope = "all" | "first" | "none";
+
+export const LOGO_POSITION_OPTIONS: Array<[LogoPosition, string]> = [
+  ["bottom_right", "Inferior direito"],
+  ["bottom_left", "Inferior esquerdo"],
+  ["top_right", "Superior direito"],
+  ["top_left", "Superior esquerdo"],
+];
+export const LOGO_SIZE_OPTIONS: Array<[LogoSize, string]> = [
+  ["small", "Pequeno"],
+  ["medium", "Médio"],
+  ["large", "Grande"],
+];
+export const LOGO_SCOPE_OPTIONS: Array<[LogoScope, string]> = [
+  ["all", "Em todos os slides"],
+  ["first", "Só na capa"],
+  ["none", "Em nenhum slide"],
+];
+
+export type BrandSlideOptions = {
+  logo_position: LogoPosition;
+  logo_size: LogoSize;
+  logo_scope: LogoScope;
+  footer_text: string | null;
+  closing_slide: boolean;
+  closing_message: string | null;
+  closing_contact: string | null;
+};
+
+export const DEFAULT_SLIDE_OPTIONS: BrandSlideOptions = {
+  logo_position: "bottom_right",
+  logo_size: "medium",
+  logo_scope: "all",
+  footer_text: null,
+  closing_slide: false,
+  closing_message: null,
+  closing_contact: null,
+};
 
 export type BrandFont = { name: string; url: string };
 
@@ -92,6 +138,13 @@ export type BrandKitForm = {
   audience: string;
   preferredTerms: string;
   bannedTerms: string;
+  logoPosition: LogoPosition;
+  logoSize: LogoSize;
+  logoScope: LogoScope;
+  footerText: string;
+  closingSlide: boolean;
+  closingMessage: string;
+  closingContact: string;
 };
 
 export type BrandGuidelines = {
@@ -109,6 +162,7 @@ export type BrandKitPayload = {
   body_font?: BrandFont;
   voice?: string;
   guidelines?: BrandGuidelines;
+  slide_options?: BrandSlideOptions;
 };
 
 export const EMPTY_BRAND_FORM: BrandKitForm = {
@@ -124,7 +178,35 @@ export const EMPTY_BRAND_FORM: BrandKitForm = {
   audience: "",
   preferredTerms: "",
   bannedTerms: "",
+  logoPosition: "bottom_right",
+  logoSize: "medium",
+  logoScope: "all",
+  footerText: "",
+  closingSlide: false,
+  closingMessage: "",
+  closingContact: "",
 };
+
+function contactLines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+/** Opções do formulário no formato da API (textos aparados, vazios = null). */
+export function slideOptionsFromForm(form: BrandKitForm): BrandSlideOptions {
+  const contact = contactLines(form.closingContact).join("\n");
+  return {
+    logo_position: form.logoPosition,
+    logo_size: form.logoSize,
+    logo_scope: form.logoScope,
+    footer_text: form.footerText.trim() || null,
+    closing_slide: form.closingSlide,
+    closing_message: form.closingMessage.trim() || null,
+    closing_contact: contact || null,
+  };
+}
 
 /** Separa termos por vírgula, ponto e vírgula ou linha; apara e tira repetidos. */
 export function parseTerms(value: string): string[] {
@@ -178,6 +260,9 @@ export type BrandFormIssues = {
   audience?: string;
   preferredTerms?: string;
   bannedTerms?: string;
+  footerText?: string;
+  closingMessage?: string;
+  closingContact?: string;
   textContrast?: string;
 };
 
@@ -210,6 +295,22 @@ export function validateBrandForm(form: BrandKitForm): BrandFormIssues {
   if (preferredIssue) issues.preferredTerms = preferredIssue;
   const bannedIssue = termsIssue(form.bannedTerms);
   if (bannedIssue) issues.bannedTerms = bannedIssue;
+  const footer = form.footerText.trim();
+  if (/[\n\r]/.test(footer)) issues.footerText = "O rodapé precisa caber em uma linha.";
+  else if (footer.length > BRAND_FOOTER_MAX_LENGTH) {
+    issues.footerText = `O rodapé aceita até ${BRAND_FOOTER_MAX_LENGTH} caracteres.`;
+  }
+  const closingMessage = form.closingMessage.trim();
+  if (/[\n\r]/.test(closingMessage)) issues.closingMessage = "A mensagem precisa caber em uma linha.";
+  else if (closingMessage.length > BRAND_CLOSING_MESSAGE_MAX_LENGTH) {
+    issues.closingMessage = `A mensagem aceita até ${BRAND_CLOSING_MESSAGE_MAX_LENGTH} caracteres.`;
+  }
+  const contact = contactLines(form.closingContact);
+  if (contact.length > BRAND_CLOSING_CONTACT_MAX_LINES) {
+    issues.closingContact = `Use no máximo ${BRAND_CLOSING_CONTACT_MAX_LINES} linhas.`;
+  } else if (contact.join("\n").length > BRAND_CLOSING_CONTACT_MAX_LENGTH) {
+    issues.closingContact = `O contato aceita até ${BRAND_CLOSING_CONTACT_MAX_LENGTH} caracteres.`;
+  }
   const background = normalizeHexInput(form.background) ?? "#ffffff";
   const text = normalizeHexInput(form.text);
   if (text && contrastRatio(text, background) < MIN_TEXT_CONTRAST) {
@@ -230,7 +331,10 @@ export function hasBlockingIssues(issues: BrandFormIssues): boolean {
       issues.tagline ||
       issues.audience ||
       issues.preferredTerms ||
-      issues.bannedTerms,
+      issues.bannedTerms ||
+      issues.footerText ||
+      issues.closingMessage ||
+      issues.closingContact,
   );
 }
 
@@ -262,6 +366,11 @@ export function toBrandKitPayload(form: BrandKitForm): BrandKitPayload {
   if (preferred.length) guidelines.preferred_terms = preferred;
   if (banned.length) guidelines.banned_terms = banned;
   if (Object.keys(guidelines).length) payload.guidelines = guidelines;
+  const slideOptions = slideOptionsFromForm(form);
+  // Só envia quando difere do padrão; o backend trata ausência como padrão.
+  if (JSON.stringify(slideOptions) !== JSON.stringify(DEFAULT_SLIDE_OPTIONS)) {
+    payload.slide_options = slideOptions;
+  }
   return payload;
 }
 
@@ -272,6 +381,7 @@ type KitLike = {
   body_font?: { name?: string; url?: string } | null;
   voice?: string | null;
   guidelines?: BrandGuidelines | null;
+  slide_options?: Partial<BrandSlideOptions> | null;
 };
 
 export function brandFormFromKit(kit: KitLike): BrandKitForm {
@@ -291,7 +401,28 @@ export function brandFormFromKit(kit: KitLike): BrandKitForm {
     audience: kit.guidelines?.audience ?? "",
     preferredTerms: (kit.guidelines?.preferred_terms ?? []).join(", "),
     bannedTerms: (kit.guidelines?.banned_terms ?? []).join(", "),
+    ...slideOptionsToForm({ ...DEFAULT_SLIDE_OPTIONS, ...(kit.slide_options ?? {}) }),
   };
+}
+
+function slideOptionsToForm(options: BrandSlideOptions) {
+  return {
+    logoPosition: options.logo_position,
+    logoSize: options.logo_size,
+    logoScope: options.logo_scope,
+    footerText: options.footer_text ?? "",
+    closingSlide: options.closing_slide,
+    closingMessage: options.closing_message ?? "",
+    closingContact: options.closing_contact ?? "",
+  };
+}
+
+/** Classes da prévia para o canto e o tamanho escolhidos do logo. */
+export function previewLogoClasses(position: LogoPosition, size: LogoSize): string {
+  const [vertical, horizontal] = position.split("_");
+  const corner = `${vertical === "top" ? "top-4" : "bottom-4"} ${horizontal === "left" ? "left-4" : "right-4"}`;
+  const height = { small: "max-h-7", medium: "max-h-10", large: "max-h-14" }[size];
+  return `absolute ${corner} ${height} max-w-[25%] object-contain`;
 }
 
 /** Tema de prévia aproximado do que o backend deriva; válido mesmo com campos vazios. */

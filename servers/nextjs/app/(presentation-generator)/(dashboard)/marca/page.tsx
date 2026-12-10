@@ -17,6 +17,13 @@ import { applyPresentationThemeToElement } from "../../presentation/utils/applyP
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   BRAND_AUDIENCE_MAX_LENGTH,
+  BRAND_CLOSING_CONTACT_MAX_LENGTH,
+  BRAND_CLOSING_MESSAGE_MAX_LENGTH,
+  BRAND_FOOTER_MAX_LENGTH,
+  LOGO_POSITION_OPTIONS,
+  LOGO_SCOPE_OPTIONS,
+  LOGO_SIZE_OPTIONS,
+  previewLogoClasses,
   BRAND_COMPANY_MAX_LENGTH,
   BRAND_MAX_TERMS,
   BRAND_TAGLINE_MAX_LENGTH,
@@ -35,6 +42,9 @@ import {
   type BrandFont,
   type BrandFontChoice,
   type BrandKitForm,
+  type LogoPosition,
+  type LogoScope,
+  type LogoSize,
   brandKitPlanNotice,
 } from "@/lib/brand-kit";
 
@@ -179,6 +189,40 @@ function FontPicker({
         {choices.length} fontes disponíveis. As do catálogo do app são do Google Fonts, com licença
         aberta, e vão embutidas no PowerPoint exportado.
       </p>
+    </div>
+  );
+}
+
+function OptionSelect<T extends string>({
+  id,
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: T;
+  options: Array<[T, string]>;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+        className="h-9 w-full rounded-md border border-input bg-white px-3 text-sm"
+      >
+        {options.map(([optionValue, optionLabel]) => (
+          <option key={optionValue} value={optionValue}>
+            {optionLabel}
+          </option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -523,6 +567,88 @@ export default function MarcaPage() {
             />
           </Card>
 
+          <Card className="space-y-4 p-5" aria-labelledby="brand-slides-title">
+            <div>
+              <p id="brand-slides-title" className="text-sm font-semibold text-[#1F1D2A]">
+                Aplicação nos slides
+              </p>
+              <p className="text-xs text-[#6B6B6B]">
+                Vale para as próximas apresentações geradas. Tudo continua editável no editor.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <OptionSelect<LogoPosition>
+                id="brand-logo-position"
+                label="Canto do logo"
+                value={form.logoPosition}
+                options={LOGO_POSITION_OPTIONS}
+                onChange={(logoPosition) => update({ logoPosition })}
+              />
+              <OptionSelect<LogoSize>
+                id="brand-logo-size"
+                label="Tamanho do logo"
+                value={form.logoSize}
+                options={LOGO_SIZE_OPTIONS}
+                onChange={(logoSize) => update({ logoSize })}
+              />
+              <OptionSelect<LogoScope>
+                id="brand-logo-scope"
+                label="Onde aparece o logo"
+                value={form.logoScope}
+                options={LOGO_SCOPE_OPTIONS}
+                onChange={(logoScope) => update({ logoScope })}
+              />
+            </div>
+            <GuidelineField
+              id="brand-footer"
+              label="Rodapé em todos os slides"
+              hint="Site, contato ou aviso legal, em uma linha. Vazio, sem rodapé."
+              value={form.footerText}
+              max={BRAND_FOOTER_MAX_LENGTH}
+              error={issues.footerText}
+              onChange={(footerText) => update({ footerText })}
+              placeholder="Ex.: acme.com.br · contato@acme.com.br"
+            />
+            <div className="flex items-center justify-between gap-4 border-t border-[#E1E1E5] pt-4">
+              <div>
+                <p className="text-sm font-semibold text-[#1F1D2A]">Slide de encerramento</p>
+                <p className="text-xs text-[#6B6B6B]">
+                  Acrescenta ao fim um slide na cor principal, com o logo, a mensagem e o contato.
+                </p>
+              </div>
+              <Switch
+                aria-label="Acrescentar slide de encerramento da marca"
+                checked={form.closingSlide}
+                onCheckedChange={(closingSlide) => update({ closingSlide })}
+              />
+            </div>
+            {form.closingSlide ? (
+              <div className="space-y-3">
+                <GuidelineField
+                  id="brand-closing-message"
+                  label="Mensagem"
+                  hint="Vazio, usa “Obrigado!”."
+                  value={form.closingMessage}
+                  max={BRAND_CLOSING_MESSAGE_MAX_LENGTH}
+                  error={issues.closingMessage}
+                  onChange={(closingMessage) => update({ closingMessage })}
+                  placeholder="Ex.: Vamos conversar?"
+                />
+                <GuidelineField
+                  id="brand-closing-contact"
+                  label="Contato"
+                  hint="Até 3 linhas."
+                  value={form.closingContact}
+                  max={BRAND_CLOSING_CONTACT_MAX_LENGTH}
+                  multiline
+                  error={issues.closingContact}
+                  onChange={(closingContact) => update({ closingContact })}
+                  placeholder={"contato@acme.com.br\nacme.com.br"}
+                />
+              </div>
+            ) : null}
+          </Card>
+
           <Card className="space-y-3 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
             {!kit ? (
@@ -627,16 +753,30 @@ export default function MarcaPage() {
                 />
               ))}
             </div>
-            {previewLogo ? (
+            {previewLogo && form.logoScope !== "none" ? (
               <img
                 src={previewLogo}
                 alt="Logo da marca"
-                className="absolute bottom-4 right-4 max-h-10 max-w-[25%] object-contain"
+                data-testid="brand-preview-logo"
+                className={previewLogoClasses(form.logoPosition, form.logoSize)}
               />
+            ) : null}
+            {form.footerText.trim() ? (
+              <p
+                data-testid="brand-preview-footer"
+                className={`absolute bottom-4 max-w-[55%] truncate text-[10px] ${
+                  form.logoPosition === "bottom_left" && form.logoScope !== "none"
+                    ? "right-4 text-right"
+                    : "left-4"
+                }`}
+              >
+                {form.footerText.trim()}
+              </p>
             ) : null}
           </div>
           <p className="mt-2 text-xs text-[#6B6B6B]">
-            Prévia aproximada. O logo ainda não é inserido automaticamente nos slides.
+            Prévia aproximada da capa. O logo e o rodapé entram em cada slide gerado e podem ser
+            movidos ou apagados no editor.
           </p>
         </aside>
       </div>

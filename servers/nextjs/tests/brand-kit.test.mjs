@@ -113,7 +113,68 @@ test("brandFormFromKit restores what the API returned", () => {
     audience: "",
     preferredTerms: "",
     bannedTerms: "",
+    logoPosition: "bottom_right",
+    logoSize: "medium",
+    logoScope: "all",
+    footerText: "",
+    closingSlide: false,
+    closingMessage: "",
+    closingContact: "",
   });
+});
+
+test("slide options go to the payload only when they differ from the default", () => {
+  assert.equal("slide_options" in lib.toBrandKitPayload(form()), false);
+  const payload = lib.toBrandKitPayload(
+    form({
+      logoPosition: "top_left",
+      logoSize: "large",
+      logoScope: "first",
+      footerText: "  acme.com.br ",
+      closingSlide: true,
+      closingMessage: " Vamos conversar? ",
+      closingContact: " contato@acme.com.br \n\n acme.com.br ",
+    }),
+  );
+  assert.deepEqual(payload.slide_options, {
+    logo_position: "top_left",
+    logo_size: "large",
+    logo_scope: "first",
+    footer_text: "acme.com.br",
+    closing_slide: true,
+    closing_message: "Vamos conversar?",
+    closing_contact: "contato@acme.com.br\nacme.com.br",
+  });
+  const restored = lib.brandFormFromKit({
+    name: "",
+    enabled: true,
+    colors: { primary: "#000000" },
+    slide_options: payload.slide_options,
+  });
+  assert.equal(restored.logoPosition, "top_left");
+  assert.equal(restored.footerText, "acme.com.br");
+  assert.equal(restored.closingContact, "contato@acme.com.br\nacme.com.br");
+  assert.deepEqual(lib.slideOptionsFromForm(restored), payload.slide_options);
+});
+
+test("validateBrandForm blocks slide options the backend would refuse", () => {
+  const issues = lib.validateBrandForm(
+    form({
+      footerText: "a\nb",
+      closingMessage: "m".repeat(81),
+      closingContact: "1\n2\n3\n4",
+    }),
+  );
+  for (const key of ["footerText", "closingMessage", "closingContact"]) assert.ok(issues[key], key);
+  assert.equal(lib.hasBlockingIssues(issues), true);
+  assert.ok(lib.validateBrandForm(form({ footerText: "f".repeat(121) })).footerText);
+  assert.deepEqual(lib.validateBrandForm(form({ footerText: "acme.com.br", closingContact: "a\nb\nc" })), {});
+});
+
+test("preview logo follows the chosen corner and size", () => {
+  assert.match(lib.previewLogoClasses("bottom_right", "medium"), /bottom-4 right-4 max-h-10/);
+  assert.match(lib.previewLogoClasses("top_left", "small"), /top-4 left-4 max-h-7/);
+  assert.match(lib.previewLogoClasses("top_right", "large"), /top-4 right-4 max-h-14/);
 });
 
 test("font choices list uploads first, then the app catalog grouped by category", () => {
@@ -288,6 +349,13 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(sidebar, /href="\/marca"/);
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
+  // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
+  assert.match(page, /Aplicação nos slides/);
+  for (const field of ["logoPosition", "logoSize", "logoScope", "footerText", "closingSlide", "closingMessage", "closingContact"]) {
+    assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
+  }
+  assert.match(page, /previewLogoClasses\(form\.logoPosition, form\.logoSize\)/);
+  assert.doesNotMatch(page, /O logo ainda não é inserido automaticamente/);
   // A fonte do kit vem do seletor pesquisável com o catálogo do app.
   assert.match(page, /brandFontChoices\(fonts\)/);
   assert.match(page, /<FontPicker/);

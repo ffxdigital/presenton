@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -189,6 +189,69 @@ def brand_guidelines_lines(guidelines: Optional[dict[str, Any]]) -> list[str]:
     return lines
 
 
+LogoPosition = Literal["top_left", "top_right", "bottom_left", "bottom_right"]
+LogoSize = Literal["small", "medium", "large"]
+LogoScope = Literal["all", "first", "none"]
+MAX_FOOTER_LENGTH = 120
+MAX_CLOSING_MESSAGE_LENGTH = 80
+MAX_CLOSING_CONTACT_LENGTH = 200
+MAX_CLOSING_CONTACT_LINES = 3
+DEFAULT_CLOSING_MESSAGE = "Obrigado!"
+
+
+class BrandSlideOptions(BaseModel):
+    """Como o kit entra nos slides: logo, rodapé fixo e slide de encerramento.
+
+    Os padrões reproduzem o comportamento anterior (logo médio no canto
+    inferior direito de todos os slides, sem rodapé nem encerramento).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    logo_position: LogoPosition = "bottom_right"
+    logo_size: LogoSize = "medium"
+    logo_scope: LogoScope = "all"
+    footer_text: Optional[str] = Field(default=None, max_length=MAX_FOOTER_LENGTH)
+    closing_slide: bool = False
+    closing_message: Optional[str] = Field(
+        default=None, max_length=MAX_CLOSING_MESSAGE_LENGTH
+    )
+    closing_contact: Optional[str] = Field(
+        default=None, max_length=MAX_CLOSING_CONTACT_LENGTH
+    )
+
+    @field_validator("footer_text", "closing_message", "closing_contact")
+    @classmethod
+    def _clean_text(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        value = value.strip()
+        return value or None
+
+    @field_validator("footer_text", "closing_message")
+    @classmethod
+    def _single_line(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None and ("\n" in value or "\r" in value):
+            raise ValueError("must be a single line")
+        return value
+
+    @field_validator("closing_contact")
+    @classmethod
+    def _few_lines(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        lines = [line.strip() for line in value.replace("\r", "").split("\n")]
+        lines = [line for line in lines if line]
+        if len(lines) > MAX_CLOSING_CONTACT_LINES:
+            raise ValueError(f"at most {MAX_CLOSING_CONTACT_LINES} lines")
+        return "\n".join(lines) or None
+
+    def to_storage(self) -> Optional[dict[str, Any]]:
+        """``None`` quando tudo está no padrão (kits antigos seguem iguais)."""
+        data = self.model_dump()
+        return None if data == BrandSlideOptions().model_dump() else data
+
+
 class BrandKitInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -199,6 +262,7 @@ class BrandKitInput(BaseModel):
     body_font: Optional[BrandFont] = None
     voice: Optional[str] = Field(default=None, max_length=MAX_VOICE_LENGTH)
     guidelines: Optional[BrandGuidelines] = None
+    slide_options: Optional[BrandSlideOptions] = None
 
 
 def _best_text_on(surface: str) -> str:
@@ -264,6 +328,20 @@ def build_brand_theme(
     return theme, warnings
 
 
+BRAND_SLIDE_OPTIONS_KEY = "slide_options"
+
+
+def brand_slide_options(theme: Any) -> BrandSlideOptions:
+    """Opções gravadas no tema do kit; padrão quando ausentes ou inválidas."""
+    raw = theme.get(BRAND_SLIDE_OPTIONS_KEY) if isinstance(theme, dict) else None
+    if isinstance(raw, dict):
+        try:
+            return BrandSlideOptions(**raw)
+        except ValueError:
+            pass
+    return BrandSlideOptions()
+
+
 def brand_theme_payload(
     theme: PresentationThemeData,
     kit_name: str,
@@ -271,6 +349,7 @@ def brand_theme_payload(
     logo_dark_url: Optional[str] = None,
     logo_light_size: Optional[tuple[int, int]] = None,
     logo_dark_size: Optional[tuple[int, int]] = None,
+    slide_options: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit.
 
@@ -286,6 +365,8 @@ def brand_theme_payload(
         "data": theme.model_dump(),
         "source": "brand_kit",
     }
+    if slide_options:
+        payload[BRAND_SLIDE_OPTIONS_KEY] = BrandSlideOptions(**slide_options).model_dump()
     if logo_light_url or logo_dark_url:
         payload["logo"] = {
             "light": logo_light_url,
@@ -307,6 +388,7 @@ SLIDE_HEIGHT = 720
 LOGO_BOX_WIDTH = 180
 LOGO_BOX_HEIGHT = 56
 LOGO_MARGIN = 32
+LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 4 / 3}
 
 
 def fit_logo_box(width: float, height: float) -> tuple[int, int]:
@@ -385,12 +467,16 @@ def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
         width, height = int(size[0]), int(size[1])
     except (TypeError, ValueError, IndexError):
         width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
+    options = brand_slide_options(theme)
+    scale = LOGO_SIZE_SCALE[options.logo_size]
+    width, height = max(1, round(width * scale)), max(1, round(height * scale))
+    vertical, horizontal = options.logo_position.split("_")
     return {
         "type": "image",
         "name": BRAND_LOGO_ELEMENT_NAME,
         "position": {
-            "x": SLIDE_WIDTH - LOGO_MARGIN - width,
-            "y": SLIDE_HEIGHT - LOGO_MARGIN - height,
+            "x": LOGO_MARGIN if horizontal == "left" else SLIDE_WIDTH - LOGO_MARGIN - width,
+            "y": LOGO_MARGIN if vertical == "top" else SLIDE_HEIGHT - LOGO_MARGIN - height,
         },
         "size": {"width": width, "height": height},
         "data": logo[variant],
@@ -430,6 +516,223 @@ def _has_brand_logo(ui: dict[str, Any]) -> bool:
         isinstance(item, dict) and item.get("name") == BRAND_LOGO_ELEMENT_NAME
         for item in ui.get("elements") or []
     )
+
+
+BRAND_FOOTER_COMPONENT_ID = "brand_footer"
+BRAND_FOOTER_ELEMENT_NAME = "brand-footer"
+FOOTER_HEIGHT = 20
+FOOTER_FONT_SIZE = 12
+FOOTER_GAP = 16
+
+
+def _theme_colors(theme: Any) -> dict[str, Any]:
+    return ((theme.get("data") or {}).get("colors") or {}) if isinstance(theme, dict) else {}
+
+
+def _theme_font_name(theme: Any) -> Optional[str]:
+    if not isinstance(theme, dict):
+        return None
+    font = ((theme.get("data") or {}).get("fonts") or {}).get("textFont") or {}
+    return font.get("name") or None
+
+
+def _text_element(
+    name: str,
+    text: str,
+    *,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    size: float,
+    color: str,
+    family: Optional[str],
+    align: str,
+    bold: bool = False,
+    decorative: bool = True,
+) -> dict[str, Any]:
+    font: dict[str, Any] = {"size": size, "color": color, "bold": bold}
+    if family:
+        font["family"] = family
+    return {
+        "type": "text",
+        "name": name,
+        "position": {"x": x, "y": y},
+        "size": {"width": width, "height": height},
+        "rotation": 0,
+        "font": dict(font),
+        "alignment": {"horizontal": align, "vertical": "middle"},
+        "runs": [{"text": text, "font": dict(font)}],
+        "decorative": decorative,
+    }
+
+
+def brand_footer_component(theme: Any) -> Optional[dict[str, Any]]:
+    """Rodapé fixo do kit no pé do slide, do lado oposto ao logo quando ele está embaixo."""
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return None
+    options = brand_slide_options(theme)
+    if not options.footer_text:
+        return None
+    colors = _theme_colors(theme)
+    color = str(colors.get("background_text") or "#000000")
+    logo_box = 0
+    logo_left = False
+    if options.logo_scope != "none" and options.logo_position.startswith("bottom"):
+        logo_box = round(LOGO_BOX_WIDTH * LOGO_SIZE_SCALE[options.logo_size]) + FOOTER_GAP
+        logo_left = options.logo_position == "bottom_left"
+    width = SLIDE_WIDTH - 2 * LOGO_MARGIN - logo_box
+    x = LOGO_MARGIN + (logo_box if logo_left else 0)
+    y = SLIDE_HEIGHT - LOGO_MARGIN - FOOTER_HEIGHT
+    element = _text_element(
+        BRAND_FOOTER_ELEMENT_NAME,
+        options.footer_text,
+        x=0,
+        y=0,
+        width=width,
+        height=FOOTER_HEIGHT,
+        size=FOOTER_FONT_SIZE,
+        color=color,
+        family=_theme_font_name(theme),
+        align="right" if logo_left else "left",
+    )
+    return {
+        "id": BRAND_FOOTER_COMPONENT_ID,
+        "description": "Rodapé da marca",
+        "position": {"x": x, "y": y},
+        "elements": [element],
+    }
+
+
+def _has_component(ui: dict[str, Any], component_id: str) -> bool:
+    return any(
+        isinstance(component, dict) and component.get("id") == component_id
+        for component in ui.get("components") or []
+    )
+
+
+def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None) -> Any:
+    """Logo e rodapé do kit num slide recém-criado, conforme as opções do kit.
+
+    ``logo_scope``: ``all`` (todos), ``first`` (só o slide de índice 0) ou
+    ``none``. O rodapé vale para todos os slides. Idempotente; não chamar ao
+    atualizar um slide, senão um elemento apagado pelo usuário volta.
+    """
+    if not isinstance(ui, dict):
+        return ui
+    options = brand_slide_options(theme)
+    wants_logo = options.logo_scope == "all" or (
+        options.logo_scope == "first" and slide_index == 0
+    )
+    if wants_logo:
+        ui = attach_brand_logo(ui, theme)
+    footer = brand_footer_component(theme)
+    if footer is not None and not _has_component(ui, BRAND_FOOTER_COMPONENT_ID):
+        components = ui.get("components")
+        components = list(components) if isinstance(components, list) else []
+        ui = {**ui, "components": [*components, footer]}
+    return ui
+
+
+BRAND_CLOSING_SLIDE_NAME = "brand-closing"
+CLOSING_LOGO_SCALE = 2.0
+
+
+def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
+    """``ui`` do slide de encerramento (layout em branco), ou None se desligado.
+
+    Fundo na cor principal do kit, logo centralizado (a variante que contrasta
+    com essa cor), mensagem e contato. Textos editáveis no editor.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return None
+    options = brand_slide_options(theme)
+    if not options.closing_slide:
+        return None
+    colors = _theme_colors(theme)
+    primary = str(colors.get("primary") or "#000000")
+    text_color = str(colors.get("primary_text") or _best_text_on(primary))
+    family = _theme_font_name(theme)
+    elements: list[dict[str, Any]] = [
+        {
+            "type": "vector",
+            "shape": "polygon",
+            "points": [
+                {"x": 0, "y": 0},
+                {"x": SLIDE_WIDTH, "y": 0},
+                {"x": SLIDE_WIDTH, "y": SLIDE_HEIGHT},
+                {"x": 0, "y": SLIDE_HEIGHT},
+            ],
+            "closed": True,
+            "fill": {"color": primary},
+            "decorative": True,
+        }
+    ]
+    logo = theme.get("logo") if isinstance(theme.get("logo"), dict) else {}
+    variant = pick_logo_variant(primary, logo.get("light"), logo.get("dark"))
+    top = 250
+    if variant is not None:
+        size = (logo.get("size") or {}).get(variant)
+        try:
+            width, height = int(size[0]), int(size[1])
+        except (TypeError, ValueError, IndexError):
+            width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
+        width = round(width * CLOSING_LOGO_SCALE)
+        height = round(height * CLOSING_LOGO_SCALE)
+        elements.append(
+            {
+                "type": "image",
+                "name": BRAND_LOGO_ELEMENT_NAME,
+                "position": {"x": (SLIDE_WIDTH - width) / 2, "y": 200 - height / 2},
+                "size": {"width": width, "height": height},
+                "data": logo[variant],
+                "fit": "contain",
+                "decorative": True,
+                "is_icon": False,
+                "border_radius": {"tl": 0, "tr": 0, "bl": 0, "br": 0},
+            }
+        )
+        top = 300
+    text_width = SLIDE_WIDTH - 2 * 120
+    elements.append(
+        _text_element(
+            "closing_message",
+            options.closing_message or DEFAULT_CLOSING_MESSAGE,
+            x=120,
+            y=top,
+            width=text_width,
+            height=90,
+            size=56,
+            color=text_color,
+            family=family,
+            align="center",
+            bold=True,
+            decorative=False,
+        )
+    )
+    if options.closing_contact:
+        elements.append(
+            _text_element(
+                "closing_contact",
+                options.closing_contact,
+                x=120,
+                y=top + 110,
+                width=text_width,
+                height=110,
+                size=22,
+                color=text_color,
+                family=family,
+                align="center",
+                decorative=False,
+            )
+        )
+    return {
+        "id": BRAND_CLOSING_SLIDE_NAME,
+        "description": "Slide de encerramento da marca",
+        "background": primary,
+        "components": [],
+        "elements": elements,
+    }
 
 
 def attach_brand_logo(ui: Any, theme: Any) -> Any:

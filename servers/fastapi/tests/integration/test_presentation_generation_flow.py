@@ -404,19 +404,20 @@ def test_generate_presentation_handler_uses_template_layout():
 
 
 @pytest.mark.parametrize(
-    "voice, guidelines, expected_block",
+    "voice, guidelines, expected_block, closing",
     [
-        ("Tom direto.", None, "Tom direto."),
+        ("Tom direto.", None, "Tom direto.", False),
         # Kit só com diretrizes, sem tom de voz: o bloco também vai ao prompt.
         (
             None,
             {"banned_terms": ["sinergia"]},
             "Termos proibidos (nunca use, nem em títulos): sinergia",
+            True,
         ),
     ],
 )
 def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
-    voice, guidelines, expected_block
+    voice, guidelines, expected_block, closing
 ):
     from services.brand_kit_service import BRAND_VOICE_HEADING, BrandKitApplication
 
@@ -449,6 +450,11 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
             "size": {"light": [180, 52], "dark": None},
         },
     }
+    if closing:
+        brand_theme["slide_options"] = {
+            "closing_slide": True,
+            "closing_message": "Vamos conversar?",
+        }
     application = BrandKitApplication(
         theme=brand_theme,
         font={"Acme Sans": "/f.woff2"},
@@ -535,7 +541,12 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
     # O logo do kit entra em cada slide como elemento próprio (movível no editor),
     # a 32 px do canto inferior direito, sem substituir os elementos do template.
     slides = [item for item in session.added_all if isinstance(item, SlideModel)]
-    assert len(slides) == 1
+    # Com o encerramento ligado, ele entra por último, em layout em branco.
+    assert len(slides) == (2 if closing else 1)
+    if closing:
+        assert slides[-1].layout == "__blank_slide__"
+        assert slides[-1].index == 1
+        assert slides[-1].ui["elements"][-1]["runs"][0]["text"] == "Vamos conversar?"
     logo_components = [
         component
         for component in slides[0].ui.get("components", [])
@@ -1833,7 +1844,14 @@ def test_export_existing_presentation_404s_for_unknown_id():
     assert exc_info.value.status_code == 404
 
 
-def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content():
+@pytest.mark.parametrize("slide_options", [None, {
+    "logo_position": "top_left",
+    "footer_text": "acme.com.br",
+    "closing_slide": True,
+}])
+def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content(
+    slide_options,
+):
     """Caminho da interface: o logo do kit entra em cada slide do /stream.
 
     O stream reaplica o conteúdo ao `ui` várias vezes; o logo (elemento da raiz)
@@ -1875,6 +1893,8 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
             "size": {"light": [180, 52], "dark": None},
         },
     }
+    if slide_options:
+        brand_theme["slide_options"] = slide_options
     presentation = PresentationModel(
         id=presentation_id,
         version=PresentationVersion.V2_STANDARD,
@@ -1921,12 +1941,26 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
         assert _run(consume_stream())
 
     slides = [item for item in session.added_all if isinstance(item, SlideModel)]
-    assert len(slides) == 1
+    assert len(slides) == (2 if slide_options else 1)
     ui = slides[0].ui
     assert "Causes" in json.dumps(ui["components"])  # conteúdo gerado aplicado
     logo_components = [c for c in ui["components"] if c.get("id") == "brand_logo"]
     assert len(logo_components) == 1
     logos = logo_components[0]["elements"]
     assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
-    assert logo_components[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    expected_position = (
+        {"x": 32, "y": 32}
+        if slide_options
+        else {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    )
+    assert logo_components[0]["position"] == expected_position
     assert logos[0]["decorative"] is True
+    footers = [c for c in ui["components"] if c.get("id") == "brand_footer"]
+    if slide_options:
+        # Rodapé sobrevive à reaplicação do conteúdo; encerramento entra por último.
+        assert footers[0]["elements"][0]["runs"][0]["text"] == "acme.com.br"
+        assert slides[-1].layout == "__blank_slide__"
+        assert slides[-1].index == 1
+        assert slides[-1].presentation == presentation_id
+    else:
+        assert footers == []

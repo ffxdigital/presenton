@@ -31,6 +31,7 @@ from utils.brand_kit import (
     BrandColors,
     BrandFont,
     BrandKitInput,
+    BrandSlideOptions,
     LogoValidationError,
     build_brand_theme,
     detect_logo_format,
@@ -57,6 +58,7 @@ class BrandKitResponse(BaseModel):
     body_font: Optional[dict[str, Any]] = None
     voice: Optional[str] = None
     guidelines: Optional[dict[str, Any]] = None
+    slide_options: dict[str, Any]
     logo_light_url: Optional[str] = None
     logo_dark_url: Optional[str] = None
     theme: dict[str, Any]
@@ -89,6 +91,7 @@ def _to_response(kit: BrandKit) -> BrandKitResponse:
         body_font=kit.body_font,
         voice=kit.voice,
         guidelines=kit.guidelines,
+        slide_options=BrandSlideOptions(**(kit.slide_options or {})).model_dump(),
         logo_light_url=url(kit.logo_light_path),
         logo_dark_url=url(kit.logo_dark_path),
         theme=theme.model_dump(),
@@ -162,6 +165,7 @@ async def put_brand_kit(
     kit.body_font = data.body_font.model_dump() if data.body_font else None
     kit.voice = data.voice.strip() if data.voice and data.voice.strip() else None
     kit.guidelines = data.guidelines.to_storage() if data.guidelines else None
+    kit.slide_options = data.slide_options.to_storage() if data.slide_options else None
     sql_session.add(kit)
     try:
         await sql_session.commit()

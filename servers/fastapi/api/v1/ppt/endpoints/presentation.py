@@ -31,7 +31,7 @@ from models.generate_presentation_request import GeneratePresentationRequest
 from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
-from utils.brand_kit import attach_brand_logo
+from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
@@ -582,6 +582,27 @@ def _template_component_content_keys(components: list[Any]) -> list[str]:
         keys.append(key)
 
     return keys
+
+
+def _brand_closing_slide(
+    presentation: PresentationModel, slides: List[SlideModel]
+) -> Optional[SlideModel]:
+    """Slide de encerramento do Kit de Marca, no fim, em layout em branco.
+
+    Só nas gerações por IA (``generate`` e ``/stream``) e quando o kit o pede.
+    """
+    ui = brand_closing_slide_ui(presentation.theme)
+    if ui is None or not slides:
+        return None
+    return SlideModel(
+        presentation=presentation.id,
+        layout_group=slides[-1].layout_group,
+        layout=BLANK_PRESENTATION_LAYOUT_ID,
+        index=max(slide.index for slide in slides) + 1,
+        content={},
+        speaker_note="",
+        ui=ui,
+    )
 
 
 def _apply_template_content_to_ui(
@@ -2016,7 +2037,7 @@ async def _build_presentation_from_json(
 
         for slide in slides:
             _hydrate_template_slide_ui(slide, layout_payload)
-            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
+            slide.ui = attach_brand_elements(slide.ui, presentation.theme, slide.index)
 
         sql_session.add(presentation)
         sql_session.add_all(slides)
@@ -2734,7 +2755,7 @@ async def stream_presentation(
             # This will mutate slide and add placeholder assets
             process_slide_add_placeholder_assets(slide)
             slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
-            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
+            slide.ui = attach_brand_elements(slide.ui, presentation.theme, i)
             image_target_sizes = image_target_sizes_from_template(
                 slide.ui, slide.content, _apply_template_content_to_ui
             )
@@ -2826,6 +2847,10 @@ async def stream_presentation(
 
         for slide in slides:
             slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+        # Depois das imagens: o slide de encerramento não tem assets a esperar.
+        closing_slide = _brand_closing_slide(presentation, slides)
+        if closing_slide is not None:
+            slides.append(closing_slide)
 
         # Moved this here to make sure new slides are generated before deleting the old ones
         await sql_session.execute(
@@ -3436,7 +3461,10 @@ async def generate_presentation_handler(
 
         for slide in slides:
             _hydrate_template_slide_ui(slide, layout_payload)
-            slide.ui = attach_brand_logo(slide.ui, presentation.theme)
+            slide.ui = attach_brand_elements(slide.ui, presentation.theme, slide.index)
+        closing_slide = _brand_closing_slide(presentation, slides)
+        if closing_slide is not None:
+            slides.append(closing_slide)
 
         # 8. Save PresentationModel and Slides
         sql_session.add(presentation)

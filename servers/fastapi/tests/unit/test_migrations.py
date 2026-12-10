@@ -943,11 +943,11 @@ def test_upgrade_from_font_owner_revision_adds_brand_kit_guidelines(tmp_path):
                 for row in connection.execute(text("PRAGMA table_info(brand_kits)"))
             }
             kit = connection.execute(
-                text("SELECT voice, guidelines FROM brand_kits")
+                text("SELECT voice, guidelines, slide_options FROM brand_kits")
             ).one()
 
-        assert version == migrations.REVISION_HEAD == "c8d2e4f6a1b3"
-        assert "guidelines" in columns
-        assert tuple(kit) == ("Tom direto.", None)
+        assert version == migrations.REVISION_HEAD == "d9e3f5a7b2c4"
+        assert {"guidelines", "slide_options"} <= columns
+        assert tuple(kit) == ("Tom direto.", None, None)
     finally:
         engine.dispose()

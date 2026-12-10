@@ -134,6 +134,7 @@ async def resolve_brand_kit_application(
             logo_url(kit.logo_dark_path),
             logo_size(kit.logo_light_path),
             logo_size(kit.logo_dark_path),
+            kit.slide_options,
         ),
         font=font,
         voice=kit.voice,

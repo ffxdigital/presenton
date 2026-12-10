@@ -54,3 +54,6 @@ class BrandKit(SQLModel, table=True):
     # Diretrizes de conteúdo (empresa, slogan, público, termos); formato em
     # ``utils.brand_kit.BrandGuidelines``.
     guidelines: Optional[dict] = Field(sa_column=Column(JSON), default=None)
+    # Logo (canto, tamanho, escopo), rodapé e slide de encerramento; formato em
+    # ``utils.brand_kit.BrandSlideOptions``. ``None`` = padrão.
+    slide_options: Optional[dict] = Field(sa_column=Column(JSON), default=None)
