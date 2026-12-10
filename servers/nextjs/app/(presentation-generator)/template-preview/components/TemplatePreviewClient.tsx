@@ -31,6 +31,7 @@ import {
   type TemplateTheme,
 } from "@/lib/template-theme";
 import TemplateService from "../../services/api/template";
+import { ImagesApi } from "../../services/api/images";
 import { useTemplateDetails } from "../../hooks/useTemplateDetails";
 import {
   useFontLoader as loadFontAssets,
@@ -55,6 +56,9 @@ import {
   TemplatePreviewNotFoundState,
 } from "./editor/TemplatePreviewStates";
 import { ThumbnailStrip } from "./editor/ThumbnailStrip";
+import { SlideCoverCapture } from "./editor/SlideCoverCapture";
+import { captureSlideCoverBlob } from "./editor/captureSlideCover";
+import { applyTemplateCover } from "./editor/templateCover";
 import {
   applyTemplateContentDensity,
   buildTemplateSavePayload,
@@ -191,6 +195,9 @@ const GroupLayoutPreview = ({
   const [isPromptGenerating, setIsPromptGenerating] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeletingTemplate, setIsDeletingTemplate] = useState(false);
+  const [coverCaptureIndex, setCoverCaptureIndex] = useState<number | null>(
+    null,
+  );
   const loadOutcomeTrackedRef = useRef(false);
 
   useAnalyticsPageView(() => {
@@ -1122,6 +1129,45 @@ const GroupLayoutPreview = ({
     templateNameDraft,
   ]);
 
+  const startCoverCapture = useCallback(async () => {
+    if (!canEditTemplate || !templateId || coverCaptureIndex !== null) return;
+    // Fecha a edição de texto em curso para a capa sair com o texto final.
+    window.dispatchEvent(new Event(COMMIT_TEMPLATE_V2_INLINE_TEXT_EVENT));
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    setCoverCaptureIndex(activeLayoutIndex);
+  }, [activeLayoutIndex, canEditTemplate, coverCaptureIndex, templateId]);
+
+  const finishCoverCapture = useCallback(
+    async (element: HTMLElement) => {
+      const targetTemplateId = template?.id || templateId;
+      try {
+        await applyTemplateCover({
+          templateId: targetTemplateId,
+          capture: () => captureSlideCoverBlob(element),
+          upload: (file) => ImagesApi.uploadImage(file),
+          update: (id, payload) => TemplateService.updateTemplate(id, payload),
+        });
+        notify.success(
+          "Capa atualizada",
+          "Este slide agora é a miniatura do template.",
+        );
+      } catch (coverError) {
+        notify.error(
+          "Falha ao definir a capa",
+          coverError instanceof Error
+            ? coverError.message
+            : "Não foi possível gerar a imagem deste slide.",
+        );
+      } finally {
+        setCoverCaptureIndex(null);
+      }
+    },
+    [template?.id, templateId],
+  );
+
+  const coverCaptureLayout =
+    coverCaptureIndex === null ? null : previewLayouts[coverCaptureIndex] ?? null;
+
   const copyToCustomTemplate = useCallback(async () => {
     if (!templateId || !template?.is_default || isCloning) return;
     setIsCloning(true);
@@ -1293,6 +1339,7 @@ const GroupLayoutPreview = ({
                   canMoveLeft={activeLayoutIndex > 0}
                   canMoveRight={activeLayoutIndex < editableLayouts.length - 1}
                   isReconstructing={isReconstructing}
+                  isSettingCover={coverCaptureIndex !== null}
                   onAddBlank={createBlankLayout}
                   onCopy={copyActiveLayoutId}
                   onDelete={deleteActiveLayout}
@@ -1300,6 +1347,7 @@ const GroupLayoutPreview = ({
                   onMoveLeft={() => moveActiveLayout(-1)}
                   onMoveRight={() => moveActiveLayout(1)}
                   onReconstruct={reconstructActiveLayout}
+                  onSetCover={startCoverCapture}
                 />
               ) : null}
 
@@ -1374,6 +1422,14 @@ const GroupLayoutPreview = ({
           </>
         ) : null}
       </main>
+
+      {coverCaptureLayout ? (
+        <SlideCoverCapture
+          fonts={fonts}
+          layout={coverCaptureLayout}
+          onReady={finishCoverCapture}
+        />
+      ) : null}
 
       <DeleteTemplateDialog
         isDeleting={isDeletingTemplate}

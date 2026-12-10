@@ -4,6 +4,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   Copy,
   EllipsisVertical,
+  ImageIcon,
   MoveLeft,
   MoveRight,
   Plus,
@@ -20,6 +21,7 @@ type EditorActionBarProps = {
   canMoveLeft: boolean;
   canMoveRight: boolean;
   isReconstructing: boolean;
+  isSettingCover?: boolean;
   onAddBlank: () => void;
   onCopy: () => void;
   onDelete: () => void;
@@ -27,6 +29,7 @@ type EditorActionBarProps = {
   onMoveLeft: () => void;
   onMoveRight: () => void;
   onReconstruct: () => void;
+  onSetCover?: () => void;
 };
 
 export function EditorActionBar({
@@ -34,6 +37,7 @@ export function EditorActionBar({
   canMoveLeft,
   canMoveRight,
   isReconstructing,
+  isSettingCover = false,
   onAddBlank,
   onCopy,
   onDelete,
@@ -41,6 +45,7 @@ export function EditorActionBar({
   onMoveLeft,
   onMoveRight,
   onReconstruct,
+  onSetCover,
 }: EditorActionBarProps) {
   return (
     <div className="mx-auto flex h-[45px] w-fit shrink-0 items-center gap-[12px] rounded-[10px] border border-[#EDEEEF] bg-white p-[6px]">
@@ -117,6 +122,16 @@ export function EditorActionBar({
               <MoveLeft className="h-4 w-4" />
               Mover para a esquerda
             </DropdownMenu.Item>
+            {onSetCover ? (
+              <DropdownMenu.Item
+                className={slideMenuItemClass}
+                disabled={isSettingCover}
+                onSelect={onSetCover}
+              >
+                <ImageIcon className="h-4 w-4" />
+                {isSettingCover ? "Gerando capa..." : "Usar como capa"}
+              </DropdownMenu.Item>
+            ) : null}
             <DropdownMenu.Separator className="my-2 h-px bg-[#EDEEEF]" />
             <DropdownMenu.Item
               className={cn(slideMenuItemClass, "text-red-600")}

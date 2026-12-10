@@ -1190,6 +1190,10 @@ export function buildTemplateSavePayload({
   const templateRecord = isRecord(template) ? template : {};
   const payload = cloneLayout(templateRecord);
 
+  // A capa tem fluxo próprio ("Usar como capa"). O `thumbnail` lido no GET
+  // pode ser o substituto (primeiro slide do PPTX) ou uma capa já trocada
+  // nesta sessão; reenviá-lo ao salvar desfaria a capa escolhida.
+  delete payload.thumbnail;
   payload.id = targetTemplateId;
   payload.name = name;
   payload.layout_count = layouts.length;
