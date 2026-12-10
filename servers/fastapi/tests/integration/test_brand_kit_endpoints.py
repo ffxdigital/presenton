@@ -120,6 +120,24 @@ def test_put_creates_then_updates_one_kit_and_derives_theme(env):
     assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["name"] == "Acme 2"
 
 
+def test_put_accepts_every_font_of_the_app_catalog(env):
+    import json
+    from pathlib import Path
+
+    client, _ = env
+    catalog = json.loads(
+        (Path(__file__).resolve().parents[2] / "templates" / "assets" / "fonts.json").read_text()
+    )
+    assert len(catalog) >= 95
+    for font in catalog:
+        body_font = {"name": font["font_name"], "url": font["font_url"]}
+        response = client.put(
+            "/brand-kit", json={**KIT, "body_font": body_font}, headers=as_(OWNER_A)
+        )
+        assert response.status_code == 200, font
+        assert response.json()["theme"]["fonts"]["textFont"] == body_font
+
+
 def test_put_stores_cleaned_guidelines_and_returns_them(env):
     client, _ = env
     payload = {

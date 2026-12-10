@@ -6,6 +6,7 @@ import {
   type BrandLogoUrls,
   type TemplateTheme,
 } from "@/lib/template-theme";
+import { LOCAL_FONT_OPTIONS } from "@/components/slide-editor/text/local-fonts";
 
 export const BRAND_VOICE_MAX_LENGTH = 2000;
 export const BRAND_NAME_MAX_LENGTH = 80;
@@ -18,6 +19,63 @@ export const BRAND_MAX_TERMS = 30;
 export const BRAND_TERM_MAX_LENGTH = 80;
 
 export type BrandFont = { name: string; url: string };
+
+/** Opção do seletor de fonte do kit: fonte enviada ou do catálogo do app. */
+export type BrandFontChoice = BrandFont & { group: string };
+
+export const UPLOADED_FONTS_GROUP = "Suas fontes";
+
+/**
+ * Categorias do catálogo (`/vendor/fonts/<categoria>/...`), na ordem em que
+ * aparecem no seletor. O catálogo é o mesmo do editor e do PPTX
+ * (`templates/assets/fonts.json`), então a fonte escolhida sai embutida.
+ */
+export const CATALOG_FONT_GROUPS: Array<[string, string]> = [
+  ["sans_serif", "Sem serifa"],
+  ["serif", "Com serifa"],
+  ["slab_serif", "Serifa grossa"],
+  ["display", "Destaque"],
+  ["handwritten", "Manuscrita"],
+  ["script", "Cursiva"],
+  ["monospace", "Monoespaçada"],
+];
+const OTHER_CATALOG_GROUP = "Outras";
+
+function catalogGroup(url: string): string {
+  const category = /^\/vendor\/fonts\/([^/]+)\//.exec(url)?.[1];
+  return CATALOG_FONT_GROUPS.find(([key]) => key === category)?.[1] ?? OTHER_CATALOG_GROUP;
+}
+
+/** Fontes enviadas primeiro; depois o catálogo do app, por categoria e nome. */
+export function brandFontChoices(
+  uploaded: Array<{ font_name?: string | null; font_url?: string | null }>,
+  catalog: Array<{ family: string; sourceUrl: string }> = LOCAL_FONT_OPTIONS,
+): BrandFontChoice[] {
+  const mine = uploaded
+    .filter((font) => font.font_name && font.font_url)
+    .map((font) => ({ name: font.font_name!, url: font.font_url!, group: UPLOADED_FONTS_GROUP }));
+  const order = [...CATALOG_FONT_GROUPS.map(([, label]) => label), OTHER_CATALOG_GROUP];
+  const app = catalog
+    .map((font) => ({ name: font.family, url: font.sourceUrl, group: catalogGroup(font.sourceUrl) }))
+    .sort(
+      (a, b) =>
+        order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name, "pt-BR"),
+    );
+  return [...mine, ...app];
+}
+
+function searchKey(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+/** Filtra por nome ou categoria, sem diferenciar maiúsculas nem acentos. */
+export function filterBrandFontChoices(choices: BrandFontChoice[], query: string): BrandFontChoice[] {
+  const key = searchKey(query);
+  if (!key) return choices;
+  return choices.filter(
+    (choice) => searchKey(choice.name).includes(key) || searchKey(choice.group).includes(key),
+  );
+}
 
 /** Estado do formulário; cores vazias significam "deixar o sistema escolher". */
 export type BrandKitForm = {

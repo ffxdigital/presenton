@@ -14,6 +14,7 @@ import {
   type UploadedFont,
 } from "../../services/api/brand-kit";
 import { applyPresentationThemeToElement } from "../../presentation/utils/applyPresentationThemeDom";
+import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   BRAND_AUDIENCE_MAX_LENGTH,
   BRAND_COMPANY_MAX_LENGTH,
@@ -21,14 +22,18 @@ import {
   BRAND_TAGLINE_MAX_LENGTH,
   BRAND_VOICE_MAX_LENGTH,
   EMPTY_BRAND_FORM,
+  brandFontChoices,
   brandFormFromKit,
   buildPreviewTheme,
   hasBlockingIssues,
+  filterBrandFontChoices,
   normalizeHexInput,
   parseTerms,
   pickLogoForBackground,
   toBrandKitPayload,
   validateBrandForm,
+  type BrandFont,
+  type BrandFontChoice,
   type BrandKitForm,
   brandKitPlanNotice,
 } from "@/lib/brand-kit";
@@ -80,6 +85,100 @@ function ColorField({
         />
       </div>
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
+    </div>
+  );
+}
+
+/**
+ * Lista pesquisável das fontes do kit: "Padrão do template", as fontes enviadas
+ * e o catálogo do app. Cada nome é desenhado na própria fonte, carregada só ao
+ * passar o mouse ou focar (o catálogo inteiro tem dezenas de MB).
+ */
+function FontPicker({
+  choices,
+  value,
+  onChange,
+}: {
+  choices: BrandFontChoice[];
+  value: BrandFont | null;
+  onChange: (font: BrandFont | null) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const visible = filterBrandFontChoices(choices, query);
+  const preview = useCallback((name: string) => {
+    const load = ensureLocalFontLoaded(name);
+    if (!load) return;
+    void load.then(() => setLoaded((current) => (current.has(name) ? current : new Set(current).add(name))));
+  }, []);
+  useEffect(() => {
+    if (value?.name) preview(value.name);
+  }, [value?.name, preview]);
+  const selectedIsListed = !value || choices.some((choice) => choice.url === value.url);
+  let lastGroup = "";
+
+  const option = (key: string, label: string, font: BrandFont | null, fontFamily?: string) => {
+    const selected = font ? value?.url === font.url : !value;
+    return (
+      <button
+        key={key}
+        type="button"
+        role="option"
+        aria-selected={selected}
+        onClick={() => onChange(font)}
+        onMouseEnter={() => font && preview(font.name)}
+        onFocus={() => font && preview(font.name)}
+        className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
+          selected ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
+        }`}
+        style={fontFamily ? { fontFamily } : undefined}
+      >
+        <span className="truncate">{label}</span>
+        {selected ? <span className="ml-2 text-xs font-sans">Selecionada</span> : null}
+      </button>
+    );
+  };
+
+  return (
+    <div className="space-y-2">
+      <Input
+        type="search"
+        aria-label="Buscar fonte"
+        placeholder="Buscar entre as fontes (ex.: Montserrat, serifa)"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <div
+        role="listbox"
+        aria-labelledby="brand-font-title"
+        className="max-h-64 overflow-y-auto rounded-md border border-[#E1E1E5] bg-white p-1"
+      >
+        {query.trim() ? null : option("default", "Padrão do template", null)}
+        {!selectedIsListed && value ? option("current", `${value.name} (atual)`, value) : null}
+        {visible.map((choice) => {
+          const heading =
+            choice.group !== lastGroup ? (
+              <p key={`group-${choice.group}`} className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
+                {choice.group}
+              </p>
+            ) : null;
+          lastGroup = choice.group;
+          return (
+            <React.Fragment key={`${choice.group}-${choice.url}`}>
+              {heading}
+              {option(choice.url, choice.name, { name: choice.name, url: choice.url },
+                loaded.has(choice.name) ? `"${choice.name}"` : undefined)}
+            </React.Fragment>
+          );
+        })}
+        {visible.length === 0 ? (
+          <p className="px-2 py-3 text-sm text-[#6B6B6B]">Nenhuma fonte encontrada.</p>
+        ) : null}
+      </div>
+      <p className="text-xs text-[#6B6B6B]">
+        {choices.length} fontes disponíveis. As do catálogo do app são do Google Fonts, com licença
+        aberta, e vão embutidas no PowerPoint exportado.
+      </p>
     </div>
   );
 }
@@ -249,8 +348,7 @@ export default function MarcaPage() {
     forLight: logoUrl("light"),
     forDark: logoUrl("dark"),
   });
-  const fontOptions = fonts.filter((font) => font.font_name && font.font_url);
-  const selectedFontValue = form.bodyFont ? form.bodyFont.url : "";
+  const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
@@ -324,26 +422,12 @@ export default function MarcaPage() {
           </Card>
 
           <Card className="space-y-3 p-5">
-            <p className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
-            <select
-              aria-label="Fonte do texto"
-              value={selectedFontValue}
-              onChange={(event) => {
-                const chosen = fontOptions.find((font) => font.font_url === event.target.value);
-                update({ bodyFont: chosen ? { name: chosen.font_name, url: chosen.font_url } : null });
-              }}
-              className="h-9 w-full rounded-md border border-input bg-white px-3 text-sm"
-            >
-              <option value="">Padrão do template</option>
-              {form.bodyFont && !fontOptions.some((font) => font.font_url === form.bodyFont?.url) ? (
-                <option value={form.bodyFont.url}>{form.bodyFont.name}</option>
-              ) : null}
-              {fontOptions.map((font) => (
-                <option key={font.id} value={font.font_url}>
-                  {font.font_name}
-                </option>
-              ))}
-            </select>
+            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+            <FontPicker
+              choices={fontChoices}
+              value={form.bodyFont}
+              onChange={(bodyFont) => update({ bodyFont })}
+            />
             <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
               <Upload className="h-4 w-4" aria-hidden="true" />
               Enviar arquivo de fonte (.ttf, .otf, .woff, .woff2)

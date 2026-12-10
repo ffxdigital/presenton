@@ -18,6 +18,7 @@ test.before(async () => {
     entryFile,
     [
       `export * from ${JSON.stringify(path.resolve("lib/brand-kit.ts"))};`,
+      `export { LOCAL_FONT_OPTIONS } from ${JSON.stringify(path.resolve("components/slide-editor/text/local-fonts.ts"))};`,
       `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio, normalizeTemplateTheme } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
       `export { createBrandLogoInsertContent, createImageInsertContent } from ${JSON.stringify(path.resolve("components/slide-editor/insert/insert-elements.ts"))};`,
       `export { default as presentationReducer, setPresentationData } from ${JSON.stringify(path.resolve("store/slices/presentationGeneration.ts"))};`,
@@ -113,6 +114,38 @@ test("brandFormFromKit restores what the API returned", () => {
     preferredTerms: "",
     bannedTerms: "",
   });
+});
+
+test("font choices list uploads first, then the app catalog grouped by category", () => {
+  const choices = lib.brandFontChoices([
+    { font_name: "Acme Sans", font_url: "/app_data/fonts/acme.woff2" },
+    { font_name: "", font_url: "/x.woff2" },
+  ]);
+  assert.deepEqual(choices[0], { name: "Acme Sans", url: "/app_data/fonts/acme.woff2", group: "Suas fontes" });
+  assert.equal(choices.length, 1 + lib.LOCAL_FONT_OPTIONS.length);
+  assert.ok(lib.LOCAL_FONT_OPTIONS.length >= 95);
+  const groups = [...new Set(choices.slice(1).map((choice) => choice.group))];
+  assert.deepEqual(groups, lib.CATALOG_FONT_GROUPS.map(([, label]) => label));
+  const inter = choices.find((choice) => choice.name === "Inter");
+  assert.equal(inter.group, "Sem serifa");
+  assert.match(inter.url, /^\/vendor\/fonts\/sans_serif\/inter\//);
+});
+
+test("font catalog in the kit matches the export catalog, so the chosen font is embedded", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const catalog = JSON.parse(await readFile(path.resolve("../fastapi/templates/assets/fonts.json"), "utf8"));
+  const kitFonts = lib.brandFontChoices([]).map(({ name, url }) => ({ font_name: name, font_url: url }));
+  const byName = (list) => [...list].sort((a, b) => a.font_name.localeCompare(b.font_name));
+  assert.deepEqual(byName(kitFonts), byName(catalog));
+});
+
+test("font search ignores case and accents and matches the category", () => {
+  const choices = lib.brandFontChoices([]);
+  assert.ok(lib.filterBrandFontChoices(choices, "MONTSERRAT").some((c) => c.name === "Montserrat"));
+  const mono = lib.filterBrandFontChoices(choices, "monoespacada");
+  assert.ok(mono.length > 5 && mono.every((c) => c.group === "Monoespaçada" || /mono/i.test(c.name)));
+  assert.equal(lib.filterBrandFontChoices(choices, "  ").length, choices.length);
+  assert.deepEqual(lib.filterBrandFontChoices(choices, "nao-existe-xyz"), []);
 });
 
 test("parseTerms splits by comma, semicolon or line, trims and drops repeats", () => {
@@ -255,6 +288,10 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(sidebar, /href="\/marca"/);
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
+  // A fonte do kit vem do seletor pesquisável com o catálogo do app.
+  assert.match(page, /brandFontChoices\(fonts\)/);
+  assert.match(page, /<FontPicker/);
+  assert.match(page, /role="listbox"/);
   // Diretrizes de conteúdo: um campo para cada diretriz que o backend aceita.
   assert.match(page, /Diretrizes de conteúdo/);
   for (const field of ["company", "tagline", "audience", "preferredTerms", "bannedTerms"]) {
