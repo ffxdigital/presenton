@@ -223,10 +223,31 @@ test("validateBrandForm blocks slide options the backend would refuse", () => {
   assert.deepEqual(lib.validateBrandForm(form({ footerText: "acme.com.br", closingContact: "a\nb\nc" })), {});
 });
 
-test("preview logo follows the chosen corner and size", () => {
-  assert.match(lib.previewLogoClasses("bottom_right", "medium"), /bottom-4 right-4 max-h-10/);
-  assert.match(lib.previewLogoClasses("top_left", "small"), /top-4 left-4 max-h-7/);
-  assert.match(lib.previewLogoClasses("top_right", "large"), /top-4 right-4 max-h-14/);
+test("preview logo and footer use the backend geometry on the 1280x720 canvas", () => {
+  // Mesmos números de utils/brand_kit.py: margem 32, caixa 180x56, escala do tamanho.
+  assert.deepEqual(lib.previewLogoBox("bottom_right", "medium"), { left: 1068, top: 632, width: 180, height: 56 });
+  assert.deepEqual(lib.previewLogoBox("top_left", "small"), { left: 32, top: 32, width: 120, height: 37 });
+  assert.deepEqual(lib.previewLogoBox("top_right", "large"), { left: 1008, top: 32, width: 240, height: 75 });
+
+  // Rodapé fica do lado oposto ao logo quando ele está embaixo.
+  assert.deepEqual(lib.previewFooterBox("bottom_left", "medium", "all"), {
+    left: 228, top: 668, width: 1020, height: 20, align: "right",
+  });
+  assert.deepEqual(lib.previewFooterBox("bottom_right", "medium", "all"), {
+    left: 32, top: 668, width: 1020, height: 20, align: "left",
+  });
+  // Logo em cima ou desligado: rodapé ocupa a largura toda.
+  assert.equal(lib.previewFooterBox("top_left", "large", "all").width, 1216);
+  assert.equal(lib.previewFooterBox("bottom_left", "large", "none").width, 1216);
+});
+
+test("preview shows the logo per slide according to the scope", () => {
+  assert.equal(lib.previewShowsLogo("all", "content"), true);
+  assert.equal(lib.previewShowsLogo("first", "cover"), true);
+  assert.equal(lib.previewShowsLogo("first", "content"), false);
+  assert.equal(lib.previewShowsLogo("none", "cover"), false);
+  // O encerramento sempre leva o logo quando existe.
+  assert.equal(lib.previewShowsLogo("none", "closing"), true);
 });
 
 test("font choices list uploads first, then the app catalog grouped by category", () => {
@@ -417,7 +438,18 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   for (const field of ["logoPosition", "logoSize", "logoScope", "footerText", "closingSlide", "closingMessage", "closingContact"]) {
     assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
   }
-  assert.match(page, /previewLogoClasses\(form\.logoPosition, form\.logoSize\)/);
+  // Prévia em destaque: coluna maior, fixa, com capa, interno e encerramento.
+  assert.match(page, /<BrandPreview form=\{form\} theme=\{previewTheme\} logos=\{previewLogos\} \/>/);
+  assert.match(page, /lg:grid-cols-\[minmax\(0,5fr\)_minmax\(0,7fr\)\]/);
+  assert.match(page, /lg:sticky/);
+  const preview = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/BrandPreview.tsx"), "utf8");
+  for (const label of ["Capa", "Slide interno", "Encerramento"]) assert.match(preview, new RegExp(`label: "${label}"`));
+  assert.match(preview, /role="tablist"/);
+  assert.match(preview, /previewLogoBox\(form\.logoPosition, form\.logoSize\)/);
+  assert.match(preview, /previewFooterBox\(form\.logoPosition, form\.logoSize, form\.logoScope\)/);
+  assert.match(preview, /previewShowsLogo\(form\.logoScope, kind\)/);
+  assert.match(preview, /var\(--graph-\$\{index\}\)/);
+  assert.match(preview, /var\(--card-color\)/);
   assert.doesNotMatch(page, /O logo ainda não é inserido automaticamente/);
   // A fonte do kit vem do seletor pesquisável com o catálogo do app.
   assert.match(page, /brandFontChoices\(fonts\)/);

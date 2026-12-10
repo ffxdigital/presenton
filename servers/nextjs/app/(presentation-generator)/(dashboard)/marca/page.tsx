@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ImagePlus, Palette, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import {
   type LogoVariant,
   type UploadedFont,
 } from "../../services/api/brand-kit";
-import { applyPresentationThemeToElement } from "../../presentation/utils/applyPresentationThemeDom";
+import BrandPreview from "./BrandPreview";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   BRAND_AUDIENCE_MAX_LENGTH,
@@ -24,7 +24,6 @@ import {
   LOGO_POSITION_OPTIONS,
   LOGO_SCOPE_OPTIONS,
   LOGO_SIZE_OPTIONS,
-  previewLogoClasses,
   BRAND_COMPANY_MAX_LENGTH,
   BRAND_MAX_TERMS,
   BRAND_TAGLINE_MAX_LENGTH,
@@ -37,7 +36,6 @@ import {
   filterBrandFontChoices,
   normalizeHexInput,
   parseTerms,
-  pickLogoForBackground,
   toBrandKitPayload,
   validateBrandForm,
   type BrandFont,
@@ -364,7 +362,6 @@ export default function MarcaPage() {
   const [planNotice, setPlanNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
 
   const flash = (kind: Notice["kind"], text: string) => setNotice({ kind, text });
 
@@ -395,10 +392,6 @@ export default function MarcaPage() {
   const previewTheme = useMemo(() => buildPreviewTheme(form), [form]);
   // Antes de qualquer retorno antecipado: hooks precisam rodar sempre na mesma ordem.
   const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
-
-  useEffect(() => {
-    applyPresentationThemeToElement(previewRef.current, previewTheme);
-  }, [previewTheme, loading]);
 
   const update = (patch: Partial<BrandKitForm>) => setForm((current) => ({ ...current, ...patch }));
 
@@ -458,14 +451,11 @@ export default function MarcaPage() {
 
   const logoUrl = (variant: LogoVariant) =>
     (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ?? null;
-  const previewLogo = pickLogoForBackground(previewTheme.background, {
-    forLight: logoUrl("light"),
-    forDark: logoUrl("dark"),
-  });
+  const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
-    <div className="mx-auto max-w-6xl p-6 font-syne sm:p-10">
+    <div className="mx-auto max-w-7xl p-6 font-syne sm:p-10">
       <header className="mb-6 flex items-center gap-3">
         <Palette className="h-6 w-6 text-[#0064B0]" aria-hidden="true" />
         <div>
@@ -499,8 +489,13 @@ export default function MarcaPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="space-y-8">
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Identidade</h2>
+              <p className="text-xs text-[#9A9AA5]">Nome, cores e logos da marca.</p>
+            </div>
           <Card className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -537,6 +532,69 @@ export default function MarcaPage() {
             ))}
           </Card>
 
+          <Card className="space-y-3 p-5">
+            <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
+            {!kit ? (
+              <p className="text-xs text-[#6B6B6B]">Salve o kit primeiro para enviar os logos.</p>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {LOGO_SLOTS.map((slot) => {
+                const url = logoUrl(slot.variant);
+                return (
+                  <div key={slot.variant} className="rounded-lg border border-[#E1E1E5] p-3">
+                    <p className="text-xs font-semibold text-[#1F1D2A]">{slot.title}</p>
+                    <p className="mb-2 text-xs text-[#6B6B6B]">{slot.hint}</p>
+                    <div
+                      className="mb-2 flex h-20 items-center justify-center rounded"
+                      style={{ background: slot.previewBg }}
+                    >
+                      {url ? (
+                        <img src={url} alt={slot.title} className="max-h-16 max-w-full object-contain" />
+                      ) : (
+                        <ImagePlus className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label
+                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy && !planNotice ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
+                      >
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        {url ? "Trocar" : "Enviar"} (PNG, JPG ou SVG)
+                        <input
+                          type="file"
+                          accept=".png,.jpg,.jpeg,.svg"
+                          className="sr-only"
+                          disabled={!kit || busy || Boolean(planNotice)}
+                          onChange={(event) => {
+                            void uploadLogo(slot.variant, event.target.files?.[0]);
+                            event.target.value = "";
+                          }}
+                        />
+                      </label>
+                      {url ? (
+                        <button
+                          type="button"
+                          className="ml-auto text-xs text-red-600"
+                          disabled={busy}
+                          onClick={() => void removeLogo(slot.variant)}
+                        >
+                          Remover
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          </section>
+
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Tipografia</h2>
+              <p className="text-xs text-[#9A9AA5]">Fontes dos títulos e do texto dos slides.</p>
+            </div>
           <Card className="space-y-3 p-5">
             <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
             <p className="text-xs text-[#6B6B6B]">
@@ -582,82 +640,13 @@ export default function MarcaPage() {
             </p>
           </Card>
 
-          <Card className="space-y-2 p-5">
-            <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
-              Tom de voz e regras de redação
-            </label>
-            <Textarea
-              id="brand-voice"
-              rows={5}
-              value={form.voice}
-              onChange={(event) => update({ voice: event.target.value })}
-              placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
-            />
-            <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
-              {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
-            </p>
-          </Card>
+          </section>
 
-          <Card className="space-y-4 p-5" aria-labelledby="brand-guidelines-title">
+          <section className="space-y-4">
             <div>
-              <p id="brand-guidelines-title" className="text-sm font-semibold text-[#1F1D2A]">
-                Diretrizes de conteúdo
-              </p>
-              <p className="text-xs text-[#6B6B6B]">
-                A IA usa estas informações ao escrever cada apresentação. Todos os campos são opcionais.
-              </p>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Slides</h2>
+              <p className="text-xs text-[#9A9AA5]">Onde entram o logo, o rodapé e o encerramento.</p>
             </div>
-            <GuidelineField
-              id="brand-company"
-              label="Sobre a empresa"
-              hint="O que a empresa faz e para quem, em poucas frases."
-              value={form.company}
-              max={BRAND_COMPANY_MAX_LENGTH}
-              multiline
-              error={issues.company}
-              onChange={(company) => update({ company })}
-              placeholder="Ex.: consultoria de energia solar para indústrias de médio porte."
-            />
-            <GuidelineField
-              id="brand-tagline"
-              label="Slogan"
-              hint="Usado exatamente como escrito, só quando fizer sentido."
-              value={form.tagline}
-              max={BRAND_TAGLINE_MAX_LENGTH}
-              error={issues.tagline}
-              onChange={(tagline) => update({ tagline })}
-              placeholder="Ex.: Energia que rende."
-            />
-            <GuidelineField
-              id="brand-audience"
-              label="Público-alvo"
-              value={form.audience}
-              max={BRAND_AUDIENCE_MAX_LENGTH}
-              multiline
-              error={issues.audience}
-              onChange={(audience) => update({ audience })}
-              placeholder="Ex.: diretores financeiros que avaliam investimento em energia."
-            />
-            <GuidelineField
-              id="brand-preferred-terms"
-              label="Termos preferidos"
-              hint={`Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.preferredTerms).length} agora).`}
-              value={form.preferredTerms}
-              error={issues.preferredTerms}
-              onChange={(preferredTerms) => update({ preferredTerms })}
-              placeholder="Ex.: energia limpa, economia, retorno do investimento"
-            />
-            <GuidelineField
-              id="brand-banned-terms"
-              label="Termos proibidos"
-              hint={`A IA não usa estes termos. Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.bannedTerms).length} agora).`}
-              value={form.bannedTerms}
-              error={issues.bannedTerms}
-              onChange={(bannedTerms) => update({ bannedTerms })}
-              placeholder="Ex.: sinergia, disruptivo, barato"
-            />
-          </Card>
-
           <Card className="space-y-4 p-5" aria-labelledby="brand-slides-title">
             <div>
               <p id="brand-slides-title" className="text-sm font-semibold text-[#1F1D2A]">
@@ -740,63 +729,92 @@ export default function MarcaPage() {
             ) : null}
           </Card>
 
-          <Card className="space-y-3 p-5">
-            <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
-            {!kit ? (
-              <p className="text-xs text-[#6B6B6B]">Salve o kit primeiro para enviar os logos.</p>
-            ) : null}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {LOGO_SLOTS.map((slot) => {
-                const url = logoUrl(slot.variant);
-                return (
-                  <div key={slot.variant} className="rounded-lg border border-[#E1E1E5] p-3">
-                    <p className="text-xs font-semibold text-[#1F1D2A]">{slot.title}</p>
-                    <p className="mb-2 text-xs text-[#6B6B6B]">{slot.hint}</p>
-                    <div
-                      className="mb-2 flex h-20 items-center justify-center rounded"
-                      style={{ background: slot.previewBg }}
-                    >
-                      {url ? (
-                        <img src={url} alt={slot.title} className="max-h-16 max-w-full object-contain" />
-                      ) : (
-                        <ImagePlus className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <label
-                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy && !planNotice ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
-                      >
-                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        {url ? "Trocar" : "Enviar"} (PNG, JPG ou SVG)
-                        <input
-                          type="file"
-                          accept=".png,.jpg,.jpeg,.svg"
-                          className="sr-only"
-                          disabled={!kit || busy || Boolean(planNotice)}
-                          onChange={(event) => {
-                            void uploadLogo(slot.variant, event.target.files?.[0]);
-                            event.target.value = "";
-                          }}
-                        />
-                      </label>
-                      {url ? (
-                        <button
-                          type="button"
-                          className="ml-auto text-xs text-red-600"
-                          disabled={busy}
-                          onClick={() => void removeLogo(slot.variant)}
-                        >
-                          Remover
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
+          </section>
+
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Conteúdo</h2>
+              <p className="text-xs text-[#9A9AA5]">Como a IA escreve com a sua marca.</p>
             </div>
+          <Card className="space-y-2 p-5">
+            <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
+              Tom de voz e regras de redação
+            </label>
+            <Textarea
+              id="brand-voice"
+              rows={5}
+              value={form.voice}
+              onChange={(event) => update({ voice: event.target.value })}
+              placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
+            />
+            <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
+              {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
+            </p>
           </Card>
 
-          <div className="flex items-center gap-3">
+          <Card className="space-y-4 p-5" aria-labelledby="brand-guidelines-title">
+            <div>
+              <p id="brand-guidelines-title" className="text-sm font-semibold text-[#1F1D2A]">
+                Diretrizes de conteúdo
+              </p>
+              <p className="text-xs text-[#6B6B6B]">
+                A IA usa estas informações ao escrever cada apresentação. Todos os campos são opcionais.
+              </p>
+            </div>
+            <GuidelineField
+              id="brand-company"
+              label="Sobre a empresa"
+              hint="O que a empresa faz e para quem, em poucas frases."
+              value={form.company}
+              max={BRAND_COMPANY_MAX_LENGTH}
+              multiline
+              error={issues.company}
+              onChange={(company) => update({ company })}
+              placeholder="Ex.: consultoria de energia solar para indústrias de médio porte."
+            />
+            <GuidelineField
+              id="brand-tagline"
+              label="Slogan"
+              hint="Usado exatamente como escrito, só quando fizer sentido."
+              value={form.tagline}
+              max={BRAND_TAGLINE_MAX_LENGTH}
+              error={issues.tagline}
+              onChange={(tagline) => update({ tagline })}
+              placeholder="Ex.: Energia que rende."
+            />
+            <GuidelineField
+              id="brand-audience"
+              label="Público-alvo"
+              value={form.audience}
+              max={BRAND_AUDIENCE_MAX_LENGTH}
+              multiline
+              error={issues.audience}
+              onChange={(audience) => update({ audience })}
+              placeholder="Ex.: diretores financeiros que avaliam investimento em energia."
+            />
+            <GuidelineField
+              id="brand-preferred-terms"
+              label="Termos preferidos"
+              hint={`Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.preferredTerms).length} agora).`}
+              value={form.preferredTerms}
+              error={issues.preferredTerms}
+              onChange={(preferredTerms) => update({ preferredTerms })}
+              placeholder="Ex.: energia limpa, economia, retorno do investimento"
+            />
+            <GuidelineField
+              id="brand-banned-terms"
+              label="Termos proibidos"
+              hint={`A IA não usa estes termos. Separe por vírgula. Até ${BRAND_MAX_TERMS} termos (${parseTerms(form.bannedTerms).length} agora).`}
+              value={form.bannedTerms}
+              error={issues.bannedTerms}
+              onChange={(bannedTerms) => update({ bannedTerms })}
+              placeholder="Ex.: sinergia, disruptivo, barato"
+            />
+          </Card>
+
+          </section>
+
+          <div className="sticky bottom-0 z-10 -mx-1 flex items-center gap-3 border-t border-[#E1E1E5] bg-white/95 px-1 py-3 backdrop-blur">
             <Button
               onClick={() => void save()}
               disabled={busy || Boolean(planNotice) || hasBlockingIssues(issues)}
@@ -809,72 +827,23 @@ export default function MarcaPage() {
                 Apagar kit
               </Button>
             ) : null}
+            {hasBlockingIssues(issues) ? (
+              <span role="status" className="text-xs text-red-600">
+                Corrija os campos marcados para salvar.
+              </span>
+            ) : null}
           </div>
         </div>
 
-        <aside aria-label="Prévia" className="lg:sticky lg:top-6 lg:self-start">
-          <p className="mb-2 text-sm font-semibold text-[#1F1D2A]">Prévia</p>
-          <div
-            ref={previewRef}
-            data-testid="brand-preview"
-            className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#E1E1E5] p-6"
-            style={{ background: "var(--background-color)", color: "var(--background-text)" }}
-          >
-            <h2
-              className="text-2xl font-bold"
-              data-testid="brand-preview-heading"
-              style={{
-                color: "var(--primary-color)",
-                ...(form.headingFont ? { fontFamily: `"${form.headingFont.name}"` } : {}),
-              }}
-            >
-              {form.name.trim() || "Sua marca"}
-            </h2>
-            <p className="mt-2 max-w-[70%] text-sm">
-              Assim ficam o texto e as cores dos slides gerados com o seu kit.
-            </p>
-            <div
-              className="mt-4 inline-block rounded-md px-3 py-1.5 text-xs font-semibold"
-              style={{ background: "var(--primary-color)", color: "var(--primary-text)" }}
-            >
-              Destaque
-            </div>
-            <div
-              className="mt-4 flex h-16 w-40 items-end gap-1.5 rounded-md p-2"
-              style={{ background: "var(--card-color)", border: "1px solid var(--stroke)" }}
-            >
-              {[0, 1, 2, 3].map((index) => (
-                <div
-                  key={index}
-                  className="flex-1 rounded-sm"
-                  style={{ background: `var(--graph-${index})`, height: `${40 + index * 15}%` }}
-                />
-              ))}
-            </div>
-            {previewLogo && form.logoScope !== "none" ? (
-              <img
-                src={previewLogo}
-                alt="Logo da marca"
-                data-testid="brand-preview-logo"
-                className={previewLogoClasses(form.logoPosition, form.logoSize)}
-              />
-            ) : null}
-            {form.footerText.trim() ? (
-              <p
-                data-testid="brand-preview-footer"
-                className={`absolute bottom-4 max-w-[55%] truncate text-[10px] ${
-                  form.logoPosition === "bottom_left" && form.logoScope !== "none"
-                    ? "right-4 text-right"
-                    : "left-4"
-                }`}
-              >
-                {form.footerText.trim()}
-              </p>
-            ) : null}
+        <aside aria-label="Prévia" className="order-first lg:order-last lg:sticky lg:top-6 lg:self-start">
+          <div className="mb-2 flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-[#1F1D2A]">Prévia dos slides</p>
+            <p className="text-xs text-[#6B6B6B]">Atualiza enquanto você edita</p>
           </div>
-          <p className="mt-2 text-xs text-[#6B6B6B]">
-            Prévia aproximada da capa. O logo e o rodapé entram em cada slide gerado e podem ser
-            movidos ou apagados no editor.
+          <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
+          <p className="mt-3 text-xs text-[#6B6B6B]">
+            Prévia aproximada: cada template tem o próprio desenho. Cores, fontes, logo, rodapé e
+            encerramento seguem as regras usadas na geração e continuam editáveis no editor.
           </p>
         </aside>
       </div>

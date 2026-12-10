@@ -468,12 +468,56 @@ function slideOptionsToForm(options: BrandSlideOptions) {
   };
 }
 
-/** Classes da prévia para o canto e o tamanho escolhidos do logo. */
-export function previewLogoClasses(position: LogoPosition, size: LogoSize): string {
+// --- Prévia dos slides (mesma geometria de `utils/brand_kit.py`) --------------
+
+export const PREVIEW_SLIDE_WIDTH = 1280;
+export const PREVIEW_SLIDE_HEIGHT = 720;
+const PREVIEW_MARGIN = 32;
+const PREVIEW_LOGO_BOX = { width: 180, height: 56 };
+const PREVIEW_LOGO_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 4 / 3 };
+const PREVIEW_FOOTER_HEIGHT = 20;
+const PREVIEW_FOOTER_GAP = 16;
+
+export type PreviewSlideKind = "cover" | "content" | "closing";
+export type PreviewBox = { left: number; top: number; width: number; height: number };
+
+/** Se o logo aparece no slide, conforme o escopo (`first` = só a capa). */
+export function previewShowsLogo(scope: LogoScope, kind: PreviewSlideKind): boolean {
+  if (kind === "closing") return true;
+  return scope === "all" || (scope === "first" && kind === "cover");
+}
+
+/** Caixa do logo no canvas 1280x720: canto, margem de 32 px e escala do tamanho. */
+export function previewLogoBox(position: LogoPosition, size: LogoSize): PreviewBox {
+  const width = Math.round(PREVIEW_LOGO_BOX.width * PREVIEW_LOGO_SCALE[size]);
+  const height = Math.round(PREVIEW_LOGO_BOX.height * PREVIEW_LOGO_SCALE[size]);
   const [vertical, horizontal] = position.split("_");
-  const corner = `${vertical === "top" ? "top-4" : "bottom-4"} ${horizontal === "left" ? "left-4" : "right-4"}`;
-  const height = { small: "max-h-7", medium: "max-h-10", large: "max-h-14" }[size];
-  return `absolute ${corner} ${height} max-w-[25%] object-contain`;
+  return {
+    left: horizontal === "left" ? PREVIEW_MARGIN : PREVIEW_SLIDE_WIDTH - PREVIEW_MARGIN - width,
+    top: vertical === "top" ? PREVIEW_MARGIN : PREVIEW_SLIDE_HEIGHT - PREVIEW_MARGIN - height,
+    width,
+    height,
+  };
+}
+
+/** Caixa do rodapé: no pé, do lado oposto ao logo quando ele está embaixo. */
+export function previewFooterBox(
+  position: LogoPosition,
+  size: LogoSize,
+  scope: LogoScope,
+): PreviewBox & { align: "left" | "right" } {
+  const logoAtBottom = scope !== "none" && position.startsWith("bottom");
+  const logoSpace = logoAtBottom
+    ? Math.round(PREVIEW_LOGO_BOX.width * PREVIEW_LOGO_SCALE[size]) + PREVIEW_FOOTER_GAP
+    : 0;
+  const logoLeft = logoAtBottom && position === "bottom_left";
+  return {
+    left: PREVIEW_MARGIN + (logoLeft ? logoSpace : 0),
+    top: PREVIEW_SLIDE_HEIGHT - PREVIEW_MARGIN - PREVIEW_FOOTER_HEIGHT,
+    width: PREVIEW_SLIDE_WIDTH - 2 * PREVIEW_MARGIN - logoSpace,
+    height: PREVIEW_FOOTER_HEIGHT,
+    align: logoLeft ? "right" : "left",
+  };
 }
 
 /** Tema de prévia aproximado do que o backend deriva; válido mesmo com campos vazios. */
