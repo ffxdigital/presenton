@@ -289,6 +289,48 @@ def format_json_path(path: List[Any]) -> str:
     return formatted
 
 
+_ALLOWED_CONTROL_CHARACTERS = frozenset("\t\n\r")
+
+
+def _is_forbidden_control_character(char: str) -> bool:
+    code = ord(char)
+    if char in _ALLOWED_CONTROL_CHARACTERS:
+        return False
+    return code < 0x20 or 0x7F <= code <= 0x9F
+
+
+def get_control_character_errors(instance: Any) -> List[str]:
+    """Aponta texto gerado com caractere de controle (C0, DEL ou C1).
+
+    O decodificador restrito de alguns provedores (visto com o Codex) troca
+    letras acentuadas por U+0003 depois de cortar um campo no ``maxLength``.
+    O texto é JSON válido e passa no esquema, então precisa de verificação
+    própria para entrar no laço de correção. Tab e quebras de linha valem.
+    """
+
+    errors: List[str] = []
+
+    def visit(value: Any, path: List[Any]) -> None:
+        if isinstance(value, str):
+            found = sorted({c for c in value if _is_forbidden_control_character(c)})
+            if found:
+                codes = ", ".join(f"U+{ord(c):04X}" for c in found)
+                errors.append(
+                    f"{format_json_path(path)}: text contains control characters "
+                    f"({codes}); write every letter normally, including accented "
+                    "letters, with no control characters"
+                )
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                visit(item, [*path, key])
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, [*path, index])
+
+    visit(instance, [])
+    return errors
+
+
 def get_schema_validation_errors(
     schema: dict,
     instance: Any,

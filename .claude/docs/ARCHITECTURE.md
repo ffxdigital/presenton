@@ -54,6 +54,7 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 - Tabela nova com dado de cliente entra em `_STRICT_OWNER_MODELS` (`services/database.py`), que filtra toda consulta pelo dono e carimba o dono ao gravar; código que precisa ver todas as linhas (como o registro de fontes órfãs do disco) usa `execution_options(skip_owner_scope=True)` e zera o dono do contexto antes de gravar.
 - Migração Alembic nova exige atualizar `REVISION_HEAD` em `servers/fastapi/migrations.py`; `tests/unit/test_migrations.py` falha se divergir.
 - `PRESENTATION_GENERATION_MODE` configura UI e MCP, não autoriza a API REST.
+- Saída estruturada do LLM com `validate_schema=True` (`generate_structured_with_schema_retries` em `utils/llm_utils.py`: conteúdo do slide, edição, estrutura e troca de layout) passa pelo esquema e também por `get_control_character_errors` (`utils/schema_utils.py`): texto com caractere de controle (C0 fora de tab e quebras de linha, DEL ou C1) conta como erro e volta ao modelo no laço de correção. O esquema enviado ao provedor continua igual ao do upstream, com `minLength`/`maxLength` (o upstream reverteu a retirada em `129c4cc0`).
 - Novo provedor de LLM toca `servers/fastapi/utils` (por exemplo `available_models.py`, `get_dynamic_models.py`, `image_provider.py`), `docker-compose.yml`, README e testes.
 
 ## Limites conhecidos e riscos técnicos

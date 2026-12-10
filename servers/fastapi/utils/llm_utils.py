@@ -21,7 +21,10 @@ from llmai.shared import (
 )
 
 from utils.llm_config import get_extra_body
-from utils.schema_utils import get_schema_validation_errors
+from utils.schema_utils import (
+    get_control_character_errors,
+    get_schema_validation_errors,
+)
 
 LOGGER = logging.getLogger(__name__)
 CLIENT_DISCONNECT_POLL_SECONDS = 0.1
@@ -366,7 +369,7 @@ async def generate_structured_with_schema_retries(
             json_schema,
             content,
             strict=strict,
-        )
+        ) + get_control_character_errors(content)
 
         if not validation_errors:
             return content
