@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { prepareOutlinePayload } from "../utils/slideLayoutChoice";
 import { useDispatch } from "react-redux";
 import { usePathname, useRouter } from "next/navigation";
 import { notify } from "@/components/ui/sonner";
@@ -106,7 +107,7 @@ export const usePresentationGeneration = (
     try {
       const response = await PresentationGenerationApi.presentationPrepare({
         presentation_id: presentationId,
-        outlines: preparedOutlines,
+        ...prepareOutlinePayload(preparedOutlines),
         layout: selectedTemplateId,
       });
 

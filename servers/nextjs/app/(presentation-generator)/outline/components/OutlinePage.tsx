@@ -35,6 +35,15 @@ import { PresentationGenerationApi } from "../../services/api/presentation-gener
 import { useOutlineManagement } from "../hooks/useOutlineManagement";
 import { useOutlineStreaming } from "../hooks/useOutlineStreaming";
 import { usePresentationGeneration } from "../hooks/usePresentationGeneration";
+import { useTemplateDetails } from "../../hooks/useTemplateDetails";
+import { useFontLoader as loadFontAssets } from "../../hooks/useFontLoad";
+import {
+  clearSlideLayouts,
+  hasSlideLayouts,
+  keepSlideLayouts,
+  setSlideLayout,
+} from "../utils/slideLayoutChoice";
+import type { SlideLayoutOptions } from "./SlideLayoutPicker";
 import EmptyStateView from "./EmptyStateView";
 import GenerateButton from "./GenerateButton";
 import OutlineContent from "./OutlineContent";
@@ -145,6 +154,36 @@ const OutlinePage: React.FC = () => {
     presentation_id,
     selectedTemplateId
   );
+  // Layouts do template escolhido, para o usuário fixar o layout de cada slide.
+  const {
+    layouts: templateLayouts,
+    fonts: templateFonts,
+    loading: templateLayoutsLoading,
+  } = useTemplateDetails(selectedTemplateId ?? "");
+
+  useEffect(() => {
+    if (templateFonts && typeof templateFonts === "object") {
+      loadFontAssets(templateFonts as Record<string, string>);
+    }
+  }, [templateFonts]);
+
+  const handleChooseSlideLayout = useCallback(
+    (slideIndex: number, layoutId: string | null) => {
+      const current = store.getState().presentationGeneration.outlines;
+      dispatch(setOutlines(setSlideLayout(current, slideIndex, layoutId)));
+    },
+    [dispatch]
+  );
+
+  const slideLayoutOptions = useMemo<SlideLayoutOptions>(
+    () => ({
+      layouts: templateLayouts,
+      fonts: templateFonts,
+      loading: templateLayoutsLoading,
+      onChoose: handleChooseSlideLayout,
+    }),
+    [templateLayouts, templateFonts, templateLayoutsLoading, handleChooseSlideLayout]
+  );
 
   const documentPaths = useMemo(() => getDocumentPaths(files), [files]);
   const outlineControlsBusy =
@@ -213,11 +252,17 @@ const OutlinePage: React.FC = () => {
       source: "default" | "custom";
       position: number;
     }) => {
+      const current = store.getState().presentationGeneration.outlines;
+      // Os layouts escolhidos pertencem ao template anterior.
+      if (selectedTemplateId && selectedTemplateId !== template.id && hasSlideLayouts(current)) {
+        dispatch(setOutlines(clearSlideLayouts(current)));
+        toast.info("Os layouts escolhidos foram limpos porque o template mudou.");
+      }
       setSelectedTemplateId(template.id);
       setIsTemplateStage(false);
       scrollToPageTop();
     },
-    []
+    [dispatch, selectedTemplateId]
   );
 
   const handleRegenerateOutline = useCallback(async () => {
@@ -346,7 +391,14 @@ const OutlinePage: React.FC = () => {
     }
 
     const outline = await PresentationGenerationApi.getOutlines(presentation_id);
-    dispatch(setOutlines(getOutlinesFromResponse(outline)));
+    dispatch(
+      setOutlines(
+        keepSlideLayouts(
+          store.getState().presentationGeneration.outlines,
+          getOutlinesFromResponse(outline)
+        )
+      )
+    );
   }, [dispatch, presentation_id]);
 
   const handleBeforeOutlineChatSend = useCallback(async () => {
@@ -437,6 +489,7 @@ const OutlinePage: React.FC = () => {
                   onDragEnd={handleDragEnd}
                   onAddSlide={handleAddSlide}
                   onUpdateOutline={handleUpdateOutline}
+                  layoutOptions={hasSelectedTemplate ? slideLayoutOptions : undefined}
                 />
               </div>
             </main>

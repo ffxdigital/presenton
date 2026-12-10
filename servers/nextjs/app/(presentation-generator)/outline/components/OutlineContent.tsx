@@ -22,9 +22,10 @@ import { cn } from "@/lib/utils";
 import { MAX_NUMBER_OF_SLIDES } from "@/utils/presentationLimits";
 import { useStableOutlineIds } from "../../components/useStableOutlineIds";
 import { OutlineItem } from "./OutlineItem";
+import type { SlideLayoutOptions } from "./SlideLayoutPicker";
 
 interface OutlineContentProps {
-  outlines: { content: string }[] | null;
+  outlines: { content: string; layoutId?: string }[] | null;
   isLoading: boolean;
   isStreaming: boolean;
   activeSlideIndex: number | null;
@@ -33,6 +34,7 @@ interface OutlineContentProps {
   onDragEnd: (oldIndex: number, newIndex: number) => void;
   onAddSlide: () => void;
   onUpdateOutline?: (index: number, newContent: string) => void;
+  layoutOptions?: SlideLayoutOptions;
 }
 
 const getOutlineContent = (outline: { content: string }) => outline.content;
@@ -47,6 +49,7 @@ const OutlineContent: React.FC<OutlineContentProps> = ({
   onDragEnd,
   onAddSlide,
   onUpdateOutline,
+  layoutOptions,
 }) => {
   const hasReachedSlideLimit =
     (outlines?.length ?? 0) >= MAX_NUMBER_OF_SLIDES;
@@ -148,6 +151,7 @@ const OutlineContent: React.FC<OutlineContentProps> = ({
                     onUpdate={(newContent) =>
                       onUpdateOutline?.(index + 1, newContent)
                     }
+                    layoutOptions={layoutOptions}
                   />
                 ))}
               </SortableContext>

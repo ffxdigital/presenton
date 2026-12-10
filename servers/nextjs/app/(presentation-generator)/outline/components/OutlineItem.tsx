@@ -11,10 +11,12 @@ import {
 import { marked } from "marked";
 
 import { Textarea } from "@/components/ui/textarea";
+import { SlideLayoutPicker, type SlideLayoutOptions } from "./SlideLayoutPicker";
 
 interface OutlineItemProps {
   slideOutline: {
     content: string;
+    layoutId?: string;
   };
   id: string;
   index: number;
@@ -22,6 +24,8 @@ interface OutlineItemProps {
   isActiveStreaming?: boolean;
   isStableStreaming?: boolean;
   onUpdate?: (newContent: string) => void;
+  /** Layouts do template para o usuário fixar o deste slide; ausente durante o streaming. */
+  layoutOptions?: SlideLayoutOptions;
 }
 
 const outlineMarkdownClassName =
@@ -35,6 +39,7 @@ export function OutlineItem({
   isActiveStreaming = false,
   isStableStreaming = false,
   onUpdate,
+  layoutOptions,
 }: OutlineItemProps) {
   useEffect(() => {
     if (isStreaming) {
@@ -185,9 +190,18 @@ export function OutlineItem({
           id={`outline-item-${index}`}
           className="flex min-w-0 basis-full flex-col gap-[10px]"
         >
-          <p className="flex h-[22px] w-fit items-center rounded-[80px] border border-[#EDEEEF] bg-white px-2.5 font-syne text-[10px] font-light tracking-[-0.1px] text-black">
-            Slide: {index}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="flex h-[22px] w-fit items-center rounded-[80px] border border-[#EDEEEF] bg-white px-2.5 font-syne text-[10px] font-light tracking-[-0.1px] text-black">
+              Slide: {index}
+            </p>
+            {layoutOptions && !isStreaming ? (
+              <SlideLayoutPicker
+                slideIndex={index - 1}
+                layoutId={slideOutline.layoutId}
+                options={layoutOptions}
+              />
+            ) : null}
+          </div>
 
           {isStreaming ? (
             isActiveStreaming ? (

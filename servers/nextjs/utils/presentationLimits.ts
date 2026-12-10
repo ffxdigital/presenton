@@ -23,7 +23,7 @@ export function trimTextToWordLimit(
 
 export function limitOutlines<T extends { content?: unknown }>(
   outlines: T[] | null | undefined
-): { content: string }[] {
+): Array<Omit<T, "content"> & { content: string }> {
   if (!Array.isArray(outlines)) return [];
 
   return outlines.slice(0, MAX_NUMBER_OF_SLIDES).map((outline) => ({

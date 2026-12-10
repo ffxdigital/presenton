@@ -54,7 +54,8 @@ interface PresentationGenerationState {
   presentation_id: string | null;
   isLoading: boolean;
   isStreaming: boolean | null;
-  outlines: { content: string }[];
+  /** `layoutId`: layout escolhido pelo usuário para o slide (ver outline/utils/slideLayoutChoice). */
+  outlines: { content: string; layoutId?: string }[];
   error: string | null;
   presentationData: PresentationData | null;
   generationMetrics: GenerationMetrics | null;
@@ -125,7 +126,7 @@ const presentationGenerationSlice = createSlice({
       state.outlines = [];
     },
     // Set outlines
-    setOutlines: (state, action: PayloadAction<{ content: string }[]>) => {
+    setOutlines: (state, action: PayloadAction<{ content: string; layoutId?: string }[]>) => {
       state.outlines = limitOutlines(action.payload);
     },
     // Set presentation data

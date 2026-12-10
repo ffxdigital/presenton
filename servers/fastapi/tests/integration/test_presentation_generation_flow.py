@@ -1964,3 +1964,89 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
         assert slides[-1].presentation == presentation_id
     else:
         assert footers == []
+
+
+# --- layout escolhido pelo usuário para cada slide -----------------------------
+
+
+def _layout_choice_setup(n_slides=3):
+    presentation_id = uuid.uuid4()
+    template_id = "choice-template"
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=n_slides,
+        language="English",
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+    )
+    template = TemplateV2(
+        id=template_id,
+        name="Choices",
+        layouts={
+            "layouts": [
+                {"id": "cover", "description": "Cover", "components": []},
+                {"id": "chart", "description": "Chart", "components": []},
+                {"id": "timeline", "description": "Timeline", "components": []},
+            ]
+        },
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation, template_id: template})
+    return presentation_id, template_id, presentation, session
+
+
+def _prepare_with_choices(slide_layouts, ai_structure, n_outlines=3):
+    presentation_id, template_id, presentation, session = _layout_choice_setup(n_outlines)
+    generate_structure = AsyncMock(return_value=PresentationStructureModel(slides=ai_structure))
+    with patch.object(
+        presentation_endpoint, "generate_presentation_structure", new=generate_structure
+    ), patch.object(
+        presentation_endpoint.MEM0_PRESENTATION_MEMORY_SERVICE,
+        "store_generated_outlines",
+        new=AsyncMock(),
+    ):
+        _run(
+            presentation_endpoint.prepare_presentation(
+                presentation_id=presentation_id,
+                outlines=[SlideOutlineModel(content=f"## Slide {i}") for i in range(n_outlines)],
+                layout=template_id,
+                slide_layouts=slide_layouts,
+                sql_session=session,
+            )
+        )
+    return presentation, generate_structure
+
+
+def test_prepare_keeps_the_layouts_the_user_chose_and_lets_the_ai_fill_the_rest():
+    presentation, generate_structure = _prepare_with_choices(
+        ["timeline", None, "cover"], ai_structure=[0, 1, 1]
+    )
+    assert presentation.structure == {"slides": [2, 1, 0]}
+    generate_structure.assert_awaited_once()
+
+
+def test_prepare_skips_the_structure_call_when_every_slide_has_a_layout():
+    presentation, generate_structure = _prepare_with_choices(
+        ["chart", "chart", "timeline"], ai_structure=[0, 0, 0]
+    )
+    assert presentation.structure == {"slides": [1, 1, 2]}
+    generate_structure.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "slide_layouts",
+    [None, [], ["nao-existe", "", None], ["cover"] + [None] * 2 + ["sobra", "sobra"]],
+)
+def test_prepare_treats_missing_unknown_or_extra_choices_as_automatic(slide_layouts):
+    presentation, generate_structure = _prepare_with_choices(slide_layouts, ai_structure=[1, 2, 1])
+    expected = [0, 2, 1] if slide_layouts and slide_layouts[0] == "cover" else [1, 2, 1]
+    assert presentation.structure == {"slides": expected}
+    generate_structure.assert_awaited_once()
+
+
+def test_prepare_rejects_oversized_layout_choices():
+    with pytest.raises(HTTPException) as error:
+        _prepare_with_choices(["x" * 201, None, None], ai_structure=[0, 0, 0])
+    assert error.value.status_code == 400

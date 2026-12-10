@@ -419,6 +419,51 @@ def _normalize_presentation_structure(
     return structure
 
 
+MAX_LAYOUT_ID_LENGTH = 200
+
+
+def _layout_index_by_id(layout_payload: Any) -> dict[str, int]:
+    """Posição de cada layout do template pelo ``id`` (a mesma que o stream usa)."""
+    if not _is_template_layout_payload(layout_payload):
+        return {}
+    index_by_id: dict[str, int] = {}
+    for index, layout in enumerate(layout_payload["layouts"]):
+        if isinstance(layout, dict) and layout.get("id") is not None:
+            index_by_id.setdefault(str(layout["id"]), index)
+    return index_by_id
+
+
+def _chosen_layout_indexes(
+    slide_layouts: Optional[List[Optional[str]]],
+    *,
+    outline_count: int,
+    layout_payload: Any,
+) -> list[Optional[int]]:
+    """Layout escolhido pelo usuário para cada slide do roteiro, ou None (IA decide).
+
+    A escolha vem pelo ``id`` do layout, não pela posição, para não trocar de
+    layout se o template mudar. ``id`` desconhecido vale como automático.
+    """
+    index_by_id = _layout_index_by_id(layout_payload)
+    choices = list(slide_layouts or [])[:outline_count]
+    choices += [None] * (outline_count - len(choices))
+    return [
+        index_by_id.get(choice) if isinstance(choice, str) and choice else None
+        for choice in choices
+    ]
+
+
+def _apply_layout_choices(
+    structure: PresentationStructureModel,
+    chosen: list[Optional[int]],
+) -> PresentationStructureModel:
+    structure.slides = [
+        choice if choice is not None else current
+        for current, choice in zip(structure.slides, chosen)
+    ] + structure.slides[len(chosen):]
+    return structure
+
+
 def _build_template_layout_model(
     layout_payload: dict[str, Any],
     *,
@@ -2198,6 +2243,9 @@ async def prepare_presentation(
     outlines: Annotated[List[SlideOutlineModel], Body()],
     layout: Annotated[str, Body()],
     title: Annotated[Optional[str], Body()] = None,
+    # Layout escolhido pelo usuário para cada slide (``id`` do layout do
+    # template, na ordem do roteiro); vazio ou ausente = a IA escolhe.
+    slide_layouts: Annotated[Optional[List[Optional[str]]], Body()] = None,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
     if not outlines:
@@ -2224,9 +2272,22 @@ async def prepare_presentation(
             detail="Layout must contain at least one slide layout",
         )
     total_outlines = len(outlines)
+    if slide_layouts is not None and (
+        len(slide_layouts) > MAX_NUMBER_OF_SLIDES
+        or any(choice and len(choice) > MAX_LAYOUT_ID_LENGTH for choice in slide_layouts)
+    ):
+        raise HTTPException(status_code=400, detail="Invalid slide layout choices")
+    chosen_layouts = _chosen_layout_indexes(
+        slide_layouts,
+        outline_count=total_outlines,
+        layout_payload=layout_payload,
+    )
 
     if structure_layout.ordered:
         presentation_structure = structure_layout.to_presentation_structure()
+    elif all(choice is not None for choice in chosen_layouts):
+        # Todos os slides com layout escolhido: a chamada de estrutura é dispensada.
+        presentation_structure = PresentationStructureModel(slides=list(chosen_layouts))
     else:
         presentation_structure: PresentationStructureModel = (
             await generate_presentation_structure(
@@ -2242,6 +2303,7 @@ async def prepare_presentation(
         outline_count=total_outlines,
         layout_count=total_slide_layouts,
     )
+    presentation_structure = _apply_layout_choices(presentation_structure, chosen_layouts)
 
     if presentation.include_table_of_contents:
         n_toc_slides = get_no_of_toc_required_for_n_outlines(
