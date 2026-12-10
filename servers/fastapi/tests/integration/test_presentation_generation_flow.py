@@ -1966,6 +1966,87 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
         assert footers == []
 
 
+def test_stream_presentation_repeats_first_brand_name_on_every_slide():
+    """Cada slide é uma chamada ao LLM; a marca não pode mudar entre eles."""
+    presentation_id = uuid.uuid4()
+    now = datetime.now()
+    template_layouts = {
+        "layouts": [
+            {
+                "id": "template-layout-1",
+                "description": "Status layout",
+                "components": [
+                    {
+                        "id": "background_canvas",
+                        "description": "Brand bar",
+                        "elements": [
+                            {
+                                "type": "text",
+                                "decorative": False,
+                                "name": "brand_name",
+                                "min_length": 2,
+                                "max_length": 22,
+                            }
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=3,
+        language="Portuguese",
+        title="Deck",
+        outlines={"slides": [{"content": "## Um"}, {"content": "## Dois"}, {"content": "## Três"}]},
+        layout=template_layouts,
+        structure={"slides": [0, 0, 0]},
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        created_at=now,
+        updated_at=now,
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation})
+    generated_names = iter(["Cooperativa Agrícola", "Obra em Foco", "Gestão de Obras"])
+
+    async def fake_slide_content(*_args, **_kwargs):
+        return {"background_canvas": {"brand_name": next(generated_names)}}
+
+    async def consume_stream():
+        response = await presentation_endpoint.stream_presentation(
+            id=presentation_id, sql_session=session
+        )
+        return [chunk async for chunk in response.body_iterator]
+
+    with patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=fake_slide_content,
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=AsyncMock(return_value=[]),
+    ), patch.object(
+        presentation_endpoint, "get_images_directory", return_value="/tmp"
+    ), patch.object(
+        presentation_endpoint, "ImageGenerationService", return_value=Mock()
+    ):
+        assert _run(consume_stream())
+
+    slides = [item for item in session.added_all if isinstance(item, SlideModel)]
+    assert len(slides) == 3
+    assert [s.content["background_canvas"]["brand_name"] for s in slides] == [
+        "Cooperativa Agrícola"
+    ] * 3
+    for slide in slides:
+        rendered = json.dumps(slide.ui, ensure_ascii=False)
+        assert "Cooperativa Agrícola" in rendered
+        assert "Obra em Foco" not in rendered
+
+
 # --- layout escolhido pelo usuário para cada slide -----------------------------
 
 

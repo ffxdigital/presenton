@@ -333,6 +333,9 @@ BRAND_SLIDE_OPTIONS_KEY = "slide_options"
 # cliente: ``data.fonts.textFont`` cai em Inter quando não há fonte, e isso não
 # pode trocar as fontes do template.
 BRAND_SLIDE_FONTS_KEY = "slide_fonts"
+# Nome do kit, repetido nos campos ``brand_name`` dos templates (ver
+# ``utils/brand_identity.py``).
+BRAND_NAME_KEY = "brand_name"
 HEADING_MIN_FONT_SIZE = 32
 
 
@@ -455,6 +458,8 @@ def brand_theme_payload(
         "data": theme.model_dump(),
         "source": "brand_kit",
     }
+    if isinstance(kit_name, str) and kit_name.strip():
+        payload[BRAND_NAME_KEY] = kit_name.strip()
     if slide_options:
         payload[BRAND_SLIDE_OPTIONS_KEY] = BrandSlideOptions(**slide_options).model_dump()
     slide_fonts = {

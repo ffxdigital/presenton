@@ -32,6 +32,7 @@ from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
+from utils.brand_identity import BrandIdentity
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
@@ -2785,6 +2786,7 @@ async def stream_presentation(
             data=json.dumps({"type": "chunk", "chunk": '{ "slides": [ '}),
         ).to_string()
         yielded_slide_asset_sse_count = 0
+        brand_identity = BrandIdentity(presentation.theme)
 
         for i, slide_layout_index in enumerate(structure.slides):
             slide_layout = layout.slides[slide_layout_index]
@@ -2802,6 +2804,7 @@ async def stream_presentation(
             except HTTPException as e:
                 yield SSEErrorResponse.from_exception(e).to_string()
                 return
+            slide_content = brand_identity.apply(slide_content)
 
             slide = SlideModel(
                 presentation=id,
@@ -3421,6 +3424,8 @@ async def generate_presentation_handler(
         slide_layouts = [layout_model.slides[idx] for idx in slide_layout_indices]
         total_slides_to_create = len(slide_layouts)
 
+        brand_identity = BrandIdentity(template_theme)
+
         # Schedule slide content generation and asset fetching in batches of 10
         batch_size = 10
         for start in range(0, len(slide_layouts), batch_size):
@@ -3450,6 +3455,7 @@ async def generate_presentation_handler(
             for offset, slide_content in enumerate(batch_contents):
                 i = start + offset
                 slide_layout = slide_layouts[i]
+                slide_content = brand_identity.apply(slide_content)
                 slide = SlideModel(
                     presentation=presentation_id,
                     layout_group=layout_model.name,
