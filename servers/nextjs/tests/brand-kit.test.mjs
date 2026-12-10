@@ -106,6 +106,10 @@ test("brandFormFromKit restores what the API returned", () => {
     primary: "#00AA55",
     background: "",
     text: "#111111",
+    card: "",
+    stroke: "",
+    graph: [],
+    headingFont: null,
     bodyFont: { name: "Acme Sans", url: "/f.woff2" },
     voice: "",
     company: "",
@@ -121,6 +125,54 @@ test("brandFormFromKit restores what the API returned", () => {
     closingMessage: "",
     closingContact: "",
   });
+});
+
+test("full palette and heading font go to the payload and come back from the API", () => {
+  const payload = lib.toBrandKitPayload(
+    form({
+      card: "F5F5F5",
+      stroke: "#ddd",
+      graph: ["#0a5", "", " #FF6600 "],
+      headingFont: { name: "Montserrat", url: "/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf" },
+      bodyFont: { name: "Lora", url: "/vendor/fonts/serif/lora/Lora[wght].ttf" },
+    }),
+  );
+  assert.deepEqual(payload.colors, {
+    primary: "#0078d4",
+    card: "#f5f5f5",
+    stroke: "#dddddd",
+    graph: ["#00aa55", "#ff6600"],
+  });
+  assert.equal(payload.heading_font.name, "Montserrat");
+  assert.equal(payload.body_font.name, "Lora");
+  assert.equal("heading_font" in lib.toBrandKitPayload(form()), false);
+
+  const restored = lib.brandFormFromKit({
+    name: "",
+    enabled: true,
+    colors: payload.colors,
+    heading_font: payload.heading_font,
+    body_font: payload.body_font,
+  });
+  assert.equal(restored.card, "#f5f5f5");
+  assert.deepEqual(restored.graph, ["#00aa55", "#ff6600"]);
+  assert.equal(restored.headingFont.name, "Montserrat");
+});
+
+test("palette validation and preview use the chosen card, border and chart colors", () => {
+  const issues = lib.validateBrandForm(form({ card: "x", stroke: "y", graph: ["#000", "nope"] }));
+  for (const key of ["card", "stroke", "graph"]) assert.ok(issues[key], key);
+  assert.equal(lib.hasBlockingIssues(issues), true);
+  assert.ok(lib.validateBrandForm(form({ graph: Array.from({ length: 11 }, () => "#000000") })).graph);
+  assert.deepEqual(lib.validateBrandForm(form({ graph: ["", "#123456"] })), {});
+
+  const preview = lib.buildPreviewTheme(
+    form({ primary: "#0078D4", card: "#eeeeee", stroke: "#cccccc", graph: ["#ff6600"] }),
+  );
+  assert.equal(preview.card, "#eeeeee");
+  assert.equal(preview.stroke, "#cccccc");
+  assert.equal(preview.graph_0, "#ff6600");
+  assert.notEqual(preview.graph_1, "#ff6600");
 });
 
 test("slide options go to the payload only when they differ from the default", () => {
@@ -355,6 +407,11 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.ok(earlyReturn > 0, "retorno antecipado de carregamento encontrado");
   const finalReturn = body.indexOf("\n  return (", earlyReturn);
   assert.doesNotMatch(body.slice(earlyReturn, finalReturn), /\buse[A-Z]\w*\(/);
+  // Paleta completa e fonte dos títulos na tela.
+  for (const field of ["card", "stroke", "graph", "headingFont"]) {
+    assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
+  }
+  assert.match(page, /Fonte dos títulos/);
   // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
   assert.match(page, /Aplicação nos slides/);
   for (const field of ["logoPosition", "logoSize", "logoScope", "footerText", "closingSlide", "closingMessage", "closingContact"]) {

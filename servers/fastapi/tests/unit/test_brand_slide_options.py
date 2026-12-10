@@ -189,3 +189,89 @@ def test_closing_slide_model_is_a_blank_layout_slide_after_the_last_one():
     presentation.theme = _theme()
     assert _brand_closing_slide(presentation, slides) is None
     assert _brand_closing_slide(PresentationModel(content="x", n_slides=0, language="pt"), []) is None
+
+
+# --- fontes do kit no texto dos slides ------------------------------------------
+
+from utils.brand_kit import BrandFont, apply_brand_fonts, brand_slide_fonts  # noqa: E402
+from services.brand_kit_service import (  # noqa: E402
+    brand_font_from_theme,
+    brand_font_map_from_fonts,
+)
+
+HEADING = BrandFont(name="Montserrat", url="/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf")
+BODY = BrandFont(name="Lora", url="/vendor/fonts/serif/lora/Lora[wght].ttf")
+
+
+def _font_theme(heading=None, body=None, options=None):
+    theme, _ = build_brand_theme(BrandColors(primary="#112233"))
+    return brand_theme_payload(
+        theme, "Acme", None, None, None, None, options, heading_font=heading, body_font=body
+    )
+
+
+def _text(size, family="Lato Heavy", name="t"):
+    font = {"size": size, "family": family, "bold": True, "color": "#111111"}
+    return {"type": "text", "name": name, "font": dict(font), "runs": [{"text": "x", "font": dict(font)}]}
+
+
+def _families(element):
+    return {element["font"]["family"], *(run["font"]["family"] for run in element["runs"])}
+
+
+def test_large_text_gets_heading_font_and_small_text_gets_body_font_in_nested_trees():
+    ui = {
+        "components": [
+            {
+                "id": "hero",
+                "elements": [
+                    _text(89, name="main_title"),
+                    {"type": "group", "elements": [_text(14, name="card_body"), _text(32, name="metric")]},
+                ],
+            }
+        ]
+    }
+    result = apply_brand_fonts(ui, _font_theme(HEADING, BODY))
+    title, group = result["components"][0]["elements"]
+    body, metric = group["elements"]
+    assert _families(title) == {"Montserrat"}
+    assert _families(metric) == {"Montserrat"}
+    assert _families(body) == {"Lora"}
+    # Peso, tamanho e cor do template continuam.
+    assert title["font"]["size"] == 89 and title["font"]["bold"] is True
+    assert title["runs"][0]["font"]["color"] == "#111111"
+    # O ui original não é alterado.
+    assert _families(ui["components"][0]["elements"][0]) == {"Lato Heavy"}
+
+
+def test_body_font_alone_also_covers_titles_and_no_font_keeps_the_template():
+    only_body = apply_brand_fonts({"elements": [_text(89), _text(14)]}, _font_theme(body=BODY))
+    assert [_families(e) for e in only_body["elements"]] == [{"Lora"}, {"Lora"}]
+    only_heading = apply_brand_fonts({"elements": [_text(89), _text(14)]}, _font_theme(heading=HEADING))
+    assert [_families(e) for e in only_heading["elements"]] == [{"Montserrat"}, {"Lato Heavy"}]
+    untouched = {"elements": [_text(89)]}
+    assert apply_brand_fonts(untouched, _font_theme()) == untouched
+    # Tema de template (não do kit) nunca troca fontes.
+    assert brand_slide_fonts({"source": "template", "slide_fonts": {"body": BODY.model_dump()}}) == {}
+
+
+def test_attach_brand_elements_applies_fonts_that_survive_content_hydration():
+    theme = _font_theme(HEADING, BODY, {"footer_text": "acme.com.br", "closing_slide": True})
+    headline = {**_text(89, name="headline"), "decorative": False}
+    ui = attach_brand_elements({"components": [{"id": "hero", "elements": [headline]}]}, theme, 0)
+    hydrated = _apply_template_content_to_ui(ui, {"hero": {"headline": "Novo título"}})
+    headline = hydrated["components"][0]["elements"][0]
+    assert headline["runs"][0]["text"] == "Novo título"
+    assert _families(headline) == {"Montserrat"}
+    footer = _component(hydrated, BRAND_FOOTER_COMPONENT_ID)["elements"][0]
+    assert footer["font"]["family"] == "Lora"
+    closing = brand_closing_slide_ui(theme)
+    assert closing["elements"][-1]["font"]["family"] == "Montserrat"  # mensagem
+
+
+def test_font_maps_carry_heading_and_body_for_export_and_old_themes_still_work():
+    assert brand_font_map_from_fonts(HEADING, BODY) == {HEADING.name: HEADING.url, BODY.name: BODY.url}
+    assert brand_font_map_from_fonts(BrandFont(name="Arial"), None) is None
+    assert brand_font_from_theme(_font_theme(HEADING, BODY)) == {HEADING.name: HEADING.url, BODY.name: BODY.url}
+    old = {"source": "brand_kit", "data": {"fonts": {"textFont": BODY.model_dump()}}}
+    assert brand_font_from_theme(old) == {BODY.name: BODY.url}

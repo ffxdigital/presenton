@@ -163,6 +163,33 @@ def test_put_stores_cleaned_guidelines_and_returns_them(env):
     assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["guidelines"] == expected
 
 
+def test_put_stores_full_palette_and_heading_font(env):
+    client, _ = env
+    heading = {"name": "Montserrat", "url": "/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf"}
+    body = client.put(
+        "/brand-kit",
+        json={
+            **KIT,
+            "colors": {
+                "primary": "#0078D4",
+                "card": "#F5F5F5",
+                "stroke": "#DDDDDD",
+                "graph": ["#00AA55", "#FF6600"],
+            },
+            "heading_font": heading,
+        },
+        headers=as_(OWNER_A),
+    ).json()
+    assert body["heading_font"] == heading
+    colors = body["theme"]["colors"]
+    assert (colors["card"], colors["stroke"]) == ("#F5F5F5", "#DDDDDD")
+    assert (colors["graph_0"], colors["graph_1"]) == ("#00AA55", "#FF6600")
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json()["colors"]["graph"] == [
+        "#00AA55",
+        "#FF6600",
+    ]
+
+
 def test_slide_options_default_round_trip_and_reset(env):
     client, _ = env
     defaults = client.put("/brand-kit", json=KIT, headers=as_(OWNER_A)).json()

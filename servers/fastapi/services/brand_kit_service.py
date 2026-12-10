@@ -22,6 +22,7 @@ from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
     BrandColors,
     BrandFont,
+    brand_font_map,
     brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
@@ -116,10 +117,8 @@ async def resolve_brand_kit_application(
         return None
 
     body_font = BrandFont(**kit.body_font) if kit.body_font else None
+    heading_font = BrandFont(**kit.heading_font) if kit.heading_font else None
     theme, _warnings = build_brand_theme(BrandColors(**kit.colors), body_font)
-    font = (
-        {body_font.name: body_font.url} if body_font and body_font.url else None
-    )
     def logo_url(path: Optional[str]) -> Optional[str]:
         return filesystem_image_path_to_app_data_url(path) if path else None
 
@@ -135,8 +134,10 @@ async def resolve_brand_kit_application(
             logo_size(kit.logo_light_path),
             logo_size(kit.logo_dark_path),
             kit.slide_options,
+            heading_font=heading_font,
+            body_font=body_font,
         ),
-        font=font,
+        font=brand_font_map_from_fonts(heading_font, body_font),
         voice=kit.voice,
         guidelines=kit.guidelines,
     )
@@ -156,10 +157,27 @@ def apply_brand_theme_and_fonts(
     return attach_template_palette(application.theme, template_theme), fonts
 
 
+def brand_font_map_from_fonts(
+    heading_font: Optional[BrandFont], body_font: Optional[BrandFont]
+) -> Optional[dict[str, str]]:
+    """``{nome: url}`` das fontes do kit com URL (títulos e corpo), ou None."""
+    fonts = {
+        font.name: font.url for font in (heading_font, body_font) if font and font.url
+    }
+    return fonts or None
+
+
 def brand_font_from_theme(theme: Any) -> Optional[dict[str, str]]:
-    """Fonte do kit já gravada em ``presentation.theme`` (usada no /prepare)."""
+    """Fontes do kit já gravadas em ``presentation.theme`` (usadas no /prepare).
+
+    Lê ``slide_fonts`` (títulos e corpo); temas gravados antes disso só têm a
+    fonte do corpo em ``data.fonts.textFont``.
+    """
     if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
         return None
+    fonts = brand_font_map(theme)
+    if fonts:
+        return fonts
     font = ((theme.get("data") or {}).get("fonts") or {}).get("textFont") or {}
     name, url = font.get("name"), font.get("url")
     return {name: url} if name and url else None

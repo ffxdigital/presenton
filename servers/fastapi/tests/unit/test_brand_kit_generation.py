@@ -215,6 +215,18 @@ GUIDELINES = {
 }
 
 
+def test_flag_on_resolves_heading_and_body_fonts(flag_on):
+    heading = {"name": "Montserrat", "url": "/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf"}
+    application = _resolve([_kit(heading_font=heading)])
+    assert application.font == {
+        "Montserrat": heading["url"],
+        "Acme Sans": "/app_data/fonts/acme.woff2",
+    }
+    assert application.theme["slide_fonts"] == {"heading": heading, "body": FONT}
+    # Sem fonte nenhuma no kit, o tema não manda trocar as fontes do template.
+    assert "slide_fonts" not in _resolve([_kit(body_font=None)]).theme
+
+
 def test_flag_on_resolves_saved_guidelines(flag_on):
     assert _resolve([_kit(guidelines=GUIDELINES)]).guidelines == GUIDELINES
     assert _resolve([_kit()]).guidelines is None

@@ -329,6 +329,94 @@ def build_brand_theme(
 
 
 BRAND_SLIDE_OPTIONS_KEY = "slide_options"
+# Fontes que o kit definiu (``heading``/``body``), só as escolhidas pelo
+# cliente: ``data.fonts.textFont`` cai em Inter quando não há fonte, e isso não
+# pode trocar as fontes do template.
+BRAND_SLIDE_FONTS_KEY = "slide_fonts"
+HEADING_MIN_FONT_SIZE = 32
+
+
+def brand_slide_fonts(theme: Any) -> dict[str, dict[str, str]]:
+    """``{"heading": {...}, "body": {...}}`` efetivos; título cai na fonte do corpo."""
+    raw = theme.get(BRAND_SLIDE_FONTS_KEY) if isinstance(theme, dict) else None
+    if not isinstance(raw, dict) or theme.get("source") != "brand_kit":
+        return {}
+    fonts: dict[str, dict[str, str]] = {}
+    for role in ("heading", "body"):
+        font = raw.get(role)
+        if isinstance(font, dict) and isinstance(font.get("name"), str) and font["name"]:
+            fonts[role] = {"name": font["name"], "url": str(font.get("url") or "")}
+    if "heading" not in fonts and "body" in fonts:
+        fonts["heading"] = fonts["body"]
+    return fonts
+
+
+def brand_font_map(theme: Any) -> dict[str, str]:
+    """``{nome: url}`` das fontes do kit com URL, para ``presentation.fonts``."""
+    return {
+        font["name"]: font["url"]
+        for font in brand_slide_fonts(theme).values()
+        if font.get("url")
+    }
+
+
+def _set_text_family(element: dict[str, Any], family: str) -> dict[str, Any]:
+    updated = dict(element)
+    if isinstance(element.get("font"), dict):
+        updated["font"] = {**element["font"], "family": family}
+    runs = element.get("runs")
+    if isinstance(runs, list):
+        updated["runs"] = [
+            {**run, "font": {**run.get("font", {}), "family": family}}
+            if isinstance(run, dict) and isinstance(run.get("font", {}), dict)
+            else run
+            for run in runs
+        ]
+    return updated
+
+
+def _text_size(element: dict[str, Any]) -> float:
+    sizes = []
+    font = element.get("font")
+    if isinstance(font, dict) and isinstance(font.get("size"), (int, float)):
+        sizes.append(font["size"])
+    for run in element.get("runs") or []:
+        run_font = run.get("font") if isinstance(run, dict) else None
+        if isinstance(run_font, dict) and isinstance(run_font.get("size"), (int, float)):
+            sizes.append(run_font["size"])
+    return max(sizes, default=0)
+
+
+def _apply_fonts_to_tree(node: Any, fonts: dict[str, dict[str, str]]) -> Any:
+    if isinstance(node, list):
+        return [_apply_fonts_to_tree(item, fonts) for item in node]
+    if not isinstance(node, dict):
+        return node
+    updated = {
+        key: (_apply_fonts_to_tree(value, fonts) if key in ("components", "elements", "children") else value)
+        for key, value in node.items()
+    }
+    if node.get("type") == "text":
+        role = "heading" if _text_size(node) >= HEADING_MIN_FONT_SIZE else "body"
+        font = fonts.get(role)
+        if font:
+            updated = _set_text_family(updated, font["name"])
+    return updated
+
+
+def apply_brand_fonts(ui: Any, theme: Any) -> Any:
+    """Troca a família dos textos do slide pelas fontes do kit.
+
+    Textos de 32 px ou mais (títulos, destaques, números grandes) recebem a
+    fonte de títulos; os demais, a do corpo. Sem fonte no kit, nada muda.
+    Peso, tamanho, cor e itálico do template são mantidos.
+    """
+    if not isinstance(ui, dict):
+        return ui
+    fonts = brand_slide_fonts(theme)
+    if not fonts:
+        return ui
+    return _apply_fonts_to_tree(ui, fonts)
 
 
 def brand_slide_options(theme: Any) -> BrandSlideOptions:
@@ -350,6 +438,8 @@ def brand_theme_payload(
     logo_light_size: Optional[tuple[int, int]] = None,
     logo_dark_size: Optional[tuple[int, int]] = None,
     slide_options: Optional[dict[str, Any]] = None,
+    heading_font: Optional[BrandFont] = None,
+    body_font: Optional[BrandFont] = None,
 ) -> dict[str, Any]:
     """Mesmo formato de ``template_theme_for_presentation``, com source=brand_kit.
 
@@ -367,6 +457,13 @@ def brand_theme_payload(
     }
     if slide_options:
         payload[BRAND_SLIDE_OPTIONS_KEY] = BrandSlideOptions(**slide_options).model_dump()
+    slide_fonts = {
+        role: font.model_dump()
+        for role, font in (("heading", heading_font), ("body", body_font))
+        if font is not None
+    }
+    if slide_fonts:
+        payload[BRAND_SLIDE_FONTS_KEY] = slide_fonts
     if logo_light_url or logo_dark_url:
         payload["logo"] = {
             "light": logo_light_url,
@@ -529,11 +626,15 @@ def _theme_colors(theme: Any) -> dict[str, Any]:
     return ((theme.get("data") or {}).get("colors") or {}) if isinstance(theme, dict) else {}
 
 
-def _theme_font_name(theme: Any) -> Optional[str]:
+def _theme_font_name(theme: Any, role: str = "body") -> Optional[str]:
+    """Fonte do kit para o papel (``body``/``heading``), ou a do tema."""
+    font = brand_slide_fonts(theme).get(role)
+    if font:
+        return font["name"]
     if not isinstance(theme, dict):
         return None
-    font = ((theme.get("data") or {}).get("fonts") or {}).get("textFont") or {}
-    return font.get("name") or None
+    text_font = ((theme.get("data") or {}).get("fonts") or {}).get("textFont") or {}
+    return text_font.get("name") or None
 
 
 def _text_element(
@@ -612,7 +713,7 @@ def _has_component(ui: dict[str, Any], component_id: str) -> bool:
 
 
 def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None) -> Any:
-    """Logo e rodapé do kit num slide recém-criado, conforme as opções do kit.
+    """Fontes, logo e rodapé do kit num slide recém-criado.
 
     ``logo_scope``: ``all`` (todos), ``first`` (só o slide de índice 0) ou
     ``none``. O rodapé vale para todos os slides. Idempotente; não chamar ao
@@ -620,6 +721,7 @@ def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None
     """
     if not isinstance(ui, dict):
         return ui
+    ui = apply_brand_fonts(ui, theme)
     options = brand_slide_options(theme)
     wants_logo = options.logo_scope == "all" or (
         options.logo_scope == "first" and slide_index == 0
@@ -704,7 +806,7 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
             height=90,
             size=56,
             color=text_color,
-            family=family,
+            family=_theme_font_name(theme, "heading"),
             align="center",
             bold=True,
             decorative=False,

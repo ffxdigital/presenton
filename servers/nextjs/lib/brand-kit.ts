@@ -11,6 +11,7 @@ import { LOCAL_FONT_OPTIONS } from "@/components/slide-editor/text/local-fonts";
 export const BRAND_VOICE_MAX_LENGTH = 2000;
 export const BRAND_NAME_MAX_LENGTH = 80;
 export const MIN_TEXT_CONTRAST = 4.5;
+export const BRAND_MAX_GRAPH_COLORS = 10;
 // Limites das diretrizes de conteúdo, espelhando `utils/brand_kit.py`.
 export const BRAND_COMPANY_MAX_LENGTH = 600;
 export const BRAND_TAGLINE_MAX_LENGTH = 160;
@@ -130,6 +131,12 @@ export type BrandKitForm = {
   primary: string;
   background: string;
   text: string;
+  /** Cor dos cartões e da borda; vazio = derivada do fundo. */
+  card: string;
+  stroke: string;
+  /** Cores dos gráficos, na ordem; as que faltarem o sistema completa. */
+  graph: string[];
+  headingFont: BrandFont | null;
   bodyFont: BrandFont | null;
   voice: string;
   /** Diretrizes de conteúdo: textos livres e termos separados por vírgula ou linha. */
@@ -158,7 +165,15 @@ export type BrandGuidelines = {
 export type BrandKitPayload = {
   name: string;
   enabled: boolean;
-  colors: { primary: string; background?: string; text?: string };
+  colors: {
+    primary: string;
+    background?: string;
+    text?: string;
+    card?: string;
+    stroke?: string;
+    graph?: string[];
+  };
+  heading_font?: BrandFont;
   body_font?: BrandFont;
   voice?: string;
   guidelines?: BrandGuidelines;
@@ -171,6 +186,10 @@ export const EMPTY_BRAND_FORM: BrandKitForm = {
   primary: "#0078D4",
   background: "",
   text: "",
+  card: "",
+  stroke: "",
+  graph: [],
+  headingFont: null,
   bodyFont: null,
   voice: "",
   company: "",
@@ -253,6 +272,9 @@ export type BrandFormIssues = {
   primary?: string;
   background?: string;
   text?: string;
+  card?: string;
+  stroke?: string;
+  graph?: string;
   name?: string;
   voice?: string;
   company?: string;
@@ -274,6 +296,14 @@ export function validateBrandForm(form: BrandKitForm): BrandFormIssues {
     issues.background = "Cor de fundo inválida.";
   }
   if (form.text.trim() && !normalizeHexInput(form.text)) issues.text = "Cor de texto inválida.";
+  if (form.card.trim() && !normalizeHexInput(form.card)) issues.card = "Cor dos cartões inválida.";
+  if (form.stroke.trim() && !normalizeHexInput(form.stroke)) issues.stroke = "Cor da borda inválida.";
+  const graph = form.graph.filter((color) => color.trim());
+  if (graph.length > BRAND_MAX_GRAPH_COLORS) {
+    issues.graph = `Use no máximo ${BRAND_MAX_GRAPH_COLORS} cores de gráfico.`;
+  } else if (graph.some((color) => !normalizeHexInput(color))) {
+    issues.graph = "Há uma cor de gráfico inválida.";
+  }
   if (form.name.length > BRAND_NAME_MAX_LENGTH) {
     issues.name = `O nome aceita até ${BRAND_NAME_MAX_LENGTH} caracteres.`;
   }
@@ -325,6 +355,9 @@ export function hasBlockingIssues(issues: BrandFormIssues): boolean {
     issues.primary ||
       issues.background ||
       issues.text ||
+      issues.card ||
+      issues.stroke ||
+      issues.graph ||
       issues.name ||
       issues.voice ||
       issues.company ||
@@ -346,11 +379,20 @@ export function toBrandKitPayload(form: BrandKitForm): BrandKitPayload {
   const text = normalizeHexInput(form.text);
   if (background) colors.background = background;
   if (text) colors.text = text;
+  const card = normalizeHexInput(form.card);
+  const stroke = normalizeHexInput(form.stroke);
+  const graph = form.graph
+    .map((color) => normalizeHexInput(color))
+    .filter((color): color is string => Boolean(color));
+  if (card) colors.card = card;
+  if (stroke) colors.stroke = stroke;
+  if (graph.length) colors.graph = graph;
   const payload: BrandKitPayload = {
     name: form.name.trim(),
     enabled: form.enabled,
     colors,
   };
+  if (form.headingFont) payload.heading_font = form.headingFont;
   if (form.bodyFont) payload.body_font = form.bodyFont;
   const voice = form.voice.trim();
   if (voice) payload.voice = voice;
@@ -378,6 +420,7 @@ type KitLike = {
   name: string;
   enabled: boolean;
   colors: Record<string, unknown>;
+  heading_font?: { name?: string; url?: string } | null;
   body_font?: { name?: string; url?: string } | null;
   voice?: string | null;
   guidelines?: BrandGuidelines | null;
@@ -392,6 +435,14 @@ export function brandFormFromKit(kit: KitLike): BrandKitForm {
     primary: color("primary") || EMPTY_BRAND_FORM.primary,
     background: color("background"),
     text: color("text"),
+    card: color("card"),
+    stroke: color("stroke"),
+    graph: Array.isArray(kit.colors.graph)
+      ? (kit.colors.graph as unknown[]).filter((value): value is string => typeof value === "string")
+      : [],
+    headingFont: kit.heading_font?.name
+      ? { name: kit.heading_font.name, url: kit.heading_font.url ?? "" }
+      : null,
     bodyFont: kit.body_font?.name
       ? { name: kit.body_font.name, url: kit.body_font.url ?? "" }
       : null,
@@ -438,12 +489,16 @@ export function buildPreviewTheme(form: BrandKitForm): TemplateTheme {
     ...DEFAULT_TEMPLATE_THEME,
     primary,
     background,
-    card: mixColors(background, backgroundText, 0.06),
-    stroke: mixColors(background, backgroundText, 0.16),
+    card: normalizeHexInput(form.card) ?? mixColors(background, backgroundText, 0.06),
+    stroke: normalizeHexInput(form.stroke) ?? mixColors(background, backgroundText, 0.16),
     primary_text: bestTextOn(primary),
     background_text: backgroundText,
   };
-  const graph = [primary, mixColors(primary, "#ffffff", 0.25), mixColors(primary, "#000000", 0.25), mixColors(primary, "#ffffff", 0.5)];
+  const chosen = form.graph
+    .map((color) => normalizeHexInput(color))
+    .filter((color): color is string => Boolean(color));
+  const automatic = [primary, mixColors(primary, "#ffffff", 0.25), mixColors(primary, "#000000", 0.25), mixColors(primary, "#ffffff", 0.5)];
+  const graph = [...chosen, ...automatic.slice(chosen.length)].slice(0, 4);
   graph.forEach((color, index) => {
     theme[`graph_${index}` as "graph_0"] = color;
   });

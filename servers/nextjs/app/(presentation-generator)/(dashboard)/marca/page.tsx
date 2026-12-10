@@ -20,6 +20,7 @@ import {
   BRAND_CLOSING_CONTACT_MAX_LENGTH,
   BRAND_CLOSING_MESSAGE_MAX_LENGTH,
   BRAND_FOOTER_MAX_LENGTH,
+  BRAND_MAX_GRAPH_COLORS,
   LOGO_POSITION_OPTIONS,
   LOGO_SCOPE_OPTIONS,
   LOGO_SIZE_OPTIONS,
@@ -105,10 +106,14 @@ function ColorField({
  * passar o mouse ou focar (o catálogo inteiro tem dezenas de MB).
  */
 function FontPicker({
+  labelId,
+  emptyLabel,
   choices,
   value,
   onChange,
 }: {
+  labelId: string;
+  emptyLabel: string;
   choices: BrandFontChoice[];
   value: BrandFont | null;
   onChange: (font: BrandFont | null) => void;
@@ -153,17 +158,17 @@ function FontPicker({
     <div className="space-y-2">
       <Input
         type="search"
-        aria-label="Buscar fonte"
+        aria-label={`Buscar fonte: ${emptyLabel}`}
         placeholder="Buscar entre as fontes (ex.: Montserrat, serifa)"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
       <div
         role="listbox"
-        aria-labelledby="brand-font-title"
+        aria-labelledby={labelId}
         className="max-h-64 overflow-y-auto rounded-md border border-[#E1E1E5] bg-white p-1"
       >
-        {query.trim() ? null : option("default", "Padrão do template", null)}
+        {query.trim() ? null : option("default", emptyLabel, null)}
         {!selectedIsListed && value ? option("current", `${value.name} (atual)`, value) : null}
         {visible.map((choice) => {
           const heading =
@@ -189,6 +194,69 @@ function FontPicker({
         {choices.length} fontes disponíveis. As do catálogo do app são do Google Fonts, com licença
         aberta, e vão embutidas no PowerPoint exportado.
       </p>
+    </div>
+  );
+}
+
+function GraphColors({
+  colors,
+  onChange,
+  error,
+}: {
+  colors: string[];
+  onChange: (colors: string[]) => void;
+  error?: string;
+}) {
+  const set = (index: number, value: string) =>
+    onChange(colors.map((color, position) => (position === index ? value : color)));
+  return (
+    <div>
+      <p className="mb-1 text-xs font-semibold text-[#1F1D2A]">
+        Cores dos gráficos <span className="font-normal text-[#6B6B6B]">(opcional)</span>
+      </p>
+      <p className="mb-2 text-xs text-[#6B6B6B]">
+        Na ordem em que as séries aparecem. As que faltarem são derivadas da cor principal.
+      </p>
+      <div className="space-y-2">
+        {colors.map((color, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <input
+              type="color"
+              aria-label={`Seletor da cor ${index + 1} dos gráficos`}
+              value={normalizeHexInput(color) ?? "#ffffff"}
+              onChange={(event) => set(index, event.target.value)}
+              className="h-9 w-12 cursor-pointer rounded border border-[#E1E1E5] bg-white p-0.5"
+            />
+            <Input
+              aria-label={`Cor ${index + 1} dos gráficos`}
+              value={color}
+              onChange={(event) => set(index, event.target.value)}
+              className="font-mono"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Remover a cor ${index + 1} dos gráficos`}
+              onClick={() => onChange(colors.filter((_, position) => position !== index))}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+        ))}
+      </div>
+      {colors.length < BRAND_MAX_GRAPH_COLORS ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-2"
+          onClick={() => onChange([...colors, ""])}
+        >
+          Adicionar cor de gráfico
+        </Button>
+      ) : null}
+      {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );
 }
@@ -459,6 +527,9 @@ export default function MarcaPage() {
             <ColorField label="Cor principal" value={form.primary} onChange={(primary) => update({ primary })} error={issues.primary} />
             <ColorField label="Cor de fundo" optional value={form.background} onChange={(background) => update({ background })} error={issues.background} />
             <ColorField label="Cor do texto" optional value={form.text} onChange={(text) => update({ text })} error={issues.text} />
+            <ColorField label="Cor dos cartões" optional value={form.card} onChange={(card) => update({ card })} error={issues.card} />
+            <ColorField label="Cor da borda" optional value={form.stroke} onChange={(stroke) => update({ stroke })} error={issues.stroke} />
+            <GraphColors colors={form.graph} onChange={(graph) => update({ graph })} error={issues.graph} />
             {warnings.map((warning) => (
               <p key={warning} role="status" className="text-xs text-amber-800">
                 {warning}
@@ -467,8 +538,27 @@ export default function MarcaPage() {
           </Card>
 
           <Card className="space-y-3 p-5">
-            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+            <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
+            <p className="text-xs text-[#6B6B6B]">
+              Vale para títulos, destaques e números grandes. Sem escolha, os títulos usam a fonte do texto.
+            </p>
             <FontPicker
+              labelId="brand-heading-font-title"
+              emptyLabel="Mesma fonte do texto"
+              choices={fontChoices}
+              value={form.headingFont}
+              onChange={(headingFont) => update({ headingFont })}
+            />
+          </Card>
+
+          <Card className="space-y-3 p-5">
+            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+            <p className="text-xs text-[#6B6B6B]">
+              Substitui as fontes do template no texto dos slides gerados. Sem escolha, ficam as do template.
+            </p>
+            <FontPicker
+              labelId="brand-font-title"
+              emptyLabel="Padrão do template"
               choices={fontChoices}
               value={form.bodyFont}
               onChange={(bodyFont) => update({ bodyFont })}
@@ -730,7 +820,14 @@ export default function MarcaPage() {
             className="relative aspect-video w-full overflow-hidden rounded-xl border border-[#E1E1E5] p-6"
             style={{ background: "var(--background-color)", color: "var(--background-text)" }}
           >
-            <h2 className="text-2xl font-bold" style={{ color: "var(--primary-color)" }}>
+            <h2
+              className="text-2xl font-bold"
+              data-testid="brand-preview-heading"
+              style={{
+                color: "var(--primary-color)",
+                ...(form.headingFont ? { fontFamily: `"${form.headingFont.name}"` } : {}),
+              }}
+            >
               {form.name.trim() || "Sua marca"}
             </h2>
             <p className="mt-2 max-w-[70%] text-sm">
