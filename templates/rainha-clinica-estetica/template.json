@@ -115,8 +115,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -155,8 +155,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -232,8 +232,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -272,8 +272,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -617,8 +617,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -657,8 +657,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -1775,8 +1775,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -1815,8 +1815,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -2517,8 +2517,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -2557,8 +2557,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -3235,8 +3235,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -3275,8 +3275,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -4333,8 +4333,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -4373,8 +4373,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -5317,8 +5317,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -5357,8 +5357,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -6219,8 +6219,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -6259,8 +6259,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -7312,8 +7312,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -7352,8 +7352,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -8128,8 +8128,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -8168,8 +8168,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -8771,8 +8771,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -8811,8 +8811,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -9557,8 +9557,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -9597,8 +9597,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -9974,8 +9974,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -10014,8 +10014,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -10499,8 +10499,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -10539,8 +10539,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -11174,8 +11174,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -11214,8 +11214,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -12024,8 +12024,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -12064,8 +12064,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }
@@ -13169,8 +13169,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 16,
        "min_length": 5
       },
@@ -13209,8 +13209,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_tagline",
        "max_length": 24,
        "min_length": 8
       }

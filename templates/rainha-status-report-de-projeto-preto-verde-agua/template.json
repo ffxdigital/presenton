@@ -95,8 +95,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       }
@@ -189,8 +189,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -231,8 +231,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -333,8 +333,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       }
@@ -1076,8 +1076,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -1118,8 +1118,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -2569,8 +2569,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -2611,8 +2611,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -4535,8 +4535,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -4577,8 +4577,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -6007,8 +6007,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       }
@@ -6659,8 +6659,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -6701,8 +6701,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -9093,8 +9093,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -9135,8 +9135,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -10876,8 +10876,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -10918,8 +10918,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -13074,8 +13074,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -13116,8 +13116,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -14891,8 +14891,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -14933,8 +14933,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -16195,8 +16195,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -16237,8 +16237,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -17189,8 +17189,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -17231,8 +17231,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -20194,8 +20194,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -20236,8 +20236,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -22067,8 +22067,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -22109,8 +22109,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -24248,8 +24248,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       },
@@ -24290,8 +24290,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 83,
        "min_length": 30
       }
@@ -25277,8 +25277,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "brand_name",
        "max_length": 22,
        "min_length": 7
       }

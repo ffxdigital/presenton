@@ -356,8 +356,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -504,8 +504,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -1208,8 +1208,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -1681,8 +1681,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -2743,8 +2743,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -3596,8 +3596,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -5028,8 +5028,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -6763,8 +6763,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -7884,8 +7884,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -8784,8 +8784,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -10406,8 +10406,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -11004,8 +11004,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -17470,8 +17470,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -19823,8 +19823,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -22215,8 +22215,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
@@ -23382,8 +23382,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       },
@@ -25174,8 +25174,8 @@
          }
         }
        ],
-       "decorative": true,
-       "name": "text",
+       "decorative": false,
+       "name": "footer_text",
        "max_length": 59,
        "min_length": 23
       }
