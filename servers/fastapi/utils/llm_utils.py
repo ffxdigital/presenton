@@ -325,6 +325,7 @@ async def generate_structured_with_schema_retries(
     validate_schema_max_loop_count: int = 4,
     disconnect_checker: Optional[DisconnectChecker] = None,
     text_chunk_callback: Optional[TextChunkCallback] = None,
+    content_validator: Optional[Callable[[dict], list[str]]] = None,
 ) -> dict:
     """
     Parse retries (inner loop) plus optional JSON Schema validation feedback loops (outer loop),
@@ -377,6 +378,11 @@ async def generate_structured_with_schema_retries(
             content,
             strict=strict,
         )
+        if content_validator is not None:
+            try:
+                validation_errors += content_validator(content)
+            except Exception:
+                LOGGER.warning("Content validator failed; ignoring it", exc_info=True)
 
         if not validation_errors:
             return content

@@ -1,7 +1,7 @@
 import asyncio
 import json
 from datetime import datetime
-from typing import Optional
+from typing import Callable, Optional
 
 from llmai.shared import JSONSchemaResponse, Message, SystemMessage, UserMessage
 
@@ -235,6 +235,7 @@ async def get_slide_content_from_type_and_outline(
     *,
     slide_number: Optional[int] = None,
     disconnect_checker: Optional[DisconnectChecker] = None,
+    content_validator: Optional[Callable[[dict], list[str]]] = None,
 ):
     response_schema = _prepare_response_schema(slide_layout.json_schema)
     if response_schema is None:
@@ -268,6 +269,7 @@ async def get_slide_content_from_type_and_outline(
             strict=False,
             validate_schema=True,
             disconnect_checker=disconnect_checker,
+            content_validator=content_validator,
         )
 
     except Exception as e:

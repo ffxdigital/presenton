@@ -33,6 +33,7 @@ from models.create_presentation_from_json import CreatePresentationFromJsonReque
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
 from utils.brand_identity import BrandIdentity
+from utils.text_fit import slide_text_fit_validator
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
@@ -556,6 +557,31 @@ def _template_slide_ui(
         if isinstance(layout, dict) and str(layout.get("id")) == str(layout_id):
             return copy.deepcopy(layout)
     return None
+
+
+def _slide_text_fit_validator(
+    layout_payload: Any,
+    layout_id: str,
+    theme: Any,
+    slide_index: int,
+    fonts: Any,
+):
+    """Monta o slide como ele será desenhado e confere se cada palavra cabe.
+
+    Usa as mesmas funções da gravação do slide (conteúdo aplicado ao layout e
+    fontes do Kit de Marca), para medir o que o usuário vai ver.
+    """
+
+    def build_ui(content: dict) -> Any:
+        ui = _template_slide_ui(layout_payload, layout_id)
+        if ui is None:
+            return None
+        ui = _apply_template_content_to_ui(ui, content)
+        return attach_brand_elements(ui, theme, slide_index)
+
+    return slide_text_fit_validator(
+        build_ui, fonts if isinstance(fonts, dict) else None
+    )
 
 
 GENERATED_VALUE_ELEMENT_TYPES = {
@@ -2800,6 +2826,13 @@ async def stream_presentation(
                     presentation.verbosity,
                     presentation.instructions,
                     slide_number=i + 1,
+                    content_validator=_slide_text_fit_validator(
+                        presentation.layout,
+                        slide_layout.id,
+                        presentation.theme,
+                        i,
+                        presentation.fonts,
+                    ),
                 )
             except HTTPException as e:
                 yield SSEErrorResponse.from_exception(e).to_string()
@@ -3445,6 +3478,13 @@ async def generate_presentation_handler(
                     request.instructions,
                     slide_number=i + 1,
                     disconnect_checker=disconnect_checker,
+                    content_validator=_slide_text_fit_validator(
+                        layout_payload,
+                        slide_layouts[i].id,
+                        template_theme,
+                        i,
+                        template_fonts,
+                    ),
                 )
                 for i in range(start, end)
             ]

@@ -1986,6 +1986,9 @@ def test_stream_presentation_repeats_first_brand_name_on_every_slide():
                                 "name": "brand_name",
                                 "min_length": 2,
                                 "max_length": 22,
+                                "size": {"width": 80, "height": 30},
+                                "font": {"size": 12, "family": "Sem Arquivo"},
+                                "runs": [{"text": "Marca"}],
                             }
                         ],
                     }
@@ -2011,8 +2014,10 @@ def test_stream_presentation_repeats_first_brand_name_on_every_slide():
     )
     session = FakeAsyncSession(get_results={presentation_id: presentation})
     generated_names = iter(["Cooperativa Agrícola", "Obra em Foco", "Gestão de Obras"])
+    validators = []
 
-    async def fake_slide_content(*_args, **_kwargs):
+    async def fake_slide_content(*_args, **kwargs):
+        validators.append(kwargs.get("content_validator"))
         return {"background_canvas": {"brand_name": next(generated_names)}}
 
     async def consume_stream():
@@ -2045,6 +2050,11 @@ def test_stream_presentation_repeats_first_brand_name_on_every_slide():
         rendered = json.dumps(slide.ui, ensure_ascii=False)
         assert "Cooperativa Agrícola" in rendered
         assert "Obra em Foco" not in rendered
+    # Cada slide recebe o validador de encaixe, que mede o slide montado.
+    assert len(validators) == 3 and all(callable(v) for v in validators)
+    too_wide = validators[0]({"background_canvas": {"brand_name": "Supercalifragilístico"}})
+    assert too_wide and 'brand_name: the word "Supercalifragilístico"' in too_wide[0]
+    assert validators[0]({"background_canvas": {"brand_name": "Acme"}}) == []
 
 
 # --- layout escolhido pelo usuário para cada slide -----------------------------
