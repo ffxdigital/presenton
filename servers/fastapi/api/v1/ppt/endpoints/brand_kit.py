@@ -1,12 +1,11 @@
+import asyncio
 import logging
 import os
 import uuid
-from io import BytesIO
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
-from PIL import Image
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
@@ -14,6 +13,7 @@ from sqlmodel import select
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
 from services.billing.enforcement import feature_denied_response
+from services import brand_import_service
 from services.brand_kit_service import (
     brand_kit_enabled,
     get_owner_brand_kit,
@@ -25,6 +25,7 @@ from utils.asset_directory_utils import (
     get_images_directory,
 )
 from utils.datetime_utils import get_current_utc_datetime
+from utils.safe_fetch import MAX_URL_LENGTH, FetchError, UnsafeUrlError
 from utils.brand_kit import (
     MAX_RASTER_LOGO_BYTES,
     MAX_SVG_LOGO_BYTES,
@@ -36,13 +37,13 @@ from utils.brand_kit import (
     build_brand_theme,
     detect_logo_format,
     sanitize_svg,
+    validate_raster_logo,
 )
 
 LOGGER = logging.getLogger(__name__)
 
 BRAND_KIT_ROUTER = APIRouter(prefix="/brand-kit", tags=["Brand Kit"])
 
-MAX_LOGO_SIDE_PX = 4096
 _LOGO_EXTENSIONS = {"png": ".png", "jpeg": ".jpg", "svg": ".svg"}
 _LOGO_FIELDS = {"light": "logo_light_path", "dark": "logo_dark_path"}
 
@@ -110,20 +111,7 @@ def _remove_file(path: Optional[str]) -> None:
         LOGGER.warning("Could not remove brand logo file %s", path)
 
 
-def _validate_raster(content: bytes, kind: str) -> None:
-    expected = {"png": "PNG", "jpeg": "JPEG"}[kind]
-    try:
-        with Image.open(BytesIO(content)) as image:
-            if image.format != expected:
-                raise LogoValidationError("logo content does not match its format")
-            width, height = image.size
-            if max(width, height) > MAX_LOGO_SIDE_PX:
-                raise LogoValidationError("logo dimensions too large")
-            image.verify()
-    except LogoValidationError:
-        raise
-    except Exception as exc:  # PIL levanta vários tipos para arquivo inválido
-        raise LogoValidationError("invalid logo image") from exc
+_validate_raster = validate_raster_logo
 
 
 class BrandKitStatusResponse(BaseModel):
@@ -186,6 +174,57 @@ async def delete_brand_kit(sql_session: AsyncSession = Depends(get_async_session
     for path in paths:
         _remove_file(path)
     return None
+
+
+class BrandImportRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=MAX_URL_LENGTH)
+
+
+class BrandImportLogo(BaseModel):
+    format: Literal["png", "jpeg", "svg"]
+    data_base64: str
+    variant: LogoVariant
+    source_url: str
+
+
+class BrandImportResponse(BaseModel):
+    source_url: str
+    name: Optional[str] = None
+    colors: dict[str, str]
+    heading_font: Optional[dict[str, str]] = None
+    body_font: Optional[dict[str, str]] = None
+    unmatched_fonts: list[str]
+    logo: Optional[BrandImportLogo] = None
+    stylesheets_read: int
+
+
+@BRAND_KIT_ROUTER.post("/import", response_model=BrandImportResponse)
+async def import_brand_kit(
+    body: BrandImportRequest,
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Sugere nome, cores, fontes e logo a partir de um site. Não grava nada."""
+    owner_id = _require_owner_id()
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
+        return feature_denied_response("brand_kit")
+    try:
+        result = await asyncio.wait_for(
+            brand_import_service.import_brand_from_url(body.url),
+            timeout=brand_import_service.IMPORT_TIMEOUT_SECONDS,
+        )
+    except UnsafeUrlError as exc:
+        raise HTTPException(status_code=400, detail=f"Endereço não permitido: {exc}.") from exc
+    except FetchError as exc:
+        raise HTTPException(status_code=422, detail=f"Não foi possível ler o site: {exc}.") from exc
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(status_code=504, detail="O site demorou demais para responder.") from exc
+    LOGGER.info(
+        "Brand kit import: colors=%s fonts=%s logo=%s",
+        sorted(result["colors"]),
+        [bool(result["heading_font"]), bool(result["body_font"])],
+        bool(result["logo"]),
+    )
+    return result
 
 
 @BRAND_KIT_ROUTER.post("/logo", response_model=BrandKitResponse)

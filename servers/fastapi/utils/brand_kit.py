@@ -942,3 +942,27 @@ def _clean_attributes(element: ET.Element) -> None:
                 del element.attrib[name]
         elif _UNSAFE_STYLE.search(value):
             del element.attrib[name]
+
+
+MAX_LOGO_SIDE_PX = 4096
+
+
+def validate_raster_logo(content: bytes, kind: str) -> None:
+    """PNG/JPEG íntegro, do formato declarado e com até 4096 px no maior lado."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    expected = {"png": "PNG", "jpeg": "JPEG"}[kind]
+    try:
+        with Image.open(BytesIO(content)) as image:
+            if image.format != expected:
+                raise LogoValidationError("logo content does not match its format")
+            width, height = image.size
+            if max(width, height) > MAX_LOGO_SIDE_PX:
+                raise LogoValidationError("logo dimensions too large")
+            image.verify()
+    except LogoValidationError:
+        raise
+    except Exception as exc:  # PIL levanta vários tipos para arquivo inválido
+        raise LogoValidationError("invalid logo image") from exc

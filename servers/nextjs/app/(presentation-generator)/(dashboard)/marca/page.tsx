@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import { Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,11 @@ import {
 import BrandPreview from "./BrandPreview";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
+  applyBrandImport,
+  brandImportLogoDataUrl,
+  brandImportLogoFile,
+  describeBrandImport,
+  type BrandImportSuggestion,
   BRAND_AUDIENCE_MAX_LENGTH,
   BRAND_CLOSING_CONTACT_MAX_LENGTH,
   BRAND_CLOSING_MESSAGE_MAX_LENGTH,
@@ -362,6 +367,10 @@ export default function MarcaPage() {
   const [planNotice, setPlanNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [importUrl, setImportUrl] = useState("");
+  const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
+  // Logo importado antes de o kit existir: vai junto no primeiro "Salvar kit".
+  const [pendingLogo, setPendingLogo] = useState<{ variant: LogoVariant; file: File; dataUrl: string } | null>(null);
 
   const flash = (kind: Notice["kind"], text: string) => setNotice({ kind, text });
 
@@ -412,6 +421,10 @@ export default function MarcaPage() {
       const saved = await BrandKitApi.save(toBrandKitPayload(form));
       setKit(saved);
       setForm(brandFormFromKit(saved));
+      if (pendingLogo) {
+        setKit(await BrandKitApi.uploadLogo(pendingLogo.variant, pendingLogo.file));
+        setPendingLogo(null);
+      }
       flash("ok", "Kit de marca salvo.");
     });
 
@@ -420,6 +433,7 @@ export default function MarcaPage() {
       if (!window.confirm("Apagar o kit de marca e os logos enviados? Esta ação não pode ser desfeita.")) return;
       await BrandKitApi.remove();
       setKit(null);
+      setPendingLogo(null);
       setForm(EMPTY_BRAND_FORM);
       flash("ok", "Kit de marca apagado.");
     });
@@ -429,6 +443,32 @@ export default function MarcaPage() {
       if (!file) return;
       setKit(await BrandKitApi.uploadLogo(variant, file));
       flash("ok", "Logo enviado.");
+    });
+
+  const importSite = () =>
+    run(async () => {
+      setSuggestion(null);
+      const result = await BrandKitApi.importFromSite(importUrl.trim());
+      if (!describeBrandImport(result).length) {
+        flash("error", "Não encontramos nome, cores, fontes nem logo nesse site. Preencha o kit à mão.");
+        return;
+      }
+      setSuggestion(result);
+    });
+
+  const applySuggestion = (result: BrandImportSuggestion) =>
+    run(async () => {
+      setForm((current) => applyBrandImport(current, result));
+      if (result.logo) {
+        const file = brandImportLogoFile(result.logo);
+        if (kit) {
+          setKit(await BrandKitApi.uploadLogo(result.logo.variant, file));
+        } else {
+          setPendingLogo({ variant: result.logo.variant, file, dataUrl: brandImportLogoDataUrl(result.logo) });
+        }
+      }
+      setSuggestion(null);
+      flash("ok", kit ? "Sugestão aplicada. Revise e salve o kit." : "Sugestão aplicada. Revise e salve o kit; o logo vai junto.");
     });
 
   const removeLogo = (variant: LogoVariant) =>
@@ -450,7 +490,9 @@ export default function MarcaPage() {
   }
 
   const logoUrl = (variant: LogoVariant) =>
-    (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ?? null;
+    (pendingLogo?.variant === variant ? pendingLogo.dataUrl : null) ??
+    (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ??
+    null;
   const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
@@ -496,6 +538,88 @@ export default function MarcaPage() {
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Identidade</h2>
               <p className="text-xs text-[#9A9AA5]">Nome, cores e logos da marca.</p>
             </div>
+          <Card className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5" aria-labelledby="brand-import-title">
+            <div className="flex items-start gap-3">
+              <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+              <div>
+                <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar de um site</p>
+                <p className="text-xs text-[#6B6B6B]">
+                  Informe o site da empresa e sugerimos nome, cores, fontes e logo. Você revisa antes de aplicar.
+                </p>
+              </div>
+            </div>
+            <form
+              className="flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (importUrl.trim()) void importSite();
+              }}
+            >
+              <Input
+                aria-label="Endereço do site"
+                placeholder="www.suaempresa.com.br"
+                inputMode="url"
+                value={importUrl}
+                onChange={(event) => setImportUrl(event.target.value)}
+                className="bg-white"
+              />
+              <Button type="submit" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
+                {busy && !suggestion ? "Lendo o site…" : "Importar"}
+              </Button>
+            </form>
+            {suggestion ? (
+              <div data-testid="brand-import-suggestion" className="space-y-3 rounded-lg border border-[#E1E1E5] bg-white p-3">
+                <p className="text-xs text-[#6B6B6B]">
+                  Encontrado em <span className="font-medium text-[#1F1D2A]">{suggestion.source_url}</span>:{" "}
+                  {describeBrandImport(suggestion).join(", ")}.
+                </p>
+                <div className="flex flex-wrap items-center gap-3">
+                  {suggestion.logo ? (
+                    <img
+                      src={brandImportLogoDataUrl(suggestion.logo)}
+                      alt="Logo encontrado"
+                      className="h-10 max-w-[120px] rounded border border-[#E1E1E5] object-contain p-1"
+                      style={{ background: suggestion.logo.variant === "dark" ? "#101418" : "#ffffff" }}
+                    />
+                  ) : null}
+                  {suggestion.name ? <span className="text-sm font-semibold text-[#1F1D2A]">{suggestion.name}</span> : null}
+                  {(["primary", "background", "text"] as const).map((key) =>
+                    suggestion.colors[key] ? (
+                      <span key={key} className="inline-flex items-center gap-1 text-xs text-[#6B6B6B]">
+                        <span
+                          className="h-4 w-4 rounded border border-[#E1E1E5]"
+                          style={{ background: suggestion.colors[key] }}
+                          aria-hidden="true"
+                        />
+                        {suggestion.colors[key]}
+                      </span>
+                    ) : null,
+                  )}
+                </div>
+                {suggestion.heading_font || suggestion.body_font ? (
+                  <p className="text-xs text-[#6B6B6B]">
+                    {suggestion.heading_font ? `Títulos: ${suggestion.heading_font.name}. ` : ""}
+                    {suggestion.body_font ? `Texto: ${suggestion.body_font.name}.` : ""}
+                  </p>
+                ) : null}
+                {suggestion.unmatched_fonts.length ? (
+                  <p className="text-xs text-amber-800">
+                    Fontes do site fora do catálogo: {suggestion.unmatched_fonts.join(", ")}. Envie o arquivo em
+                    “Fonte do texto” se tiver a licença.
+                  </p>
+                ) : null}
+                <div className="flex gap-2">
+                  <Button type="button" size="sm" onClick={() => void applySuggestion(suggestion)} disabled={busy}>
+                    Aplicar ao kit
+                  </Button>
+                  <Button type="button" size="sm" variant="ghost" onClick={() => setSuggestion(null)} disabled={busy}>
+                    Descartar
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+          </Card>
+
           <Card className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -535,7 +659,11 @@ export default function MarcaPage() {
           <Card className="space-y-3 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
             {!kit ? (
-              <p className="text-xs text-[#6B6B6B]">Salve o kit primeiro para enviar os logos.</p>
+              <p className="text-xs text-[#6B6B6B]">
+                {pendingLogo
+                  ? "O logo importado será enviado quando você salvar o kit."
+                  : "Salve o kit primeiro para enviar os logos."}
+              </p>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               {LOGO_SLOTS.map((slot) => {

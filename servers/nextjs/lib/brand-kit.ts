@@ -632,3 +632,70 @@ export function brandKitPlanNotice(status: BrandKitStatus | null): string | null
   if (!status || status.plan_allowed !== false) return null;
   return "O Kit de Marca está disponível nos planos pagos. Assine um plano para criar ou alterar o kit e aplicá-lo às novas apresentações.";
 }
+
+// --- Importar de um site ------------------------------------------------------
+
+export type BrandImportLogo = {
+  format: "png" | "jpeg" | "svg";
+  data_base64: string;
+  /** Slot sugerido pelo brilho do logo: `dark` = logo claro, para fundo escuro. */
+  variant: "light" | "dark";
+  source_url: string;
+};
+
+export type BrandImportSuggestion = {
+  source_url: string;
+  name: string | null;
+  colors: { primary?: string; background?: string; text?: string };
+  heading_font: BrandFont | null;
+  body_font: BrandFont | null;
+  unmatched_fonts: string[];
+  logo: BrandImportLogo | null;
+  stylesheets_read: number;
+};
+
+/** O que a sugestão traz, em palavras, para o resumo antes de aplicar. */
+export function describeBrandImport(suggestion: BrandImportSuggestion): string[] {
+  const found: string[] = [];
+  if (suggestion.name) found.push("nome");
+  if (suggestion.colors.primary) found.push("cor principal");
+  if (suggestion.colors.background) found.push("cor de fundo");
+  if (suggestion.colors.text) found.push("cor do texto");
+  if (suggestion.heading_font) found.push("fonte dos títulos");
+  if (suggestion.body_font) found.push("fonte do texto");
+  if (suggestion.logo) found.push("logo");
+  return found;
+}
+
+/** Aplica só o que a sugestão encontrou; o resto do formulário continua. */
+export function applyBrandImport(form: BrandKitForm, suggestion: BrandImportSuggestion): BrandKitForm {
+  const next: BrandKitForm = { ...form };
+  if (suggestion.name) next.name = suggestion.name.slice(0, 80);
+  for (const key of ["primary", "background", "text"] as const) {
+    const color = normalizeHexInput(suggestion.colors[key] ?? "");
+    if (color) next[key] = color;
+  }
+  if (suggestion.heading_font) next.headingFont = { ...suggestion.heading_font };
+  if (suggestion.body_font) next.bodyFont = { ...suggestion.body_font };
+  return next;
+}
+
+const LOGO_MIME: Record<BrandImportLogo["format"], string> = {
+  png: "image/png",
+  jpeg: "image/jpeg",
+  svg: "image/svg+xml",
+};
+
+/** Endereço `data:` para mostrar o logo importado antes de enviá-lo. */
+export function brandImportLogoDataUrl(logo: BrandImportLogo): string {
+  return `data:${LOGO_MIME[logo.format]};base64,${logo.data_base64}`;
+}
+
+/** Arquivo pronto para o envio de logo de sempre (mesma validação do backend). */
+export function brandImportLogoFile(logo: BrandImportLogo): File {
+  const binary = atob(logo.data_base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  const extension = logo.format === "jpeg" ? "jpg" : logo.format;
+  return new File([bytes], `logo-importado.${extension}`, { type: LOGO_MIME[logo.format] });
+}

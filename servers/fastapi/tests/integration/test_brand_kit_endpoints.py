@@ -395,3 +395,74 @@ def test_router_is_mounted_in_the_v1_ppt_api():
 
     paths = {route.path for route in API_V1_PPT_ROUTER.routes}
     assert {"/api/v1/ppt/brand-kit", "/api/v1/ppt/brand-kit/logo"} <= paths
+
+
+# --- importação a partir de um site ---------------------------------------------
+
+from api.v1.ppt.endpoints import brand_kit as brand_kit_endpoint  # noqa: E402
+from utils.safe_fetch import FetchError, UnsafeUrlError  # noqa: E402
+
+SUGGESTION = {
+    "source_url": "https://acme.com.br/",
+    "name": "Acme",
+    "colors": {"primary": "#0057B8"},
+    "heading_font": {"name": "Montserrat", "url": "/vendor/fonts/x.ttf"},
+    "body_font": None,
+    "unmatched_fonts": [],
+    "logo": {"format": "svg", "data_base64": "PHN2Zy8+", "variant": "light", "source_url": "https://acme.com.br/l.svg"},
+    "stylesheets_read": 1,
+}
+
+
+def _fake_import(monkeypatch, outcome):
+    calls = []
+
+    async def fake(url):
+        calls.append(url)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(brand_kit_endpoint.brand_import_service, "import_brand_from_url", fake)
+    return calls
+
+
+def test_import_returns_suggestion_without_saving(env, monkeypatch):
+    client, _ = env
+    calls = _fake_import(monkeypatch, SUGGESTION)
+    response = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A))
+    assert response.status_code == 200
+    assert response.json() == SUGGESTION
+    assert calls == ["acme.com.br"]
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json() is None
+
+
+@pytest.mark.parametrize(
+    "error, status, text",
+    [
+        (UnsafeUrlError("endereço interno não é permitido"), 400, "Endereço não permitido"),
+        (FetchError("o site respondeu com o status 404"), 422, "Não foi possível ler o site"),
+        (asyncio.TimeoutError(), 504, "demorou demais"),
+    ],
+)
+def test_import_errors_are_reported_in_portuguese(env, monkeypatch, error, status, text):
+    client, _ = env
+    _fake_import(monkeypatch, error)
+    response = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A))
+    assert response.status_code == status
+    assert text in response.json()["detail"]
+
+
+def test_import_requires_login_plan_and_a_url(env, monkeypatch):
+    client, _ = env
+    calls = _fake_import(monkeypatch, SUGGESTION)
+    assert client.post("/brand-kit/import", json={"url": "acme.com.br"}).status_code == 401
+    assert client.post("/brand-kit/import", json={"url": ""}, headers=as_(OWNER_A)).status_code == 422
+
+    async def denied(*_args):
+        return False
+
+    monkeypatch.setattr(brand_kit_endpoint, "owner_can_use_brand_kit", denied)
+    response = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A))
+    assert response.status_code != 200
+    assert calls == []

@@ -241,6 +241,45 @@ test("preview logo and footer use the backend geometry on the 1280x720 canvas", 
   assert.equal(lib.previewFooterBox("bottom_left", "large", "none").width, 1216);
 });
 
+test("site import fills only what was found and keeps the rest of the form", () => {
+  const suggestion = {
+    source_url: "https://acme.com.br/",
+    name: "Acme Consultoria",
+    colors: { primary: "#0057b8", text: "#1F1D2A" },
+    heading_font: { name: "Montserrat", url: "/vendor/fonts/m.ttf" },
+    body_font: null,
+    unmatched_fonts: [],
+    logo: null,
+    stylesheets_read: 1,
+  };
+  const before = form({ background: "#fafafa", bodyFont: { name: "Lora", url: "/l.ttf" }, voice: "Direto." });
+  const after = lib.applyBrandImport(before, suggestion);
+  assert.equal(after.name, "Acme Consultoria");
+  assert.equal(after.primary, "#0057b8");
+  assert.equal(after.text, "#1f1d2a");
+  assert.equal(after.background, "#fafafa");
+  assert.equal(after.headingFont.name, "Montserrat");
+  assert.equal(after.bodyFont.name, "Lora");
+  assert.equal(after.voice, "Direto.");
+  assert.notEqual(after, before);
+  assert.deepEqual(lib.describeBrandImport(suggestion), ["nome", "cor principal", "cor do texto", "fonte dos títulos"]);
+  assert.deepEqual(
+    lib.describeBrandImport({ ...suggestion, name: null, colors: {}, heading_font: null }),
+    [],
+  );
+});
+
+test("imported logo becomes a data URL for preview and a file for the normal upload", async () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
+  const logo = { format: "svg", data_base64: Buffer.from(svg).toString("base64"), variant: "light", source_url: "x" };
+  assert.equal(lib.brandImportLogoDataUrl(logo), `data:image/svg+xml;base64,${logo.data_base64}`);
+  const file = lib.brandImportLogoFile(logo);
+  assert.equal(file.name, "logo-importado.svg");
+  assert.equal(file.type, "image/svg+xml");
+  assert.equal(await file.text(), svg);
+  assert.equal(lib.brandImportLogoFile({ ...logo, format: "jpeg" }).name, "logo-importado.jpg");
+});
+
 test("preview shows the logo per slide according to the scope", () => {
   assert.equal(lib.previewShowsLogo("all", "content"), true);
   assert.equal(lib.previewShowsLogo("first", "cover"), true);
@@ -433,6 +472,12 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
     assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
   }
   assert.match(page, /Fonte dos títulos/);
+  // Importar de um site: sugestão revisada antes de aplicar; logo vai junto ao salvar.
+  assert.match(page, /Importar de um site/);
+  assert.match(page, /BrandKitApi\.importFromSite\(importUrl\.trim\(\)\)/);
+  assert.match(page, /applyBrandImport\(current, result\)/);
+  assert.match(page, /Aplicar ao kit/);
+  assert.match(page, /BrandKitApi\.uploadLogo\(pendingLogo\.variant, pendingLogo\.file\)/);
   // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
   assert.match(page, /Aplicação nos slides/);
   for (const field of ["logoPosition", "logoSize", "logoScope", "footerText", "closingSlide", "closingMessage", "closingContact"]) {

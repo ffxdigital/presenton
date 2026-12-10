@@ -1,7 +1,7 @@
 import { getApiUrl } from "@/utils/api";
 import { ApiResponseHandler, apiFetch } from "./api-error-handler";
 import { getHeader } from "./header";
-import type { BrandGuidelines, BrandSlideOptions } from "@/lib/brand-kit";
+import type { BrandGuidelines, BrandImportSuggestion, BrandSlideOptions } from "@/lib/brand-kit";
 
 export type BrandKitRecord = {
   id: string;
@@ -89,6 +89,17 @@ export class BrandKitApi {
       credentials,
     });
     return ApiResponseHandler.handleResponse(response, "Não foi possível remover o logo");
+  }
+
+  /** Sugestão de kit a partir de um site; não grava nada. */
+  static async importFromSite(url: string): Promise<BrandImportSuggestion> {
+    const response = await apiFetch(getApiUrl(`${BASE}/import`), {
+      method: "POST",
+      headers: getHeader(),
+      credentials,
+      body: JSON.stringify({ url }),
+    });
+    return ApiResponseHandler.handleResponse(response, "Não foi possível importar do site");
   }
 
   static async listFonts(): Promise<UploadedFont[]> {
