@@ -12,6 +12,14 @@ Presenton supports two presentation-generation workflows:
 Use the `PRESENTATION_GENERATION_MODE` environment variable to choose which
 workflow users can access.
 
+> [!NOTE]
+> In the Presentor fork, **Smart** also accepts the user's own templates as
+> design references (`reference_template_ids` on
+> `POST /api/v1/ppt/presentation/create`, up to 3 together with community
+> references). The template is summarized (palette, fonts, layout catalog and
+> typography samples) and only guides the style; Smart still does not run the
+> template workflow or fixed layouts.
+
 ## Available options
 
 | Value | Web UI behavior | MCP tools |
