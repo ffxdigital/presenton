@@ -2123,6 +2123,81 @@ def test_stream_presentation_generates_slides_in_parallel_and_keeps_order(monkey
     ]
 
 
+def test_stream_presentation_cancels_pending_asset_tasks_when_the_client_leaves():
+    """Cliente desconecta com imagens por gerar: nada fica pendente no loop."""
+    presentation_id = uuid.uuid4()
+    now = datetime.now()
+    n_slides = 3
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=n_slides,
+        language="Portuguese",
+        title="Deck",
+        outlines={"slides": [{"content": f"## {i}"} for i in range(n_slides)]},
+        layout={
+            "layouts": [
+                {"id": "template-layout-1", "description": "Plain", "components": []}
+            ]
+        },
+        structure={"slides": [0] * n_slides},
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        created_at=now,
+        updated_at=now,
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation})
+    cancelled = []
+
+    async def never_finishing_assets(*_args, **_kwargs):
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+
+    async def fake_slide_content(*_args, slide_number, **_kwargs):
+        return {"title": f"Slide {slide_number}"}
+
+    async def leave_after_first_slide():
+        response = await presentation_endpoint.stream_presentation(
+            id=presentation_id, sql_session=session
+        )
+        iterator = response.body_iterator
+        async for chunk in iterator:
+            if "Slide 1" in chunk:
+                break
+        await asyncio.sleep(0.01)  # a tarefa de imagem já começou
+        await iterator.aclose()
+        await asyncio.sleep(0.05)
+        current = asyncio.current_task()
+        return [
+            task
+            for task in asyncio.all_tasks()
+            if task is not current and not task.done()
+        ]
+
+    with patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=fake_slide_content,
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=never_finishing_assets,
+    ), patch.object(
+        presentation_endpoint, "get_images_directory", return_value="/tmp"
+    ), patch.object(
+        presentation_endpoint, "ImageGenerationService", return_value=Mock()
+    ):
+        still_pending = _run(leave_after_first_slide())
+
+    assert cancelled, "a tarefa de imagem não foi cancelada"
+    assert still_pending == []
+
+
 # --- layout escolhido pelo usuário para cada slide -----------------------------
 
 
