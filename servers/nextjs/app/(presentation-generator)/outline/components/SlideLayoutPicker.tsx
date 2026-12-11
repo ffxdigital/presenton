@@ -26,6 +26,10 @@ export type SlideLayoutOptions = {
 
 const PICKER_WIDTH = 220;
 const BADGE_WIDTH = 96;
+// Altura do botão com a miniatura (miniatura + borda e respiro do botão). O
+// botão sem escolha ("Automático") usa a mesma altura, para o card do roteiro
+// não crescer quando um layout é escolhido.
+const BADGE_HEIGHT = Math.ceil(BADGE_WIDTH * (EDITOR_STAGE_HEIGHT / EDITOR_STAGE_WIDTH)) + 10;
 
 const LayoutThumbnail = memo(function LayoutThumbnail({
   layout,
@@ -92,6 +96,7 @@ export function SlideLayoutPicker({
         aria-label={`Layout do slide ${slideIndex + 1}: ${templateLayoutLabel(layouts, layoutId)}. Trocar layout`}
         disabled={loading || layouts.length === 0}
         onClick={() => setOpen(true)}
+        style={{ minHeight: BADGE_HEIGHT }}
         className={cn(
           "inline-flex w-fit items-center gap-2 rounded-[8px] border px-2 py-1 text-left font-syne text-xs transition-colors",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/30 disabled:cursor-not-allowed disabled:opacity-50",

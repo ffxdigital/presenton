@@ -79,3 +79,45 @@ def test_brand_theme_payload_carries_the_kit_name():
 
     assert brand_theme_payload(theme, "  Acme  ")[BRAND_NAME_KEY] == "Acme"
     assert BRAND_NAME_KEY not in brand_theme_payload(theme, "")
+
+
+# --- limite do campo (2026-12-11) -----------------------------------------------
+
+from utils.brand_identity import brand_field_limits, fit_to_limit
+
+LAYOUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "background_canvas": {
+            "type": "object",
+            "properties": {
+                "brand_name": {"type": "string", "maxLength": 16},
+                "footer_text": {"type": "string", "maxLength": 80},
+            },
+        }
+    },
+}
+
+
+def test_field_limits_come_from_the_layout_schema():
+    assert brand_field_limits(LAYOUT_SCHEMA) == {"brand_name": 16}
+    assert brand_field_limits(None) == {}
+
+
+def test_long_brand_name_is_shortened_at_a_word_boundary():
+    assert fit_to_limit("Cooperativa Agrícola Vale Verde", 16) == "Cooperativa"
+    assert fit_to_limit("Cooperativa Agrícola", 20) == "Cooperativa Agrícola"
+    assert fit_to_limit("Supercalifragilístico", 10) == "Supercalif"
+    assert fit_to_limit("Acme Corp", None) == "Acme Corp"
+
+
+def test_brand_kit_name_longer_than_the_field_is_shortened_per_layout():
+    theme = {"source": "brand_kit", BRAND_NAME_KEY: "Cooperativa Agrícola Vale Verde", "data": {}}
+    identity = BrandIdentity(theme)
+
+    short = identity.apply(_slide("x"), LAYOUT_SCHEMA)
+    roomy = identity.apply(_slide("x"))
+
+    assert short["background_canvas"]["brand_name"] == "Cooperativa"
+    # Sem esquema (ou campo maior), o nome do kit vai inteiro.
+    assert roomy["background_canvas"]["brand_name"] == "Cooperativa Agrícola Vale Verde"

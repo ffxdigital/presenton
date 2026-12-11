@@ -141,5 +141,8 @@ test("outline page, card and generation hook are wired to the picker", async () 
   assert.match(item, /<SlideLayoutPicker/);
   assert.match(item, /layoutOptions && !isStreaming/);
   assert.match(picker, /Automático/);
+  // O botão tem a mesma altura com e sem escolha: o card do roteiro não pula.
+  assert.match(picker, /const BADGE_HEIGHT = /);
+  assert.match(picker, /style=\{\{ minHeight: BADGE_HEIGHT \}\}/);
   assert.match(picker, /TemplateV2HtmlSlidePreview/);
 });

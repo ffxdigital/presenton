@@ -2863,7 +2863,9 @@ async def stream_presentation(
                     except HTTPException as e:
                         yield SSEErrorResponse.from_exception(e).to_string()
                         return
-                    slide_content = brand_identity.apply(slide_content)
+                    slide_content = brand_identity.apply(
+                        slide_content, slide_layout.json_schema
+                    )
 
                     slide = SlideModel(
                         presentation=id,
@@ -3531,7 +3533,9 @@ async def generate_presentation_handler(
             for offset, slide_content in enumerate(batch_contents):
                 i = start + offset
                 slide_layout = slide_layouts[i]
-                slide_content = brand_identity.apply(slide_content)
+                slide_content = brand_identity.apply(
+                    slide_content, slide_layout.json_schema
+                )
                 slide = SlideModel(
                     presentation=presentation_id,
                     layout_group=layout_model.name,

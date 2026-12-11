@@ -17,6 +17,7 @@ from models.sql.brand_kit import BrandKit
 from models.sql.user import User
 from services import database as _database_events  # noqa: F401
 from services.database import get_async_session
+from services.signup import ratelimit
 
 OWNER_A, OWNER_B = uuid.uuid4(), uuid.uuid4()
 KIT = {
@@ -35,6 +36,7 @@ def _png(side: int = 8, fmt: str = "PNG") -> bytes:
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
+    ratelimit.reset()
     monkeypatch.setenv("APP_DATA_DIRECTORY", str(tmp_path))
     engine = create_async_engine(
         "sqlite+aiosqlite://",
@@ -466,3 +468,20 @@ def test_import_requires_login_plan_and_a_url(env, monkeypatch):
     response = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A))
     assert response.status_code != 200
     assert calls == []
+
+
+def test_import_is_limited_per_account(env, monkeypatch):
+    client, _ = env
+    calls = _fake_import(monkeypatch, SUGGESTION)
+    monkeypatch.setattr(brand_kit_endpoint, "BRAND_IMPORT_LIMIT", 2)
+
+    statuses = [
+        client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A)).status_code
+        for _ in range(3)
+    ]
+    downloaded = len(calls)
+    other_owner = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_B))
+
+    assert statuses == [200, 200, 429]
+    assert downloaded == 2  # a 3ª não baixou o site
+    assert other_owner.status_code == 200  # o limite é por conta

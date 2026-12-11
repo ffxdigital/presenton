@@ -20,6 +20,7 @@ from services.brand_kit_service import (
     owner_can_use_brand_kit,
 )
 from services.database import get_async_session
+from services.signup import ratelimit
 from utils.asset_directory_utils import (
     filesystem_image_path_to_app_data_url,
     get_images_directory,
@@ -41,6 +42,11 @@ from utils.brand_kit import (
 )
 
 LOGGER = logging.getLogger(__name__)
+
+# Cada importação faz o servidor baixar um site: limita por conta (em memória,
+# por processo, como o limite do cadastro).
+BRAND_IMPORT_LIMIT = 20
+BRAND_IMPORT_WINDOW_SECONDS = 3600
 
 BRAND_KIT_ROUTER = APIRouter(prefix="/brand-kit", tags=["Brand Kit"])
 
@@ -207,6 +213,15 @@ async def import_brand_kit(
     owner_id = _require_owner_id()
     if not await owner_can_use_brand_kit(sql_session, owner_id):
         return feature_denied_response("brand_kit")
+    if not ratelimit.allow(
+        f"brand-import:{owner_id}",
+        limit=BRAND_IMPORT_LIMIT,
+        window_seconds=BRAND_IMPORT_WINDOW_SECONDS,
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Muitas importações de site em pouco tempo. Tente de novo mais tarde.",
+        )
     try:
         result = await asyncio.wait_for(
             brand_import_service.import_brand_from_url(body.url),
