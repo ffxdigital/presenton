@@ -2057,6 +2057,72 @@ def test_stream_presentation_repeats_first_brand_name_on_every_slide():
     assert validators[0]({"background_canvas": {"brand_name": "Acme"}}) == []
 
 
+def test_stream_presentation_generates_slides_in_parallel_and_keeps_order(monkeypatch):
+    """O stream pede vários slides ao LLM ao mesmo tempo, mas grava na ordem."""
+    monkeypatch.delenv("PRESENTON_STREAM_SLIDE_CONCURRENCY", raising=False)
+    presentation_id = uuid.uuid4()
+    now = datetime.now()
+    n_slides = 5
+    presentation = PresentationModel(
+        id=presentation_id,
+        version=PresentationVersion.V2_STANDARD,
+        content="deck",
+        n_slides=n_slides,
+        language="Portuguese",
+        title="Deck",
+        outlines={"slides": [{"content": f"## {i}"} for i in range(n_slides)]},
+        layout={
+            "layouts": [
+                {"id": "template-layout-1", "description": "Plain", "components": []}
+            ]
+        },
+        structure={"slides": [0] * n_slides},
+        tone="default",
+        verbosity="standard",
+        instructions=None,
+        created_at=now,
+        updated_at=now,
+    )
+    session = FakeAsyncSession(get_results={presentation_id: presentation})
+    state = {"running": 0, "max_running": 0}
+
+    async def fake_slide_content(*_args, slide_number, **_kwargs):
+        state["running"] += 1
+        state["max_running"] = max(state["max_running"], state["running"])
+        # O primeiro slide é o mais lento, para os seguintes terminarem antes.
+        await asyncio.sleep(0.05 if slide_number == 1 else 0.01)
+        state["running"] -= 1
+        return {"title": f"Slide {slide_number}"}
+
+    async def consume_stream():
+        response = await presentation_endpoint.stream_presentation(
+            id=presentation_id, sql_session=session
+        )
+        return [chunk async for chunk in response.body_iterator]
+
+    with patch.object(
+        presentation_endpoint,
+        "get_slide_content_from_type_and_outline",
+        new=fake_slide_content,
+    ), patch.object(
+        presentation_endpoint,
+        "process_slide_and_fetch_assets",
+        new=AsyncMock(return_value=[]),
+    ), patch.object(
+        presentation_endpoint, "get_images_directory", return_value="/tmp"
+    ), patch.object(
+        presentation_endpoint, "ImageGenerationService", return_value=Mock()
+    ):
+        assert _run(consume_stream())
+
+    assert state["max_running"] == 3
+    slides = [item for item in session.added_all if isinstance(item, SlideModel)]
+    assert [s.index for s in slides] == list(range(n_slides))
+    assert [s.content["title"] for s in slides] == [
+        f"Slide {i + 1}" for i in range(n_slides)
+    ]
+
+
 # --- layout escolhido pelo usuário para cada slide -----------------------------
 
 

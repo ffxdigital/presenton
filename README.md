@@ -498,6 +498,14 @@ Docker images install the default spaCy model (`en_core_web_sm`) during build so
 | **LITEPARSE_DPI**         | OCR render DPI (compose default **120**). |
 | **LITEPARSE_NUM_WORKERS** | Worker count (compose default **1**).     |
 
+#### Parallel slide generation
+
+When generating from the editor (streaming), the next slides are requested from the LLM while the current one is being assembled; slides still reach the screen and the database in order. Each slide is one LLM call (plus correction retries), so this cuts the wait roughly by the concurrency factor, at the cost of more simultaneous requests to the provider.
+
+| Variable                               | Purpose                                                                                       |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **PRESENTON_STREAM_SLIDE_CONCURRENCY** | Slides requested at the same time (default **3**, minimum 1, maximum 10). **`1`** restores the sequential behavior. |
+
 #### Export render check (experimental)
 
 Optional check that opens the deck in a real Chromium after each PDF/PPTX export and reports layout problems the model cannot guarantee. It is **off by default**, only reports, and never blocks or changes the export.

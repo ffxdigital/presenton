@@ -34,6 +34,10 @@ from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
 from utils.brand_identity import BrandIdentity
 from utils.text_fit import slide_text_fit_validator
+from utils.ordered_slide_contents import (
+    OrderedSlideContents,
+    stream_slide_concurrency,
+)
 from services.brand_kit_service import (
     apply_brand_theme_and_fonts,
     attach_template_palette,
@@ -2814,96 +2818,111 @@ async def stream_presentation(
         yielded_slide_asset_sse_count = 0
         brand_identity = BrandIdentity(presentation.theme)
 
-        for i, slide_layout_index in enumerate(structure.slides):
-            slide_layout = layout.slides[slide_layout_index]
-
-            try:
-                slide_content = await get_slide_content_from_type_and_outline(
-                    slide_layout,
-                    outline.slides[i],
-                    presentation.language,
-                    presentation.tone,
-                    presentation.verbosity,
-                    presentation.instructions,
-                    slide_number=i + 1,
-                    content_validator=_slide_text_fit_validator(
-                        presentation.layout,
-                        slide_layout.id,
-                        presentation.theme,
-                        i,
-                        presentation.fonts,
-                    ),
-                )
-            except HTTPException as e:
-                yield SSEErrorResponse.from_exception(e).to_string()
-                return
-            slide_content = brand_identity.apply(slide_content)
-
-            slide = SlideModel(
-                presentation=id,
-                layout_group=layout.name,
-                layout=slide_layout.id,
-                index=i,
-                speaker_note=slide_content.get("__speaker_note__", ""),
-                content=slide_content,
-                ui=_template_slide_ui(presentation.layout, slide_layout.id),
-            )
-            slides.append(slide)
-
-            # This will mutate slide and add placeholder assets
-            process_slide_add_placeholder_assets(slide)
-            slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
-            slide.ui = attach_brand_elements(slide.ui, presentation.theme, i)
-            image_target_sizes = image_target_sizes_from_template(
-                slide.ui, slide.content, _apply_template_content_to_ui
+        def generate_content(slide_index: int):
+            slide_layout = layout.slides[structure.slides[slide_index]]
+            return get_slide_content_from_type_and_outline(
+                slide_layout,
+                outline.slides[slide_index],
+                presentation.language,
+                presentation.tone,
+                presentation.verbosity,
+                presentation.instructions,
+                slide_number=slide_index + 1,
+                content_validator=_slide_text_fit_validator(
+                    presentation.layout,
+                    slide_layout.id,
+                    presentation.theme,
+                    slide_index,
+                    presentation.fonts,
+                ),
             )
 
-            # This will mutate slide - start task immediately so it runs in parallel with next slide LLM generation
-            asset_warnings_by_slide[i] = []
-            asset_task = asyncio.create_task(
-                process_slide_and_fetch_assets(
-                    image_generation_service,
-                    slide,
-                    outline_image_urls=(
-                        image_urls_for_slides[i]
-                        if i < len(image_urls_for_slides)
-                        else None
-                    ),
-                    icon_weight=icon_weight,
-                    allow_image_fallback=True,
-                    image_warnings=asset_warnings_by_slide[i],
-                    image_target_sizes=image_target_sizes,
-                )
-            )
-            async_assets_generation_tasks.append(asset_task)
-            asyncio.create_task(notify_slide_assets_ready(i, asset_task))
+        # Os próximos slides já são pedidos ao LLM enquanto o atual é montado;
+        # o consumo segue a ordem, então a tela e a marca unificada não mudam.
+        contents = OrderedSlideContents(
+            generate_content,
+            len(structure.slides),
+            concurrency=stream_slide_concurrency(),
+        )
 
-            yield SSEResponse(
-                event="response",
-                data=json.dumps({"type": "chunk", "chunk": slide.model_dump_json()}),
-            ).to_string()
+        try:
+            for i, slide_layout_index in enumerate(structure.slides):
+                slide_layout = layout.slides[slide_layout_index]
 
-            while True:
                 try:
-                    done_idx = asset_events.get_nowait()
-                except asyncio.QueueEmpty:
-                    break
-                slides[done_idx].ui = _apply_template_content_to_ui(
-                    slides[done_idx].ui,
-                    slides[done_idx].content,
+                    slide_content = await contents.get(i)
+                except HTTPException as e:
+                    yield SSEErrorResponse.from_exception(e).to_string()
+                    return
+                slide_content = brand_identity.apply(slide_content)
+
+                slide = SlideModel(
+                    presentation=id,
+                    layout_group=layout.name,
+                    layout=slide_layout.id,
+                    index=i,
+                    speaker_note=slide_content.get("__speaker_note__", ""),
+                    content=slide_content,
+                    ui=_template_slide_ui(presentation.layout, slide_layout.id),
                 )
-                yielded_slide_asset_sse_count += 1
+                slides.append(slide)
+
+                # This will mutate slide and add placeholder assets
+                process_slide_add_placeholder_assets(slide)
+                slide.ui = _apply_template_content_to_ui(slide.ui, slide.content)
+                slide.ui = attach_brand_elements(slide.ui, presentation.theme, i)
+                image_target_sizes = image_target_sizes_from_template(
+                    slide.ui, slide.content, _apply_template_content_to_ui
+                )
+
+                # This will mutate slide - start task immediately so it runs in parallel with next slide LLM generation
+                asset_warnings_by_slide[i] = []
+                asset_task = asyncio.create_task(
+                    process_slide_and_fetch_assets(
+                        image_generation_service,
+                        slide,
+                        outline_image_urls=(
+                            image_urls_for_slides[i]
+                            if i < len(image_urls_for_slides)
+                            else None
+                        ),
+                        icon_weight=icon_weight,
+                        allow_image_fallback=True,
+                        image_warnings=asset_warnings_by_slide[i],
+                        image_target_sizes=image_target_sizes,
+                    )
+                )
+                async_assets_generation_tasks.append(asset_task)
+                asyncio.create_task(notify_slide_assets_ready(i, asset_task))
+
                 yield SSEResponse(
                     event="response",
-                    data=json.dumps(
-                        {
-                            "type": "slide_assets",
-                            "slide_index": done_idx,
-                            "slide": slides[done_idx].model_dump(mode="json"),
-                            "warnings": asset_warnings_by_slide.get(done_idx, []),
-                        }
-                    ),
+                    data=json.dumps({"type": "chunk", "chunk": slide.model_dump_json()}),
                 ).to_string()
+
+                while True:
+                    try:
+                        done_idx = asset_events.get_nowait()
+                    except asyncio.QueueEmpty:
+                        break
+                    slides[done_idx].ui = _apply_template_content_to_ui(
+                        slides[done_idx].ui,
+                        slides[done_idx].content,
+                    )
+                    yielded_slide_asset_sse_count += 1
+                    yield SSEResponse(
+                        event="response",
+                        data=json.dumps(
+                            {
+                                "type": "slide_assets",
+                                "slide_index": done_idx,
+                                "slide": slides[done_idx].model_dump(mode="json"),
+                                "warnings": asset_warnings_by_slide.get(done_idx, []),
+                            }
+                        ),
+                    ).to_string()
+        finally:
+            contents.cancel_pending()
 
         yield SSEResponse(
             event="response",
