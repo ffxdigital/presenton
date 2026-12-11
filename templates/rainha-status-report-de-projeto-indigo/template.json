@@ -17035,7 +17035,7 @@
        ],
        "decorative": false,
        "name": "section_label_2",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17102,7 +17102,7 @@
        ],
        "decorative": false,
        "name": "section_label_4",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17169,7 +17169,7 @@
        ],
        "decorative": false,
        "name": "section_label",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17236,7 +17236,7 @@
        ],
        "decorative": false,
        "name": "section_label_3",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17303,7 +17303,7 @@
        ],
        "decorative": false,
        "name": "section_label_6",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17370,7 +17370,7 @@
        ],
        "decorative": false,
        "name": "section_label_5",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17470,7 +17470,7 @@
        ],
        "decorative": false,
        "name": "section_label_7",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17710,7 +17710,7 @@
        ],
        "decorative": false,
        "name": "section_label_8",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -17950,7 +17950,7 @@
        ],
        "decorative": false,
        "name": "section_label_9",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -18190,7 +18190,7 @@
        ],
        "decorative": false,
        "name": "section_label_10",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -18430,7 +18430,7 @@
        ],
        "decorative": false,
        "name": "section_label_11",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {
@@ -18670,7 +18670,7 @@
        ],
        "decorative": false,
        "name": "section_label_12",
-       "max_length": 6,
+       "max_length": 3,
        "min_length": 1
       },
       {

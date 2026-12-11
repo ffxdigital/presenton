@@ -326,3 +326,25 @@ def test_rainha_tables_are_wide_enough_for_their_columns():
                     narrow.append(f"{path.parent.name}/{layout['id']}: {columns} colunas")
 
     assert narrow == []
+
+
+def test_risk_matrix_circles_only_take_short_codes():
+    """Regressão de 2026-12-11: os círculos da matriz de risco do Status Report
+    guardam códigos ("R1" a "R6"), mas o limite de 6 caracteres deixava o modelo
+    escrever nomes ("Integração") e hifenizar quando não cabiam ("Inte‑"), o que
+    custava 2 a 3 tentativas por slide. O limite agora é 3, que cabe no círculo.
+    """
+    wide = []
+    for slug in (
+        "rainha-status-report-de-projeto-indigo",
+        "rainha-status-report-de-projeto-preto-verde-agua",
+    ):
+        template = json.loads((TEMPLATE_DIR.parent / slug / "template.json").read_text(encoding="utf-8"))
+        layout = next(item for item in template["layouts"] if item["id"] == "text_content_slide_14")
+        for element in _text_elements(layout):
+            width = element["size"]["width"]
+            if element["name"].startswith("section_label") and width < 50:
+                if element.get("max_length") != 3:
+                    wide.append(f"{slug}: {element['name']} max_length={element.get('max_length')}")
+
+    assert wide == []
