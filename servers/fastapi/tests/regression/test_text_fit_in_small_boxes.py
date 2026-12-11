@@ -297,3 +297,32 @@ def test_rainha_templates_have_no_upside_down_text():
     ]
 
     assert upside_down == []
+
+
+def _tables(node):
+    if isinstance(node, dict):
+        if node.get("type") == "table":
+            yield node
+        for value in node.values():
+            yield from _tables(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from _tables(item)
+
+
+def test_rainha_tables_are_wide_enough_for_their_columns():
+    """Regressão de 2026-12-11: tabelas de cronograma com 31 colunas de mesma
+    largura (~38 px) empilhavam as letras da coluna "Tarefas" ("Planeja/ment/o").
+    A tabela não tem largura por coluna, então o template usa no máximo 13
+    colunas (rótulo + 8 semanas, ~130 px cada): nenhuma coluna menor que 60 px.
+    """
+    narrow = []
+    for path in RAINHA_TEMPLATES:
+        template = json.loads(path.read_text(encoding="utf-8"))
+        for layout in template["layouts"]:
+            for table in _tables(layout):
+                columns = table.get("max_columns") or len(table["columns"])
+                if table["size"]["width"] / columns < 60:
+                    narrow.append(f"{path.parent.name}/{layout['id']}: {columns} colunas")
+
+    assert narrow == []
