@@ -39,7 +39,9 @@ from utils.ordered_slide_contents import (
     OrderedSlideContents,
     stream_slide_concurrency,
 )
+from utils.brand_kit import brand_font_map
 from services.brand_kit_service import (
+    brand_identity_prompt_block,
     apply_brand_theme_and_fonts,
     attach_template_palette,
     brand_font_from_theme,
@@ -134,7 +136,14 @@ from templates.v2.content import (
 )
 from templates.v2.theme import template_theme_for_presentation
 from templates.default_templates import resolve_default_template_id
+from services.template_references import (
+    build_template_design_context,
+    load_template_references,
+    normalize_template_reference_ids,
+    template_reference_fonts,
+)
 from services.community_presentations import (
+    MAX_COMMUNITY_REFERENCES,
     build_community_design_context,
     load_community_references,
     merge_reference_fonts,
@@ -370,6 +379,7 @@ def _presentation_response_data(presentation: PresentationModel) -> dict:
             presentation.content.strip()
             or presentation.file_paths
             or presentation.community_design_ids
+            or presentation.reference_template_ids
         )
         if presentation.generation_mode == "smart"
         else bool(presentation.outlines and presentation.structure and presentation.layout)
@@ -1823,6 +1833,7 @@ async def create_presentation(
     web_search: Annotated[bool, Body()] = False,
     generation_mode: Annotated[Literal["standard", "smart"], Body()] = "standard",
     community_design_ids: Annotated[Optional[List[int]], Body()] = None,
+    reference_template_ids: Annotated[Optional[List[str]], Body()] = None,
     use_brand_kit: Annotated[bool, Body()] = True,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
@@ -1856,13 +1867,37 @@ async def create_presentation(
             status_code=400,
             detail="Community references are available only in Smart mode",
         )
+    normalized_template_ids = normalize_template_reference_ids(
+        reference_template_ids
+    )
+    if generation_mode != "smart" and normalized_template_ids:
+        raise HTTPException(
+            status_code=400,
+            detail="Template references are available only in Smart mode",
+        )
+    if len(normalized_community_ids) + len(normalized_template_ids) > (
+        MAX_COMMUNITY_REFERENCES
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"A maximum of {MAX_COMMUNITY_REFERENCES} design references "
+                "can be used"
+            ),
+        )
     if generation_mode == "smart" and not (
-        content.strip() or file_paths or normalized_community_ids
+        content.strip()
+        or file_paths
+        or normalized_community_ids
+        or normalized_template_ids
     ):
         raise HTTPException(
             status_code=400,
-            detail="A prompt, document, or community reference is required",
+            detail="A prompt, document, or design reference is required",
         )
+    if normalized_template_ids:
+        # Falha cedo (404/422) em vez de no meio do stream de geração.
+        await load_template_references(sql_session, normalized_template_ids)
 
     presentation_id = uuid.uuid4()
     language_to_store = (language or "").strip()
@@ -1891,6 +1926,7 @@ async def create_presentation(
         web_search=web_search,
         generation_mode=generation_mode,
         community_design_ids=normalized_community_ids or None,
+        reference_template_ids=normalized_template_ids or None,
     )
 
     sql_session.add(presentation)
@@ -2455,8 +2491,19 @@ async def stream_smart_presentation(
         references = await load_community_references(
             presentation.community_design_ids
         )
-        community_context = build_community_design_context(references)
+        template_references = await load_template_references(
+            sql_session, presentation.reference_template_ids
+        )
+        community_context = "".join(
+            (
+                build_community_design_context(references),
+                build_template_design_context(template_references),
+            )
+        )
         reference_fonts = merge_reference_fonts(references)
+        for template in template_references:
+            for name, url in template_reference_fonts(template).items():
+                reference_fonts.setdefault(name, url)
 
         source_parts: list[str] = []
         if presentation.file_paths:
@@ -2485,9 +2532,15 @@ async def stream_smart_presentation(
         if len(source_context) > 90_000:
             source_context = source_context[:90_000]
 
-        presentation.fonts = presentation.fonts or reference_fonts or {
-            "Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
+        presentation.fonts = {
+            **(
+                presentation.fonts
+                or reference_fonts
+                or {"Inter": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"}
+            ),
+            **brand_font_map(presentation.theme),
         }
+        brand_identity_block = brand_identity_prompt_block(presentation.theme)
         # Release the request session's read transaction before independent
         # checkpoint sessions begin writing (important for SQLite), while also
         # persisting the resolved slide count and fonts for reconnects.
@@ -2504,7 +2557,11 @@ async def stream_smart_presentation(
                 else (
                     "Applying community design reference"
                     if references
-                    else "Designing the complete presentation"
+                    else (
+                        "Applying template design reference"
+                        if template_references
+                        else "Designing the complete presentation"
+                    )
                 )
             )
         ).to_string()
@@ -2599,6 +2656,7 @@ async def stream_smart_presentation(
                 source_context=source_context,
                 community_design_context=community_context,
                 fonts=presentation.fonts,
+                brand_identity_block=brand_identity_block,
                 existing_slides=[
                     {"html": slide.html_content or ""} for slide in existing_slides
                 ],

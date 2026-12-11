@@ -22,7 +22,9 @@ type SlideCoverCaptureProps = {
 export function SlideCoverCapture({ layout, fonts, onReady }: SlideCoverCaptureProps) {
   const captureRef = useRef<HTMLDivElement | null>(null);
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  });
   const previewSlide = useMemo(() => ({ ui: layout }), [layout]);
 
   useEffect(() => {
