@@ -8182,7 +8182,7 @@
        "name": "heading_2",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8253,7 +8253,7 @@
        "name": "heading",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8324,7 +8324,7 @@
        "name": "heading_4",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8395,7 +8395,7 @@
        "name": "heading_3",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8664,7 +8664,7 @@
        "name": "section_label",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8735,7 +8735,7 @@
        "name": "section_label_2",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8806,7 +8806,7 @@
        "name": "section_label_4",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -8877,7 +8877,7 @@
        "name": "section_label_3",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",
@@ -17271,7 +17271,7 @@
        "name": "metric_value",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",
@@ -17382,7 +17382,7 @@
        "name": "metric_value_2",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",
@@ -17493,7 +17493,7 @@
        "name": "metric_value_3",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",
@@ -17604,7 +17604,7 @@
        "name": "metric_value_5",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",
@@ -17715,7 +17715,7 @@
        "name": "metric_value_4",
        "max_length": 5,
        "min_length": 1,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "text",

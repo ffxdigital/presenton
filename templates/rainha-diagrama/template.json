@@ -47028,7 +47028,7 @@
        "name": "heading_11",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -47128,7 +47128,7 @@
        "name": "heading_12",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -47228,7 +47228,7 @@
        "name": "heading_10",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -47328,7 +47328,7 @@
        "name": "heading_9",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -47428,7 +47428,7 @@
        "name": "heading_8",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -47528,7 +47528,7 @@
        "name": "heading_7",
        "max_length": 51,
        "min_length": 18,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",

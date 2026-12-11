@@ -280,3 +280,20 @@ def test_vertical_rainha_labels_keep_their_rotation():
     assert len(metrics) == 3
     assert all(element["rotation"] == 270.0 for element in metrics)
     assert all(element["size"]["width"] > element["size"]["height"] for element in metrics)
+
+
+def test_rainha_templates_have_no_upside_down_text():
+    """Regressão de 2026-12-11: o conversor gravou `rotation` 180 em texto de
+    formas viradas no PowerPoint (setas do funil, letras A/B/C/D, números), e o
+    editor desenhava o texto de cabeça para baixo. Rotação vertical legítima é
+    270 (ver `test_vertical_rainha_labels_keep_their_rotation`).
+    """
+    upside_down = [
+        f"{path.parent.name}/{layout.get('id')}: {element.get('name')}"
+        for path in RAINHA_TEMPLATES
+        for layout in json.loads(path.read_text(encoding="utf-8"))["layouts"]
+        for element in _text_elements(layout)
+        if element.get("rotation") in (180, 180.0)
+    ]
+
+    assert upside_down == []

@@ -37275,7 +37275,7 @@
        "name": "label_7",
        "max_length": 20,
        "min_length": 7,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -37350,7 +37350,7 @@
        "name": "label_9",
        "max_length": 20,
        "min_length": 7,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -37425,7 +37425,7 @@
        "name": "label_6",
        "max_length": 20,
        "min_length": 7,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -37500,7 +37500,7 @@
        "name": "label_8",
        "max_length": 20,
        "min_length": 7,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
@@ -37575,7 +37575,7 @@
        "name": "label_10",
        "max_length": 20,
        "min_length": 7,
-       "rotation": 180.0
+       "rotation": 0.0
       },
       {
        "type": "vector",
