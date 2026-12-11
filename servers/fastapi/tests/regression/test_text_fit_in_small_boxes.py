@@ -151,3 +151,83 @@ def test_broken_validator_does_not_block_generation(monkeypatch):
 
     assert result == {"risk": "Adesão"}
     assert len(client.calls) == 1
+
+
+# --- altura: texto que transborda a caixa -------------------------------------
+
+
+def _paragraph(text, *, width=200.0, height=40.0, size=14.0, runs=None):
+    font = {"size": size, "family": "Montserrat", "line_height": 1.2}
+    return {
+        "type": "text",
+        "name": "description",
+        "decorative": False,
+        "size": {"width": width, "height": height},
+        "font": font,
+        "runs": runs or [{"text": text, "font": dict(font)}],
+    }
+
+
+LONG_TEXT = (
+    "Governos desenham políticas com objetivos específicos: aumentar a "
+    "conformidade fiscal, melhorar a saúde pública e ampliar a participação."
+)
+
+
+def test_text_taller_than_its_box_is_reported_with_a_character_budget():
+    errors = text_fit_errors({"elements": [_paragraph(LONG_TEXT)]}, _measurer())
+
+    assert len(errors) == 1
+    assert errors[0].startswith("description: the text takes about")
+    assert "overflow the box" in errors[0]
+    assert "write at most about" in errors[0]
+
+
+def test_text_that_fits_the_box_height_is_not_reported():
+    ui = {"elements": [_paragraph(LONG_TEXT, height=140.0)]}
+
+    assert text_fit_errors(ui, _measurer()) == []
+
+
+def test_runs_are_joined_without_a_space_like_the_editor_does():
+    # "D" + "efine the Problem" é uma linha só numa caixa de uma linha.
+    runs = [{"text": "D"}, {"text": "efine the Problem"}]
+    element = _paragraph("", width=202.0, height=17.0, runs=runs)
+
+    assert text_fit_errors({"elements": [element]}, _measurer()) == []
+
+
+def test_one_line_text_is_never_reported_for_height():
+    element = _paragraph("Resumo", width=300.0, height=5.0)
+
+    assert text_fit_errors({"elements": [element]}, _measurer()) == []
+
+
+def test_generation_retries_when_the_text_is_taller_than_the_box(monkeypatch):
+    monkeypatch.setenv("LLM", "ollama")
+    schema = {
+        "type": "object",
+        "properties": {"description": {"type": "string", "maxLength": 300}},
+        "required": ["description"],
+    }
+    validator = slide_text_fit_validator(
+        lambda content: {"elements": [_paragraph(content["description"])]},
+        {"Montserrat": MONTSERRAT},
+    )
+    client = ScriptedClient([{"description": LONG_TEXT}, {"description": "Políticas públicas."}])
+
+    result = asyncio.run(
+        generate_structured_with_schema_retries(
+            client,
+            "test-model",
+            messages=[],
+            response_format=object(),
+            json_schema=schema,
+            validate_schema=True,
+            content_validator=validator,
+        )
+    )
+
+    assert result["description"] == "Políticas públicas."
+    assert len(client.calls) == 2
+    assert "overflow the box" in client.calls[1]["messages"][-1].content
