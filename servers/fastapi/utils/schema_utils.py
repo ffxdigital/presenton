@@ -1,3 +1,4 @@
+import re
 from copy import deepcopy
 from typing import Any, List
 
@@ -320,6 +321,47 @@ def get_control_character_errors(instance: Any) -> List[str]:
                     f"{format_json_path(path)}: text contains control characters "
                     f"({codes}); write every letter normally, including accented "
                     "letters, with no control characters"
+                )
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                visit(item, [*path, key])
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, [*path, index])
+
+    visit(instance, [])
+    return errors
+
+
+# Marcadores de "sem dado" que o modelo escreve quando o roteiro não traz o
+# valor que o layout pede (visto como "N/D" na capa do Status Report).
+_PLACEHOLDER_TOKEN_RE = re.compile(
+    r"(?<![\w/.])(n/d|n/a|n\.d\.|s/d|tbd|tba)(?![\w/])", re.IGNORECASE
+)
+_PLACEHOLDER_WHOLE_TEXTS = {"a definir", "a confirmar", "a preencher", "sem dados"}
+
+
+def get_placeholder_text_errors(instance: Any) -> List[str]:
+    """Aponta texto que é só marcador de ausência de dado ("N/D", "TBD"...).
+
+    O esquema não vê isso: "N/D" é texto válido. O erro volta ao modelo para
+    ele usar outro fato do conteúdo do slide em vez de deixar o buraco na tela.
+    """
+
+    errors: List[str] = []
+
+    def visit(value: Any, path: List[Any]) -> None:
+        if isinstance(value, str):
+            match = _PLACEHOLDER_TOKEN_RE.search(value)
+            found = match.group(1) if match else None
+            if found is None and value.strip().lower().strip(".") in _PLACEHOLDER_WHOLE_TEXTS:
+                found = value.strip()
+            if found:
+                errors.append(
+                    f'{format_json_path(path)}: "{found}" is a placeholder, not '
+                    "content; use another concrete fact from the slide content "
+                    "(a number, date, name or short statement), or rephrase so "
+                    "the field does not need data that is missing"
                 )
         elif isinstance(value, dict):
             for key, item in value.items():

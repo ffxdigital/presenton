@@ -11,6 +11,7 @@ from utils.llm_client_error_handler import handle_llm_client_exceptions
 from services.configured_llm import resolve_configured_llm
 from utils.llm_utils import DisconnectChecker, generate_structured_with_schema_retries
 from utils.schema_utils import (
+    get_placeholder_text_errors,
     add_field_in_schema,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
@@ -34,6 +35,10 @@ You need to generate structured content json based on the schema.
   language request unless Slide Language says auto-detect.
 - Speaker notes must be plain text (no markdown).
 - Never exceed max character limits; do not clip mid-sentence to fit—rephrase instead.
+- Never write placeholders such as "N/D", "N/A", "TBD" or "a definir" in a field. When
+  the slide content lacks the figure a field asks for, use another concrete fact from the
+  slide content (a number, date, name or short statement) or rephrase the field so it
+  does not depend on the missing data.
 - Do not use emojis or $schema fields.
 - Follow the intended outcome of user instructions when they do not conflict with Slide
   Language; do not generalize or expand their scope.
@@ -225,6 +230,20 @@ def _prepare_response_schema(json_schema: Optional[dict]) -> Optional[dict]:
     return ensure_array_schemas_have_items(response_schema)
 
 
+def _with_placeholder_check(
+    content_validator: Optional[Callable[[dict], list[str]]],
+) -> Callable[[dict], list[str]]:
+    """Soma a checagem de "N/D" e afins à do chamador (encaixe de texto)."""
+
+    def validate(content: dict) -> list[str]:
+        errors = get_placeholder_text_errors(content)
+        if content_validator is not None:
+            errors += content_validator(content)
+        return errors
+
+    return validate
+
+
 async def get_slide_content_from_type_and_outline(
     slide_layout: SlideLayoutModel,
     outline: SlideOutlineModel,
@@ -269,7 +288,7 @@ async def get_slide_content_from_type_and_outline(
             strict=False,
             validate_schema=True,
             disconnect_checker=disconnect_checker,
-            content_validator=content_validator,
+            content_validator=_with_placeholder_check(content_validator),
         )
 
     except Exception as e:
