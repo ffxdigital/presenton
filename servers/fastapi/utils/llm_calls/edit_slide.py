@@ -1,11 +1,13 @@
 import asyncio
 from datetime import datetime
+from collections.abc import Callable
 from typing import Optional
 
 from llmai.shared import JSONSchemaResponse, Message, SystemMessage, UserMessage
 from models.presentation_layout import SlideLayoutModel
 from models.sql.slide import SlideModel
 from services.configured_llm import resolve_configured_llm
+from utils.llm_calls.generate_slide_content import _with_placeholder_check
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from utils.llm_utils import generate_structured_with_schema_retries
 from utils.schema_utils import (
@@ -115,6 +117,7 @@ async def get_edited_slide_content(
     verbosity: Optional[str] = None,
     instructions: Optional[str] = None,
     memory_context: Optional[str] = None,
+    content_validator: Optional[Callable[[dict], list[str]]] = None,
 ):
     resolved = await asyncio.to_thread(resolve_configured_llm)
     model = resolved.model
@@ -161,6 +164,7 @@ async def get_edited_slide_content(
             json_schema=response_schema,
             strict=False,
             validate_schema=True,
+            content_validator=_with_placeholder_check(content_validator),
         )
 
     except Exception as e:

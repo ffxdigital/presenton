@@ -23,6 +23,7 @@ from api.v1.ppt.endpoints.presentation import (
     _apply_template_content_to_ui,
     _get_presentation_stream_layout,
     _hydrate_template_slide_ui,
+    _slide_text_fit_validator,
     _template_slide_ui,
 )
 
@@ -70,6 +71,13 @@ async def edit_slide(
         presentation.verbosity,
         presentation.instructions,
         memory_context,
+        content_validator=_slide_text_fit_validator(
+            presentation.layout,
+            slide_layout.id,
+            presentation.theme,
+            slide.index,
+            presentation.fonts,
+        ),
     )
 
     image_generation_service = ImageGenerationService(get_images_directory())

@@ -257,3 +257,18 @@ def test_failed_ai_edit_leaves_saved_slide_unchanged(slide_edit_client):
     assert harness.client.get(url).json()["slides"] == before
     harness.assets.assert_not_awaited()
     harness.memory.assert_not_awaited()
+
+
+def test_slide_edit_checks_the_text_fit_of_the_edited_content(slide_edit_client):
+    harness = slide_edit_client
+    _presentation, slide = _seed_deck(harness.sessions)
+
+    response = harness.client.post(
+        "/api/v1/ppt/slide/edit",
+        json={"id": str(slide.id), "prompt": "Change the heading"},
+    )
+
+    assert response.status_code == 200, response.text
+    validator = harness.editor.call_args.kwargs["content_validator"]
+    assert callable(validator)
+    assert validator({"hero": {"headline": "Edited heading"}}) == []
