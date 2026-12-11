@@ -15,7 +15,7 @@ from pathlib import Path
 from llmai.shared import ResponseStreamContentChunk
 
 from utils.llm_utils import generate_structured_with_schema_retries
-from utils.text_fit import FontMeasurer, slide_text_fit_validator, text_fit_errors
+from utils.text_fit import FontMeasurer, _text_elements, slide_text_fit_validator, text_fit_errors
 
 TEMPLATE_DIR = Path(__file__).resolve().parents[4] / "templates" / "rainha-status-report-de-projeto-indigo"
 MONTSERRAT = str(TEMPLATE_DIR / "static" / "Montserrat.ttf")
@@ -231,3 +231,52 @@ def test_generation_retries_when_the_text_is_taller_than_the_box(monkeypatch):
     assert result["description"] == "Políticas públicas."
     assert len(client.calls) == 2
     assert "overflow the box" in client.calls[1]["messages"][-1].content
+
+
+# --- textos de exemplo dos templates da Rainha ----------------------------------
+
+RAINHA_TEMPLATES = sorted((TEMPLATE_DIR.parent).glob("rainha-*/template.json"))
+
+
+def _word_errors(path: Path) -> list[str]:
+    template = json.loads(path.read_text(encoding="utf-8"))
+    fonts = {
+        family: str(path.parent / relative)
+        for family, relative in (template.get("fonts") or {}).items()
+    }
+    measurer = FontMeasurer(fonts)
+    return [
+        f"{path.parent.name}/{layout.get('id')}: {error}"
+        for layout in template["layouts"]
+        for error in text_fit_errors(layout, measurer)
+        if "overflow the box" not in error
+    ]
+
+
+def test_rainha_templates_have_no_sample_word_wider_than_its_box():
+    """Regressão de 2026-12-11: "R$299 / mês" saía em 5 linhas ("R$/29/9 /mês"),
+    "Investimento" quebrava no meio. As caixas eram estreitas demais (ou o texto
+    vertical perdeu a rotação) e foram corrigidas nos próprios templates.
+    """
+    assert RAINHA_TEMPLATES, "templates da Rainha não encontrados"
+
+    errors = [error for path in RAINHA_TEMPLATES for error in _word_errors(path)]
+
+    assert errors == []
+
+
+def test_vertical_rainha_labels_keep_their_rotation():
+    comparativa = json.loads(
+        (TEMPLATE_DIR.parent / "rainha-comparativa" / "template.json").read_text(encoding="utf-8")
+    )
+    metrics = [
+        element
+        for layout in comparativa["layouts"]
+        if layout["id"] == "key_metrics_slide_05"
+        for element in _text_elements(layout)
+        if element.get("name", "").startswith("metric_value")
+    ]
+
+    assert len(metrics) == 3
+    assert all(element["rotation"] == 270.0 for element in metrics)
+    assert all(element["size"]["width"] > element["size"]["height"] for element in metrics)

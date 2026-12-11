@@ -6000,12 +6000,12 @@
       {
        "type": "text",
        "position": {
-        "x": 82.13,
-        "y": 286.28
+        "x": -43.02,
+        "y": 411.42
        },
        "size": {
-        "width": 41.73,
-        "height": 292.02
+        "width": 292.02,
+        "height": 41.73
        },
        "font": {
         "size": 28.4,
@@ -6035,7 +6035,8 @@
        "decorative": false,
        "name": "metric_value",
        "max_length": 16,
-       "min_length": 5
+       "min_length": 5,
+       "rotation": 270.0
       },
       {
        "type": "vector",
@@ -6326,12 +6327,12 @@
       {
        "type": "text",
        "position": {
-        "x": 471.06,
-        "y": 286.28
+        "x": 345.92,
+        "y": 411.42
        },
        "size": {
-        "width": 41.73,
-        "height": 292.02
+        "width": 292.02,
+        "height": 41.73
        },
        "font": {
         "size": 28.4,
@@ -6361,7 +6362,8 @@
        "decorative": false,
        "name": "metric_value_2",
        "max_length": 16,
-       "min_length": 5
+       "min_length": 5,
+       "rotation": 270.0
       },
       {
        "type": "vector",
@@ -6652,12 +6654,12 @@
       {
        "type": "text",
        "position": {
-        "x": 859.08,
-        "y": 286.28
+        "x": 733.94,
+        "y": 411.42
        },
        "size": {
-        "width": 41.73,
-        "height": 292.02
+        "width": 292.02,
+        "height": 41.73
        },
        "font": {
         "size": 28.4,
@@ -6687,7 +6689,8 @@
        "decorative": false,
        "name": "metric_value_3",
        "max_length": 16,
-       "min_length": 5
+       "min_length": 5,
+       "rotation": 270.0
       },
       {
        "type": "vector",

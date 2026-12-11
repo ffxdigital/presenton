@@ -7954,12 +7954,12 @@
       {
        "type": "text",
        "position": {
-        "x": 725.86,
-        "y": 175.3
+        "x": 699.24,
+        "y": 201.93
        },
        "size": {
-        "width": 39.03,
-        "height": 92.28
+        "width": 92.28,
+        "height": 39.03
        },
        "font": {
         "size": 16.0,
@@ -7989,17 +7989,18 @@
        "decorative": false,
        "name": "label_2",
        "max_length": 20,
-       "min_length": 7
+       "min_length": 7,
+       "rotation": 270.0
       },
       {
        "type": "text",
        "position": {
-        "x": 727.87,
-        "y": 485.35
+        "x": 683.65,
+        "y": 529.57
        },
        "size": {
-        "width": 39.03,
-        "height": 127.47
+        "width": 127.47,
+        "height": 39.03
        },
        "font": {
         "size": 16.0,
@@ -8029,7 +8030,8 @@
        "decorative": false,
        "name": "label_3",
        "max_length": 22,
-       "min_length": 7
+       "min_length": 7,
+       "rotation": 270.0
       },
       {
        "type": "text",
