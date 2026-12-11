@@ -22,6 +22,7 @@ export interface PresentationData {
   can_regenerate?: boolean;
   type?: "standard" | "smart";
   community_design_ids?: number[] | null;
+  reference_template_ids?: string[] | null;
   components?: any;
   fonts?: any;
   structure?: any;

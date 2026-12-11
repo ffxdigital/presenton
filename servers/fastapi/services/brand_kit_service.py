@@ -20,9 +20,11 @@ from api.v1.auth.context import get_current_owner_id, get_current_owner_is_admin
 from models.sql.brand_kit import BrandKit
 from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
+    BRAND_NAME_KEY,
     BrandColors,
     BrandFont,
     brand_font_map,
+    brand_slide_fonts,
     brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
@@ -204,3 +206,90 @@ def merge_brand_voice(
         return instructions
     base = (instructions or "").strip()
     return f"{base}\n\n{block}" if base else block
+
+
+BRAND_IDENTITY_HEADING = "MANDATORY BRAND IDENTITY (authoritative)"
+_THEME_COLOR_ROLES = (
+    ("primary", "Primary (accents, key shapes, headline emphasis)"),
+    ("background", "Background (slide canvas)"),
+    ("background_text", "Text on the background"),
+    ("primary_text", "Text on primary-colored shapes"),
+    ("card", "Card / surface"),
+    ("stroke", "Strokes and dividers"),
+)
+_PROMPT_FONT_NAME = re.compile(r"^[\w .\-]{1,100}$")
+# Área que o editor reserva ao logo (``BrandLogoOverlay``): 180x56 px a 32 px
+# das bordas, no canto inferior direito de cada slide.
+_LOGO_RESERVED_AREA = "bottom-right corner (about 212x88 px from the edges)"
+
+
+def brand_identity_prompt_block(theme: Any) -> str:
+    """Bloco de identidade visual obrigatória para o prompt do modo Inteligente.
+
+    Sai de ``presentation.theme`` do kit (``source == "brand_kit"``): paleta por
+    papel, fontes de título e corpo, e a área do logo. Só entram valores que
+    passam na validação (hex de 6 dígitos, nome de fonte seguro); sem kit,
+    devolve ``""``.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return ""
+    data = theme.get("data")
+    colors = data.get("colors") if isinstance(data, dict) else None
+    if not isinstance(colors, dict):
+        colors = {}
+
+    def hex_of(key: str) -> Optional[str]:
+        value = colors.get(key)
+        return value.upper() if isinstance(value, str) and _HEX_COLOR.match(value) else None
+
+    lines = [
+        BRAND_IDENTITY_HEADING,
+        (
+            "This is the client's brand. It overrides the palette and "
+            "typography of any style or template reference. Use only these "
+            "colors for brand surfaces, text, shapes and charts; neutral "
+            "tints of them are fine, new brand hues are not."
+        ),
+    ]
+    palette = [
+        f"- {label}: {hex_of(key)}"
+        for key, label in _THEME_COLOR_ROLES
+        if hex_of(key)
+    ]
+    if not palette:
+        return ""
+    lines.extend(palette)
+    series = [hex_of(f"graph_{index}") for index in range(10)]
+    series = [color for color in series if color]
+    if series:
+        lines.append("- Chart and accent series, in this order: " + ", ".join(series))
+
+    fonts = brand_slide_fonts(theme)
+    if fonts:
+        heading = fonts.get("heading", {}).get("name", "")
+        body = fonts.get("body", {}).get("name", "")
+        named = [
+            (role, name)
+            for role, name in (("Headings", heading), ("Body text", body))
+            if name and _PROMPT_FONT_NAME.fullmatch(name)
+        ]
+        if named:
+            lines.append(
+                "Fonts (brand fonts are always available, even if absent from "
+                "the available-fonts list): "
+                + "; ".join(f'{role}: font-family "{name}"' for role, name in named)
+                + ". Use no other font family."
+            )
+
+    brand_name = theme.get(BRAND_NAME_KEY)
+    if isinstance(brand_name, str) and brand_name.strip():
+        lines.append(f"Brand name: {' '.join(brand_name.split())[:80]}")
+
+    logo = theme.get("logo")
+    if isinstance(logo, dict) and (logo.get("light") or logo.get("dark")):
+        lines.append(
+            "Logo: the editor overlays the client's logo automatically in the "
+            f"{_LOGO_RESERVED_AREA} of every slide. Do not draw a logo or "
+            "brand mark yourself and keep that area free of text and key content."
+        )
+    return "\n".join(lines)
