@@ -84,6 +84,40 @@ test("changing template clears choices and reloaded outlines keep them only when
   assert.deepEqual(lib.keepSlideLayouts(chosen, slides("A", "B", "C")), slides("A", "B", "C"));
 });
 
+test("reloaded outlines with slides added or removed keep the choice of unchanged slides", () => {
+  let before = slides("capa", "dados", "riscos", "fim");
+  before = lib.setSlideLayout(before, 1, "chart");
+  before = lib.setSlideLayout(before, 3, "closing");
+
+  // Slide novo no meio: as escolhas seguem o texto, não a posição.
+  assert.deepEqual(lib.keepSlideLayouts(before, slides("capa", "novo", "dados", "riscos", "fim")), [
+    { content: "capa" },
+    { content: "novo" },
+    { content: "dados", layoutId: "chart" },
+    { content: "riscos" },
+    { content: "fim", layoutId: "closing" },
+  ]);
+  // Slide removido do começo.
+  assert.deepEqual(lib.keepSlideLayouts(before, slides("dados", "riscos", "fim")), [
+    { content: "dados", layoutId: "chart" },
+    { content: "riscos" },
+    { content: "fim", layoutId: "closing" },
+  ]);
+  // Texto reescrito perde a escolha; nada é inventado.
+  assert.deepEqual(lib.keepSlideLayouts(before, slides("capa", "dados 2", "fim")), [
+    { content: "capa" },
+    { content: "dados 2" },
+    { content: "fim", layoutId: "closing" },
+  ]);
+  // Textos repetidos não reaproveitam a mesma escolha duas vezes.
+  const twins = lib.setSlideLayout(slides("x", "x"), 0, "cover");
+  assert.deepEqual(lib.keepSlideLayouts(twins, slides("x", "x", "x")), [
+    { content: "x", layoutId: "cover" },
+    { content: "x" },
+    { content: "x" },
+  ]);
+});
+
 test("prepare payload sends text only and slide_layouts only when something was chosen", () => {
   assert.deepEqual(lib.prepareOutlinePayload(slides("a", "b")), { outlines: slides("a", "b") });
   assert.deepEqual(lib.prepareOutlinePayload(lib.setSlideLayout(slides("a", "b"), 1, "chart")), {

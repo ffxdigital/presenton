@@ -5,6 +5,8 @@
  * slide quando ele é reordenado ou apagado. No `/prepare` ela vai num campo
  * separado (`slide_layouts`, o `id` do layout do template ou `null` =
  * automático); o texto do roteiro segue só com `content`.
+ * Quando o roteiro é recarregado do servidor (chat), `keepSlideLayouts`
+ * devolve as escolhas, mesmo se slides entraram ou saíram.
  */
 
 export type OutlineSlide = { content: string; layoutId?: string };
@@ -53,16 +55,33 @@ export function clearSlideLayouts(outlines: readonly OutlineSlide[]): OutlineSli
 
 /**
  * Leva as escolhas para um roteiro recarregado (ex.: edição pelo chat).
- * Só quando o número de slides não mudou; senão, a posição não diz mais nada.
+ *
+ * Com o mesmo número de slides, vale a posição (o chat pode reescrever o
+ * texto). Com slides a mais ou a menos, a posição não diz mais nada; então
+ * cada slide recarregado herda a escolha do slide anterior de texto idêntico,
+ * respeitando a ordem. Slide novo ou reescrito fica em "Automático".
  */
 export function keepSlideLayouts(
   previous: readonly OutlineSlide[],
   next: readonly OutlineSlide[],
 ): OutlineSlide[] {
-  if (previous.length !== next.length || !hasSlideLayouts(previous)) return next as OutlineSlide[];
-  return next.map((outline, index) =>
-    previous[index]?.layoutId ? { ...outline, layoutId: previous[index].layoutId } : outline,
-  );
+  if (!hasSlideLayouts(previous)) return next as OutlineSlide[];
+  if (previous.length === next.length) {
+    return next.map((outline, index) =>
+      previous[index]?.layoutId ? { ...outline, layoutId: previous[index].layoutId } : outline,
+    );
+  }
+  let cursor = 0;
+  return next.map((outline) => {
+    const text = outline.content.trim();
+    for (let candidate = cursor; candidate < previous.length; candidate += 1) {
+      if (previous[candidate].content.trim() !== text) continue;
+      cursor = candidate + 1;
+      const layoutId = previous[candidate].layoutId;
+      return layoutId ? { ...outline, layoutId } : outline;
+    }
+    return outline;
+  });
 }
 
 /** Corpo do `/prepare`: roteiro só com texto e, se houver escolha, `slide_layouts`. */
