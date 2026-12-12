@@ -107,6 +107,32 @@ Overflow prevention is a hard requirement:
   meaningful element crosses the 1280×720 boundary.
 """
 
+SMART_CLEAN_LAYOUT_PROMPT = """
+Clean layout rules (decorative lines and cards):
+- Lines, rules, and dividers never cross other content. Draw them as part of the
+  normal flow: a `border-b`/`border-t`/`border-l` on the block they belong to,
+  or an `<hr>`/thin block between siblings with its own margin. Never place a
+  line with absolute positioning, transforms, or negative offsets where it can
+  run through text, cards, icons, charts, or images. No lines striking through
+  titles, no vertical bars cutting a column of text, no diagonal rules.
+- A line stops before the next element starts: keep at least 16px of clear space
+  between its ends and any text or card. In timelines and process flows, a
+  connector runs only in the gap between two markers, never behind or through
+  the text of an item.
+- Size cards to their content. Use `h-auto` and let the content set the height;
+  do not use `h-full`, `flex-1`, `min-h-[...]`, or `items-stretch` to fill empty
+  space. In a row or grid, add `items-start` so a short card does not stretch to
+  match a tall neighbor.
+- Padding stays proportional to the content: 20-32px for cards with a heading and
+  body, 16-20px for one-line cards. If a card would be more than about 30% empty,
+  shorten the card, raise its font size one step, or add the missing content to
+  it; do not leave a large blank area inside it.
+- When sibling cards have very different amounts of copy, balance the copy
+  between them or regroup the cards by size instead of stretching them to equal
+  heights. Cards in one row share the same top edge, not necessarily the same
+  height.
+"""
+
 SMART_VISUAL_EVIDENCE_PROMPT = """
 Visual evidence and asset decisions:
 - Before choosing visuals, identify what each slide needs to communicate:
@@ -261,6 +287,7 @@ Requirements for every slide:
 """
     + SMART_LAYOUT_ARCHETYPE_PROMPT
     + SMART_OVERFLOW_PREVENTION_PROMPT
+    + SMART_CLEAN_LAYOUT_PROMPT
     + SMART_VISUAL_EVIDENCE_PROMPT
     + CHART_JS_INSTRUCTIONS
 )

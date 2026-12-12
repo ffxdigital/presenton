@@ -118,6 +118,28 @@ def test_smart_prompt_matches_cloud_one_shot_method_without_speaker_notes():
     assert "do not silently discard" in prompt
 
 
+def test_smart_prompt_keeps_decorative_lines_off_content_and_sizes_cards_to_content():
+    messages = get_smart_messages(
+        content="Deck", n_slides=4, language="English", tone=None, verbosity=None,
+        instructions=None, include_title_slide=True, include_table_of_contents=False,
+        source_context="", community_design_context="", fonts={"Inter": "inter.css"},
+    )
+    prompt = str(messages[1].content)
+
+    assert "Clean layout rules" in prompt
+    # linhas: no fluxo, nunca cruzando texto, cartão, ícone, gráfico ou imagem
+    assert "Lines, rules, and dividers never cross other content" in prompt
+    assert "Never place a" in prompt and "absolute" in prompt
+    assert "connector runs only in the gap between two markers" in prompt
+    # cartões: altura pelo conteúdo, sem esticar para preencher
+    assert "Size cards to their content" in prompt
+    assert "`items-start`" in prompt and "`h-full`" in prompt
+    assert "30% empty" in prompt
+    # as regras valem junto com as de overflow, antes das de evidência visual
+    assert prompt.index("Overflow prevention") < prompt.index("Clean layout rules")
+    assert prompt.index("Clean layout rules") < prompt.index("Visual evidence and asset decisions")
+
+
 def test_smart_retry_prompt_includes_layout_validation_feedback():
     messages = get_smart_messages(
         content="Build an investor update",
