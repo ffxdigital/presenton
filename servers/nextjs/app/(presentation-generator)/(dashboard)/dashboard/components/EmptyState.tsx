@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Presentation } from "lucide-react";
 import { IconChip } from "@/components/ui/icon-chip";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
+import { PROMPT_STARTERS, buildPromptStarterHref } from "@/utils/promptStarters";
 
 export const EmptyState = () => {
   return (
@@ -26,6 +27,24 @@ export const EmptyState = () => {
           <span className="text-[#0078D4]">Comece agora</span>
         </span>
       </Link>
+      <div className="mx-auto flex w-full max-w-[577px] flex-wrap items-center justify-center gap-1.5 border-x border-t border-[#EDEEEF] bg-white px-5 py-4">
+        <span className="font-manrope text-xs text-[#6B6B6B]">Ou comece com um exemplo:</span>
+        {PROMPT_STARTERS.map((starter) => (
+          <Link
+            key={starter.id}
+            href={buildPromptStarterHref(starter)}
+            onClick={() =>
+              trackEvent(MixpanelEvent.Dashboard_New_Presentation_Clicked, {
+                source: "dashboard_empty_state_starter",
+                starter_id: starter.id,
+              })
+            }
+            className="rounded-full border border-[#EDEEEF] bg-[#FAFBFC] px-2.5 py-1 font-manrope text-xs font-medium text-[#333333] transition-colors hover:border-[#0078D4] hover:bg-[#E5F1FB] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+          >
+            {starter.label}
+          </Link>
+        ))}
+      </div>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { PROMPT_STARTERS } from "@/utils/promptStarters";
 
 interface PromptReference {
   id: string;
@@ -88,6 +89,23 @@ export function PromptInput({
           />
         </div>
       </div>
+
+      {!value.trim() && (
+        <div className="flex flex-wrap items-center gap-1.5 pl-[22px]" aria-label="Exemplos de briefing">
+          <span className="font-manrope text-xs text-[#6B6B6B]">Comece com um exemplo:</span>
+          {PROMPT_STARTERS.map((starter) => (
+            <button
+              key={starter.id}
+              type="button"
+              data-testid="prompt-starter"
+              onClick={() => onChange(starter.prompt)}
+              className="rounded-full border border-[#EDEEEF] bg-[#FAFBFC] px-2.5 py-1 font-manrope text-xs font-medium text-[#333333] transition-colors hover:border-[#0078D4] hover:bg-[#E5F1FB] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+            >
+              {starter.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {footer}
     </div>
