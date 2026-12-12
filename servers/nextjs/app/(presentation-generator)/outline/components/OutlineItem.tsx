@@ -191,9 +191,12 @@ export function OutlineItem({
           className="flex min-w-0 basis-full flex-col gap-[10px]"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <p className="flex h-[22px] w-fit items-center rounded-[80px] border border-[#EDEEEF] bg-white px-2.5 font-syne text-[10px] font-light tracking-[-0.1px] text-black">
-              Slide: {index}
-            </p>
+            <span
+              aria-label={`Slide ${index}`}
+              className="flex h-7 min-w-7 items-center justify-center rounded-full bg-[#E5F1FB] px-2 font-syne text-sm font-semibold text-[#0064B0]"
+            >
+              {index}
+            </span>
             {layoutOptions && !isStreaming ? (
               <SlideLayoutPicker
                 slideIndex={index - 1}

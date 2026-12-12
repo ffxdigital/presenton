@@ -32,6 +32,8 @@ import {
   VerbosityType,
 } from "../../upload/type";
 import { PresentationGenerationApi } from "../../services/api/presentation-generation";
+import { DashboardApi } from "../../services/api/dashboard";
+import { fillConfigFromPresentation } from "../utils/presentationConfig";
 import { useOutlineManagement } from "../hooks/useOutlineManagement";
 import { useOutlineStreaming } from "../hooks/useOutlineStreaming";
 import { usePresentationGeneration } from "../hooks/usePresentationGeneration";
@@ -212,6 +214,23 @@ const OutlinePage: React.FC = () => {
   useEffect(() => {
     setHasOutlineStreamFinished(false);
   }, [presentation_id]);
+
+  // Sem briefing no Redux (entrada direta pela URL ou página recarregada),
+  // busca o briefing salvo para o campo do topo não aparecer vazio.
+  useEffect(() => {
+    if (!presentation_id || savedConfig?.prompt?.trim()) return;
+    let active = true;
+    DashboardApi.getPresentation(presentation_id)
+      .then((presentation) => {
+        if (active) setDraftConfig((current) => fillConfigFromPresentation(current, presentation));
+      })
+      .catch(() => {
+        // Sem briefing salvo, o campo continua editável e vazio.
+      });
+    return () => {
+      active = false;
+    };
+  }, [presentation_id, savedConfig?.prompt]);
 
   useEffect(() => {
     if (!presentation_id || !hasSelectedTemplate) {
