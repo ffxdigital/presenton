@@ -36,7 +36,8 @@ export async function postprocessPptxExport(
   const wantsFonts = env.PRESENTON_EMBED_FONTS?.trim() === "1";
   const wantsCharts = hasChartsToConvert(params.nativeCharts);
   const wantsTheme = Boolean(params.presentationId);
-  if (!wantsCharts && !wantsFonts && !wantsTheme) {
+  const wantsSlack = env.PRESENTON_TEXT_SLACK?.trim() === "1";
+  if (!wantsCharts && !wantsFonts && !wantsTheme && !wantsSlack) {
     return { called: false, ok: true };
   }
 

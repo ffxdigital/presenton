@@ -87,6 +87,19 @@ test("PRESENTON_EMBED_FONTS=1 chama o FastAPI mesmo sem gráficos, sem enviar pa
   assert.equal(JSON.parse(calls[0].init.body).native_charts, null);
 });
 
+test("PRESENTON_TEXT_SLACK=1 chama o FastAPI mesmo sem gráficos, fontes ou tema", async () => {
+  const { calls, fetchImpl } = recorder(200, {});
+  const result = await mod.postprocessPptxExport({
+    path: "/app_data/exports/deck.pptx",
+    nativeCharts: undefined,
+    cookieHeader: "presenton_session=abc",
+    fetchImpl,
+    env: { PRESENTON_TEXT_SLACK: "1" },
+  });
+  assert.deepEqual(result, { called: true, ok: true });
+  assert.equal(calls.length, 1);
+});
+
 test("falha ou recusa do FastAPI não derruba o export", async () => {
   const refused = recorder(403, { detail: "x" });
   assert.deepEqual(

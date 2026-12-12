@@ -26,6 +26,7 @@ from utils.runtime_limits import (
 )
 from utils.export_permissions import finalize_export_permissions
 from utils.font_embed import embed_fonts, format_summary as format_font_summary
+from utils.pptx_text_slack import apply_text_slack
 from utils.pptx_theme import apply_brand_theme
 from utils.native_charts import apply_native_charts
 from utils.safe_logging import safe_log
@@ -573,6 +574,31 @@ class ExportTaskService:
         if summary["applied"]:
             LOGGER.info("[export_runtime] brand_theme applied dark=%s", summary["dark_background"])
 
+    @staticmethod
+    async def _apply_text_slack(output_path: str) -> None:
+        """Folga nas caixas de título e rótulo (`PRESENTON_TEXT_SLACK=1`); nunca derruba o export."""
+
+        def convert() -> dict[str, Any]:
+            with open(output_path, "rb") as source:
+                original = source.read()
+            converted, summary = apply_text_slack(original)
+            if summary["applied"]:
+                with open(output_path, "wb") as target:
+                    target.write(converted)
+            return summary
+
+        try:
+            summary = await asyncio.to_thread(convert)
+        except Exception as error:
+            LOGGER.warning("[export_runtime] text_slack failed: %s", type(error).__name__)
+            return
+        if summary["applied"]:
+            LOGGER.info(
+                "[export_runtime] text_slack widened=%s nowrap=%s",
+                summary["widened"],
+                summary["nowrap"],
+            )
+
     async def postprocess_pptx(
         self, output_path: str, native_charts_payload: Any, brand_theme: Any = None
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
@@ -586,6 +612,8 @@ class ExportTaskService:
         native_charts = await self._apply_native_charts(output_path, native_charts_payload)
         if brand_theme is not None:
             await self._apply_brand_theme(output_path, brand_theme)
+        if os.getenv("PRESENTON_TEXT_SLACK", "").strip() == "1":
+            await self._apply_text_slack(output_path)
         embedded_fonts = None
         if os.getenv("PRESENTON_EMBED_FONTS", "").strip() == "1":
             embedded_fonts = await self._embed_fonts(output_path)
