@@ -179,3 +179,23 @@ def test_slides_that_already_name_a_font_and_non_kit_themes_are_untouched():
 def test_unsafe_font_names_are_never_injected():
     kit = {"source": "brand_kit", "slide_fonts": {"body": {"name": "A';}</style><script>"}}}
     assert ensure_brand_body_font(_SLIDE, kit) == _SLIDE
+
+
+def _logo_line(**options):
+    theme = _kit_theme(logo_light_url="/app_data/logo.png", logo_light_size=(120, 40), slide_options=options or None)
+    return next(line for line in brand_identity_prompt_block(theme).splitlines() if line.startswith("Logo:"))
+
+
+def test_logo_area_in_the_prompt_follows_position_size_and_scope():
+    assert "bottom-right corner of every slide (about 212x88 px" in _logo_line()
+    top_left = _logo_line(logo_position="top_left", logo_size="large")
+    assert "top-left corner of every slide (about 272x107 px" in top_left
+    assert "about 392x144 px on the first and the last slide" in top_left
+    assert "small" not in top_left
+    first_only = _logo_line(logo_scope="first")
+    assert "FIRST slide only" in first_only and "every slide" not in first_only
+
+
+def test_logo_scope_none_tells_the_model_not_to_reserve_or_draw_a_logo():
+    line = _logo_line(logo_scope="none")
+    assert "not to show the logo" in line and "corner" not in line

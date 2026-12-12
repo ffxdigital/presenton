@@ -25,6 +25,7 @@ from utils.brand_kit import (
     BrandFont,
     brand_font_map,
     brand_slide_fonts,
+    brand_slide_options,
     brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
@@ -218,9 +219,34 @@ _THEME_COLOR_ROLES = (
     ("stroke", "Strokes and dividers"),
 )
 _PROMPT_FONT_NAME = re.compile(r"^[\w .\-]{1,100}$")
-# Área que o editor reserva ao logo (``BrandLogoOverlay``): 180x56 px a 32 px
-# das bordas, no canto inferior direito de cada slide.
-_LOGO_RESERVED_AREA = "bottom-right corner (about 212x88 px from the edges)"
+# Área que o editor reserva ao logo (``BrandLogoOverlay``): caixa de 180x56 px
+# (escalada pelo tamanho do kit; 1,5x na capa e no último slide) a 32 px das bordas,
+# no canto escolhido no kit.
+_LOGO_BOX = (180, 56)
+_LOGO_MARGIN = 32
+_LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 4 / 3}
+_LOGO_HIGHLIGHT_SCALE = 1.5
+
+
+def _logo_reserved_area(theme: dict[str, Any]) -> Optional[str]:
+    """Descrição da área do logo para o prompt, ou None quando o kit desliga o logo."""
+    options = brand_slide_options(theme)
+    if options.logo_scope == "none":
+        return None
+    corner = options.logo_position.replace("_", "-")
+    scale = _LOGO_SIZE_SCALE[options.logo_size]
+
+    def area(factor: float) -> str:
+        width = round(_LOGO_BOX[0] * scale * factor) + _LOGO_MARGIN
+        height = round(_LOGO_BOX[1] * scale * factor) + _LOGO_MARGIN
+        return f"{width}x{height} px"
+
+    if options.logo_scope == "first":
+        return f"{corner} corner of the FIRST slide only (about {area(_LOGO_HIGHLIGHT_SCALE)} from the edges)"
+    return (
+        f"{corner} corner of every slide (about {area(1.0)} from the edges; "
+        f"about {area(_LOGO_HIGHLIGHT_SCALE)} on the first and the last slide)"
+    )
 
 
 def brand_identity_prompt_block(theme: Any) -> str:
@@ -287,11 +313,18 @@ def brand_identity_prompt_block(theme: Any) -> str:
 
     logo = theme.get("logo")
     if isinstance(logo, dict) and (logo.get("light") or logo.get("dark")):
-        lines.append(
-            "Logo: the editor overlays the client's logo automatically in the "
-            f"{_LOGO_RESERVED_AREA} of every slide. Do not draw a logo or "
-            "brand mark yourself and keep that area free of text and key content."
-        )
+        reserved = _logo_reserved_area(theme)
+        if reserved is not None:
+            lines.append(
+                "Logo: the editor overlays the client's logo automatically in the "
+                f"{reserved}. Do not draw a logo or brand mark yourself and keep "
+                "that area free of text and key content."
+            )
+        else:
+            lines.append(
+                "Logo: the client chose not to show the logo on slides. "
+                "Do not draw a logo or brand mark yourself."
+            )
     return "\n".join(lines)
 
 
