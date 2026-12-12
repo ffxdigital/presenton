@@ -1,0 +1,555 @@
+{
+  "versao": "2026-12-11",
+  "descricao": "10 estilos prontos (kits de marca) para quem não tem identidade visual. Cada item tem brand_kit com os campos do Brand Kit do Presenton (nomes dos campos podem precisar de ajuste ao esquema real) e o relatório de contraste.",
+  "estilos": [
+    {
+      "id": "violeta-ousado",
+      "nome": "Violeta Ousado",
+      "tom": "escuro",
+      "usar_para": [
+        "startups e tecnologia",
+        "lançamento de produto",
+        "pitch para investidores"
+      ],
+      "origem_template": "rainha-estilo-ousado",
+      "brand_kit": {
+        "name": "Violeta Ousado",
+        "colors": {
+          "primary": "#7A2EF0",
+          "background": "#120730",
+          "text": "#FFFFFF",
+          "card": "#241152",
+          "stroke": "#3A2A78",
+          "chart": [
+            "#7A2EF0",
+            "#6C7CFF",
+            "#C9BEFF",
+            "#FF5FA2",
+            "#35D0F0",
+            "#FFB547"
+          ]
+        },
+        "heading_font": {
+          "family": "Geist",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Geist:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Geist",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Geist:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: moderno, ousado e tecnológico, em fundo escuro. Títulos grandes e curtos em branco, com uma palavra-chave destacada em lilás (#C9BEFF). Violeta (#7A2EF0) em formas de destaque, botões e na primeira série dos gráficos; cartões em roxo-escuro, cantos arredondados e bastante espaço vazio. Gradiente suave de violeta para índigo só na capa e no fechamento. Um único destaque forte por slide. Tom do texto: confiante e direto, frases curtas, sem jargão; verbos de ação nos títulos.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 19.11,
+        "texto_no_cartao": 16.44,
+        "primaria_no_fundo": 3.16,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 6.04
+        },
+        "grafico_min_no_fundo": 3.16,
+        "avisos": []
+      }
+    },
+    {
+      "id": "grafite-ambar",
+      "nome": "Grafite e Âmbar",
+      "tom": "claro",
+      "usar_para": [
+        "estratégia e gestão",
+        "consultoria",
+        "relatórios executivos"
+      ],
+      "origem_template": "rainha-gestao-estrategia",
+      "brand_kit": {
+        "name": "Grafite e Âmbar",
+        "colors": {
+          "primary": "#393B45",
+          "background": "#FAFAF8",
+          "text": "#1F2024",
+          "card": "#FFFFFF",
+          "stroke": "#E3E1DC",
+          "chart": [
+            "#393B45",
+            "#C27A00",
+            "#6E7889",
+            "#2F7F8F",
+            "#A8452F",
+            "#8A6D3B"
+          ]
+        },
+        "heading_font": {
+          "family": "Heebo",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Heebo",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Heebo:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: executivo, sóbrio e organizado, em fundo claro. Títulos em grafite (#393B45), linhas finas e números grandes como único destaque. Âmbar claro (#F3B54A) só sobre superfícies grafite; sobre fundo claro use âmbar escuro (#C27A00). Muito respiro, grade alinhada, cartões brancos com borda fina, ícones de traço simples. Capa e fechamento em grafite sólido com título branco e detalhe âmbar. Tom do texto: analítico e objetivo; títulos em forma de conclusão (por exemplo, 'Receita cresce 18% no trimestre'); no máximo 3 pontos por slide.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 15.57,
+        "texto_no_cartao": 16.27,
+        "primaria_no_fundo": 10.66,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 11.14
+        },
+        "grafico_min_no_fundo": 3.31,
+        "avisos": []
+      }
+    },
+    {
+      "id": "marinho-verde",
+      "nome": "Marinho e Verde",
+      "tom": "claro",
+      "usar_para": [
+        "vendas e propostas comerciais",
+        "apresentação de serviços",
+        "relatórios de resultado"
+      ],
+      "origem_template": "rainha-comercial",
+      "brand_kit": {
+        "name": "Marinho e Verde",
+        "colors": {
+          "primary": "#00203F",
+          "background": "#F4F6F8",
+          "text": "#172230",
+          "card": "#FFFFFF",
+          "stroke": "#DDE3E8",
+          "chart": [
+            "#00203F",
+            "#00C971",
+            "#FE522E",
+            "#3B6EA8",
+            "#7B8794"
+          ]
+        },
+        "heading_font": {
+          "family": "Work Sans",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Work Sans",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Work+Sans:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: comercial, confiável e dinâmico. Marinho (#00203F) em títulos, capa e fechamento; verde (#00C971) como faixa de destaque, ícones e números-chave, nunca como cor de texto sobre fundo claro (sobre o marinho pode); texto sobre o verde sempre marinho. Laranja (#FE522E) só em alertas ou em um destaque pontual. Fundo cinza muito claro, cartões brancos, tabelas limpas com cabeçalho marinho. Tom do texto: persuasivo e orientado a resultado; benefício antes da característica; chamada para ação clara no último slide.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 14.82,
+        "texto_no_cartao": 16.06,
+        "primaria_no_fundo": 15.16,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 16.43
+        },
+        "grafico_min_no_fundo": 2.02,
+        "avisos": [
+          "cores de gráfico abaixo de 3:1 no fundo (usar em formas grandes/ícones, com rótulo): #00C971 (2.02:1)"
+        ]
+      }
+    },
+    {
+      "id": "cinza-minimalista",
+      "nome": "Cinza Minimalista",
+      "tom": "claro",
+      "usar_para": [
+        "produto e SaaS",
+        "pitch enxuto",
+        "apresentações editoriais"
+      ],
+      "origem_template": "rainha-pitch-cinza-preto",
+      "brand_kit": {
+        "name": "Cinza Minimalista",
+        "colors": {
+          "primary": "#14181B",
+          "background": "#F4F5F7",
+          "text": "#141418",
+          "card": "#FFFFFF",
+          "stroke": "#DEE5ED",
+          "chart": [
+            "#14181B",
+            "#2E5C88",
+            "#6A7276",
+            "#6F8DAD"
+          ]
+        },
+        "heading_font": {
+          "family": "Inter Tight",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Inter Tight",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: minimalista e editorial, em tons de cinza e preto. Muito espaço em branco, títulos grandes em preto (#14181B) e um único destaque em azul-aço (#2E5C88) por slide. Cartões brancos com borda cinza-azulada, cantos suaves, sombras quase invisíveis; chips e botões pretos como assinatura. Sem gradientes e sem ícones decorativos. Tom do texto: claro e enxuto, estilo pitch de produto; uma ideia por slide, números em destaque.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 16.84,
+        "texto_no_cartao": 18.37,
+        "primaria_no_fundo": 16.37,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 17.85
+        },
+        "grafico_min_no_fundo": 3.16,
+        "avisos": []
+      }
+    },
+    {
+      "id": "verde-lima",
+      "nome": "Verde-Lima Crescimento",
+      "tom": "escuro",
+      "usar_para": [
+        "fintech e negócios digitais",
+        "sustentabilidade e agro",
+        "crescimento e investimento"
+      ],
+      "origem_template": "rainha-pitch-verde-lima",
+      "brand_kit": {
+        "name": "Verde-Lima Crescimento",
+        "colors": {
+          "primary": "#B9DE53",
+          "background": "#0C3235",
+          "text": "#FFFFFF",
+          "card": "#14464A",
+          "stroke": "#24585C",
+          "chart": [
+            "#B9DE53",
+            "#2DC9A2",
+            "#8AD6E6",
+            "#F2D27A",
+            "#FF8A6B",
+            "#C9A7FF"
+          ]
+        },
+        "heading_font": {
+          "family": "DM Sans",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "DM Sans",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: energético e de crescimento, em fundo verde-petróleo escuro (#0C3235). Verde-lima (#B9DE53) como cor de destaque em números, botões e na primeira série dos gráficos; verde-água (#2DC9A2) de apoio. Títulos brancos, formas geométricas em ângulo (triângulos e faixas diagonais) na capa e no fechamento, cartões em verde-petróleo um tom mais claro. Texto sobre o lima sempre escuro (#0C3235). No máximo duas cores vivas por slide. Tom do texto: otimista e prático, com foco em resultado e crescimento mensurável.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 13.79,
+        "texto_no_cartao": 10.48,
+        "primaria_no_fundo": 8.95,
+        "texto_sobre_primaria": {
+          "cor": "#0C3235",
+          "razao": 8.95
+        },
+        "grafico_min_no_fundo": 5.97,
+        "avisos": []
+      }
+    },
+    {
+      "id": "indigo-projetos",
+      "nome": "Índigo Projetos",
+      "tom": "claro",
+      "usar_para": [
+        "gestão de projetos",
+        "TI e operações",
+        "relatórios de status"
+      ],
+      "origem_template": "rainha-status-report-de-projeto-indigo",
+      "brand_kit": {
+        "name": "Índigo Projetos",
+        "colors": {
+          "primary": "#2E2C91",
+          "background": "#F3F3F9",
+          "text": "#1B1A3D",
+          "card": "#FFFFFF",
+          "stroke": "#DCDCEB",
+          "chart": [
+            "#2E2C91",
+            "#4B49D6",
+            "#1F9D6B",
+            "#C47A00",
+            "#E5484D",
+            "#77768F"
+          ]
+        },
+        "heading_font": {
+          "family": "Montserrat",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Montserrat",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: profissional e estruturado, para acompanhamento de projetos. Capa e fechamento em índigo (#2E2C91) com título branco; slides de conteúdo em fundo lilás-acinzentado claro, cartões brancos, linha do tempo e indicadores de status em verde (#1F9D6B), âmbar (#C47A00) e vermelho (#E5484D), usados somente para status. Índigo médio (#4B49D6) na segunda série dos gráficos. Tom do texto: objetivo e factual; cada slide responde onde estamos, o que mudou e o que precisa de decisão.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 15.06,
+        "texto_no_cartao": 16.64,
+        "primaria_no_fundo": 10.08,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 11.14
+        },
+        "grafico_min_no_fundo": 3.1,
+        "avisos": []
+      }
+    },
+    {
+      "id": "ciano-dados",
+      "nome": "Ciano Dados",
+      "tom": "escuro",
+      "usar_para": [
+        "dados e BI",
+        "relatórios de resultados",
+        "painéis de indicadores"
+      ],
+      "origem_template": "rainha-graficos-editaveis-azul-marinho",
+      "brand_kit": {
+        "name": "Ciano Dados",
+        "colors": {
+          "primary": "#19C3E6",
+          "background": "#0D1530",
+          "text": "#FFFFFF",
+          "card": "#16213F",
+          "stroke": "#26355E",
+          "chart": [
+            "#19C3E6",
+            "#2F6BFF",
+            "#8B6CFF",
+            "#FF5C8A",
+            "#3DDC97",
+            "#FFB547"
+          ]
+        },
+        "heading_font": {
+          "family": "Manrope",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Manrope",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Manrope:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: painel de dados em azul-marinho escuro (#0D1530). Ciano (#19C3E6) é a cor principal dos gráficos e destaques; azul (#2F6BFF), violeta (#8B6CFF) e rosa (#FF5C8A) apenas como séries adicionais. Cartões em azul-marinho (#16213F) com número grande, rótulo pequeno e variação (+/-); gráficos limpos, linhas de grade finas e legenda direta. Título branco, sempre uma frase de conclusão sobre o dado; texto sobre o ciano sempre escuro (#0D1530). Tom do texto: analítico e preciso; dizer sempre o que o número significa.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 17.99,
+        "texto_no_cartao": 15.87,
+        "primaria_no_fundo": 8.56,
+        "texto_sobre_primaria": {
+          "cor": "#0D1530",
+          "razao": 8.56
+        },
+        "grafico_min_no_fundo": 4.0,
+        "avisos": []
+      }
+    },
+    {
+      "id": "marinho-dourado",
+      "nome": "Marinho e Dourado",
+      "tom": "claro",
+      "usar_para": [
+        "jurídico e contábil",
+        "finanças e investimentos",
+        "institucional clássico"
+      ],
+      "origem_template": "rainha-advocacia",
+      "brand_kit": {
+        "name": "Marinho e Dourado",
+        "colors": {
+          "primary": "#1B203A",
+          "background": "#FAF8F3",
+          "text": "#23242A",
+          "card": "#FFFFFF",
+          "stroke": "#E4DCCB",
+          "chart": [
+            "#1B203A",
+            "#B38425",
+            "#5C6584",
+            "#8B3A3A",
+            "#2F6F73"
+          ]
+        },
+        "heading_font": {
+          "family": "Lora",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Heebo",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Heebo:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: clássico, institucional e de alto padrão. Marinho (#1B203A) em capa, fechamento e títulos; dourado em filetes finos, numeração e pequenos detalhes, nunca em texto corrido: #B38425 sobre fundo claro e #DEC189 sobre o marinho. Fundo marfim, margens generosas, títulos em serifa e texto em sem serifa, fotografia sóbria quando houver. Sem gradientes nem cores vibrantes. Tom do texto: formal, preciso e confiável; frases completas, sem gírias nem exageros.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 14.58,
+        "texto_no_cartao": 15.47,
+        "primaria_no_fundo": 15.05,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 15.98
+        },
+        "grafico_min_no_fundo": 3.17,
+        "avisos": []
+      }
+    },
+    {
+      "id": "azul-confianca",
+      "nome": "Azul Confiança",
+      "tom": "claro",
+      "usar_para": [
+        "saúde e bem-estar",
+        "educação",
+        "serviços e atendimento"
+      ],
+      "origem_template": "rainha-clinica-medica",
+      "brand_kit": {
+        "name": "Azul Confiança",
+        "colors": {
+          "primary": "#1E5BD8",
+          "background": "#F3F6FB",
+          "text": "#1B2438",
+          "card": "#FFFFFF",
+          "stroke": "#DCE7FA",
+          "chart": [
+            "#1E5BD8",
+            "#0A2A6B",
+            "#22C3F0",
+            "#4D88E0",
+            "#D4650F",
+            "#5B6B85"
+          ]
+        },
+        "heading_font": {
+          "family": "Poppins",
+          "weight": 600,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"
+        },
+        "body_font": {
+          "family": "Poppins",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: limpo, acolhedor e confiável, com azul (#1E5BD8) como cor principal. Fundo azul muito claro (#F3F6FB), cartões brancos com cantos bem arredondados, ícones simples em círculos azul-claros; ciano (#22C3F0) como detalhe em formas e destaques, nunca em texto (texto sobre o ciano sempre azul-marinho, #0A2A6B). Capa em azul sólido com título branco. Tom do texto: cuidadoso, claro e humano; linguagem simples, sem termos técnicos desnecessários; passos e benefícios em listas curtas.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 14.3,
+        "texto_no_cartao": 15.49,
+        "primaria_no_fundo": 5.47,
+        "texto_sobre_primaria": {
+          "cor": "#FFFFFF",
+          "razao": 5.93
+        },
+        "grafico_min_no_fundo": 1.91,
+        "avisos": [
+          "cores de gráfico abaixo de 3:1 no fundo (usar em formas grandes/ícones, com rótulo): #22C3F0 (1.91:1)"
+        ]
+      }
+    },
+    {
+      "id": "creme-coral",
+      "nome": "Creme e Coral",
+      "tom": "claro",
+      "usar_para": [
+        "pessoas, RH e cultura",
+        "criativos e marca pessoal",
+        "bem-estar e estilo de vida"
+      ],
+      "origem_template": "rainha-pessoal-02",
+      "brand_kit": {
+        "name": "Creme e Coral",
+        "colors": {
+          "primary": "#E8603A",
+          "background": "#F7F5F2",
+          "text": "#1C2528",
+          "card": "#FFFFFF",
+          "stroke": "#EBE7E0",
+          "chart": [
+            "#E8603A",
+            "#2A94AD",
+            "#676CDB",
+            "#1C2528",
+            "#82878C"
+          ]
+        },
+        "heading_font": {
+          "family": "Plus Jakarta Sans",
+          "weight": 700,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700&display=swap"
+        },
+        "body_font": {
+          "family": "Plus Jakarta Sans",
+          "weight": 400,
+          "google_fonts_url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400&display=swap"
+        },
+        "voice": "Estilo visual: caloroso, humano e criativo. Fundo creme (#F7F5F2), títulos grandes em grafite (#1C2528), coral (#E8603A) em formas, números grandes e destaques (nunca em texto pequeno), turquesa (#2A94AD) e violeta (#676CDB) só como apoio em gráficos e ícones. Formas orgânicas, cantos arredondados, cartões brancos, fotos de pessoas quando houver. Texto sobre o coral sempre escuro (#1C2528). Tom do texto: próximo, leve e direto; frases curtas, uma ideia por slide.",
+        "guidelines": {
+          "company": "",
+          "audience": ""
+        }
+      },
+      "contraste": {
+        "texto_no_fundo": 14.35,
+        "texto_no_cartao": 15.62,
+        "primaria_no_fundo": 3.13,
+        "texto_sobre_primaria": {
+          "cor": "#1C2528",
+          "razao": 4.59
+        },
+        "grafico_min_no_fundo": 3.13,
+        "avisos": []
+      }
+    }
+  ]
+}

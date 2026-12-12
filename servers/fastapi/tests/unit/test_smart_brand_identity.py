@@ -142,3 +142,40 @@ def test_stream_without_a_kit_is_unchanged(monkeypatch, tmp_path):
 
     assert kwargs["brand_identity_block"] == ""
     assert list(kwargs["fonts"]) == ["Inter"]
+
+
+# --- fonte do kit garantida no slide ---------------------------------------
+from services.brand_kit_service import ensure_brand_body_font  # noqa: E402
+
+_KIT = {
+    "source": "brand_kit",
+    "slide_fonts": {"heading": {"name": "Playfair Display"}, "body": {"name": "Plus Jakarta Sans"}},
+}
+_SLIDE = '<section data-slide-type="title" class="relative h-[720px] w-[1280px] overflow-hidden bg-[#F7F5F2]"><h1>Olá</h1></section>'
+
+
+def test_body_font_is_injected_when_the_slide_names_no_font():
+    out = ensure_brand_body_font(_SLIDE, _KIT)
+    assert "font-family:'Plus Jakarta Sans',sans-serif" in out.split(">")[0]
+    assert out.endswith("<h1>Olá</h1></section>")
+
+
+def test_body_font_is_merged_into_an_existing_style_attribute():
+    html = _SLIDE.replace('class="', 'style="color:red;" class="', 1)
+    head = ensure_brand_body_font(html, _KIT).split(">")[0]
+    assert 'style="color:red;font-family:\'Plus Jakarta Sans\',sans-serif"' in head
+    assert head.count("style=") == 1
+
+
+def test_slides_that_already_name_a_font_and_non_kit_themes_are_untouched():
+    for html in (_SLIDE.replace('class="', "style=\"font-family:'Geist'\" class=\"", 1),
+                 _SLIDE.replace("overflow-hidden", "overflow-hidden font-['Geist']")):
+        assert ensure_brand_body_font(html, _KIT) == html
+    assert ensure_brand_body_font(_SLIDE, None) == _SLIDE
+    assert ensure_brand_body_font(_SLIDE, {"source": "template"}) == _SLIDE
+    assert ensure_brand_body_font("<div>x</div>", _KIT) == "<div>x</div>"
+
+
+def test_unsafe_font_names_are_never_injected():
+    kit = {"source": "brand_kit", "slide_fonts": {"body": {"name": "A';}</style><script>"}}}
+    assert ensure_brand_body_font(_SLIDE, kit) == _SLIDE

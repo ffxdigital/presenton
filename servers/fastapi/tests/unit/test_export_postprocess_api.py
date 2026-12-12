@@ -103,9 +103,36 @@ def test_endpoint_repassa_caminho_resolvido_e_payload_ao_servico(exports, monkey
     response = asyncio.run(
         endpoint.postprocess_pptx(endpoint.PostprocessPptxRequest(path=path, native_charts=payload))
     )
-    service.assert_awaited_once_with(os.path.realpath(path), payload)
+    service.assert_awaited_once_with(os.path.realpath(path), payload, None)
     assert response.native_charts == {"replaced": 1, "skipped": []}
     assert response.embedded_fonts is None
+
+
+class _Session:
+    def __init__(self, presentation):
+        self.presentation = presentation
+
+    async def get(self, model, key):
+        return self.presentation
+
+
+def _post_with_presentation(path, theme, monkeypatch):
+    service = AsyncMock(return_value=(None, None))
+    monkeypatch.setattr(endpoint.EXPORT_TASK_SERVICE, "postprocess_pptx", service)
+    presentation = None if theme is False else type("P", (), {"theme": theme})()
+    request = endpoint.PostprocessPptxRequest(path=path, presentation_id=uuid.uuid4())
+    asyncio.run(endpoint.postprocess_pptx(request, _Session(presentation)))
+    return service
+
+
+def test_endpoint_envia_o_tema_so_quando_a_apresentacao_usa_kit_de_marca(exports, monkeypatch):
+    path = _file(exports / "deck.pptx")
+    theme = {"source": "brand_kit", "brand_name": "Acme"}
+    service = _post_with_presentation(path, theme, monkeypatch)
+    assert service.await_args.args[2] == theme
+    for other in ({"source": "preset"}, None, False):  # False = apresentação inexistente/de outro dono
+        service = _post_with_presentation(path, other, monkeypatch)
+        assert service.await_args.args[2] is None
 
 
 def test_rota_registrada_no_router_ppt_e_protegida_pela_autenticacao():

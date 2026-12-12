@@ -135,6 +135,20 @@ async def get_brand_kit_status(sql_session: AsyncSession = Depends(get_async_ses
     )
 
 
+class BrandStylesResponse(BaseModel):
+    enabled: bool
+    styles: list[dict[str, Any]]
+
+
+@BRAND_KIT_ROUTER.get("/styles", response_model=BrandStylesResponse)
+async def get_brand_styles():
+    """Estilos da Rainha (catálogo estático) para o seletor do modo Inteligente."""
+    from services.brand_styles import list_brand_styles
+
+    enabled = brand_kit_enabled()
+    return BrandStylesResponse(enabled=enabled, styles=list_brand_styles() if enabled else [])
+
+
 @BRAND_KIT_ROUTER.get("", response_model=Optional[BrandKitResponse])
 async def get_brand_kit(sql_session: AsyncSession = Depends(get_async_session)):
     kit = await _get_kit(sql_session, _require_owner_id())

@@ -112,7 +112,10 @@ export const LOCAL_FONT_OPTIONS: LocalFontOption[] = [
   staticFont("Ubuntu Mono", "monospace", "ubuntumono", ["UbuntuMono-Regular.ttf", "UbuntuMono-Italic.ttf", "UbuntuMono-Bold.ttf", "UbuntuMono-BoldItalic.ttf"]),
 
   font("DM Sans", "sans_serif", "dmsans", "DMSans[opsz,wght].ttf", "DMSans-Italic[opsz,wght].ttf"),
+  font("Geist", "sans_serif", "geist", "Geist[wght].ttf"),
+  font("Heebo", "sans_serif", "heebo", "Heebo[wght].ttf"),
   font("Inter", "sans_serif", "inter", "Inter[opsz,wght].ttf", "Inter-Italic[opsz,wght].ttf"),
+  font("Inter Tight", "sans_serif", "intertight", "InterTight[wght].ttf"),
   staticFont("Lato", "sans_serif", "lato", ["Lato-Thin.ttf", "Lato-ThinItalic.ttf", "Lato-ExtraLight.ttf", "Lato-ExtraLightItalic.ttf", "Lato-Light.ttf", "Lato-LightItalic.ttf", "Lato-Regular.ttf", "Lato-Italic.ttf", "Lato-Medium.ttf", "Lato-MediumItalic.ttf", "Lato-SemiBold.ttf", "Lato-SemiBoldItalic.ttf", "Lato-Bold.ttf", "Lato-BoldItalic.ttf", "Lato-ExtraBold.ttf", "Lato-ExtraBoldItalic.ttf", "Lato-Black.ttf", "Lato-BlackItalic.ttf"]),
   font("Manrope", "sans_serif", "manrope", "Manrope[wght].ttf"),
   font("Montserrat", "sans_serif", "montserrat", "Montserrat[wght].ttf", "Montserrat-Italic[wght].ttf"),

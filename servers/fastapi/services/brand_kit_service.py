@@ -293,3 +293,35 @@ def brand_identity_prompt_block(theme: Any) -> str:
             "brand mark yourself and keep that area free of text and key content."
         )
     return "\n".join(lines)
+
+
+_SECTION_ROOT = re.compile(r"^(\s*<section\b)([^>]*)(>)", re.I)
+_STYLE_ATTR = re.compile(r"""\bstyle\s*=\s*(["'])(.*?)\1""", re.I | re.S)
+
+
+def ensure_brand_body_font(html: str, theme: Any) -> str:
+    """Garante a fonte do corpo do kit no `<section>` raiz de um slide do modo Inteligente.
+
+    O prompt manda usar a fonte da marca, mas o modelo às vezes não escreve nenhum
+    `font-family` e o slide cai na fonte padrão. Sem fonte no raiz, entra
+    `font-family:'<corpo>'` no `style` dele; elementos com fonte própria continuam
+    valendo. Sem kit ou com nome de fonte inválido, devolve o HTML como veio.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return html
+    fonts = brand_slide_fonts(theme) or {}
+    family = ((fonts.get("body") or fonts.get("heading") or {}).get("name") or "").strip()
+    root = _SECTION_ROOT.match(html or "")
+    if not family or not _PROMPT_FONT_NAME.fullmatch(family) or root is None:
+        return html
+    attributes = root.group(2)
+    style = _STYLE_ATTR.search(attributes)
+    if re.search(r"font-family|font-\[", attributes, re.I):
+        return html
+    declaration = f"font-family:'{family}',sans-serif"
+    if style:
+        merged = f"{style.group(2).rstrip().rstrip(';')};{declaration}" if style.group(2).strip() else declaration
+        attributes = attributes[: style.start()] + f"style={style.group(1)}{merged}{style.group(1)}" + attributes[style.end():]
+    else:
+        attributes = f'{attributes} style="{declaration}"'
+    return f"{root.group(1)}{attributes}{root.group(3)}{html[root.end():]}"

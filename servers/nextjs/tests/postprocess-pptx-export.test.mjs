@@ -108,3 +108,21 @@ test("o wrapper repassa native_charts do runner ao pós-processamento só no PPT
   assert.match(source, /format === "pptx"/);
   assert.match(source, /nativeCharts: responseData\?\.native_charts/);
 });
+
+test("com presentationId, o FastAPI é chamado para gravar o tema da marca, mesmo sem gráficos ou fontes", async () => {
+  const { calls, fetchImpl } = recorder();
+  const result = await mod.postprocessPptxExport({
+    path: "/app_data/exports/deck.pptx",
+    presentationId: "4d5c87d2-c125-4ad5-8996-a196c3f4e242",
+    nativeCharts: undefined,
+    cookieHeader: "presenton_session=abc",
+    fetchImpl,
+    env: {},
+  });
+  assert.deepEqual(result, { called: true, ok: true });
+  assert.deepEqual(JSON.parse(calls[0].init.body), {
+    path: "/app_data/exports/deck.pptx",
+    native_charts: null,
+    presentation_id: "4d5c87d2-c125-4ad5-8996-a196c3f4e242",
+  });
+});
