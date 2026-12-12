@@ -13,7 +13,7 @@ from sqlmodel import select
 from api.v1.auth.context import get_current_owner_id
 from models.sql.brand_kit import BrandKit
 from services.billing.enforcement import feature_denied_response
-from services import brand_import_service
+from services import brand_import_service, brand_pptx_import_service
 from services.brand_kit_service import (
     brand_kit_enabled,
     get_owner_brand_kit,
@@ -27,6 +27,7 @@ from utils.asset_directory_utils import (
 )
 from utils.datetime_utils import get_current_utc_datetime
 from utils.safe_fetch import MAX_URL_LENGTH, FetchError, UnsafeUrlError
+from utils.brand_pptx_import import MAX_PPTX_BYTES, PptxImportError
 from utils.brand_kit import (
     MAX_RASTER_LOGO_BYTES,
     MAX_SVG_LOGO_BYTES,
@@ -252,6 +253,67 @@ async def import_brand_kit(
         sorted(result["colors"]),
         [bool(result["heading_font"]), bool(result["body_font"])],
         bool(result["logo"]),
+    )
+    return result
+
+
+class BrandPptxImportResponse(BaseModel):
+    source_name: str
+    name: Optional[str] = None
+    theme_name: Optional[str] = None
+    colors: dict[str, Any]
+    heading_font: Optional[dict[str, str]] = None
+    body_font: Optional[dict[str, str]] = None
+    unmatched_fonts: list[str]
+    logo: Optional[BrandImportLogo] = None
+    voice: Optional[str] = None
+    guidelines: Optional[dict[str, Any]] = None
+    ai_used: bool
+    slides_read: int
+
+
+PPTX_IMPORT_TIMEOUT_SECONDS = 60.0
+
+
+@BRAND_KIT_ROUTER.post("/import-pptx", response_model=BrandPptxImportResponse)
+async def import_brand_kit_from_pptx(
+    file: UploadFile = File(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Sugere nome, cores, fontes, logo, voz e diretrizes a partir de um .pptx. Não grava nada."""
+    owner_id = _require_owner_id()
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
+        return feature_denied_response("brand_kit")
+    if not ratelimit.allow(
+        f"brand-import-pptx:{owner_id}",
+        limit=BRAND_IMPORT_LIMIT,
+        window_seconds=BRAND_IMPORT_WINDOW_SECONDS,
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Muitas importações em pouco tempo. Tente de novo mais tarde.",
+        )
+    content = await file.read(MAX_PPTX_BYTES + 1)
+    if not content:
+        raise HTTPException(status_code=400, detail="O arquivo enviado está vazio.")
+    if len(content) > MAX_PPTX_BYTES:
+        raise HTTPException(status_code=413, detail="O arquivo passa de 50 MB.")
+    try:
+        result = await asyncio.wait_for(
+            brand_pptx_import_service.import_brand_from_pptx(content, file.filename or ""),
+            timeout=PPTX_IMPORT_TIMEOUT_SECONDS,
+        )
+    except PptxImportError as exc:
+        raise HTTPException(status_code=422, detail=f"Não foi possível ler o arquivo: {exc}.") from exc
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(status_code=504, detail="A leitura do arquivo demorou demais.") from exc
+    LOGGER.info(
+        "Brand kit PPTX import: colors=%s fonts=%s logo=%s ai=%s slides=%s",
+        sorted(result["colors"]),
+        [bool(result["heading_font"]), bool(result["body_font"])],
+        bool(result["logo"]),
+        result["ai_used"],
+        result["slides_read"],
     )
     return result
 

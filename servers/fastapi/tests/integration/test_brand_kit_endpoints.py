@@ -485,3 +485,97 @@ def test_import_is_limited_per_account(env, monkeypatch):
     assert statuses == [200, 200, 429]
     assert downloaded == 2  # a 3ª não baixou o site
     assert other_owner.status_code == 200  # o limite é por conta
+
+
+# --- importação a partir de um .pptx ---------------------------------------------
+
+from utils.brand_pptx_import import PptxImportError  # noqa: E402
+
+PPTX_SUGGESTION = {
+    "source_name": "acme.pptx",
+    "name": "Acme",
+    "theme_name": "Acme",
+    "colors": {"primary": "#0057B8", "graph": ["#0057B8", "#F2A900"]},
+    "heading_font": {"name": "Montserrat", "url": "/vendor/fonts/x.ttf"},
+    "body_font": None,
+    "unmatched_fonts": [],
+    "logo": None,
+    "voice": "Fale de forma direta.",
+    "guidelines": {"audience": "Pequenas empresas"},
+    "ai_used": True,
+    "slides_read": 12,
+}
+
+
+def _fake_pptx_import(monkeypatch, outcome):
+    calls = []
+
+    async def fake(content, filename):
+        calls.append((len(content), filename))
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(brand_kit_endpoint.brand_pptx_import_service, "import_brand_from_pptx", fake)
+    return calls
+
+
+def _pptx_file(content=b"PK\x03\x04conteudo"):
+    return {"file": ("acme.pptx", content, "application/vnd.openxmlformats-officedocument.presentationml.presentation")}
+
+
+def test_pptx_import_returns_suggestion_without_saving(env, monkeypatch):
+    client, _ = env
+    calls = _fake_pptx_import(monkeypatch, PPTX_SUGGESTION)
+    response = client.post("/brand-kit/import-pptx", files=_pptx_file(), headers=as_(OWNER_A))
+    assert response.status_code == 200
+    assert response.json() == PPTX_SUGGESTION
+    assert calls == [(len(b"PK\x03\x04conteudo"), "acme.pptx")]
+    assert client.get("/brand-kit", headers=as_(OWNER_A)).json() is None
+
+
+def test_pptx_import_reports_unreadable_empty_and_huge_files(env, monkeypatch):
+    client, _ = env
+    _fake_pptx_import(monkeypatch, PptxImportError("o arquivo não é um .pptx válido"))
+    response = client.post("/brand-kit/import-pptx", files=_pptx_file(), headers=as_(OWNER_A))
+    assert response.status_code == 422
+    assert "Não foi possível ler o arquivo" in response.json()["detail"]
+
+    assert client.post("/brand-kit/import-pptx", files=_pptx_file(b""), headers=as_(OWNER_A)).status_code == 400
+    monkeypatch.setattr(brand_kit_endpoint, "MAX_PPTX_BYTES", 10)
+    response = client.post("/brand-kit/import-pptx", files=_pptx_file(b"x" * 11), headers=as_(OWNER_A))
+    assert response.status_code == 413
+
+
+def test_pptx_import_requires_login_and_plan_and_is_limited(env, monkeypatch):
+    client, _ = env
+    calls = _fake_pptx_import(monkeypatch, PPTX_SUGGESTION)
+    assert client.post("/brand-kit/import-pptx", files=_pptx_file()).status_code == 401
+
+    monkeypatch.setattr(brand_kit_endpoint, "BRAND_IMPORT_LIMIT", 1)
+    assert client.post("/brand-kit/import-pptx", files=_pptx_file(), headers=as_(OWNER_A)).status_code == 200
+    assert client.post("/brand-kit/import-pptx", files=_pptx_file(), headers=as_(OWNER_A)).status_code == 429
+
+    async def denied(*_args):
+        return False
+
+    monkeypatch.setattr(brand_kit_endpoint, "owner_can_use_brand_kit", denied)
+    assert client.post("/brand-kit/import-pptx", files=_pptx_file(), headers=as_(OWNER_B)).status_code != 200
+    assert len(calls) == 1
+
+
+def test_pptx_import_end_to_end_with_a_real_file(env, monkeypatch):
+    """Sem mock do serviço: arquivo de verdade, IA desligada (texto curto)."""
+    from tests.unit.test_brand_pptx_import import _png as logo_png, build_pptx
+
+    client, _ = env
+    response = client.post(
+        "/brand-kit/import-pptx", files=_pptx_file(build_pptx(master_logo=logo_png())), headers=as_(OWNER_A)
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["name"] == "Acme Consultoria"
+    assert body["colors"]["primary"] == "#0057B8"
+    assert body["heading_font"]["name"] == "Montserrat"
+    assert body["logo"]["format"] == "png"
+    assert body["ai_used"] is False
