@@ -22,6 +22,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import {
   AlertCircle,
+  ChevronLeft,
   ChevronRight,
   Keyboard,
   Sparkles,
@@ -35,6 +36,7 @@ import {
 } from "../hooks";
 import { PresentationPageProps } from "../types";
 import { applyPresentationThemeToElement } from "../utils/applyPresentationThemeDom";
+import { getMobileSlidePagerState } from "../utils/mobileSlidePager";
 
 import { replaceSlidesWithBlankFallback } from "@/store/slices/presentationGeneration";
 import { addToHistory } from "@/store/slices/undoRedoSlice";
@@ -624,6 +626,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
       ? Math.min(Math.max(selectedSlide, 0), totalSlides - 1)
       : 0;
   const activeEditorSlide = presentationData?.slides?.[activeSlideIndex];
+  const mobilePager = getMobileSlidePagerState(activeSlideIndex, totalSlides);
 
   useEffect(() => {
     if (isPresentMode || totalSlides <= 1) return;
@@ -929,7 +932,43 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
                 <Skeleton className="aspect-video w-full max-w-[1280px] bg-gray-400" />
               </div>
             ) : (
-              <div className="mx-auto h-full min-h-0 w-full">
+              <div className="mx-auto flex h-full min-h-0 w-full flex-col">
+                {totalSlides > 1 && (
+                  <nav
+                    aria-label="Trocar de slide"
+                    data-testid="mobile-slide-pager"
+                    className="mb-3 flex shrink-0 items-center justify-center gap-2 md:hidden"
+                  >
+                    <button
+                      type="button"
+                      aria-label="Slide anterior"
+                      disabled={mobilePager.previousIndex === null}
+                      onClick={() =>
+                        mobilePager.previousIndex !== null &&
+                        handleEditorSlideNavigation(mobilePager.previousIndex)
+                      }
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EDEEEF] bg-white text-[#101323] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <span aria-live="polite" className="min-w-[56px] text-center font-syne text-sm font-semibold text-[#101323]">
+                      {mobilePager.label}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Próximo slide"
+                      disabled={mobilePager.nextIndex === null}
+                      onClick={() =>
+                        mobilePager.nextIndex !== null &&
+                        handleEditorSlideNavigation(mobilePager.nextIndex)
+                      }
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-[#EDEEEF] bg-white text-[#101323] disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </nav>
+                )}
+                <div className="min-h-0 flex-1">
                 <SlideContent
                   slide={activeEditorSlide}
                   index={activeSlideIndex}
@@ -961,6 +1000,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
                     activeSlideIndex === updatingSlideIndex
                   }
                 />
+                </div>
               </div>
             )}
           </div>
