@@ -22,7 +22,10 @@ type SlideCoverCaptureProps = {
 export function SlideCoverCapture({ layout, fonts, onReady }: SlideCoverCaptureProps) {
   const captureRef = useRef<HTMLDivElement | null>(null);
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+  // Atualiza a ref num efeito: escrever em ref durante a renderização quebra o lint do React.
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
   const previewSlide = useMemo(() => ({ ui: layout }), [layout]);
 
   useEffect(() => {
