@@ -170,7 +170,7 @@ export function OutlineItem({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative mb-5 rounded-[12px] border bg-white px-5 py-8 font-syne transition-all duration-500 hover:shadow-[0_10px_24px_0_rgba(15,23,42,0.12)] sm:py-10 sm:pl-[30px] sm:pr-[66px] ${
+      className={`group relative mb-3 rounded-[12px] border bg-white px-5 py-5 font-syne transition-all duration-500 hover:shadow-[0_10px_24px_0_rgba(15,23,42,0.12)] sm:py-6 sm:pl-[30px] sm:pr-[66px] ${
         isEditingMarkdown
           ? "border-[#B4DEFE] shadow-[0_6.6px_13.2px_0_rgba(0,0,0,0.10)]"
           : "border-transparent shadow-[0_6.6px_6.6px_rgba(0,0,0,0.10)]"

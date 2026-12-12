@@ -541,6 +541,7 @@ const OutlinePage: React.FC = () => {
                 loadingState={loadingState}
                 streamState={streamState}
                 selectedTemplateId={selectedTemplateId}
+                slideCount={outlines.length}
                 onSubmit={handleSubmit}
               />
             </div>

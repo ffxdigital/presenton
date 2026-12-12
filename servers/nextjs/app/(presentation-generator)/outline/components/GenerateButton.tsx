@@ -2,11 +2,13 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "../types/index";
 import { ChevronRight } from "lucide-react";
+import { getGenerateButtonLabel } from "../utils/generateButtonLabel";
 
 interface GenerateButtonProps {
   loadingState: LoadingState;
   streamState: { isStreaming: boolean; isLoading: boolean };
   selectedTemplateId: string | null;
+  slideCount?: number;
   onSubmit: () => void;
 }
 
@@ -14,6 +16,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
   loadingState,
   streamState,
   selectedTemplateId,
+  slideCount = 0,
   onSubmit,
 }) => {
   const isDisabled =
@@ -22,12 +25,13 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
     streamState.isStreaming ||
     !selectedTemplateId;
 
-  const getButtonText = () => {
-    if (loadingState.isLoading) return loadingState.message;
-    if (streamState.isLoading || streamState.isStreaming) return "Carregando...";
-    if (!selectedTemplateId) return "Selecione um template";
-    return "Continuar";
-  };
+  const buttonText = getGenerateButtonLabel({
+    loadingMessage: loadingState.isLoading ? loadingState.message : undefined,
+    isLoading: streamState.isLoading,
+    isStreaming: streamState.isStreaming,
+    hasTemplate: Boolean(selectedTemplateId),
+    slideCount,
+  });
 
   return (
     <Button
@@ -35,12 +39,9 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
       onClick={() => {
         onSubmit();
       }}
-      className="motion-press group flex h-[46px] w-fit items-center gap-[2px] rounded-[58px] px-6 py-3 font-syne text-lg font-medium tracking-[-0.18px] text-[#101323] shadow-none hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
-      style={{
-        background: "linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
-      }}
+      className="motion-press group flex h-[48px] w-fit items-center gap-1 rounded-[58px] bg-[#0078D4] px-6 py-3 font-syne text-base font-semibold tracking-[-0.16px] text-white shadow-[0_8px_24px_rgba(0,120,212,0.35)] hover:bg-[#0064B0] focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#7FB8E6] disabled:opacity-100 disabled:shadow-none"
     >
-      {getButtonText()}
+      {buttonText}
       <ChevronRight
         aria-hidden="true"
         strokeWidth={1.7}
