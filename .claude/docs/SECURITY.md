@@ -59,3 +59,5 @@ O nginx do contêiner comprime JSON da API (ver ARCHITECTURE). Risco do tipo BRE
 - Não troque o modo de um ambiente nem aponte homologação para chave `live`.
 - Não use `--no-verify`; para emergência use `TESTS_GATE_BYPASS='motivo'`.
 - Não rode `npm install` no macOS dentro de `servers/nextjs`.
+
+`POST /api/v1/ppt/export/pptx-fonts` só lê: aceita apenas `.pptx` dentro de `<app_data>/exports` (raiz ou pasta do próprio usuário; admin vê todas), com a mesma validação `_resolve_export_path` do pós-processamento. O link de instalação devolvido é só `https://fonts.google.com/...` (o Next descarta qualquer outro prefixo).

@@ -33,6 +33,7 @@ import {
 } from "@/utils/mixpanel";
 import { usePresentationUndoRedo } from "../hooks/PresentationUndoRedo";
 import ToolTip from "@/components/ToolTip";
+import { buildFontWarning } from "@/utils/fontWarning";
 import {
   clearChatHtmlSelection,
   clearPresentationData,
@@ -232,6 +233,7 @@ const PresentationHeader = ({
       ? "electron"
       : "browser_api";
     let exportToastId: string | number | undefined;
+    let missingFonts: { family: string; install_url: string | null }[] = [];
     try {
       exportToastId = notify.loading(
         "Exportando PPTX",
@@ -266,12 +268,13 @@ const PresentationHeader = ({
           throw new Error("Failed to export PPTX");
         }
 
-        const { path: pptxPath } = await response.json();
+        const { path: pptxPath, fonts_missing: fontsMissing } = await response.json();
         if (!pptxPath) {
           throw new Error("No path returned from export");
         }
 
         downloadLink(pptxPath, safePptxFileName);
+        missingFonts = Array.isArray(fontsMissing) ? fontsMissing : [];
       }
       await trackExportLifecycle(
         MixpanelEvent.Presentation_Export_Completed,
@@ -285,6 +288,20 @@ const PresentationHeader = ({
         "Seu arquivo PPTX foi baixado.",
         { id: exportToastId }
       );
+      if (missingFonts.length > 0) {
+        const warning = buildFontWarning(missingFonts);
+        notify.warning(warning.title, warning.description, {
+          duration: 30000,
+          action: { label: "Baixar PDF", onClick: () => void handleExportPdf() },
+          cancel: warning.installUrl
+            ? {
+                label: "Instalar fonte",
+                onClick: () =>
+                  window.open(warning.installUrl as string, "_blank", "noopener,noreferrer"),
+              }
+            : undefined,
+        });
+      }
     } catch (error) {
       console.error("Export failed:", error);
       await trackExportLifecycle(

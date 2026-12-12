@@ -7,6 +7,7 @@ import {
   bundledExportPackageAvailable,
   runBundledPresentationExport,
 } from "@/lib/run-bundled-presentation-export";
+import { fetchMissingFonts } from "@/lib/pptx-font-report";
 import { authStatusForRequest } from "@/lib/server-auth-role";
 
 function isValidFormat(value: unknown): value is BundledPresentationExportFormat {
@@ -147,9 +148,13 @@ export async function POST(req: NextRequest) {
       auth.user_id
     );
 
+    const fontsMissing =
+      format === "pptx" ? await fetchMissingFonts({ path: outPath, cookieHeader }) : [];
+
     return NextResponse.json({
       success: true,
       path: buildExportDownloadUrl(outPath),
+      fonts_missing: fontsMissing,
     });
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);

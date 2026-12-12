@@ -1,3 +1,4 @@
+import asyncio
 import os
 import uuid
 from typing import Any
@@ -11,6 +12,7 @@ from models.sql.presentation import PresentationModel
 from services.database import get_async_session
 from services.export_task_service import EXPORT_TASK_SERVICE
 from utils.get_env import get_app_data_directory_env
+from utils.pptx_font_report import font_report
 
 EXPORT_POSTPROCESS_ROUTER = APIRouter(prefix="/export", tags=["export"])
 
@@ -76,3 +78,26 @@ async def postprocess_pptx(
         resolved, body.native_charts, brand_theme
     )
     return PostprocessPptxResponse(native_charts=native_charts, embedded_fonts=embedded_fonts)
+
+
+class PptxFontsRequest(BaseModel):
+    path: str
+
+
+class PptxFontsResponse(BaseModel):
+    fonts: list[dict[str, Any]]
+    # Fontes que o PowerPoint não vai achar sozinho: usadas, não embutidas.
+    missing: list[dict[str, Any]]
+
+
+@EXPORT_POSTPROCESS_ROUTER.post("/pptx-fonts", response_model=PptxFontsResponse)
+async def pptx_fonts(body: PptxFontsRequest) -> PptxFontsResponse:
+    """Lista as fontes do PPTX exportado e quais precisam estar instaladas (só leitura)."""
+    resolved = _resolve_export_path(body.path)
+
+    def read() -> list[dict[str, Any]]:
+        with open(resolved, "rb") as source:
+            return font_report(source.read())
+
+    fonts = await asyncio.to_thread(read)
+    return PptxFontsResponse(fonts=fonts, missing=[f for f in fonts if not f["embedded"]])
