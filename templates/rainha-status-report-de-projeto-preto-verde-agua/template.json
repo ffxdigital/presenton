@@ -17100,7 +17100,7 @@
   },
   {
    "id": "text_content_slide_14",
-   "description": "Risk matrix slide with a list of risks, each with a level, a label and short mitigation text.",
+   "description": "Risk matrix slide with a list of risks, each with a level, a label and short mitigation text. Every round badge holds only a risk code written as R1, R2, R3 and so on (never a name, a level or any other word); the badge placed on the matrix and the badge of the same risk in the list use the same code.",
    "components": [
     {
      "id": "background_canvas",

@@ -348,3 +348,24 @@ def test_risk_matrix_circles_only_take_short_codes():
                     wide.append(f"{slug}: {element['name']} max_length={element.get('max_length')}")
 
     assert wide == []
+
+
+def test_risk_matrix_layout_tells_the_model_the_circles_hold_r_codes():
+    """Regressão de 2026-12-12: com o limite de 3 caracteres os círculos
+    deixaram de hifenizar, mas o modelo passou a escrever a inicial do nível
+    ("A", "M", "B") no lugar do código do risco. A descrição do layout, que o
+    modelo lê, agora diz que o círculo leva só "R1", "R2"… e que o da matriz e o
+    da lista repetem o mesmo código.
+    """
+    missing = []
+    for slug in (
+        "rainha-status-report-de-projeto-indigo",
+        "rainha-status-report-de-projeto-preto-verde-agua",
+    ):
+        template = json.loads((TEMPLATE_DIR.parent / slug / "template.json").read_text(encoding="utf-8"))
+        layout = next(item for item in template["layouts"] if item["id"] == "text_content_slide_14")
+        description = layout.get("description", "")
+        if "R1" not in description or "same code" not in description:
+            missing.append(slug)
+
+    assert missing == []
