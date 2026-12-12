@@ -11,10 +11,10 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const steps = [
-    { target: "setup", title: "Escolha como seus slides são criados", description: "O modo Inteligente cria layouts em torno do seu conteúdo. O modo Padrão usa o template escolhido. Defina o número de slides, o idioma e as configurações avançadas ao lado do seletor de modo." },
-    { target: "prompt", title: "Escreva o briefing da apresentação", description: "Descreva o tema, o público e os pontos principais. Use o clipe para anexar documentos de apoio. Escolha um idioma ao trabalhar com documentos." },
+    { target: "prompt", title: "Escreva o briefing da apresentação", description: "Descreva o tema, o público e os pontos principais, ou clique em um exemplo para começar. Use o clipe para anexar documentos de apoio." },
+    { target: "setup", title: "Escolha como seus slides são criados", description: "O modo Inteligente cria layouts em torno do seu conteúdo. O modo Padrão usa o template escolhido. Abaixo do briefing você define o número de slides, o idioma e as configurações avançadas." },
     ...(mode === "smart" && communityEnabled ? [{ target: "designs", title: "Escolha uma referência de design (opcional)", description: "Busque designs da Comunidade, pré-visualize com o botão de olho e depois escolha Usar. O menu também permite reutilizar um prompt. Ver todos abre a biblioteca completa da comunidade." }] : []),
-    { target: "prompt", title: "Gere sua apresentação", description: "Selecione a seta roxa ou pressione Command/Ctrl + Enter no briefing. O modo Inteligente abre a apresentação gerada; o modo Padrão começa com a estrutura e a seleção de template. Pressione ? nesta página para reabrir este guia." },
+    { target: "prompt", title: "Gere sua apresentação", description: "Clique em Gerar ou pressione Command/Ctrl + Enter no briefing. O modo Inteligente abre a apresentação gerada; o modo Padrão começa com a estrutura e a seleção de template. Pressione ? nesta página para reabrir este guia." },
   ];
   const current = steps[Math.min(step, steps.length - 1)];
 
@@ -39,7 +39,10 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
     const previousOffset = target.style.outlineOffset;
     target.style.outline = "2px solid #0078D4";
     target.style.outlineOffset = "6px";
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    // No celular o guia ocupa a parte de baixo da tela: o alvo sobe para o topo.
+    const compactViewport = window.matchMedia("(max-width: 639px)").matches;
+    target.style.scrollMarginTop = compactViewport ? "16px" : "";
+    target.scrollIntoView({ behavior: "smooth", block: compactViewport ? "start" : "center" });
     return () => { target.style.outline = previousOutline; target.style.outlineOffset = previousOffset; };
   }, [open, current.target]);
 
@@ -50,10 +53,10 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
-      <DialogContent overlayClassName="bg-black/15 backdrop-blur-none" className="top-auto bottom-4 max-w-[440px] translate-y-0 rounded-xl border-[#EDEEEF] bg-white p-6 font-syne sm:bottom-6">
+      <DialogContent overlayClassName="bg-black/15 backdrop-blur-none" className="top-auto bottom-2 max-h-[45dvh] max-w-[440px] translate-y-0 gap-2 overflow-y-auto rounded-xl border-[#EDEEEF] bg-white p-4 font-syne sm:bottom-6 sm:max-h-none sm:gap-4 sm:p-6">
         <p className="text-xs text-[#0078D4]">Guia do usuário · {Math.min(step + 1, steps.length)} de {steps.length}</p>
-        <DialogTitle className="pr-4 text-lg text-[#191919]">{current.title}</DialogTitle>
-        <DialogDescription className="text-sm leading-6 text-[#666666]">{current.description}</DialogDescription>
+        <DialogTitle className="pr-4 text-base text-[#191919] sm:text-lg">{current.title}</DialogTitle>
+        <DialogDescription className="text-[13px] leading-5 text-[#666666] sm:text-sm sm:leading-6">{current.description}</DialogDescription>
         <div className="flex items-center justify-between gap-3">
           <button type="button" onClick={close} className="text-xs text-[#808080] hover:text-[#191919]">Pular guia</button>
           <div className="flex gap-2">
