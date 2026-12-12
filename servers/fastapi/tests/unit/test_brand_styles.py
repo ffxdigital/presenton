@@ -78,11 +78,48 @@ TEMPLATES_ROOT = Path(__file__).resolve().parents[4] / "templates"
 
 def test_endpoint_lists_styles_only_with_the_flag(monkeypatch):
     monkeypatch.delenv("PRESENTON_BRAND_KIT", raising=False)
-    off = asyncio.run(kit_endpoint.get_brand_styles())
+    off = asyncio.run(kit_endpoint.get_brand_styles(None))
     assert off.enabled is False and off.styles == []
     monkeypatch.setenv("PRESENTON_BRAND_KIT", "1")
-    on = asyncio.run(kit_endpoint.get_brand_styles())
-    assert on.enabled and len(on.styles) == 10
+    on = asyncio.run(kit_endpoint.get_brand_styles(None))
+    assert on.enabled and on.plan_allowed and len(on.styles) == 10
+
+
+def _plan_without_kit(monkeypatch):
+    """Cobrança ligada e conta sem plano com `brand_kit` (teste gratuito)."""
+    from unittest.mock import AsyncMock
+
+    denied = AsyncMock(return_value=False)
+    monkeypatch.setattr(kit_endpoint, "owner_can_use_brand_kit", denied)
+    monkeypatch.setattr(endpoint, "owner_can_use_brand_kit", denied)
+    return denied
+
+
+def test_styles_list_is_empty_when_the_plan_has_no_brand_kit(kit_on, monkeypatch):
+    _plan_without_kit(monkeypatch)
+    response = asyncio.run(kit_endpoint.get_brand_styles(None))
+    assert response.enabled is True
+    assert response.plan_allowed is False
+    assert response.styles == []
+
+
+def test_create_with_a_style_is_refused_when_the_plan_has_no_brand_kit(
+    fake_async_session, kit_on, monkeypatch
+):
+    _plan_without_kit(monkeypatch)
+    with pytest.raises(HTTPException) as error:
+        _create(fake_async_session, generation_mode="smart", brand_style_id="creme-coral")
+    assert error.value.status_code == 403
+    assert fake_async_session.added == []
+
+
+def test_create_without_a_style_still_works_on_a_plan_without_brand_kit(
+    fake_async_session, kit_on, monkeypatch
+):
+    denied = _plan_without_kit(monkeypatch)
+    presentation = _create(fake_async_session, generation_mode="smart")
+    assert presentation is not None
+    denied.assert_not_awaited()  # a checagem só roda quando há estilo
 
 
 def test_create_applies_the_style_without_touching_the_account_kit(fake_async_session, kit_on, monkeypatch):
