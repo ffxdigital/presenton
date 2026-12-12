@@ -1,7 +1,7 @@
 import { getApiUrl } from "@/utils/api";
 import { ApiResponseHandler, apiFetch } from "./api-error-handler";
 import { getHeader } from "./header";
-import type { BrandGuidelines, BrandImportSuggestion, BrandSlideOptions } from "@/lib/brand-kit";
+import type { BrandGuidelines, BrandImportSuggestion, BrandPptxImportResult, BrandSlideOptions } from "@/lib/brand-kit";
 
 export type BrandKitRecord = {
   id: string;
@@ -100,6 +100,18 @@ export class BrandKitApi {
       body: JSON.stringify({ url }),
     });
     return ApiResponseHandler.handleResponse(response, "Não foi possível importar do site");
+  }
+
+  /** Sugestão de kit a partir de um PowerPoint (.pptx): cores, fontes, logo, voz e diretrizes; não grava nada. */
+  static async importFromPptx(file: File): Promise<BrandPptxImportResult> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiFetch(getApiUrl(`${BASE}/import-pptx`), {
+      method: "POST",
+      credentials,
+      body: formData,
+    });
+    return ApiResponseHandler.handleResponse(response, "Não foi possível importar do PowerPoint");
   }
 
   static async listFonts(): Promise<UploadedFont[]> {

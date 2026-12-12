@@ -269,6 +269,39 @@ test("site import fills only what was found and keeps the rest of the form", () 
   );
 });
 
+test("PowerPoint import reuses the review and fills graph colors, voice and empty guidelines only", () => {
+  const result = {
+    source_name: "Acme.pptx",
+    name: "Acme",
+    theme_name: "Acme",
+    colors: { primary: "#0057B8", graph: ["#0057B8", "#F2A900", "nada"] },
+    heading_font: null,
+    body_font: { name: "Lora", url: "/l.ttf" },
+    unmatched_fonts: [],
+    logo: null,
+    voice: "Fale de forma direta.",
+    guidelines: { company: "Consultoria de dados", audience: "Pequenas empresas", preferred_terms: ["Método Acme", "Dados simples"] },
+    ai_used: true,
+    slides_read: 12,
+  };
+  const suggestion = lib.brandImportFromPptx(result);
+  assert.equal(suggestion.source_url, "Acme.pptx");
+  assert.deepEqual(lib.describeBrandImport(suggestion), [
+    "nome", "cor principal", "fonte do texto", "cores dos gráficos", "tom de voz", "diretrizes de conteúdo",
+  ]);
+  const before = form({ audience: "Diretores de RH" });
+  const after = lib.applyBrandImport(before, suggestion);
+  assert.deepEqual(after.graph, ["#0057b8", "#f2a900"]);
+  assert.equal(after.voice, "Fale de forma direta.");
+  assert.equal(after.company, "Consultoria de dados");
+  assert.equal(after.audience, "Diretores de RH"); // o que a pessoa escreveu fica
+  assert.equal(after.preferredTerms, "Método Acme, Dados simples");
+  // Voz já escrita também não é trocada.
+  assert.equal(lib.applyBrandImport(form({ voice: "Formal." }), suggestion).voice, "Formal.");
+  assert.equal(lib.isPptxFileName("Apresentação Institucional.PPTX "), true);
+  assert.equal(lib.isPptxFileName("antigo.ppt"), false);
+});
+
 test("imported logo becomes a data URL for preview and a file for the normal upload", async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"/>';
   const logo = { format: "svg", data_base64: Buffer.from(svg).toString("base64"), variant: "light", source_url: "x" };
@@ -476,6 +509,9 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(page, /Importar de um site/);
   assert.match(page, /BrandKitApi\.importFromSite\(importUrl\.trim\(\)\)/);
   assert.match(page, /applyBrandImport\(current, result\)/);
+  assert.match(page, /Importar de um PowerPoint \(\.pptx\)/);
+  assert.match(page, /brandImportFromPptx\(await BrandKitApi\.importFromPptx\(file\)\)/);
+  assert.match(page, /Tom de voz sugerido/);
   assert.match(page, /Aplicar ao kit/);
   assert.match(page, /BrandKitApi\.uploadLogo\(pendingLogo\.variant, pendingLogo\.file\)/);
   // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.

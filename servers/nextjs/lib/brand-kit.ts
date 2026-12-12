@@ -689,13 +689,53 @@ export type BrandImportLogo = {
 export type BrandImportSuggestion = {
   source_url: string;
   name: string | null;
-  colors: { primary?: string; background?: string; text?: string };
+  colors: { primary?: string; background?: string; text?: string; graph?: string[] };
   heading_font: BrandFont | null;
   body_font: BrandFont | null;
   unmatched_fonts: string[];
   logo: BrandImportLogo | null;
   stylesheets_read: number;
+  /** Só na importação de PowerPoint: sugeridos pela IA a partir do texto dos slides. */
+  voice?: string | null;
+  guidelines?: BrandGuidelines | null;
 };
+
+/** Resposta de `POST /brand-kit/import-pptx`. */
+export type BrandPptxImportResult = {
+  source_name: string;
+  name: string | null;
+  theme_name: string | null;
+  colors: { primary?: string; background?: string; text?: string; graph?: string[] };
+  heading_font: BrandFont | null;
+  body_font: BrandFont | null;
+  unmatched_fonts: string[];
+  logo: BrandImportLogo | null;
+  voice: string | null;
+  guidelines: BrandGuidelines | null;
+  ai_used: boolean;
+  slides_read: number;
+};
+
+/** A importação de PowerPoint usa a mesma revisão e o mesmo "Aplicar ao kit" do site. */
+export function brandImportFromPptx(result: BrandPptxImportResult): BrandImportSuggestion {
+  return {
+    source_url: result.source_name,
+    name: result.name,
+    colors: result.colors,
+    heading_font: result.heading_font,
+    body_font: result.body_font,
+    unmatched_fonts: result.unmatched_fonts,
+    logo: result.logo,
+    stylesheets_read: 0,
+    voice: result.voice,
+    guidelines: result.guidelines,
+  };
+}
+
+/** Aceita só arquivos .pptx (o PowerPoint antigo, .ppt, não é um pacote legível). */
+export function isPptxFileName(name: string): boolean {
+  return /\.pptx$/i.test(name.trim());
+}
 
 /** O que a sugestão traz, em palavras, para o resumo antes de aplicar. */
 export function describeBrandImport(suggestion: BrandImportSuggestion): string[] {
@@ -706,7 +746,13 @@ export function describeBrandImport(suggestion: BrandImportSuggestion): string[]
   if (suggestion.colors.text) found.push("cor do texto");
   if (suggestion.heading_font) found.push("fonte dos títulos");
   if (suggestion.body_font) found.push("fonte do texto");
+  if ((suggestion.colors.graph ?? []).length > 1) found.push("cores dos gráficos");
   if (suggestion.logo) found.push("logo");
+  if (suggestion.voice) found.push("tom de voz");
+  const guidelines = suggestion.guidelines;
+  if (guidelines && (guidelines.company || guidelines.tagline || guidelines.audience || guidelines.preferred_terms?.length)) {
+    found.push("diretrizes de conteúdo");
+  }
   return found;
 }
 
@@ -720,6 +766,22 @@ export function applyBrandImport(form: BrandKitForm, suggestion: BrandImportSugg
   }
   if (suggestion.heading_font) next.headingFont = { ...suggestion.heading_font };
   if (suggestion.body_font) next.bodyFont = { ...suggestion.body_font };
+  const graph = (suggestion.colors.graph ?? [])
+    .map((color) => normalizeHexInput(color))
+    .filter((color): color is string => Boolean(color))
+    .slice(0, 10);
+  if (graph.length > 1) next.graph = graph;
+  // Texto que a pessoa já escreveu não é trocado pela sugestão da IA: só campos vazios.
+  if (suggestion.voice && !form.voice.trim()) next.voice = suggestion.voice;
+  const guidelines = suggestion.guidelines;
+  if (guidelines) {
+    if (guidelines.company && !form.company.trim()) next.company = guidelines.company;
+    if (guidelines.tagline && !form.tagline.trim()) next.tagline = guidelines.tagline;
+    if (guidelines.audience && !form.audience.trim()) next.audience = guidelines.audience;
+    if (guidelines.preferred_terms?.length && !form.preferredTerms.trim()) {
+      next.preferredTerms = guidelines.preferred_terms.join(", ");
+    }
+  }
   return next;
 }
 

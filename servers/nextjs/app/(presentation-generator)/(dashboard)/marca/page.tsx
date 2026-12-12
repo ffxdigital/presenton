@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import { FileUp, Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,9 +17,11 @@ import BrandPreview from "./BrandPreview";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
+  brandImportFromPptx,
   brandImportLogoDataUrl,
   brandImportLogoFile,
   describeBrandImport,
+  isPptxFileName,
   type BrandImportSuggestion,
   BRAND_AUDIENCE_MAX_LENGTH,
   BRAND_CLOSING_CONTACT_MAX_LENGTH,
@@ -456,6 +458,22 @@ export default function MarcaPage() {
       setSuggestion(result);
     });
 
+  const importPptx = (file: File | undefined) =>
+    run(async () => {
+      if (!file) return;
+      setSuggestion(null);
+      if (!isPptxFileName(file.name)) {
+        flash("error", "Envie um arquivo do PowerPoint no formato .pptx (no PowerPoint: Arquivo > Salvar como > .pptx).");
+        return;
+      }
+      const result = brandImportFromPptx(await BrandKitApi.importFromPptx(file));
+      if (!describeBrandImport(result).length) {
+        flash("error", "Não encontramos cores, fontes, logo nem textos de marca nesse arquivo. Preencha o kit à mão.");
+        return;
+      }
+      setSuggestion(result);
+    });
+
   const applySuggestion = (result: BrandImportSuggestion) =>
     run(async () => {
       setForm((current) => applyBrandImport(current, result));
@@ -567,6 +585,31 @@ export default function MarcaPage() {
                 {busy && !suggestion ? "Lendo o site…" : "Importar"}
               </Button>
             </form>
+            <div className="flex flex-wrap items-center gap-2 border-t border-[#0064B0]/15 pt-3">
+              <FileUp className="h-4 w-4 text-[#0064B0]" aria-hidden="true" />
+              <p className="text-xs text-[#6B6B6B]">
+                Ou envie um PowerPoint da empresa: lemos cores, fontes e logo do slide mestre, e a IA sugere o tom de voz
+                e as diretrizes a partir dos textos.
+              </p>
+              <label
+                className={`inline-flex cursor-pointer items-center rounded-md border border-[#0064B0]/40 bg-white px-3 py-1.5 text-xs font-medium text-[#0064B0] ${
+                  busy || planNotice ? "pointer-events-none opacity-50" : ""
+                }`}
+              >
+                {busy && !suggestion ? "Lendo o arquivo…" : "Importar de um PowerPoint (.pptx)"}
+                <input
+                  type="file"
+                  accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                  className="sr-only"
+                  aria-label="Arquivo do PowerPoint"
+                  disabled={busy || Boolean(planNotice)}
+                  onChange={(event) => {
+                    void importPptx(event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                />
+              </label>
+            </div>
             {suggestion ? (
               <div data-testid="brand-import-suggestion" className="space-y-3 rounded-lg border border-[#E1E1E5] bg-white p-3">
                 <p className="text-xs text-[#6B6B6B]">
@@ -602,9 +645,37 @@ export default function MarcaPage() {
                     {suggestion.body_font ? `Texto: ${suggestion.body_font.name}.` : ""}
                   </p>
                 ) : null}
+                {(suggestion.colors.graph ?? []).length > 1 ? (
+                  <div className="flex flex-wrap items-center gap-1" aria-label="Cores dos gráficos">
+                    <span className="text-xs text-[#6B6B6B]">Gráficos:</span>
+                    {(suggestion.colors.graph ?? []).map((color) => (
+                      <span
+                        key={color}
+                        title={color}
+                        className="h-4 w-4 rounded border border-[#E1E1E5]"
+                        style={{ background: color }}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                {suggestion.voice ? (
+                  <p className="text-xs text-[#6B6B6B]">
+                    <span className="font-medium text-[#1F1D2A]">Tom de voz sugerido:</span> {suggestion.voice}
+                  </p>
+                ) : null}
+                {suggestion.guidelines?.audience ? (
+                  <p className="text-xs text-[#6B6B6B]">
+                    <span className="font-medium text-[#1F1D2A]">Público:</span> {suggestion.guidelines.audience}
+                  </p>
+                ) : null}
+                {suggestion.voice || suggestion.guidelines ? (
+                  <p className="text-xs text-[#9A9AA5]">
+                    Tom de voz e diretrizes só preenchem campos vazios; o que você já escreveu fica.
+                  </p>
+                ) : null}
                 {suggestion.unmatched_fonts.length ? (
                   <p className="text-xs text-amber-800">
-                    Fontes do site fora do catálogo: {suggestion.unmatched_fonts.join(", ")}. Envie o arquivo em
+                    Fontes fora do catálogo: {suggestion.unmatched_fonts.join(", ")}. Envie o arquivo em
                     “Fonte do texto” se tiver a licença.
                   </p>
                 ) : null}
