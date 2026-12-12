@@ -94,6 +94,27 @@ def test_variable_family_gets_static_regular_and_bold_instances():
     assert weights == {400: "Regular", 700: "Bold"}
 
 
+def test_bold_is_embedded_even_when_only_regular_is_used():
+    # Títulos em Playfair Display saem com b="0": sem esta regra só o normal ia no arquivo.
+    data = _deck(("Título", "Playfair Display", False, False))
+    assert used_variants(data) == {"Playfair Display": {"regular"}}
+    out, summary = embed_fonts(data, CATALOG, PUBLIC)
+    assert summary["embedded"] == {"Playfair Display": ["bold", "regular"]}
+    z, parts = _parts(out)
+    assert len(parts) == 2
+    listing = re.search(r"<p:embeddedFontLst>.*?</p:embeddedFontLst>", z.read("ppt/presentation.xml").decode(), re.S).group(0)
+    assert "<p:regular " in listing and "<p:bold " in listing
+    weights = sorted(parse_eot_header(z.read(part))["weight"] for part in parts)
+    assert weights == [400, 700]  # negrito real (instância 700), não o arquivo normal repetido
+
+
+def test_italic_is_still_embedded_only_when_used():
+    out, summary = embed_fonts(_deck(("a", "Lora", False, False)), CATALOG, PUBLIC)
+    assert summary["embedded"] == {"Lora": ["bold", "regular"]}
+    out, summary = embed_fonts(_deck(("a", "Lora", False, True)), CATALOG, PUBLIC)
+    assert summary["embedded"] == {"Lora": ["bold", "italic", "regular"]}
+
+
 def test_font_outside_catalog_is_skipped_and_bytes_are_untouched():
     data = _deck(("a", "Segoe UI", False, False))
     out, summary = embed_fonts(data, CATALOG, PUBLIC)
@@ -106,7 +127,7 @@ def test_missing_font_file_is_skipped_without_breaking_others(tmp_path):
     catalog = dict(CATALOG)
     catalog["lora"] = ("Lora", "/vendor/fonts/serif/lora/DoesNotExist.ttf")
     out, summary = embed_fonts(data, catalog, PUBLIC)
-    assert summary["embedded"] == {"Poppins": ["regular"]}
+    assert summary["embedded"] == {"Poppins": ["bold", "regular"]}
     assert summary["skipped"] == [{"font": "Lora", "reason": "file-not-found"}]
 
 

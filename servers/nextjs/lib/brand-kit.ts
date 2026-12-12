@@ -2,6 +2,7 @@ import {
   DEFAULT_TEMPLATE_THEME,
   contrastRatio,
   extractBrandLogo,
+  extractBrandLogoOptions,
   mixColors,
   type BrandLogoUrls,
   type TemplateTheme,
@@ -572,6 +573,48 @@ export const BRAND_LOGO_MARGIN = 32;
 /** Caixa máxima do logo no canvas 1280x720. */
 export const BRAND_LOGO_MAX_WIDTH = 180;
 export const BRAND_LOGO_MAX_HEIGHT = 56;
+
+/** Fator do tamanho escolhido no kit (mesma escala do servidor e da prévia). */
+const OVERLAY_SIZE_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 4 / 3 };
+/** A capa e o encerramento mostram o logo maior (o slide de encerramento do kit usa 2x). */
+export const BRAND_LOGO_HIGHLIGHT_SCALE = 1.5;
+
+export type BrandLogoPlacement = {
+  position: LogoPosition;
+  maxWidth: number;
+  maxHeight: number;
+};
+
+/**
+ * Onde e quão grande o logo vai na camada fixa do modo Inteligente, ou null quando não
+ * deve aparecer. Respeita `logo_position`, `logo_size` e `logo_scope` do kit; a capa
+ * (índice 0) e o último slide saem maiores. Escopo `none` desliga tudo; `first` só a capa.
+ * Sem opções no tema (deck antigo), vale o padrão: canto inferior direito, médio, todos.
+ */
+export function brandLogoPlacement(
+  theme: unknown,
+  slideIndex: number | null | undefined,
+  slideCount: number | null | undefined,
+): BrandLogoPlacement | null {
+  const options = extractBrandLogoOptions(theme) ?? {
+    position: "bottom_right" as LogoPosition,
+    size: "medium" as LogoSize,
+    scope: "all" as LogoScope,
+  };
+  const index = typeof slideIndex === "number" ? slideIndex : null;
+  const isCover = index === 0;
+  const isClosing =
+    index !== null && typeof slideCount === "number" && slideCount > 1 && index === slideCount - 1;
+  if (options.scope === "none") return null;
+  if (options.scope === "first" && !isCover) return null;
+  const scale =
+    OVERLAY_SIZE_SCALE[options.size] * (isCover || isClosing ? BRAND_LOGO_HIGHLIGHT_SCALE : 1);
+  return {
+    position: options.position,
+    maxWidth: Math.round(BRAND_LOGO_MAX_WIDTH * scale),
+    maxHeight: Math.round(BRAND_LOGO_MAX_HEIGHT * scale),
+  };
+}
 
 /**
  * Escolhe o logo a desenhar sobre os slides de uma apresentação, a partir do

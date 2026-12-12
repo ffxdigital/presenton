@@ -267,6 +267,7 @@ async function runBundledPresentationExportLocked(params: {
     if (format === "pptx") {
       await postprocessPptxExport({
         path: outPath,
+        presentationId,
         nativeCharts: responseData?.native_charts,
         cookieHeader,
       });

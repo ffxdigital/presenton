@@ -19,7 +19,7 @@ test.before(async () => {
     [
       `export * from ${JSON.stringify(path.resolve("lib/brand-kit.ts"))};`,
       `export { LOCAL_FONT_OPTIONS } from ${JSON.stringify(path.resolve("components/slide-editor/text/local-fonts.ts"))};`,
-      `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio, normalizeTemplateTheme } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
+      `export { pickPresentationTheme, DEFAULT_TEMPLATE_THEME, contrastRatio, normalizeTemplateTheme, extractBrandLogoOptions } from ${JSON.stringify(path.resolve("lib/template-theme.ts"))};`,
       `export { createBrandLogoInsertContent, createImageInsertContent } from ${JSON.stringify(path.resolve("components/slide-editor/insert/insert-elements.ts"))};`,
       `export { default as presentationReducer, setPresentationData } from ${JSON.stringify(path.resolve("store/slices/presentationGeneration.ts"))};`,
     ].join("\n"),
@@ -610,6 +610,52 @@ test("shouldDrawBrandLogoOverlay: only where the logo is not a slide element", (
   assert.equal(lib.shouldDrawBrandLogoOverlay({ source: "brand_kit" }, {}), false);
   assert.equal(lib.shouldDrawBrandLogoOverlay(null, {}), false);
   assert.equal(lib.shouldDrawBrandLogoOverlay({ ...old, source: "template" }, {}), false);
+});
+
+test("brandLogoPlacement: sem opções vale o padrão, igual ao overlay antigo", () => {
+  const old = { source: "brand_kit", logo: { light: "/l.png", dark: null } };
+  assert.deepEqual(lib.brandLogoPlacement(old, 2, 5), { position: "bottom_right", maxWidth: 180, maxHeight: 56 });
+});
+
+test("brandLogoPlacement: respeita posição, tamanho e escopo do kit", () => {
+  const kit = (options) => ({ source: "brand_kit", logo: { light: "/l.png", dark: null }, slide_options: options });
+  assert.deepEqual(
+    lib.brandLogoPlacement(kit({ logo_position: "top_left", logo_size: "large" }), 2, 5),
+    { position: "top_left", maxWidth: 240, maxHeight: 75 },
+  );
+  assert.equal(lib.brandLogoPlacement(kit({ logo_size: "small" }), 2, 5).maxWidth, 120);
+  assert.equal(lib.brandLogoPlacement(kit({ logo_scope: "none" }), 0, 5), null);
+  // só na capa: o miolo e o último slide ficam sem logo
+  assert.ok(lib.brandLogoPlacement(kit({ logo_scope: "first" }), 0, 5));
+  assert.equal(lib.brandLogoPlacement(kit({ logo_scope: "first" }), 1, 5), null);
+  assert.equal(lib.brandLogoPlacement(kit({ logo_scope: "first" }), 4, 5), null);
+  // valor inválido cai no padrão
+  assert.equal(lib.brandLogoPlacement(kit({ logo_position: "middle" }), 2, 5).position, "bottom_right");
+});
+
+test("brandLogoPlacement: capa e último slide levam o logo 1,5x maior", () => {
+  const theme = { source: "brand_kit", logo: { light: "/l.png", dark: null } };
+  const middle = lib.brandLogoPlacement(theme, 2, 5);
+  const cover = lib.brandLogoPlacement(theme, 0, 5);
+  const closing = lib.brandLogoPlacement(theme, 4, 5);
+  assert.equal(cover.maxWidth, Math.round(middle.maxWidth * 1.5));
+  assert.deepEqual(closing, cover);
+  // deck de um slide só não conta o único slide como encerramento extra
+  assert.equal(lib.brandLogoPlacement(theme, 0, 1).maxWidth, cover.maxWidth);
+  // sem saber o total, só a capa é maior
+  assert.equal(lib.brandLogoPlacement(theme, 4, null).maxWidth, middle.maxWidth);
+});
+
+test("tema normalizado do Redux leva as opções do logo (posição, tamanho, escopo)", () => {
+  const raw = {
+    source: "brand_kit",
+    data: { colors: { primary: "#0a3d62", background: "#ffffff" } },
+    logo: { light: "/l.png", dark: null },
+    slide_options: { logo_position: "bottom_left", logo_size: "small", logo_scope: "first" },
+  };
+  const normalized = lib.normalizeTemplateTheme(raw);
+  assert.deepEqual(normalized.brandLogoOptions, { position: "bottom_left", size: "small", scope: "first" });
+  assert.deepEqual(lib.brandLogoPlacement(normalized, 0, 4), { position: "bottom_left", maxWidth: 180, maxHeight: 56 });
 });
 
 test("the Logo da marca panel item inserts a movable image at the bottom-right", () => {

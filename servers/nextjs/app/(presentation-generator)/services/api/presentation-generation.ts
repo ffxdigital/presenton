@@ -93,6 +93,7 @@ export class PresentationGenerationApi {
     web_search,
     generation_mode = "standard",
     community_design_ids,
+    reference_template_ids,
   }: {
     content: string;
     version?: PresentationVersion;
@@ -107,6 +108,7 @@ export class PresentationGenerationApi {
     web_search?: boolean;
     generation_mode?: "standard" | "smart";
     community_design_ids?: number[];
+    reference_template_ids?: string[];
   }) {
     try {
       const limitedSlideCount =
@@ -132,6 +134,7 @@ export class PresentationGenerationApi {
             web_search,
             generation_mode,
             community_design_ids,
+            reference_template_ids,
           }),
           cache: "no-cache",
         }

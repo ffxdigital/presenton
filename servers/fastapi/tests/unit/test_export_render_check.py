@@ -9,6 +9,10 @@ from services.export_task_service import summarize_render_check
 
 
 def _service(monkeypatch, response):
+    # Estes testes são do render-check: a flag de fontes embutidas, ligada no ambiente
+    # (container de homologação), tentaria embutir fontes de um arquivo que não existe.
+    monkeypatch.delenv("PRESENTON_EMBED_FONTS", raising=False)
+    monkeypatch.delenv("PRESENTON_TEXT_SLACK", raising=False)
     service = object.__new__(export_task_service.ExportTaskService)
     monkeypatch.setattr(service, "_run_task", AsyncMock(return_value=response))
     monkeypatch.setattr(service, "_resolve_output_path", lambda data: "/exports/deck.pptx")

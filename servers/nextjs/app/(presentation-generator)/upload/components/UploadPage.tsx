@@ -43,6 +43,12 @@ import {
   isGenerationModeAvailable,
 } from "@/utils/presentationGenerationMode";
 import CommunityReferencePicker from "./CommunityReferencePicker";
+import TemplateReferencePicker from "./TemplateReferencePicker";
+import {
+  buildReferenceTemplateIds,
+  MAX_DESIGN_REFERENCES,
+  toggleTemplateReference,
+} from "@/utils/templateReferences";
 import { useBilling } from "@/hooks/useBilling";
 import { getGenerationBlockReason } from "@/lib/billing";
 import {
@@ -165,6 +171,7 @@ const UploadPage = ({
   const [files, setFiles] = useState<File[]>([]);
   const [communityReference, setCommunityReference] =
     useState<CommunityPresentation | null>(null);
+  const [templateReferenceIds, setTemplateReferenceIds] = useState<string[]>([]);
   const [generationMode, setGenerationMode] = useState<GenerationMode>(() =>
     getInitialGenerationMode(presentationGenerationMode),
   );
@@ -394,13 +401,14 @@ const UploadPage = ({
     if (
       !config.prompt.trim() &&
       files.length === 0 &&
-      !(communityEnabled && generationMode === "smart" && communityReference)
+      !(communityEnabled && generationMode === "smart" && communityReference) &&
+      !(generationMode === "smart" && templateReferenceIds.length > 0)
     ) {
       trackUploadValidationFailure("prompt_or_document_missing");
       notify.warning(
         "Entrada obrigatória",
-        communityEnabled
-          ? "Informe um prompt, envie um documento ou selecione uma referência da comunidade."
+        communityEnabled || generationMode === "smart"
+          ? "Informe um prompt, envie um documento ou selecione uma referência de design."
           : "Informe um prompt ou envie um documento."
       );
       return false;
@@ -504,6 +512,10 @@ const UploadPage = ({
         communityEnabled && generationMode === "smart" && communityReference
           ? [communityReference.id]
           : undefined,
+      reference_template_ids: buildReferenceTemplateIds(
+        generationMode,
+        templateReferenceIds,
+      ),
     });
 
     dispatch(setPptGenUploadState({
@@ -567,6 +579,10 @@ const UploadPage = ({
         communityEnabled && generationMode === "smart" && communityReference
           ? [communityReference.id]
           : undefined,
+      reference_template_ids: buildReferenceTemplateIds(
+        generationMode,
+        templateReferenceIds,
+      ),
     });
 
     dispatch(setPptGenUploadState({
@@ -684,6 +700,27 @@ const UploadPage = ({
         </div>
 
       </div>
+
+      {generationMode === "smart" && (
+        <div className="mt-10 px-4 sm:px-6 lg:px-[81px]">
+          <TemplateReferencePicker
+            selectedIds={templateReferenceIds}
+            maxReached={
+              templateReferenceIds.length + (communityReference ? 1 : 0) >=
+              MAX_DESIGN_REFERENCES
+            }
+            onToggle={(templateId) =>
+              setTemplateReferenceIds((current) =>
+                toggleTemplateReference(
+                  current,
+                  templateId,
+                  communityReference ? 1 : 0,
+                ),
+              )
+            }
+          />
+        </div>
+      )}
 
       {communityEnabled && generationMode === "smart" && (
         <div data-generate-guide="designs" className="motion-fade motion-delay-3 mt-[92px] px-4 sm:px-6 lg:px-[81px]">

@@ -4,7 +4,8 @@ O export só escreve o nome da fonte (`typeface="Poppins"`); quem abre o arquivo
 fonte instalada vê uma substituição. Aqui cada fonte usada que existe no catálogo
 (`templates/assets/fonts.json`, famílias Google com licença OFL) vira um `.fntdata`
 (EOT v2.2 sem compressão, o mesmo cabeçalho que o PowerPoint grava) em `ppt/fonts/`,
-registrado em `<p:embeddedFontLst>`. Famílias variáveis ganham instâncias estáticas
+registrado em `<p:embeddedFontLst>`. Normal e negrito vão sempre; itálico e negrito itálico só
+quando os slides os usam. Famílias variáveis ganham instâncias estáticas
 (400 e 700) via fontTools, porque o PowerPoint não entende eixos variáveis.
 
 Protótipo: nada aqui foi aberto no PowerPoint. O que não puder ser embutido (fonte
@@ -29,6 +30,7 @@ NS_REL = "http://schemas.openxmlformats.org/package/2006/relationships"
 REL_FONT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/font"
 FNTDATA_TYPE = "application/x-fontdata"
 SLOTS = ("regular", "bold", "italic", "boldItalic")
+ALWAYS_EMBEDDED = ("regular", "bold")
 
 _RPR = re.compile(r"<a:rPr\b([^>]*?)(/>|>(.*?)</a:rPr>)", re.S)
 _LATIN = re.compile(r'<a:latin\b[^>]*\btypeface="([^"]+)"')
@@ -192,9 +194,11 @@ def embed_fonts(
         except Exception as error:  # fonte ruim não pode derrubar o export
             skipped.append({"font": typeface, "reason": f"error:{type(error).__name__}"})
             continue
+        # Normal e negrito entram sempre, mesmo sem uso nos slides: quem negritar um
+        # texto no PowerPoint recebe o negrito real da família, não um simulado.
         # Um estilo usado sem arquivo próprio cai no mais próximo disponível.
         wanted = {slot: files.get(slot) or files.get("bold" if "bold" in slot.lower() else "regular")
-                  for slot in SLOTS if slot in slots or slot == "regular"}
+                  for slot in SLOTS if slot in slots or slot in ALWAYS_EMBEDDED}
         wanted = {slot: data for slot, data in wanted.items() if data}
         if not wanted:
             skipped.append({"font": typeface, "reason": "file-not-found"})

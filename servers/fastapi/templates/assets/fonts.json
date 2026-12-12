@@ -378,6 +378,18 @@
     {
         "font_name": "Zilla Slab",
         "font_url": "/vendor/fonts/slab_serif/zillaslab/ZillaSlab-Regular.ttf"
+    },
+    {
+        "font_name": "Geist",
+        "font_url": "/vendor/fonts/sans_serif/geist/Geist[wght].ttf"
+    },
+    {
+        "font_name": "Heebo",
+        "font_url": "/vendor/fonts/sans_serif/heebo/Heebo[wght].ttf"
+    },
+    {
+        "font_name": "Inter Tight",
+        "font_url": "/vendor/fonts/sans_serif/intertight/InterTight[wght].ttf"
     }
 ]
 

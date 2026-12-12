@@ -4,6 +4,8 @@ const POSTPROCESS_TIMEOUT_MS = 120_000;
 
 export type PptxPostprocessParams = {
   path: string;
+  /** Quando informado, o FastAPI grava o tema do Kit de Marca da apresentação no PPTX. */
+  presentationId?: string;
   /** Resposta `native_charts` do runner (só existe com PRESENTON_NATIVE_CHARTS=1). */
   nativeCharts: unknown;
   cookieHeader?: string;
@@ -33,7 +35,9 @@ export async function postprocessPptxExport(
   const env = params.env ?? process.env;
   const wantsFonts = env.PRESENTON_EMBED_FONTS?.trim() === "1";
   const wantsCharts = hasChartsToConvert(params.nativeCharts);
-  if (!wantsCharts && !wantsFonts) {
+  const wantsTheme = Boolean(params.presentationId);
+  const wantsSlack = env.PRESENTON_TEXT_SLACK?.trim() === "1";
+  if (!wantsCharts && !wantsFonts && !wantsTheme && !wantsSlack) {
     return { called: false, ok: true };
   }
 
@@ -53,6 +57,7 @@ export async function postprocessPptxExport(
         body: JSON.stringify({
           path: params.path,
           native_charts: wantsCharts ? params.nativeCharts : null,
+          presentation_id: params.presentationId,
         }),
         signal: AbortSignal.timeout(POSTPROCESS_TIMEOUT_MS),
       }

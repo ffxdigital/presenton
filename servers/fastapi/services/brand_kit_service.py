@@ -20,9 +20,12 @@ from api.v1.auth.context import get_current_owner_id, get_current_owner_is_admin
 from models.sql.brand_kit import BrandKit
 from utils.asset_directory_utils import filesystem_image_path_to_app_data_url
 from utils.brand_kit import (
+    BRAND_NAME_KEY,
     BrandColors,
     BrandFont,
     brand_font_map,
+    brand_slide_fonts,
+    brand_slide_options,
     brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
@@ -204,3 +207,154 @@ def merge_brand_voice(
         return instructions
     base = (instructions or "").strip()
     return f"{base}\n\n{block}" if base else block
+
+
+BRAND_IDENTITY_HEADING = "MANDATORY BRAND IDENTITY (authoritative)"
+_THEME_COLOR_ROLES = (
+    ("primary", "Primary (accents, key shapes, headline emphasis)"),
+    ("background", "Background (slide canvas)"),
+    ("background_text", "Text on the background"),
+    ("primary_text", "Text on primary-colored shapes"),
+    ("card", "Card / surface"),
+    ("stroke", "Strokes and dividers"),
+)
+_PROMPT_FONT_NAME = re.compile(r"^[\w .\-]{1,100}$")
+# Área que o editor reserva ao logo (``BrandLogoOverlay``): caixa de 180x56 px
+# (escalada pelo tamanho do kit; 1,5x na capa e no último slide) a 32 px das bordas,
+# no canto escolhido no kit.
+_LOGO_BOX = (180, 56)
+_LOGO_MARGIN = 32
+_LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 4 / 3}
+_LOGO_HIGHLIGHT_SCALE = 1.5
+
+
+def _logo_reserved_area(theme: dict[str, Any]) -> Optional[str]:
+    """Descrição da área do logo para o prompt, ou None quando o kit desliga o logo."""
+    options = brand_slide_options(theme)
+    if options.logo_scope == "none":
+        return None
+    corner = options.logo_position.replace("_", "-")
+    scale = _LOGO_SIZE_SCALE[options.logo_size]
+
+    def area(factor: float) -> str:
+        width = round(_LOGO_BOX[0] * scale * factor) + _LOGO_MARGIN
+        height = round(_LOGO_BOX[1] * scale * factor) + _LOGO_MARGIN
+        return f"{width}x{height} px"
+
+    if options.logo_scope == "first":
+        return f"{corner} corner of the FIRST slide only (about {area(_LOGO_HIGHLIGHT_SCALE)} from the edges)"
+    return (
+        f"{corner} corner of every slide (about {area(1.0)} from the edges; "
+        f"about {area(_LOGO_HIGHLIGHT_SCALE)} on the first and the last slide)"
+    )
+
+
+def brand_identity_prompt_block(theme: Any) -> str:
+    """Bloco de identidade visual obrigatória para o prompt do modo Inteligente.
+
+    Sai de ``presentation.theme`` do kit (``source == "brand_kit"``): paleta por
+    papel, fontes de título e corpo, e a área do logo. Só entram valores que
+    passam na validação (hex de 6 dígitos, nome de fonte seguro); sem kit,
+    devolve ``""``.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return ""
+    data = theme.get("data")
+    colors = data.get("colors") if isinstance(data, dict) else None
+    if not isinstance(colors, dict):
+        colors = {}
+
+    def hex_of(key: str) -> Optional[str]:
+        value = colors.get(key)
+        return value.upper() if isinstance(value, str) and _HEX_COLOR.match(value) else None
+
+    lines = [
+        BRAND_IDENTITY_HEADING,
+        (
+            "This is the client's brand. It overrides the palette and "
+            "typography of any style or template reference. Use only these "
+            "colors for brand surfaces, text, shapes and charts; neutral "
+            "tints of them are fine, new brand hues are not."
+        ),
+    ]
+    palette = [
+        f"- {label}: {hex_of(key)}"
+        for key, label in _THEME_COLOR_ROLES
+        if hex_of(key)
+    ]
+    if not palette:
+        return ""
+    lines.extend(palette)
+    series = [hex_of(f"graph_{index}") for index in range(10)]
+    series = [color for color in series if color]
+    if series:
+        lines.append("- Chart and accent series, in this order: " + ", ".join(series))
+
+    fonts = brand_slide_fonts(theme)
+    if fonts:
+        heading = fonts.get("heading", {}).get("name", "")
+        body = fonts.get("body", {}).get("name", "")
+        named = [
+            (role, name)
+            for role, name in (("Headings", heading), ("Body text", body))
+            if name and _PROMPT_FONT_NAME.fullmatch(name)
+        ]
+        if named:
+            lines.append(
+                "Fonts (brand fonts are always available, even if absent from "
+                "the available-fonts list): "
+                + "; ".join(f'{role}: font-family "{name}"' for role, name in named)
+                + ". Use no other font family."
+            )
+
+    brand_name = theme.get(BRAND_NAME_KEY)
+    if isinstance(brand_name, str) and brand_name.strip():
+        lines.append(f"Brand name: {' '.join(brand_name.split())[:80]}")
+
+    logo = theme.get("logo")
+    if isinstance(logo, dict) and (logo.get("light") or logo.get("dark")):
+        reserved = _logo_reserved_area(theme)
+        if reserved is not None:
+            lines.append(
+                "Logo: the editor overlays the client's logo automatically in the "
+                f"{reserved}. Do not draw a logo or brand mark yourself and keep "
+                "that area free of text and key content."
+            )
+        else:
+            lines.append(
+                "Logo: the client chose not to show the logo on slides. "
+                "Do not draw a logo or brand mark yourself."
+            )
+    return "\n".join(lines)
+
+
+_SECTION_ROOT = re.compile(r"^(\s*<section\b)([^>]*)(>)", re.I)
+_STYLE_ATTR = re.compile(r"""\bstyle\s*=\s*(["'])(.*?)\1""", re.I | re.S)
+
+
+def ensure_brand_body_font(html: str, theme: Any) -> str:
+    """Garante a fonte do corpo do kit no `<section>` raiz de um slide do modo Inteligente.
+
+    O prompt manda usar a fonte da marca, mas o modelo às vezes não escreve nenhum
+    `font-family` e o slide cai na fonte padrão. Sem fonte no raiz, entra
+    `font-family:'<corpo>'` no `style` dele; elementos com fonte própria continuam
+    valendo. Sem kit ou com nome de fonte inválido, devolve o HTML como veio.
+    """
+    if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
+        return html
+    fonts = brand_slide_fonts(theme) or {}
+    family = ((fonts.get("body") or fonts.get("heading") or {}).get("name") or "").strip()
+    root = _SECTION_ROOT.match(html or "")
+    if not family or not _PROMPT_FONT_NAME.fullmatch(family) or root is None:
+        return html
+    attributes = root.group(2)
+    style = _STYLE_ATTR.search(attributes)
+    if re.search(r"font-family|font-\[", attributes, re.I):
+        return html
+    declaration = f"font-family:'{family}',sans-serif"
+    if style:
+        merged = f"{style.group(2).rstrip().rstrip(';')};{declaration}" if style.group(2).strip() else declaration
+        attributes = attributes[: style.start()] + f"style={style.group(1)}{merged}{style.group(1)}" + attributes[style.end():]
+    else:
+        attributes = f'{attributes} style="{declaration}"'
+    return f"{root.group(1)}{attributes}{root.group(3)}{html[root.end():]}"

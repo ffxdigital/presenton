@@ -52,7 +52,38 @@ export type TemplateTheme = Record<TemplateThemeColorKey, string> & {
    * precisa viajar aqui.
    */
   brandTemplateColors?: Record<string, string>;
+  /** Posição, tamanho e escopo do logo do kit (`slide_options`); viaja como o logo. */
+  brandLogoOptions?: BrandLogoOptions;
 };
+
+export type BrandLogoOptions = {
+  position: "top_left" | "top_right" | "bottom_left" | "bottom_right";
+  size: "small" | "medium" | "large";
+  scope: "all" | "first" | "none";
+};
+
+const LOGO_POSITIONS = ["top_left", "top_right", "bottom_left", "bottom_right"];
+const LOGO_SIZES = ["small", "medium", "large"];
+const LOGO_SCOPES = ["all", "first", "none"];
+
+/** Opções do logo do tema do kit (`slide_options`) ou do tema normalizado; valores inválidos viram o padrão. */
+export function extractBrandLogoOptions(theme: unknown): BrandLogoOptions | null {
+  const record = asRecord(theme);
+  if (!record) return null;
+  if (record.source !== "brand_kit" && !record.brandLogoOptions) return null;
+  const raw =
+    record.source === "brand_kit"
+      ? asRecord(record.slide_options)
+      : asRecord(record.brandLogoOptions);
+  const pick = <T extends string>(value: unknown, allowed: string[], fallback: T): T =>
+    typeof value === "string" && allowed.includes(value) ? (value as T) : fallback;
+  const source = raw;
+  return {
+    position: pick(source?.logo_position ?? source?.position, LOGO_POSITIONS, "bottom_right"),
+    size: pick(source?.logo_size ?? source?.size, LOGO_SIZES, "medium"),
+    scope: pick(source?.logo_scope ?? source?.scope, LOGO_SCOPES, "all"),
+  };
+}
 
 export const DEFAULT_TEMPLATE_THEME: TemplateTheme = {
   primary: "#4a6ebd",
@@ -133,8 +164,10 @@ export function normalizeTemplateTheme(value: unknown): TemplateTheme | null {
   const textFont = normalizeTextFont(fonts?.textFont);
   const brandLogo = extractBrandLogo(root);
   const brandTemplateColors = extractBrandTemplateColors(root);
+  const brandLogoOptions = extractBrandLogoOptions(root);
   return {
     ...normalized,
+    ...(brandLogoOptions ? { brandLogoOptions } : {}),
     ...(textFont ? { fonts: { textFont } } : {}),
     ...(brandLogo ? { brandLogo } : {}),
     ...(brandTemplateColors ? { brandTemplateColors } : {}),
