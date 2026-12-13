@@ -37,3 +37,14 @@ test("editor wires the pager on phones and uses the solid export button", async 
   assert.match(header, /bg-\[#0078D4\] px-\[18px\]/);
   assert.doesNotMatch(header, /font-syne text-lg w-\[450px\]/);
 });
+
+test("mobile assistant trigger is a secondary icon button on narrow phones", async () => {
+  const page = await readFile(`${dir}/components/PresentationPage.tsx`, "utf8");
+  const trigger = page.slice(page.indexOf('data-testid="mobile-assistant-trigger"'));
+  assert.ok(trigger.length > 0);
+  const block = trigger.slice(0, trigger.indexOf("</button>"));
+  assert.match(block, /bg-white/);
+  assert.match(block, /h-11 w-11/);
+  assert.match(block, /hidden sm:inline">Assistente de IA/);
+  assert.doesNotMatch(block, /linear-gradient/);
+});
