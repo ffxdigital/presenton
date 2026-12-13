@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import { Check, Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import {
   type UploadedFont,
 } from "../../services/api/brand-kit";
 import BrandPreview from "./BrandPreview";
+import { BRAND_SECTIONS, brandProgressLabel, brandSectionProgress } from "./sectionProgress";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
@@ -494,6 +495,7 @@ export default function MarcaPage() {
     (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ??
     null;
   const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
+  const progress = brandSectionProgress(form, Boolean(previewLogos.forLight || previewLogos.forDark));
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
@@ -531,9 +533,28 @@ export default function MarcaPage() {
         </p>
       ) : null}
 
+      <nav
+        aria-label="Seções do kit de marca"
+        data-testid="brand-section-nav"
+        className="sticky top-0 z-20 -mx-2 mb-6 flex items-center gap-2 overflow-x-auto bg-white/90 px-2 py-2 backdrop-blur"
+      >
+        {BRAND_SECTIONS.map((section) => (
+          <a
+            key={section.id}
+            href={`#${section.id}`}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 font-manrope text-xs font-semibold transition-colors ${progress[section.id] ? "border-[#B8DAF5] bg-[#E5F1FB] text-[#0064B0]" : "border-[#E6E6EB] bg-white text-[#475467] hover:border-[#B8DAF5]"}`}
+          >
+            {progress[section.id] ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}
+            {section.label}
+            <span className="sr-only">{progress[section.id] ? " (pronta)" : " (pendente)"}</span>
+          </a>
+        ))}
+        <span className="ml-auto hidden shrink-0 font-manrope text-xs text-[#6B6B6B] sm:inline">{brandProgressLabel(progress)}</span>
+      </nav>
+
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-8">
-          <section className="space-y-4">
+          <section id="identidade" className="scroll-mt-20 space-y-4">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Identidade</h2>
               <p className="text-xs text-[#9A9AA5]">Nome, cores e logos da marca.</p>
@@ -718,7 +739,7 @@ export default function MarcaPage() {
 
           </section>
 
-          <section className="space-y-4">
+          <section id="tipografia" className="scroll-mt-20 space-y-4">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Tipografia</h2>
               <p className="text-xs text-[#9A9AA5]">Fontes dos títulos e do texto dos slides.</p>
@@ -770,7 +791,7 @@ export default function MarcaPage() {
 
           </section>
 
-          <section className="space-y-4">
+          <section id="slides" className="scroll-mt-20 space-y-4">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Slides</h2>
               <p className="text-xs text-[#9A9AA5]">Onde entram o logo, o rodapé e o encerramento.</p>
@@ -859,7 +880,7 @@ export default function MarcaPage() {
 
           </section>
 
-          <section className="space-y-4">
+          <section id="conteudo" className="scroll-mt-20 space-y-4">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Conteúdo</h2>
               <p className="text-xs text-[#9A9AA5]">Como a IA escreve com a sua marca.</p>
