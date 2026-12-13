@@ -1,6 +1,6 @@
 "use client";
 
-import { dashboardSubtitle } from "../utils/presentationMeta";
+import { dashboardSubtitle, filterPresentationsByQuery } from "../utils/presentationMeta";
 import React, {
   useState,
   useEffect,
@@ -18,7 +18,7 @@ import { LegacyPresentationsTable } from "@/app/(presentation-generator)/(dashbo
 import { PresentationGenerationApi } from "@/app/(presentation-generator)/services/api/presentation-generation";
 import Link from "next/link";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
+import { FilePlus2, Loader2, Search } from "lucide-react";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
@@ -27,13 +27,9 @@ import { notify } from "@/components/ui/sonner";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
 import { IMAGE_PROVIDERS, LLM_PROVIDERS } from "@/utils/providerConstants";
 import { BlankPresentationDialog } from "./BlankPresentationDialog";
-import styles from "./dashboardMotion.module.css";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
 const APP_UPDATE_URL = "https://presenton.ai/download";
-
-const actionCardBase =
-  "absolute aspect-[16/9] h-[46.238px] w-[82.201px] rounded-[4.474px] border border-white/50 bg-cover bg-center bg-no-repeat shadow-[0_8px_18px_rgba(16,24,40,0.18)]";
 
 const dashboardHeaderPill =
   "inline-flex shrink-0 items-center justify-center rounded-full text-[#191919] transition-colors hover:bg-[#F8F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2";
@@ -51,129 +47,6 @@ const DashboardHeaderDivider = () => (
       className="absolute left-1/2 top-1/2 h-px w-5 max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90"
     />
   </span>
-);
-
-const FloatingActionCards = () => (
-  <div className={`${styles.floatingCards} pointer-events-none absolute right-[14px] top-[-35px] z-0 hidden h-[64px] w-[158px] sm:block`}>
-    <div
-      className={`${actionCardBase} left-0 top-0 border-none`}
-      style={{
-        backgroundImage: "url('/create_presentation_card_3.png')",
-      }}
-    />
-    <div
-      className={`${actionCardBase} left-[39px] top-1 z-10 border-none`}
-      style={{
-        backgroundImage: "url('/create_presentation_card_2.png')",
-      }}
-    />
-    <div
-      className={`${actionCardBase} left-[76px] top-0 border-none`}
-      style={{
-        backgroundImage: "url('/create_presentation_card_1.png')",
-      }}
-    />
-  </div>
-);
-
-type DashboardActionCardProps = {
-  href?: string;
-  title: string;
-  media: React.ReactNode;
-  ariaLabel: string;
-  onClick?: () => void;
-  disabled?: boolean;
-  isLoading?: boolean;
-  children?: React.ReactNode;
-  mediaClassName?: string;
-};
-
-const DashboardActionCard = ({
-  href,
-  title,
-  media,
-  ariaLabel,
-  onClick,
-  disabled = false,
-  isLoading = false,
-  children,
-  mediaClassName = "w-[96px]",
-}: DashboardActionCardProps) => {
-  const className =
-    `${styles.actionCard} motion-press group/action relative isolate flex h-[90px] w-full min-w-0 overflow-visible rounded-[10.8px] border border-[#EDEEEF] bg-white text-[#191919] outline-none hover:border-[#D7D8DE] hover:shadow-[0_10px_28px_rgba(16,24,40,0.08)] focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-4 disabled:cursor-wait disabled:opacity-70 disabled:hover:border-[#EDEEEF] disabled:hover:shadow-none`;
-  const content = (
-    <>
-      {children}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 rounded-[10.8px] bg-white"
-      />
-      <div
-        className={`relative z-20 h-full ${mediaClassName} shrink-0 overflow-hidden rounded-l-[10.8px] bg-[#F8FAFB]`}
-      >
-        {media}
-      </div>
-      <span className="relative z-20 flex min-w-0 flex-1 items-center justify-center px-3 text-center font-syne text-sm font-medium leading-normal text-[#191919] sm:px-4">
-        {title}
-      </span>
-    </>
-  );
-
-  if (href) {
-    return (
-      <Link
-        href={href}
-        onClick={onClick}
-        aria-label={ariaLabel}
-        className={className}
-      >
-        {content}
-      </Link>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={ariaLabel}
-      aria-busy={isLoading}
-      className={className}
-    >
-      {content}
-    </button>
-  );
-};
-
-const BlankPresentationIllustration = ({
-  isLoading,
-}: {
-  isLoading: boolean;
-}) => (
-  <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#D1E9FF]">
-    <div className="relative h-[90px] w-[90px] shrink-0">
-      <div className="absolute left-[22.312px] top-[20.46px] h-[52.514px] w-[48.892px] -rotate-[5.81deg] bg-[rgba(0,0,0,0.14)]" />
-      <div className="absolute left-[21.452px] top-[19.94px] h-[52.514px] w-[48.892px] -rotate-[5.81deg] bg-[#ECEEEE]" />
-      <div className="absolute left-[23.57px] top-[21.78px] h-[50.53px] w-[47.045px] bg-[rgba(0,0,0,0.14)]" />
-      <div className="absolute left-[22.79px] top-[21.2px] h-[50.53px] w-[47.045px] bg-[#FEFFFF]" />
-      <Image
-        src="/dashboard/blank-presentation-clip.svg"
-        alt=""
-        aria-hidden="true"
-        width={9}
-        height={15}
-        className="absolute left-[25.05px] top-[15.66px] h-[14.283px] w-[8.282px]"
-      />
-      <div className="absolute left-[25.31px] top-[21.2px] h-[0.387px] w-[0.968px] bg-[#FEFFFF]" />
-    </div>
-
-    {isLoading && (
-      <div className="absolute inset-0 flex items-center justify-center bg-[#D1E9FF]/75">
-        <Loader2 className="h-5 w-5 animate-spin text-[#0078D4]" />
-      </div>
-    )}
-  </div>
 );
 
 const GridViewIcon = () => (
@@ -348,6 +221,7 @@ const DashboardPage: React.FC = () => {
     PresentationResponse[]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isCreatingBlankPresentation, setIsCreatingBlankPresentation] =
     useState(false);
   const [isBlankPresentationDialogOpen, setIsBlankPresentationDialogOpen] =
@@ -359,6 +233,11 @@ const DashboardPage: React.FC = () => {
   const sortedPresentations = useMemo(
     () => sortPresentationsNewestFirst(presentations),
     [presentations],
+  );
+  const normalizedSearch = searchQuery.trim();
+  const filteredPresentations = useMemo(
+    () => filterPresentationsByQuery(sortedPresentations, normalizedSearch),
+    [sortedPresentations, normalizedSearch],
   );
 
   const sortedLegacyPresentations = useMemo(
@@ -466,61 +345,34 @@ const DashboardPage: React.FC = () => {
         />
       )}
       <DashboardHeader count={isLoading ? null : presentations?.length ?? 0} />
-      <section className="motion-enter relative z-10 overflow-visible pb-0 pl-3 pr-3 pt-[17px] sm:pl-6 sm:pr-[9px]">
-        <h2 className="w-full font-syne text-[16px] font-medium leading-[normal] text-[#191919]">
-          Ações
-        </h2>
-        <div className="mt-[18px] grid w-full max-w-[625px] grid-cols-1 gap-4 sm:grid-cols-2">
-          <DashboardActionCard
-            href="/upload"
-            onClick={() =>
-              trackEvent(MixpanelEvent.Dashboard_New_Presentation_Clicked, {
-                pathname,
-                source: "dashboard_actions_card",
-              })
-            }
-            title="Criar nova apresentação"
-            ariaLabel="Criar nova apresentação"
-            media={
-              <Image
-                src="/create_presentation_bg.png"
-                alt=""
-                fill
-                sizes="96px"
-                className="h-full w-full object-cover object-left"
-              />
-            }
-          >
-            <FloatingActionCards />
-          </DashboardActionCard>
-
-          <DashboardActionCard
-            onClick={() => setIsBlankPresentationDialogOpen(true)}
-            disabled={isCreatingBlankPresentation}
-            isLoading={isCreatingBlankPresentation}
-            title={
-              isCreatingBlankPresentation ? "Criando..." : "Apresentação em branco"
-            }
-            ariaLabel={
-              isCreatingBlankPresentation
-                ? "Criando apresentação em branco"
-                : "Criar apresentação em branco"
-            }
-            mediaClassName="w-[90px]"
-            media={
-              <BlankPresentationIllustration
-                isLoading={isCreatingBlankPresentation}
-              />
-            }
-          />
-        </div>
-      </section>
-      <section className="motion-fade motion-delay-1 relative z-10 mt-[46px] pl-3 pr-3 sm:pl-6 sm:pr-[9px]">
-        <div className="mb-[14px] flex items-center justify-between gap-4">
-          <h2 className="font-syne text-[16px] font-medium leading-[normal] text-[#191919]">
-            Apresentações
-          </h2>
-          <div className="flex items-center gap-[17px]">
+      <section className="motion-fade relative z-10 mt-6 pl-3 pr-3 sm:pl-6 sm:pr-[9px]">
+        <h2 className="sr-only">Apresentações</h2>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <label className="flex h-10 min-w-0 flex-1 basis-full items-center gap-2.5 rounded-lg border border-[#E6E6EB] bg-white px-3 focus-within:ring-2 focus-within:ring-[#0078D4]/30 sm:max-w-[420px] sm:basis-auto">
+            <Search aria-hidden="true" className="h-4 w-4 shrink-0 text-[#808080]" strokeWidth={1.5} />
+            <input
+              type="search"
+              data-testid="dashboard-search"
+              aria-label="Buscar apresentações"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }}
+              placeholder="Buscar apresentações pelo título"
+              className="h-full min-w-0 flex-1 bg-transparent font-manrope text-sm text-[#191919] outline-none placeholder:text-[#808080]"
+            />
+          </label>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              data-testid="blank-presentation-button"
+              onClick={() => setIsBlankPresentationDialogOpen(true)}
+              disabled={isCreatingBlankPresentation}
+              aria-busy={isCreatingBlankPresentation}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E6E6EB] bg-white px-3 font-manrope text-sm font-medium text-[#191919] transition-colors hover:border-[#B8DAF5] hover:bg-[#F5FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/30 disabled:opacity-60"
+            >
+              {isCreatingBlankPresentation ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <FilePlus2 aria-hidden="true" className="h-4 w-4 text-[#0078D4]" />}
+              {isCreatingBlankPresentation ? "Criando..." : "Em branco"}
+            </button>
             <div className="flex items-center rounded-[4px] border border-[#EDEEEF] p-1">
               <button
                 type="button"
@@ -543,8 +395,14 @@ const DashboardPage: React.FC = () => {
             </div>
           </div>
         </div>
+        {normalizedSearch && filteredPresentations.length === 0 && !isLoading ? (
+          <p role="status" className="rounded-lg border border-dashed border-[#E6E6EB] px-4 py-10 text-center font-manrope text-sm text-[#667085]">
+            Nenhuma apresentação com “{searchQuery.trim()}”.{" "}
+            <button type="button" onClick={() => setSearchQuery("")} className="font-semibold text-[#0078D4] hover:underline">Limpar busca</button>
+          </p>
+        ) : (
         <PresentationGrid
-          presentations={sortedPresentations}
+          presentations={filteredPresentations}
           viewMode={deckViewMode}
           isLoading={isLoading}
           error={error}
@@ -553,6 +411,7 @@ const DashboardPage: React.FC = () => {
             setPresentations((prev) => [presentation, ...prev])
           }
         />
+        )}
       </section>
       {!isLoading && sortedLegacyPresentations.length > 0 && (
         <div className="relative z-10 mt-[46px] px-3 sm:px-6">
