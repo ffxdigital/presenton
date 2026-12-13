@@ -2,13 +2,12 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef } from "react";
-import { ArrowDownUp, Command, Ellipsis, Search } from "lucide-react";
+import { ArrowDownUp, Command, Search } from "lucide-react";
 import { Card, accentFromKey } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
@@ -19,6 +18,7 @@ import {
 } from "../../../components/TemplateListUi";
 import type { TemplateTab } from "../../../hooks/useTemplateSummaries";
 import type { TemplateListItem } from "../../../services/api/template";
+import { isBrandTemplate, templateDisplayName, templateLayoutsLabel, templateUseCase } from "../utils/templateCardInfo";
 
 export type TemplateLibrarySort = "name-asc" | "name-desc" | "newest" | "oldest";
 
@@ -132,44 +132,35 @@ export function TemplateLibraryCard({ template, onOpen }: {
   template: TemplateListItem;
   onOpen: () => void;
 }) {
-  const createdAt = template.created_at ? new Date(template.created_at) : null;
-  const hasDate = createdAt !== null && !Number.isNaN(createdAt.getTime());
+  const displayName = templateDisplayName(template.name);
+  const useCase = templateUseCase(template.description);
+  const brand = isBrandTemplate(template);
 
   return (
-    <Card accent={accentFromKey(template.id ?? template.name)} className="motion-card relative min-w-0 overflow-hidden rounded-xl border-0 bg-white font-manrope shadow-none after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-[#EDEEEF] hover:after:border-[#D3E9FA]">
-      <button type="button" onClick={onOpen} aria-label={`Abrir template ${template.name}`} className="group block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0078D4]">
-        <div className="relative aspect-[304.5/169.183] w-full overflow-hidden bg-[#F8FBFB]">
+    <Card accent={accentFromKey(template.id ?? template.name)} className="motion-card relative min-w-0 overflow-hidden rounded-xl border-0 bg-white font-manrope shadow-none transition-shadow after:pointer-events-none after:absolute after:inset-0 after:rounded-xl after:border after:border-[#EDEEEF] hover:shadow-md hover:after:border-[#B8DAF5]">
+      <button type="button" onClick={onOpen} data-testid="template-card" aria-label={`Abrir template ${displayName}`} className="group block w-full text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0078D4]">
+        <div className="relative aspect-video w-full overflow-hidden bg-[#F8FBFB]">
           <TemplateLibraryPattern />
-          <TemplateThumbnailPreview thumbnail={template.thumbnail} templateName={template.name} selectionPage flush />
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/[0.03]" />
+          <TemplateThumbnailPreview thumbnail={template.thumbnail} templateName={displayName} selectionPage flush />
+          {brand && (
+            <span data-testid="brand-template-badge" className="absolute left-2 top-2 z-20 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#0078D4] shadow-sm">
+              Rainha do PPT
+            </span>
+          )}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-black/0 opacity-0 transition group-hover:bg-black/25 group-hover:opacity-100 group-focus-visible:bg-black/25 group-focus-visible:opacity-100">
+            <span className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#0078D4] shadow">Ver template</span>
+          </span>
         </div>
-        <div className="flex h-[47px] min-w-0 items-center border-t border-[#EDEEEF] px-2.5 py-3.5">
-          <h3 title={template.name} className="truncate text-sm font-semibold leading-[19px] tracking-[0.14px] text-[#191919]">{template.name}</h3>
+        <div className="flex min-w-0 flex-col gap-1 border-t border-[#EDEEEF] px-3 py-3">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <h3 title={template.name} className="truncate text-sm font-semibold leading-[19px] text-[#191919]">{displayName}</h3>
+            <span className="shrink-0 rounded-full bg-[#F4F4F4] px-2 py-0.5 text-[10px] font-medium leading-[14px] text-[#475467]">
+              {templateLayoutsLabel(template.layout_count)}
+            </span>
+          </div>
+          <p title={useCase || undefined} className="truncate text-xs leading-4 text-[#667085]">{useCase || "\u00a0"}</p>
         </div>
       </button>
-      <div className="relative px-2.5 pb-2.5">
-        <div aria-hidden="true" className="absolute inset-x-2.5 top-0 h-px bg-[#EDEEEF]" />
-        <div className="flex h-[42px] items-center justify-between gap-2 py-2.5">
-          <div className="flex min-w-0 items-center gap-1">
-            <time dateTime={hasDate ? template.created_at : undefined} className="shrink-0 text-[10px] font-medium leading-[14px] tracking-[0.4px] text-[#808080]">
-              {hasDate ? createdAt.toLocaleDateString("pt-BR") : "—"}
-            </time>
-            <div className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F4F4F4] px-[5px] py-1 text-[10px] font-medium leading-[14px] text-[#333]">
-              <div aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0BA5EC]" />{template.layout_count ?? 0} {(template.layout_count ?? 0) === 1 ? "Layout" : "Layouts"}
-            </div>
-          </div>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label={`Opções de ${template.name}`} className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded outline-none hover:bg-[#F6F6F9] focus-visible:ring-2 focus-visible:ring-[#0078D4]/30">
-                <Ellipsis aria-hidden="true" className="h-[18px] w-[18px] text-[#808080]" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="font-manrope">
-              <DropdownMenuItem onSelect={onOpen}>Abrir template</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
     </Card>
   );
 }

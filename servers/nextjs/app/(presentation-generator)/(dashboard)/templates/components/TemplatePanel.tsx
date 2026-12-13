@@ -20,6 +20,7 @@ import {
   type TemplateLibrarySort,
 } from "./TemplateLibraryUi";
 import { templateLibrarySubtitle } from "../utils/templateLibraryCopy";
+import { brandFirst } from "../utils/templateCardInfo";
 
 const LayoutPreview = () => {
   const [tab, setTab] = useState<TemplateTab>("default");
@@ -88,11 +89,14 @@ const LayoutPreview = () => {
   const activeTemplates = tab === "default" ? defaultTemplates : customTemplates;
   const normalizedQuery = query.trim().toLowerCase();
   const visibleTemplates = useMemo(
-    () => activeTemplates
-      .filter((template) => [template.name, template.description]
-        .some((value) => value?.toLowerCase().includes(normalizedQuery)))
-      .sort((left, right) => compareTemplateLibraryItems(left, right, sort)),
-    [activeTemplates, normalizedQuery, sort],
+    () => {
+      const sorted = activeTemplates
+        .filter((template) => [template.name, template.description]
+          .some((value) => value?.toLowerCase().includes(normalizedQuery)))
+        .sort((left, right) => compareTemplateLibraryItems(left, right, sort));
+      return tab === "default" ? brandFirst(sorted) : sorted;
+    },
+    [activeTemplates, normalizedQuery, sort, tab],
   );
   const visibleTasks = useMemo(
     () => processingTemplateTasks
