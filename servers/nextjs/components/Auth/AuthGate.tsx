@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchWithStartupRetry } from "./authStatusRetry";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { getApiUrl } from "@/utils/api";
 import { isAuthDisabled } from "@/utils/auth";
@@ -114,14 +115,16 @@ export default function AuthGate() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(getApiUrl("/api/v1/auth/status"), {
-        method: "GET",
-        cache: "no-store",
-        credentials: "include",
-      });
+      const response = await fetchWithStartupRetry(() =>
+        fetch(getApiUrl("/api/v1/auth/status"), {
+          method: "GET",
+          cache: "no-store",
+          credentials: "include",
+        }),
+      );
 
       if (!response.ok) {
-        throw new Error("Could not load login state");
+        throw new Error(`Could not load login state (HTTP ${response.status})`);
       }
 
       const data = (await response.json()) as AuthStatus;
@@ -140,7 +143,7 @@ export default function AuthGate() {
         turnstile_site_key: data.turnstile_site_key ?? null,
       });
     } catch (fetchError) {
-      console.error(fetchError);
+      console.warn(fetchError);
       trackEvent(MixpanelEvent.Auth_Status_Checked, {
         configured: false,
         authenticated: false,
