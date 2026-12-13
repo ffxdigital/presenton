@@ -1,7 +1,7 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, CirclePlus } from "lucide-react";
+import { CirclePlus } from "lucide-react";
 import { toast } from "sonner";
 import CreateCustomTemplate from "./CreateCustomTemplate";
 import Link from "next/link";
@@ -19,6 +19,7 @@ import {
   TemplateLibraryControls,
   type TemplateLibrarySort,
 } from "./TemplateLibraryUi";
+import { templateLibrarySubtitle } from "../utils/templateLibraryCopy";
 
 const LayoutPreview = () => {
   const [tab, setTab] = useState<TemplateTab>("default");
@@ -107,38 +108,31 @@ const LayoutPreview = () => {
 
   return (
     <div className="relative min-h-screen min-w-0 font-syne">
-      <div className="sticky top-0 right-0 z-50 py-[28px] px-6 backdrop-blur">
-        <div className="flex xl:flex-row flex-col gap-6 xl:gap-0 items-center justify-between">
-          <h3 className="text-[28px] tracking-[-0.84px] font-syne font-normal text-[#101828] flex items-center gap-2">
-            Templates
-          </h3>
-          <div className="flex gap-2.5 max-sm:w-full max-md:justify-center max-sm:flex-wrap">
-            <Link
-              href="/custom-template"
-              onClick={() => trackEvent(MixpanelEvent.Templates_New_Template_Clicked)}
-              className="motion-press group inline-flex items-center font-syne font-semibold gap-2 rounded-xl px-4 py-2.5 text-black text-sm shadow-sm hover:shadow-md"
-              aria-label="Criar novo template"
-              style={{
-                borderRadius: "48px",
-                background:
-                  "linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
-              }}
-            >
-              <span className="hidden md:inline">Novo template</span>
-              <span className="md:hidden">Novo</span>
-              <ChevronRight className="motion-arrow w-4 h-4" />
-            </Link>
+      <div className="sticky top-0 right-0 z-50 border-b border-[#EDEEEF] bg-white/80 px-4 py-5 backdrop-blur sm:px-6">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 data-testid="templates-title" className="font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
+              Templates
+            </h1>
+            <p className="mt-1 font-manrope text-sm text-[#667085]">
+              {templateLibrarySubtitle(tab, activeTemplates.length)}
+            </p>
           </div>
+          <Link
+            href="/custom-template"
+            data-testid="new-template-cta"
+            onClick={() => trackEvent(MixpanelEvent.Templates_New_Template_Clicked)}
+            className="motion-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#0078D4] px-4 font-manrope text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/40 focus-visible:ring-offset-2"
+            aria-label="Criar novo template"
+          >
+            <CirclePlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            <span className="hidden sm:inline">Novo template</span>
+            <span className="sm:hidden">Novo</span>
+          </Link>
         </div>
       </div>
 
-      <section aria-label="Biblioteca de templates" className="motion-fade mx-auto flex min-w-0 flex-col gap-5 px-4 pb-8 pt-[19px] sm:pl-6 sm:pr-2">
-        <p className="flex min-h-[26px] flex-wrap items-center gap-1.5 text-base font-medium text-[#191919]">
-          <span>Escolha um template ou</span>
-          <Link href="/custom-template" onClick={() => trackEvent(MixpanelEvent.Templates_New_Template_Clicked)} className="inline-flex items-center gap-1.5 rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[#0078D4]/30">
-            <CirclePlus aria-hidden="true" className="h-4 w-4 text-[#0078D4]" strokeWidth={1.67} />crie o seu.
-          </Link>
-        </p>
+      <section aria-label="Biblioteca de templates" className="motion-fade mx-auto flex min-w-0 flex-col gap-5 px-4 pb-8 pt-5 sm:px-6">
         <TemplateLibraryControls tab={tab} onTabChange={handleTabChange} query={query} onQueryChange={setQuery} sort={sort} onSortChange={setSort} />
 
         <div aria-live="polite" aria-busy={loading}>
