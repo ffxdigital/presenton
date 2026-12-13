@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import { Check, ChevronDown, Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -369,6 +369,8 @@ export default function MarcaPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [importUrl, setImportUrl] = useState("");
+  // No celular a prévia começa fechada para o formulário aparecer primeiro.
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
   // Logo importado antes de o kit existir: vai junto no primeiro "Salvar kit".
   const [pendingLogo, setPendingLogo] = useState<{ variant: LogoVariant; file: File; dataUrl: string } | null>(null);
@@ -984,16 +986,32 @@ export default function MarcaPage() {
           </div>
         </div>
 
-        <aside aria-label="Prévia" className="order-first lg:order-last lg:sticky lg:top-6 lg:self-start">
-          <div className="mb-2 flex items-baseline justify-between gap-3">
-            <p className="text-sm font-semibold text-[#1F1D2A]">Prévia dos slides</p>
-            <p className="text-xs text-[#6B6B6B]">Atualiza enquanto você edita</p>
+        <aside aria-label="Prévia" className="order-first lg:order-last lg:sticky lg:top-16 lg:self-start">
+          <button
+            type="button"
+            data-testid="brand-preview-toggle"
+            aria-expanded={previewOpen}
+            aria-controls="brand-preview-panel"
+            onClick={() => setPreviewOpen((open) => !open)}
+            className="flex w-full items-center justify-between gap-3 rounded-lg border border-[#E6E6EB] bg-white px-4 py-3 text-left font-manrope text-sm font-semibold text-[#1F1D2A] lg:hidden"
+          >
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-4 w-4 rounded-sm" style={{ background: form.primary || "#0078D4" }} />
+              {previewOpen ? "Ocultar prévia dos slides" : "Ver prévia dos slides"}
+            </span>
+            <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${previewOpen ? "rotate-180" : ""}`} />
+          </button>
+          <div id="brand-preview-panel" className={`${previewOpen ? "mt-3 block" : "hidden"} lg:mt-0 lg:block`}>
+            <div className="mb-2 hidden items-baseline justify-between gap-3 lg:flex">
+              <p className="text-sm font-semibold text-[#1F1D2A]">Prévia dos slides</p>
+              <p className="text-xs text-[#6B6B6B]">Atualiza enquanto você edita</p>
+            </div>
+            <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
+            <p className="mt-3 text-xs text-[#6B6B6B]">
+              Prévia aproximada: cada template tem o próprio desenho. Cores, fontes, logo, rodapé e
+              encerramento seguem as regras usadas na geração e continuam editáveis no editor.
+            </p>
           </div>
-          <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
-          <p className="mt-3 text-xs text-[#6B6B6B]">
-            Prévia aproximada: cada template tem o próprio desenho. Cores, fontes, logo, rodapé e
-            encerramento seguem as regras usadas na geração e continuam editáveis no editor.
-          </p>
         </aside>
       </div>
     </div>

@@ -37,3 +37,10 @@ test("page links each section from a sticky nav", async () => {
     assert.match(page, new RegExp(`<section id="${id}"`));
   }
 });
+
+test("mobile preview starts collapsed behind a toggle", async () => {
+  const page = await readFile(`${dir}/page.tsx`, "utf8");
+  assert.match(page, /useState\(false\);[\s\S]*data-testid="brand-preview-toggle"/);
+  assert.match(page, /data-testid="brand-preview-toggle"[\s\S]*lg:hidden/);
+  assert.match(page, /id="brand-preview-panel" className=\{`\$\{previewOpen \? "mt-3 block" : "hidden"\} lg:mt-0 lg:block`\}/);
+});
