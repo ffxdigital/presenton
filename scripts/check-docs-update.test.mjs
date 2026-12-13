@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 // O guard avalia o índice do git. O Dockerfile.dev instala git, mas um container criado antes
 // disso (ou outro ambiente sem git) não tem o que avaliar: nesse caso os testes são pulados e
@@ -11,8 +12,8 @@ import test from "node:test";
 const hasGit = spawnSync("git", ["--version"]).status === 0;
 const guard = (name, fn) => test(name, { skip: hasGit ? false : "git indisponível neste ambiente" }, fn);
 
-const script = new URL("./check-docs-update.sh", import.meta.url).pathname;
-const config = new URL("../.claude/docs-paths.txt", import.meta.url).pathname;
+const script = fileURLToPath(new URL("./check-docs-update.sh", import.meta.url));
+const config = fileURLToPath(new URL("../.claude/docs-paths.txt", import.meta.url));
 
 function repo(t, { withConfig = true } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "presenton-docs-guard-"));
@@ -91,7 +92,7 @@ guard("o hook commit-msg repassa a mensagem do commit ao núcleo", (t) => {
   fs.mkdirSync(path.join(r.root, "scripts"), { recursive: true });
   fs.copyFileSync(script, path.join(r.root, "scripts", "check-docs-update.sh"));
   r.stage("scripts/deploy.sh");
-  const hook = new URL("../.githooks/commit-msg", import.meta.url).pathname;
+  const hook = fileURLToPath(new URL("../.githooks/commit-msg", import.meta.url));
   const message = path.join(r.root, "msg");
   fs.writeFileSync(message, "fix: algo\n");
   assert.equal(spawnSync("sh", [hook, message], { cwd: r.root }).status, 1);
