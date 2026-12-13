@@ -1,27 +1,28 @@
 "use client";
-
-import React from "react";
-import { LayoutDashboard, Star, Brain, Settings, UsersRound, Palette } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { LayoutDashboard, Star, Brain, Settings, UsersRound, Palette, Plus, PanelLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 import TemplateNavIcon from "./TemplateNavIcon";
 import CreditsBadge from "./CreditsBadge";
 import UserMenu from "./UserMenu";
-
-
+import {
+    SIDEBAR_COLLAPSED_KEY,
+    isNavItemActive,
+    isSidebarCompact,
+    readSidebarCollapsed,
+} from "../utils/sidebarState";
 
 export const defaultNavItems = [
     { key: "dashboard" as const, label: "Painel", icon: LayoutDashboard },
     { key: "templates" as const, label: "Padrão", icon: Star },
     { key: "designs" as const, label: "Inteligente", icon: Brain },
     { key: "community" as const, label: "Comunidade", icon: UsersRound },
-
-
-
 ];
+
 export const BelongingNavItems = [
     { key: "settings" as const, label: "Configurações", icon: Settings },
-
 ]
 
 type DashboardSidebarProps = {
@@ -29,100 +30,162 @@ type DashboardSidebarProps = {
     showTemplates?: boolean;
 };
 
+type NavLink = {
+    href: string;
+    label: string;
+    title: string;
+    icon: (active: boolean) => React.ReactNode;
+};
+
 const DashboardSidebar = ({
     showCommunity = true,
     showTemplates = true,
 }: DashboardSidebarProps) => {
     const pathname = usePathname();
+    const [collapsedByUser, setCollapsedByUser] = useState(false);
+    const [viewportWidth, setViewportWidth] = useState(1440);
+
+    useEffect(() => {
+        try {
+            setCollapsedByUser(readSidebarCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY)));
+        } catch {
+            // Sem armazenamento, a barra começa aberta.
+        }
+        const update = () => setViewportWidth(window.innerWidth);
+        update();
+        window.addEventListener("resize", update);
+        return () => window.removeEventListener("resize", update);
+    }, []);
+
+    const compact = isSidebarCompact(collapsedByUser, viewportWidth);
+    const canToggle = !isSidebarCompact(false, viewportWidth);
+
+    const toggle = () => {
+        const next = !collapsedByUser;
+        setCollapsedByUser(next);
+        try {
+            localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+        } catch {
+            // A escolha vale só nesta visita.
+        }
+    };
+
+    const links: NavLink[] = [
+        {
+            href: "/dashboard",
+            label: "Painel",
+            title: "Painel",
+            icon: () => <LayoutDashboard className="h-[18px] w-[18px]" aria-hidden="true" />,
+        },
+        ...(showTemplates
+            ? [{
+                href: "/templates",
+                label: "Templates",
+                title: "Templates padrão",
+                icon: (active: boolean) => <TemplateNavIcon active={active} className="h-[18px] w-[18px] text-current" />,
+            }]
+            : []),
+        ...(showCommunity
+            ? [{
+                href: "/community",
+                label: "Comunidade",
+                title: "Comunidade",
+                icon: () => <UsersRound className="h-[18px] w-[18px]" aria-hidden="true" />,
+            }]
+            : []),
+        {
+            href: "/marca",
+            label: "Kit de marca",
+            title: "Kit de marca",
+            icon: () => <Palette className="h-[18px] w-[18px]" aria-hidden="true" />,
+        },
+    ];
 
     return (
         <aside
-            className={`sticky top-0 flex h-screen w-[114px] shrink-0 flex-col justify-between border-r border-[#E1E1E5] bg-[#F6F6F9] px-4 py-8 backdrop-blur ${pathname === "/admin" ? "max-sm:w-[64px] max-sm:px-2 max-sm:[&_span]:hidden" : ""}`}
+            data-testid="dashboard-sidebar"
+            data-compact={compact ? "true" : "false"}
+            className={cn(
+                "sticky top-0 flex h-screen shrink-0 flex-col gap-5 border-r border-[#E6E6EB] bg-[#F6F6F9] py-5 font-syne transition-[width] duration-200",
+                compact ? "w-[72px] items-center px-3" : "w-[248px] px-3.5",
+            )}
             aria-label="Barra lateral do painel"
         >
-            <div>
-
-                <Link href={`/dashboard`} className="flex items-center  pb-6 border-b border-[#E1E1E5]   gap-2    ">
-                    <div className="bg-[#0078D4] rounded-full cursor-pointer p-1 flex justify-center items-center mx-auto">
-                        <img src="/logo-with-bg.png" alt="Logotipo da Rainha do PPT" className="h-[40px] object-contain w-full" />
-                    </div>
+            <div className={cn("flex items-center gap-2.5", compact ? "justify-center" : "px-1.5")}>
+                <Link href="/dashboard" aria-label="Ir para o painel" className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#0078D4]">
+                        <img src="/logo-with-bg.png" alt="" className="h-9 w-9 object-contain" />
+                    </span>
+                    {!compact && (
+                        <span className="truncate text-[15px] font-bold text-[#101323]">Rainha do PPT</span>
+                    )}
                 </Link>
-                <nav className="pt-6 font-syne" aria-label="Seções do painel">
-                    <div className="  space-y-6">
+                {!compact && canToggle && (
+                    <button
+                        type="button"
+                        onClick={toggle}
+                        aria-label="Recolher menu"
+                        className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5B5B6B] transition-colors hover:bg-white hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                    >
+                        <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </button>
+                )}
+            </div>
 
-                        {/* Dashboard */}
-                        <Link
-                            prefetch={false}
-                            href={`/dashboard`}
-                            className={[
-                                "flex flex-col tex-center items-center gap-2  transition-colors",
-                                pathname === "/dashboard" ? "" : "ring-transparent",
-                            ].join(" ")}
-                            aria-label="Painel"
-                            title="Painel"
-                        >
-                            <LayoutDashboard className={["h-4 w-4", pathname === "/dashboard" ? "text-[#0064B0]" : "text-slate-600"].join(" ")} />
-                            <span className="text-[11px] text-slate-800">Painel</span>
-                        </Link>
-                        {showTemplates ? 
-                        // <Link
-                        //     prefetch={false}
-                        //     href={`/templates`}
-                        //     className={[
-                        //         "flex flex-col tex-center items-center gap-2  transition-colors",
-                        //         pathname === "/templates" ? "" : "ring-transparent",
-                        //     ].join(" ")}
-                        //     aria-label="Templates"
-                        //     title="Templates"
-                        // >
-                        //     <div className="flex flex-col cursor-pointer tex-center items-center gap-2  transition-colors">
-                        //         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={`${pathname === "/templates" ? "#0064B0" : "#475569"}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M4 14h6" /><path d="M4 2h10" /><rect x="4" y="18" width="16" height="4" rx="1" /><rect x="4" y="6" width="16" height="4" rx="1" /></svg>
-                        //         <span className="text-[11px] text-slate-800">Templates</span>
-                        //     </div>
-                        // </Link> 
-                        <Link
-              prefetch={false}
-              href="/templates"
-              className="flex flex-col text-center items-center gap-2 transition-colors"
-              aria-label="Templates padrão"
-              title="Padrão"
+            <Link
+                href="/upload"
+                prefetch={false}
+                aria-label="Nova apresentação"
+                title="Nova apresentação"
+                className={cn(
+                    "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0078D4] text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,120,212,0.28)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2",
+                    compact ? "w-11" : "w-full",
+                )}
             >
-              <TemplateNavIcon active={pathname === "/templates"} />
-              <span className="text-[11px] text-slate-800">Templates</span>
+                <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
+                {!compact && "Nova apresentação"}
             </Link>
-                        : null}
-                        {showCommunity ? <Link
-                            prefetch={false}
-                            href="/community"
-                            className="flex flex-col items-center gap-2 text-center transition-colors"
-                            aria-label="Comunidade"
-                            title="Comunidade"
-                        >
-                            <UsersRound className={`h-4 w-4 ${pathname === "/community" ? "text-[#0064B0]" : "text-slate-600"}`} />
-                            <span className="text-[11px] text-slate-800">Comunidade</span>
-                        </Link> : null}
 
-                        {/* Kit de marca */}
+            <nav className={cn("flex flex-col gap-1", compact && "items-center")} aria-label="Seções do painel">
+                {links.map((link) => {
+                    const active = isNavItemActive(pathname, link.href);
+                    return (
                         <Link
+                            key={link.href}
                             prefetch={false}
-                            href="/marca"
-                            className="flex flex-col items-center gap-2 text-center transition-colors"
-                            aria-label="Marca"
-                            title="Kit de marca"
+                            href={link.href}
+                            aria-label={link.label}
+                            aria-current={active ? "page" : undefined}
+                            title={link.title}
+                            className={cn(
+                                "flex h-10 items-center rounded-[10px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]",
+                                compact ? "w-11 justify-center" : "gap-3 px-3",
+                                active
+                                    ? "bg-white font-semibold text-[#0064B0] shadow-[0_1px_3px_rgba(16,19,35,0.08)]"
+                                    : "font-medium text-[#3D3D4A] hover:bg-white/70 hover:text-[#0064B0]",
+                            )}
                         >
-                            <Palette className={`h-4 w-4 ${pathname === "/marca" ? "text-[#0064B0]" : "text-slate-600"}`} />
-                            <span className="text-[11px] text-slate-800">Marca</span>
+                            {link.icon(active)}
+                            {!compact && link.label}
                         </Link>
+                    );
+                })}
+            </nav>
 
-                    </div>
-                </nav>
+            <div className={cn("mt-auto flex w-full flex-col gap-3", compact && "items-center")}>
+                <CreditsBadge compact={compact} />
+                <UserMenu compact={compact} />
+                {compact && canToggle && (
+                    <button
+                        type="button"
+                        onClick={toggle}
+                        aria-label="Expandir menu"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5B5B6B] transition-colors hover:bg-white hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                    >
+                        <PanelLeft className="h-[18px] w-[18px] rotate-180" aria-hidden="true" />
+                    </button>
+                )}
             </div>
-
-            <div className="border-t border-[#E1E1E5] pt-5 font-syne">
-                <CreditsBadge />
-                <UserMenu />
-            </div>
-
         </aside>
     );
 };

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Coins, CreditCard, HelpCircle, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronsUpDown, Coins, CreditCard, HelpCircle, Settings, ShieldCheck, UserRound } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import LogoutButton from "@/components/Auth/LogoutButton";
 import { useBilling } from "@/hooks/useBilling";
@@ -15,7 +15,7 @@ const itemClass =
   "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[#2C2B37] transition-colors hover:bg-[#F3FAFF] hover:text-[#0064B0]";
 
 /** Bloco do usuário no pé da barra lateral, com o menu de conta. */
-export default function UserMenu() {
+export default function UserMenu({ compact = false }: { compact?: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
   const { billing } = useBilling();
 
@@ -37,17 +37,22 @@ export default function UserMenu() {
         <button
           type="button"
           aria-label="Menu da conta"
-          className="flex w-full flex-col items-center gap-1.5 rounded-lg py-1 transition-colors hover:bg-white/70"
+          className={
+            compact
+              ? "flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+              : "flex h-[52px] w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+          }
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-blue text-sm font-bold text-white">
+          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand-blue text-sm font-bold text-white">
             {initial}
           </span>
-          <span className="w-full truncate text-center text-[11px] font-semibold text-slate-800">
-            {username || "Conta"}
-          </span>
-          {username ? (
-            <span className="-mt-1 w-full truncate text-center text-[10px] text-slate-500">@{username}</span>
+          {!compact ? (
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-sm font-semibold text-[#101323]">{username || "Conta"}</span>
+              <span className="truncate text-xs text-[#5B5B6B]">Conta e configurações</span>
+            </span>
           ) : null}
+          {!compact ? <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#5B5B6B]" aria-hidden="true" /> : null}
         </button>
       </PopoverTrigger>
       <PopoverContent side="right" align="end" sideOffset={12} className="w-60 rounded-2xl border-[#EDEEEF] bg-white p-2 font-syne">

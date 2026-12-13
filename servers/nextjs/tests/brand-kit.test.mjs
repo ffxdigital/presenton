@@ -458,7 +458,7 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
     path.resolve("app/(presentation-generator)/(dashboard)/Components/DashboardSidebar.tsx"),
     "utf8",
   );
-  assert.match(sidebar, /href="\/marca"/);
+  assert.match(sidebar, /href(=|: )"\/marca"/);
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   assert.match(page, /BrandKitApi\.save\(toBrandKitPayload\(form\)\)/);
   // Regras dos hooks: nenhum hook depois do retorno antecipado ("Carregando…").

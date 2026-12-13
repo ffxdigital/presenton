@@ -72,6 +72,10 @@ Perfis do `docker-compose.yml`: `production`, `production-gpu`, `development`, `
 
 `utils/promptStarters.ts` é a fonte única dos exemplos de briefing usados por `PromptInput` (chips em `/upload`, visíveis só com briefing vazio) e pelo `EmptyState` do painel (links `/upload?prompt=`). Para trocar ou acrescentar exemplos, edite só esse arquivo.
 
+## Barra lateral do painel
+
+`(dashboard)/Components/DashboardSidebar.tsx` alterna entre aberta e recolhida. O estado vem de `(dashboard)/utils/sidebarState.ts`: escolha salva em `localStorage` (`presenton_sidebar_collapsed`) ou largura de tela até 1023 px. `CreditsBadge` e `UserMenu` recebem `compact` para seguir o mesmo modo. As páginas de conta (`/perfil`, `/plano`, `/creditos`) continuam com `AccountSidebar`, escolhida em `SidebarSwitch`.
+
 ## Telas de login e cadastro
 
 `AuthGate` (login e configuração inicial) e `SignupCard` (cadastro público) compartilham `components/Auth/AuthLayout.tsx`, que monta o layout dividido e exporta as classes de campo, rótulo, botão e link. A imagem do painel é a constante `AUTH_COVER_IMAGE` (`/auth-cover.jpg`, servida de `servers/nextjs/public/`), aplicada como `background-image` para que a falta do arquivo caia no fundo escuro em vez de uma imagem quebrada. A imagem atual é abstrata e gerada por `scripts/generate-auth-cover.py` (Pillow; sem direitos de terceiros; `python3 scripts/generate-auth-cover.py` regrava o arquivo, e as cores e formas ficam no topo do script); para trocá-la, rode o script ou substitua o arquivo mantendo JPEG abaixo de 300 KB, que o teste `tests/auth-layout.test.mjs` exige. `scripts/generate-auth-cover.test.mjs` roda o script e confere JPEG 1600x2000 abaixo de 300 KB (pula sem Pillow). O login é por usuário, não por e-mail, e não há login social nem redefinição de senha.
