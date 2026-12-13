@@ -1,4 +1,5 @@
 'use client'
+import { slidesLabel } from "../utils/presentationMeta";
 import React from "react";
 
 import { Card, accentFromKey } from "@/components/ui/card";
@@ -176,26 +177,19 @@ export const PresentationCard = ({
             />
           )}
         </div>
-        <p
-          className={`absolute left-2 top-2 z-40 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize shadow-sm backdrop-blur-sm ${
-            presentationType === "smart"
-              ? "bg-[#F0F8FF]/95 text-[#0064B0]"
-              : "bg-white/90 text-[#475467]"
-          }`}
-        >
-          {presentationType === "smart" ? "Inteligente" : "Padrão"}
-        </p>
-        <p className="absolute right-2 top-2 z-40 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-[#191919] shadow-sm backdrop-blur-sm">
-          {presentation.n_slides ?? presentation?.slides?.length ?? 0}
-        </p>
+        {presentationType === "smart" ? (
+          <p className="absolute left-2 top-2 z-40 rounded-full bg-[#F0F8FF]/95 px-2.5 py-1 text-[11px] font-semibold text-[#0064B0] shadow-sm backdrop-blur-sm">
+            Inteligente
+          </p>
+        ) : null}
         <div className={`z-40 flex bg-white px-5 py-3 ${viewMode === "list" ? "min-w-0 flex-1 items-center border-l border-[#EDEEEF]" : "relative mt-auto w-full border-t border-[#EDEEEF]"}`}>
-          <div className="flex items-center justify-between gap-7 w-full">
-            <div className="flex flex-col items-start gap-1">
-              <div className="text-sm text-[#191919] font-semibold  overflow-hidden line-clamp-1">
+          <div className="flex items-center justify-between gap-3 w-full">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-1" title={title}>
+              <div className="w-full text-sm text-[#191919] font-semibold  overflow-hidden line-clamp-1">
                 <MarkdownRenderer content={title} className="text-sm mb-0  font-syne text-[#191919] font-semibold  overflow-hidden line-clamp-1" />
               </div>
-              <p className="text-[#808080] text-sm font-syne">
-                {new Date(presentation?.created_at).toLocaleDateString("pt-BR")}
+              <p data-testid="presentation-meta" className="text-[#808080] text-xs font-manrope">
+                {slidesLabel(presentation.n_slides ?? presentation?.slides?.length)} · {new Date(presentation?.created_at).toLocaleDateString("pt-BR")}
               </p>
 
             </div>
