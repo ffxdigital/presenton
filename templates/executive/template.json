@@ -1,7 +1,7 @@
 {
   "id": "executive",
   "name": "Executive",
-  "description": "Leadership-ready layouts with bold typography, crisp structure, and subtle violet accents for strategic, decision-focused presentations.",
+  "description": "Executivo, tom claro com violeta. Indicado para: Diretoria, estratégia, tomada de decisão.",
   "thumbnail": "static/thumbnail.png",
   "merged_components": [
     {

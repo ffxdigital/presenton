@@ -1,7 +1,7 @@
 {
   "id": "landmark",
   "name": "Landmark",
-  "description": "Bold architectural layouts with striking red accents, oversized imagery, and crisp typography for real estate development, property sales, and investment presentations.",
+  "description": "Imobiliário, tom claro com vermelho. Indicado para: Incorporação, venda de imóveis, investimento.",
   "thumbnail": "static/thumbnail.png",
   "icon_type": "regular",
   "fonts": {

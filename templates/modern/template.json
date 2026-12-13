@@ -1,7 +1,7 @@
 {
   "id": "modern",
   "name": "Modern",
-  "description": "Clean, contemporary layouts with generous whitespace, confident typography, and bold visual accents for a polished presentation.",
+  "description": "Moderno, tom claro. Indicado para: Apresentação geral, layout limpo com muito respiro.",
   "thumbnail": "static/thumbnail.png",
   "icon_type": "bold",
   "merged_components": [

@@ -1,7 +1,7 @@
 {
   "id": "standard",
   "name": "Standard",
-  "description": "Balanced, adaptable layouts that keep business and everyday content clear, organized, and easy to follow.",
+  "description": "Negócios, tom neutro. Indicado para: Apresentação do dia a dia, reunião, conteúdo organizado.",
   "thumbnail": "static/thumbnail.png",
   "icon_type": "bold",
   "merged_components": [

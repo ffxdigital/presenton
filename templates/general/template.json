@@ -1,7 +1,7 @@
 {
   "id": "general",
   "name": "General",
-  "description": "General template best for simple presentations, great spacing and clean layout.",
+  "description": "Geral, tom claro. Indicado para: Apresentações simples, layout limpo e bem espaçado.",
   "thumbnail": "static/thumbnail.png",
   "merged_components": [
     {

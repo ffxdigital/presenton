@@ -1,7 +1,7 @@
 {
   "id": "civic",
   "name": "Civic",
-  "description": "Modern, monochrome layouts with bold typography and structured compositions for government, policy, research, and public-sector presentations.",
+  "description": "Institucional, tom claro e monocromático. Indicado para: Governo, políticas públicas, pesquisa, setor público.",
   "thumbnail": "static/thumbnail.png",
   "icon_type": "regular",
   "fonts": {
