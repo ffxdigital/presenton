@@ -372,3 +372,21 @@ def test_risk_matrix_layout_tells_the_model_the_circles_hold_r_codes():
             missing.append(slug)
 
     assert missing == []
+
+
+def test_risk_matrix_header_label_fits_probabilidade():
+    """Regressão de 2026-12-14: em geração real o modelo escreveu "Probabilidade"
+    (100 px) em `section_label_13` do menu do topo da matriz de risco, cuja caixa
+    tinha 91 px, e o texto quebrava no meio. A caixa passou a 111 px, alargada
+    dos dois lados, com o texto centrado no mesmo ponto.
+    """
+    for slug in (
+        "rainha-status-report-de-projeto-indigo",
+        "rainha-status-report-de-projeto-preto-verde-agua",
+    ):
+        template = json.loads((TEMPLATE_DIR.parent / slug / "template.json").read_text(encoding="utf-8"))
+        layout = next(item for item in template["layouts"] if item["id"] == "text_content_slide_14")
+        element = next(item for item in _text_elements(layout) if item["name"] == "section_label_13")
+        assert element["size"]["width"] >= 111
+        center = element["position"]["x"] + element["size"]["width"] / 2
+        assert abs(center - (717.31 + 91.39 / 2)) < 0.05

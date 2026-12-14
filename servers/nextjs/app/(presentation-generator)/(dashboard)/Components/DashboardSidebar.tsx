@@ -83,7 +83,7 @@ const DashboardSidebar = ({
             ? [{
                 href: "/templates",
                 label: "Templates",
-                title: "Templates padrão",
+                title: "Templates",
                 icon: (active: boolean) => <TemplateNavIcon active={active} className="h-[18px] w-[18px] text-current" />,
             }]
             : []),

@@ -57,6 +57,8 @@ test("the new-presentation button lives in the page header, not in the sidebar; 
 test("com a barra recolhida, os itens do menu mostram tooltip ao lado", async () => {
   const sidebar = await readFile(`${dir}/Components/DashboardSidebar.tsx`, "utf8");
   assert.match(sidebar, /<TooltipProvider/);
+  assert.doesNotMatch(sidebar, /Templates padrão/);
+  assert.match(sidebar, /label: "Templates",\s*title: "Templates",/);
   assert.match(sidebar, /<SidebarTooltip key=\{link\.href\} label=\{link\.title\} enabled=\{compact\}>/);
   assert.match(sidebar, /<SidebarTooltip label="Expandir menu" enabled>/);
   // sem o title nativo, que duplicaria o tooltip na barra recolhida
