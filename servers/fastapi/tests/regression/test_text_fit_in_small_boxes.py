@@ -365,7 +365,10 @@ def test_risk_matrix_layout_tells_the_model_the_circles_hold_r_codes():
         template = json.loads((TEMPLATE_DIR.parent / slug / "template.json").read_text(encoding="utf-8"))
         layout = next(item for item in template["layouts"] if item["id"] == "text_content_slide_14")
         description = layout.get("description", "")
-        if "R1" not in description or "same code" not in description:
+        # Os círculos levam o código; as pílulas de nível (label_7 a label_12)
+        # continuam com o nível em palavras. Sem citar os campos, o modelo pôs
+        # "R1" também nas pílulas (geração real de 2026-12-14).
+        if "R1" not in description or "same code" not in description or "label_7" not in description:
             missing.append(slug)
 
     assert missing == []

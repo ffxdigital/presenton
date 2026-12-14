@@ -17100,7 +17100,7 @@
   },
   {
    "id": "text_content_slide_14",
-   "description": "Risk matrix slide with a list of risks, each with a level, a label and short mitigation text. Every round badge holds only a risk code written as R1, R2, R3 and so on (never a name, a level or any other word); the badge placed on the matrix and the badge of the same risk in the list use the same code.",
+   "description": "Risk matrix slide with a list of risks, each with a level, a label and short mitigation text. The round badges (the section_label fields) hold only a risk code written as R1, R2, R3 and so on, never a name or a level; the badge placed on the matrix and the badge of the same risk in the list use the same code. The level tag at the right of each list row (label_7 to label_12) is not a code: it keeps the risk level in words, such as Alto, Médio or Baixo.",
    "components": [
     {
      "id": "background_canvas",
