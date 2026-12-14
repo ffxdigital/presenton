@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import SidebarTooltip from "./SidebarTooltip";
 import { Coins } from "lucide-react";
 import { useBilling } from "@/hooks/useBilling";
 import { formatCredits, getBalanceState, getUsedPercent } from "@/lib/billing";
@@ -28,15 +29,16 @@ export default function CreditsBadge({ compact = false }: { compact?: boolean })
 
   if (compact) {
     return (
-      <Link
-        href="/creditos"
-        aria-label={`Créditos: ${balance}`}
-        title="Ver créditos"
-        className="flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors hover:bg-white"
-      >
-        <Coins className={`h-[18px] w-[18px] ${STATE_TEXT[state]}`} aria-hidden="true" />
-        <span className={`text-[11px] font-semibold ${STATE_TEXT[state]}`}>{balance}</span>
-      </Link>
+      <SidebarTooltip label={`Créditos: ${balance} · ver detalhes`} enabled>
+        <Link
+          href="/creditos"
+          aria-label={`Créditos: ${balance}`}
+          className="flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors hover:bg-white"
+        >
+          <Coins className={`h-[18px] w-[18px] ${STATE_TEXT[state]}`} aria-hidden="true" />
+          <span className={`text-[11px] font-semibold ${STATE_TEXT[state]}`}>{balance}</span>
+        </Link>
+      </SidebarTooltip>
     );
   }
 

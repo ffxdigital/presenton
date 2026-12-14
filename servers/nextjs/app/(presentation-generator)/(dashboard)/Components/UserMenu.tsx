@@ -8,6 +8,8 @@ import LogoutButton from "@/components/Auth/LogoutButton";
 import { useBilling } from "@/hooks/useBilling";
 import { formatCredits } from "@/lib/billing";
 import { getApiUrl } from "@/utils/api";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { sidebarTooltipClass } from "./SidebarTooltip";
 
 type Me = { username: string | null; role: "admin" | "user" | null };
 
@@ -33,7 +35,9 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
 
   return (
     <Popover>
+      <Tooltip open={compact ? undefined : false}>
       <PopoverTrigger asChild>
+        <TooltipTrigger asChild>
         <button
           type="button"
           aria-label="Menu da conta"
@@ -54,7 +58,12 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
           ) : null}
           {!compact ? <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#5B5B6B]" aria-hidden="true" /> : null}
         </button>
+        </TooltipTrigger>
       </PopoverTrigger>
+      <TooltipContent side="right" sideOffset={12} className={sidebarTooltipClass}>
+        Conta e configurações
+      </TooltipContent>
+      </Tooltip>
       <PopoverContent side="right" align="end" sideOffset={12} className="w-60 rounded-2xl border-[#EDEEEF] bg-white p-2 font-syne">
         <div className="px-3 pb-2 pt-1">
           <p className="truncate text-sm font-semibold text-[#1F1D2A]">{username}</p>

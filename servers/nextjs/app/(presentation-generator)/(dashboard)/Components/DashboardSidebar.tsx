@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import TemplateNavIcon from "./TemplateNavIcon";
 import CreditsBadge from "./CreditsBadge";
 import UserMenu from "./UserMenu";
+import SidebarTooltip from "./SidebarTooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import {
     SIDEBAR_COLLAPSED_KEY,
     isNavItemActive,
@@ -102,6 +104,7 @@ const DashboardSidebar = ({
     ];
 
     return (
+        <TooltipProvider delayDuration={150}>
         <aside
             data-testid="dashboard-sidebar"
             data-compact={compact ? "true" : "false"}
@@ -136,13 +139,13 @@ const DashboardSidebar = ({
                 {links.map((link) => {
                     const active = isNavItemActive(pathname, link.href);
                     return (
+                        <SidebarTooltip key={link.href} label={link.title} enabled={compact}>
                         <Link
-                            key={link.href}
                             prefetch={false}
                             href={link.href}
                             aria-label={link.label}
                             aria-current={active ? "page" : undefined}
-                            title={link.title}
+                            title={compact ? undefined : link.title}
                             className={cn(
                                 "flex h-10 items-center rounded-[10px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]",
                                 compact ? "w-11 justify-center" : "gap-3 px-3",
@@ -154,6 +157,7 @@ const DashboardSidebar = ({
                             {link.icon(active)}
                             {!compact && link.label}
                         </Link>
+                        </SidebarTooltip>
                     );
                 })}
             </nav>
@@ -162,6 +166,7 @@ const DashboardSidebar = ({
                 <CreditsBadge compact={compact} />
                 <UserMenu compact={compact} />
                 {compact && canToggle && (
+<SidebarTooltip label="Expandir menu" enabled>
                     <button
                         type="button"
                         onClick={toggle}
@@ -170,9 +175,11 @@ const DashboardSidebar = ({
                     >
                         <PanelLeft className="h-[18px] w-[18px] rotate-180" aria-hidden="true" />
                     </button>
+                </SidebarTooltip>
                 )}
             </div>
         </aside>
+        </TooltipProvider>
     );
 };
 
