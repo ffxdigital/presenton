@@ -59,3 +59,38 @@ test("brand kit page header follows the templates page title pattern", async () 
   }
   assert.ok(!brand.includes("<Palette"), "no icon beside the title");
 });
+
+test("a closed section opens by itself when one of its fields has an error", () => {
+  assert.deepEqual([...mod.sectionsWithIssues({})], []);
+  assert.deepEqual([...mod.sectionsWithIssues({ primary: "x", tagline: "y", footerText: "z", textContrast: "aviso" })].sort(), ["conteudo", "identidade", "slides"]);
+  assert.deepEqual([...mod.sectionsWithIssues({ primary: undefined })], []);
+  assert.deepEqual(mod.DEFAULT_OPEN_SECTIONS, ["identidade"]);
+});
+
+test("form is dirty only when it differs from the saved kit or a logo is waiting", () => {
+  assert.equal(mod.isBrandFormDirty({ a: 1 }, { a: 1 }, false), false);
+  assert.equal(mod.isBrandFormDirty({ a: 2 }, { a: 1 }, false), true);
+  assert.equal(mod.isBrandFormDirty({ a: 1 }, { a: 1 }, true), true);
+});
+
+test("page has collapsible sections, an unsaved-changes notice and a compact import card", async () => {
+  const page = await readFile(`${dir}/page.tsx`, "utf8");
+  for (const id of ["identidade", "tipografia", "slides", "conteudo"]) {
+    assert.match(page, new RegExp(`aria-controls="${id}-body"`));
+    assert.match(page, new RegExp(`id="${id}-body" hidden=\\{!sectionOpen\\("${id}"\\)\\}`));
+  }
+  assert.match(page, /onClick=\{\(\) => openSection\(section\.id\)\}/);
+  assert.match(page, /addEventListener\("beforeunload"/);
+  assert.match(page, /data-testid="brand-save-state"/);
+  assert.match(page, /Alterações não salvas/);
+  assert.match(page, /data-testid="brand-import-collapsed"/);
+  assert.match(page, /importOpen \?\? \(!kit \|\| Boolean\(suggestion\)\)/);
+  assert.match(page, /max-w-\[1480px\]/);
+});
+
+test("sections scroll clear of the sticky title bar and section menu", async () => {
+  const page = await readFile(`${dir}/page.tsx`, "utf8");
+  for (const id of ["identidade", "tipografia", "slides", "conteudo"]) {
+    assert.match(page, new RegExp(`<section id="${id}" className="scroll-mt-40 `));
+  }
+});

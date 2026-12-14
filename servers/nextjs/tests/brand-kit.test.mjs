@@ -485,7 +485,7 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   }
   // Prévia em destaque: coluna maior, fixa, com capa, interno e encerramento.
   assert.match(page, /<BrandPreview form=\{form\} theme=\{previewTheme\} logos=\{previewLogos\} \/>/);
-  assert.match(page, /lg:grid-cols-\[minmax\(0,5fr\)_minmax\(0,7fr\)\]/);
+  assert.match(page, /lg:grid-cols-\[minmax\(0,6fr\)_minmax\(0,5fr\)\]/);
   assert.match(page, /lg:sticky/);
   const preview = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/BrandPreview.tsx"), "utf8");
   for (const label of ["Capa", "Slide interno", "Encerramento"]) assert.match(preview, new RegExp(`label: "${label}"`));

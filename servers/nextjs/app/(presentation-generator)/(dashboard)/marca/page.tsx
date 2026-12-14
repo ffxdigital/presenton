@@ -16,7 +16,15 @@ import {
 } from "../../services/api/brand-kit";
 import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 import BrandPreview from "./BrandPreview";
-import { BRAND_SECTIONS, brandProgressLabel, brandSectionProgress } from "./sectionProgress";
+import {
+  BRAND_SECTIONS,
+  DEFAULT_OPEN_SECTIONS,
+  brandProgressLabel,
+  brandSectionProgress,
+  isBrandFormDirty,
+  sectionsWithIssues,
+  type BrandSectionId,
+} from "./sectionProgress";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
@@ -409,6 +417,37 @@ export default function MarcaPage() {
   }, [load]);
 
   const issues = useMemo(() => validateBrandForm(form), [form]);
+  // O que está salvo, no mesmo formato do envio, para saber se há alteração pendente.
+  const dirty = useMemo(
+    () =>
+      isBrandFormDirty(
+        toBrandKitPayload(form),
+        toBrandKitPayload(kit ? brandFormFromKit(kit) : EMPTY_BRAND_FORM),
+        Boolean(pendingLogo),
+      ),
+    [form, kit, pendingLogo],
+  );
+  const [openSections, setOpenSections] = useState<Set<BrandSectionId>>(() => new Set(DEFAULT_OPEN_SECTIONS));
+  const [importOpen, setImportOpen] = useState<boolean | null>(null);
+  const sectionOpen = (id: BrandSectionId) => openSections.has(id) || sectionsWithIssues(issues).has(id);
+  const toggleSection = (id: BrandSectionId) =>
+    setOpenSections((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const openSection = (id: BrandSectionId) => setOpenSections((current) => new Set(current).add(id));
+  // Sair com alteração pendente pede confirmação do navegador.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const previewTheme = useMemo(() => buildPreviewTheme(form), [form]);
   // Antes de qualquer retorno antecipado: hooks precisam rodar sempre na mesma ordem.
   const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
@@ -542,8 +581,10 @@ export default function MarcaPage() {
   useEffect(() => {
     if (loading) return;
     const target = new URLSearchParams(window.location.search).get("importar");
-    if (target === "site") importUrlInput.current?.focus();
-    if (target === "pptx") importDeckInput.current?.focus();
+    if (target === "site" || target === "pptx") {
+      setImportOpen(true);
+      window.setTimeout(() => (target === "site" ? importUrlInput : importDeckInput).current?.focus(), 0);
+    }
   }, [loading]);
 
   if (loading) {
@@ -556,6 +597,7 @@ export default function MarcaPage() {
     null;
   const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
   const progress = brandSectionProgress(form, Boolean(previewLogos.forLight || previewLogos.forDark));
+  const importExpanded = importOpen ?? (!kit || Boolean(suggestion));
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
@@ -570,7 +612,7 @@ export default function MarcaPage() {
         </p>
       </div>
     </div>
-    <div className="mx-auto max-w-7xl p-6 font-syne sm:p-10">
+    <div className="mx-auto max-w-[1480px] p-6 font-syne sm:p-10">
 
       {planNotice ? (
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
@@ -604,6 +646,7 @@ export default function MarcaPage() {
           <a
             key={section.id}
             href={`#${section.id}`}
+            onClick={() => openSection(section.id)}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 font-manrope text-xs font-semibold transition-colors ${progress[section.id] ? "border-[#B8DAF5] bg-[#E5F1FB] text-[#0064B0]" : "border-[#E6E6EB] bg-white text-[#475467] hover:border-[#B8DAF5]"}`}
           >
             {progress[section.id] ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}
@@ -614,20 +657,50 @@ export default function MarcaPage() {
         <span className="ml-auto hidden shrink-0 font-manrope text-xs text-[#6B6B6B] sm:inline">{brandProgressLabel(progress)}</span>
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div className="space-y-8">
-          <section id="identidade" className="scroll-mt-20 space-y-4">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Identidade</h2>
-              <p className="text-xs text-[#9A9AA5]">Nome, cores e logos da marca.</p>
-            </div>
-          <Card className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5" aria-labelledby="brand-import-title">
+          <section id="identidade" className="scroll-mt-40 space-y-4">
+            <button
+              type="button"
+              aria-expanded={sectionOpen("identidade")}
+              aria-controls="identidade-body"
+              onClick={() => toggleSection("identidade")}
+              className="flex w-full items-center justify-between gap-3 text-left"
+            >
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Identidade</span>
+                <span className="block text-xs text-[#9A9AA5]">Nome, cores e logos da marca.</span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("identidade") ? "rotate-180" : ""}`}
+              />
+            </button>
+            <div id="identidade-body" hidden={!sectionOpen("identidade")} className="space-y-4">
+          {!importExpanded ? (
+            <button
+              type="button"
+              data-testid="brand-import-collapsed"
+              onClick={() => setImportOpen(true)}
+              className="flex w-full items-center gap-3 rounded-xl border border-dashed border-[#0064B0]/40 bg-[#F5F9FD] px-4 py-3 text-left font-manrope text-sm font-semibold text-[#0064B0] hover:bg-[#EBF3FB]"
+            >
+              <Globe className="h-4 w-4" aria-hidden="true" />
+              Atualizar a partir de um site ou apresentação
+            </button>
+          ) : (
+          <Card
+            data-testid="brand-import-card"
+            className={`space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5 ${kit ? "" : "ring-2 ring-[#0064B0]/20"}`}
+            aria-labelledby="brand-import-title"
+          >
             <div className="flex items-start gap-3">
               <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
               <div>
                 <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar de um site</p>
                 <p className="text-xs text-[#6B6B6B]">
-                  Informe o site da empresa e sugerimos nome, cores, fontes e logo. Você revisa antes de aplicar.
+                  {kit
+                    ? "Informe o site da empresa e sugerimos nome, cores, fontes e logo. Você revisa antes de aplicar."
+                    : "O jeito mais rápido de começar: informe o site da empresa e sugerimos nome, cores, fontes e logo; depois a IA monta uma apresentação de exemplo no mesmo padrão."}
                 </p>
               </div>
             </div>
@@ -714,14 +787,19 @@ export default function MarcaPage() {
                   </p>
                 ) : null}
                 <div className="flex gap-2">
-                  <Button type="button" size="sm" onClick={() => void applySuggestion(suggestion)} disabled={busy}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={suggestion.site_summary ? "outline" : "default"}
+                    onClick={() => void applySuggestion(suggestion)}
+                    disabled={busy}
+                  >
                     Aplicar ao kit
                   </Button>
                   {generationEnabled !== false && suggestion.site_summary ? (
                     <Button
                       type="button"
                       size="sm"
-                      variant="outline"
                       data-testid="brand-import-sample-deck"
                       onClick={() => void generateSampleDeck(suggestion)}
                       disabled={busy}
@@ -736,6 +814,7 @@ export default function MarcaPage() {
               </div>
             ) : null}
           </Card>
+          )}
 
           <Card className="space-y-4 p-5">
             <div className="flex items-center justify-between gap-4">
@@ -833,13 +912,27 @@ export default function MarcaPage() {
             </div>
           </Card>
 
+            </div>
           </section>
 
-          <section id="tipografia" className="scroll-mt-20 space-y-4">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Tipografia</h2>
-              <p className="text-xs text-[#9A9AA5]">Fontes dos títulos e do texto dos slides.</p>
-            </div>
+          <section id="tipografia" className="scroll-mt-40 space-y-4">
+            <button
+              type="button"
+              aria-expanded={sectionOpen("tipografia")}
+              aria-controls="tipografia-body"
+              onClick={() => toggleSection("tipografia")}
+              className="flex w-full items-center justify-between gap-3 text-left"
+            >
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Tipografia</span>
+                <span className="block text-xs text-[#9A9AA5]">Fontes dos títulos e do texto dos slides.</span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("tipografia") ? "rotate-180" : ""}`}
+              />
+            </button>
+            <div id="tipografia-body" hidden={!sectionOpen("tipografia")} className="space-y-4">
           <Card className="space-y-3 p-5">
             <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
             <p className="text-xs text-[#6B6B6B]">
@@ -885,13 +978,27 @@ export default function MarcaPage() {
             </p>
           </Card>
 
+            </div>
           </section>
 
-          <section id="slides" className="scroll-mt-20 space-y-4">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Slides</h2>
-              <p className="text-xs text-[#9A9AA5]">Onde entram o logo, o rodapé e o encerramento.</p>
-            </div>
+          <section id="slides" className="scroll-mt-40 space-y-4">
+            <button
+              type="button"
+              aria-expanded={sectionOpen("slides")}
+              aria-controls="slides-body"
+              onClick={() => toggleSection("slides")}
+              className="flex w-full items-center justify-between gap-3 text-left"
+            >
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Slides</span>
+                <span className="block text-xs text-[#9A9AA5]">Onde entram o logo, o rodapé e o encerramento.</span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("slides") ? "rotate-180" : ""}`}
+              />
+            </button>
+            <div id="slides-body" hidden={!sectionOpen("slides")} className="space-y-4">
           <Card className="space-y-4 p-5" aria-labelledby="brand-slides-title">
             <div>
               <p id="brand-slides-title" className="text-sm font-semibold text-[#1F1D2A]">
@@ -974,13 +1081,27 @@ export default function MarcaPage() {
             ) : null}
           </Card>
 
+            </div>
           </section>
 
-          <section id="conteudo" className="scroll-mt-20 space-y-4">
-            <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Conteúdo</h2>
-              <p className="text-xs text-[#9A9AA5]">Como a IA escreve com a sua marca.</p>
-            </div>
+          <section id="conteudo" className="scroll-mt-40 space-y-4">
+            <button
+              type="button"
+              aria-expanded={sectionOpen("conteudo")}
+              aria-controls="conteudo-body"
+              onClick={() => toggleSection("conteudo")}
+              className="flex w-full items-center justify-between gap-3 text-left"
+            >
+              <span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Conteúdo</span>
+                <span className="block text-xs text-[#9A9AA5]">Como a IA escreve com a sua marca.</span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("conteudo") ? "rotate-180" : ""}`}
+              />
+            </button>
+            <div id="conteudo-body" hidden={!sectionOpen("conteudo")} className="space-y-4">
           <Card className="space-y-2 p-5">
             <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
               Tom de voz e regras de redação
@@ -1057,6 +1178,7 @@ export default function MarcaPage() {
             />
           </Card>
 
+            </div>
           </section>
 
           <div className="sticky bottom-0 z-10 -mx-1 flex items-center gap-3 border-t border-[#E1E1E5] bg-white/95 px-1 py-3 backdrop-blur">
@@ -1076,7 +1198,19 @@ export default function MarcaPage() {
               <span role="status" className="text-xs text-red-600">
                 Corrija os campos marcados para salvar.
               </span>
-            ) : null}
+            ) : (
+              <span
+                role="status"
+                data-testid="brand-save-state"
+                className={`inline-flex items-center gap-1.5 font-manrope text-xs ${dirty ? "text-amber-800" : "text-[#6B6B6B]"}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${dirty ? "bg-amber-500" : "bg-green-500"}`}
+                />
+                {dirty ? "Alterações não salvas" : kit ? "Tudo salvo" : "Kit ainda não criado"}
+              </span>
+            )}
           </div>
         </div>
 
