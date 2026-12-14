@@ -38,9 +38,13 @@ test("active nav item matches the section and its subpages only", () => {
   assert.equal(state.isNavItemActive(null, "/marca"), false);
 });
 
-test("sidebar has the new-presentation shortcut, readable labels and compact parts", async () => {
+test("the new-presentation button lives in the page header, not in the sidebar; labels and compact parts stay", async () => {
   const sidebar = await readFile(`${dir}/Components/DashboardSidebar.tsx`, "utf8");
-  assert.match(sidebar, /href="\/upload"[\s\S]*?Nova apresentação/);
+  assert.doesNotMatch(sidebar, /Nova apresentação/);
+  assert.doesNotMatch(sidebar, /href="\/upload"/);
+  const page = await readFile(`${dir}/dashboard/components/DashboardPage.tsx`, "utf8");
+  assert.match(page, /data-testid="dashboard-new-presentation"/);
+  assert.match(page, /href="\/upload"[\s\S]*?Nova apresentação[\s\S]*?<\/header>/);
   assert.match(sidebar, /label: "Kit de marca"/);
   assert.match(sidebar, /aria-current=\{active \? "page" : undefined\}/);
   assert.doesNotMatch(sidebar, /text-\[11px\]/);

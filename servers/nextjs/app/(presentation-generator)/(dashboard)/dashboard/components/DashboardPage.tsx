@@ -18,7 +18,7 @@ import { LegacyPresentationsTable } from "@/app/(presentation-generator)/(dashbo
 import { PresentationGenerationApi } from "@/app/(presentation-generator)/services/api/presentation-generation";
 import Link from "next/link";
 import Image from "next/image";
-import { FilePlus2, Loader2, Search } from "lucide-react";
+import { FilePlus2, Loader2, Plus, Search } from "lucide-react";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
@@ -121,6 +121,7 @@ function DashboardHeader({ count }: { count: number | null }) {
         </div>
       </div>
 
+      <div className="flex max-w-full items-center gap-3 max-lg:w-full max-lg:flex-wrap">
       {isAdmin || isElectronApp ? (
       <div className="max-w-full overflow-x-auto hide-scrollbar lg:overflow-visible">
         <div className="flex h-[42.24px] w-max max-w-none items-center gap-3 rounded-full pl-3">
@@ -207,6 +208,16 @@ function DashboardHeader({ count }: { count: number | null }) {
         </div>
       </div>
       ) : null}
+      <Link
+        href="/upload"
+        prefetch={false}
+        data-testid="dashboard-new-presentation"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,120,212,0.28)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2"
+      >
+        <Plus aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.2} />
+        Nova apresentação
+      </Link>
+      </div>
     </header>
   );
 }

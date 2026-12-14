@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { LayoutDashboard, Star, Brain, Settings, UsersRound, Palette, Plus, PanelLeft } from "lucide-react";
+import { LayoutDashboard, Star, Brain, Settings, UsersRound, Palette, PanelLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -131,20 +131,6 @@ const DashboardSidebar = ({
                     </button>
                 )}
             </div>
-
-            <Link
-                href="/upload"
-                prefetch={false}
-                aria-label="Nova apresentação"
-                title="Nova apresentação"
-                className={cn(
-                    "flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0078D4] text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,120,212,0.28)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2",
-                    compact ? "w-11" : "w-full",
-                )}
-            >
-                <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden="true" />
-                {!compact && "Nova apresentação"}
-            </Link>
 
             <nav className={cn("flex flex-col gap-1", compact && "items-center")} aria-label="Seções do painel">
                 {links.map((link) => {
