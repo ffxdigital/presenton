@@ -44,3 +44,18 @@ test("mobile preview starts collapsed behind a toggle", async () => {
   assert.match(page, /data-testid="brand-preview-toggle"[\s\S]*lg:hidden/);
   assert.match(page, /id="brand-preview-panel" className=\{`\$\{previewOpen \? "mt-3 block" : "hidden"\} lg:mt-0 lg:block`\}/);
 });
+
+test("brand kit page header follows the templates page title pattern", async () => {
+  const brand = await readFile(`${dir}/page.tsx`, "utf8");
+  const templates = await readFile("app/(presentation-generator)/(dashboard)/templates/components/TemplatePanel.tsx", "utf8");
+  const bar = 'sticky top-0 right-0 z-50 border-b border-[#EDEEEF] bg-white/80 px-4 py-5 backdrop-blur sm:px-6';
+  const title = 'font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]';
+  const subtitle = 'mt-1 font-manrope text-sm text-[#667085]';
+
+  for (const source of [templates, brand]) {
+    assert.ok(source.includes(bar), "sticky header bar");
+    assert.ok(source.includes(title), "page title style");
+    assert.ok(source.includes(subtitle), "page subtitle style");
+  }
+  assert.ok(!brand.includes("<Palette"), "no icon beside the title");
+});

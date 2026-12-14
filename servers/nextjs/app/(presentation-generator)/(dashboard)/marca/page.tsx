@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, ImagePlus, Palette, Paperclip, Trash2, Upload } from "lucide-react";
+import { Check, ChevronDown, Globe, ImagePlus, Paperclip, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -527,16 +527,18 @@ export default function MarcaPage() {
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
+    <>
+    <div className="sticky top-0 right-0 z-50 border-b border-[#EDEEEF] bg-white/80 px-4 py-5 backdrop-blur sm:px-6">
+      <div className="min-w-0">
+        <h1 data-testid="brand-kit-title" className="font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
+          Kit de marca
+        </h1>
+        <p className="mt-1 font-manrope text-sm text-[#667085]">
+          Cores, fonte, logo e tom de voz da sua empresa para as novas apresentações.
+        </p>
+      </div>
+    </div>
     <div className="mx-auto max-w-7xl p-6 font-syne sm:p-10">
-      <header className="mb-6 flex items-center gap-3">
-        <Palette className="h-6 w-6 text-[#0064B0]" aria-hidden="true" />
-        <div>
-          <h1 className="text-xl font-semibold text-[#1F1D2A]">Kit de marca</h1>
-          <p className="text-sm text-[#6B6B6B]">
-            Cores, fonte, logo e tom de voz da sua empresa para as novas apresentações.
-          </p>
-        </div>
-      </header>
 
       {planNotice ? (
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
@@ -1063,5 +1065,6 @@ export default function MarcaPage() {
         </aside>
       </div>
     </div>
+    </>
   );
 }
