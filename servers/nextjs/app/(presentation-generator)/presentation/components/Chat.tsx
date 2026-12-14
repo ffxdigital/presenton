@@ -2532,13 +2532,23 @@ const Chat = ({
             </div>
           ) : (
             <div className="flex h-full items-center justify-center px-6 pb-4">
-              <h3 className="-translate-y-2 text-center text-[22px] font-normal leading-[1.12] tracking-[-0.66px] text-[#4A4A4A]">
-                {isOutlineVariant ? "Como posso melhorar" : "What can I do"}
-                <br />
-                {isOutlineVariant
-                  ? "sua estrutura hoje?"
-                  : "para sua apresentação hoje?"}
-              </h3>
+              <div
+                data-testid="chat-empty-state"
+                className="-translate-y-2 flex max-w-[260px] flex-col items-center text-center"
+              >
+                <h3 className="text-[22px] font-medium leading-[1.15] tracking-[-0.66px] text-[#2B2B2B]">
+                  {isOutlineVariant ? "Como posso melhorar" : "O que posso fazer"}
+                </h3>
+                <span
+                  aria-hidden="true"
+                  className="my-3 h-px w-12 bg-[#C9D8F0]"
+                />
+                <p className="text-[18px] font-normal leading-[1.25] tracking-[-0.4px] text-[#6B6B6B]">
+                  {isOutlineVariant
+                    ? "sua estrutura hoje?"
+                    : "pela sua apresentação hoje?"}
+                </p>
+              </div>
             </div>
           )}
         </div>
