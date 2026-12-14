@@ -24,6 +24,7 @@ from llmai.shared import (
 from constants.presentation import MAX_NUMBER_OF_SLIDES
 from services.configured_llm import resolve_configured_llm
 from utils.llm_client_error_handler import handle_llm_client_exceptions
+from services.billing.rates import smart_mode_billing
 from utils.get_env import get_smart_model_env
 from utils.llm_config import (
     disable_thinking,
@@ -868,7 +869,7 @@ def _get_smart_reasoning_config(model: str, client=None) -> tuple[ReasoningConfi
     )
 
 
-async def generate_smart_presentation(
+async def _generate_smart_presentation(
     *,
     content: str,
     n_slides: int,
@@ -1077,3 +1078,9 @@ async def generate_smart_presentation(
             f"{len(accepted_slides)} valid slides were retained"
         ),
     ) from last_exception
+
+
+async def generate_smart_presentation(**kwargs: Any) -> dict[str, Any]:
+    """Gera o deck Inteligente; o consumo de texto sai com o multiplicador do modo."""
+    with smart_mode_billing():
+        return await _generate_smart_presentation(**kwargs)

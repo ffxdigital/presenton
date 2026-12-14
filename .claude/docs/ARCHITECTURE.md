@@ -85,3 +85,7 @@ O login oferece "Esqueceu a senha?" quando o cadastro público está ligado: `Fo
 ## Recursos por plano
 
 `services/billing/wallet.py` define os `features` de cada plano padrão e `NO_PLAN_FEATURES`; `effective_features` trata recurso ausente como negado. Rotas inteiras são barradas pelo middleware (`enforcement.check_credits`, padrões em `_FEATURE_PATTERNS`); recursos usados dentro de uma rota maior, como o Kit de Marca, perguntam a `enforcement.owner_has_feature`. Recurso novo entra nos planos padrão, em `NO_PLAN_FEATURES`, em `FEATURE_LABELS` e na lista do cartão de plano (`planFeatureList` em `servers/nextjs/lib/billing.ts`); `seed_default_plans` completa as chaves que faltam nos planos já gravados.
+
+## Visual da apresentação (roteamento interno)
+
+O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentationVisual.ts` converte a escolha em `{generationMode, brandStyleId, useBrandKit, templateId}`: visual da empresa roda no Inteligente quando o plano inclui `smart_generation` (senão no Padrão, com a recoloração do kit, que só troca cor principal e de gráfico); visual pronto roda no Padrão com o template de origem do estilo (barato e previsível) e sem o kit da conta. O servidor continua decidindo permissões (`enforcement`). `POST /brand-kit/import-pptx` sugere kit a partir do tema do PPTX (lxml sem entidades, limites de tamanho) e nunca grava; quem salva é o cliente, depois da revisão.

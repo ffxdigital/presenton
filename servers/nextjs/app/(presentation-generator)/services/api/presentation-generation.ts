@@ -94,6 +94,8 @@ export class PresentationGenerationApi {
     generation_mode = "standard",
     community_design_ids,
     reference_template_ids,
+    brand_style_id,
+    use_brand_kit,
   }: {
     content: string;
     version?: PresentationVersion;
@@ -109,6 +111,9 @@ export class PresentationGenerationApi {
     generation_mode?: "standard" | "smart";
     community_design_ids?: number[];
     reference_template_ids?: string[];
+    brand_style_id?: string;
+    /** Falso: o kit da conta não entra (visual pronto ou nenhum). */
+    use_brand_kit?: boolean;
   }) {
     try {
       const limitedSlideCount =
@@ -135,6 +140,8 @@ export class PresentationGenerationApi {
             generation_mode,
             community_design_ids,
             reference_template_ids,
+            brand_style_id,
+            use_brand_kit,
           }),
           cache: "no-cache",
         }

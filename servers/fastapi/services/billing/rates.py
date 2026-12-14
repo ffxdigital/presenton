@@ -6,10 +6,32 @@ ambiente sem alterar código.
 """
 
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Iterator
 
 DEFAULT_CREDITS_PER_1K_INPUT_TOKENS = 0.05
 DEFAULT_CREDITS_PER_1K_OUTPUT_TOKENS = 0.20
-DEFAULT_CREDITS_PER_IMAGE = 2.0
+DEFAULT_CREDITS_PER_IMAGE = 5.0
+# O modo Inteligente usa um modelo muito mais caro por token (Sonnet custa cerca
+# de 20x o Haiku); sem multiplicador os dois gastariam o mesmo crédito.
+DEFAULT_SMART_MULTIPLIER = 10.0
+
+_SMART_MODE: ContextVar[bool] = ContextVar("presenton_billing_smart_mode", default=False)
+
+
+@contextmanager
+def smart_mode_billing() -> Iterator[None]:
+    """Marca as chamadas de texto feitas dentro do bloco como modo Inteligente."""
+    token = _SMART_MODE.set(True)
+    try:
+        yield
+    finally:
+        _SMART_MODE.reset(token)
+
+
+def is_smart_mode_billing() -> bool:
+    return _SMART_MODE.get()
 
 
 def _float_env(name: str, default: float) -> float:
@@ -23,8 +45,16 @@ def _float_env(name: str, default: float) -> float:
     return value if value >= 0 else default
 
 
-def credits_for_llm(input_tokens: int, output_tokens: int) -> float:
-    """Créditos de uma chamada de texto, a partir dos tokens de entrada e saída."""
+def smart_multiplier() -> float:
+    """Multiplicador do modo Inteligente (`BILLING_SMART_MULTIPLIER`, padrão 10)."""
+    return _float_env("BILLING_SMART_MULTIPLIER", DEFAULT_SMART_MULTIPLIER)
+
+
+def credits_for_llm(input_tokens: int, output_tokens: int, smart: bool = False) -> float:
+    """Créditos de uma chamada de texto, a partir dos tokens de entrada e saída.
+
+    Com `smart=True` aplica o multiplicador do modo Inteligente.
+    """
     input_rate = _float_env(
         "BILLING_CREDITS_PER_1K_INPUT", DEFAULT_CREDITS_PER_1K_INPUT_TOKENS
     )
@@ -34,6 +64,8 @@ def credits_for_llm(input_tokens: int, output_tokens: int) -> float:
     total = (max(input_tokens, 0) / 1000) * input_rate + (
         max(output_tokens, 0) / 1000
     ) * output_rate
+    if smart:
+        total *= smart_multiplier()
     return round(total, 4)
 
 

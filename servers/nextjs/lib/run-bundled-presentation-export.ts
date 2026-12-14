@@ -2,6 +2,7 @@ import path from "path";
 import os from "os";
 import fs from "fs/promises";
 import { spawn } from "child_process";
+import { stripAccents } from "@/lib/export-file-title";
 import { sanitizeFilename } from "@/app/(presentation-generator)/utils/others";
 import { desktopCookieHeader } from "@/lib/desktop-auth";
 import { postprocessPptxExport } from "@/lib/postprocess-pptx-export";
@@ -183,7 +184,7 @@ async function runBundledPresentationExportLocked(params: {
     type: "export",
     url: pptUrl,
     format,
-    title: sanitizeFilename(title ?? "presentation"),
+    title: sanitizeFilename(stripAccents(title) || "presentation"),
     fastapiUrl: fastapiUrl || undefined,
     cookieHeader: cookieHeader || undefined,
   };

@@ -13,6 +13,7 @@ Base de instruções compartilhada por todos os agentes. O Claude Code a lê atr
 ## Mapa de contexto
 
 - `README.md` — porta de entrada humana e referência das variáveis de ambiente.
+- `.claude/docs/PROJECT_GUIDE.md` — **comece aqui**: panorama autossuficiente do projeto para qualquer IA ou pessoa nova.
 - `.claude/docs/CURRENT_STATE.md` — estado atual e trabalho ativo.
 - `.claude/docs/ARCHITECTURE.md` — arquitetura e decisões.
 - `.claude/docs/RUNBOOK.md` — operação, ambientes, deploy e guard de documentação.

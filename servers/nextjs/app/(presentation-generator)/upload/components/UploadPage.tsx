@@ -11,7 +11,7 @@
 
 "use client";
 import { isGPTImage25Provider } from "@/utils/providerConstants";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { clearOutlines, setPresentationId } from "@/store/slices/presentationGeneration";
@@ -44,6 +44,16 @@ import {
 } from "@/utils/presentationGenerationMode";
 import CommunityReferencePicker from "./CommunityReferencePicker";
 import TemplateReferencePicker from "./TemplateReferencePicker";
+import PresentationVisualPicker, { useBrandVisualData } from "./PresentationVisualPicker";
+import { buildBrandStyleId } from "@/utils/brandStyles";
+import {
+  appendTemplateParam,
+  defaultVisualChoice,
+  resolveVisualRoute,
+  smartAllowedByPlan,
+  visualBlockReason,
+  type VisualChoice,
+} from "@/utils/presentationVisual";
 import {
   buildReferenceTemplateIds,
   MAX_DESIGN_REFERENCES,
@@ -172,9 +182,48 @@ const UploadPage = ({
   const [communityReference, setCommunityReference] =
     useState<CommunityPresentation | null>(null);
   const [templateReferenceIds, setTemplateReferenceIds] = useState<string[]>([]);
+  const visualData = useBrandVisualData();
+  const visualEnabled = visualData.loaded && visualData.enabled;
+  const [visualChoice, setVisualChoice] = useState<VisualChoice>(defaultVisualChoice(false));
+  const visualTouched = useRef(false);
   const [generationMode, setGenerationMode] = useState<GenerationMode>(() =>
     getInitialGenerationMode(presentationGenerationMode),
   );
+  const visualRoute = useMemo(
+    () =>
+      resolveVisualRoute({
+        choice: visualChoice,
+        standardAvailable: isGenerationModeAvailable(presentationGenerationMode, "standard"),
+        smartAvailable: isGenerationModeAvailable(presentationGenerationMode, "smart"),
+        smartAllowedByPlan: smartAllowedByPlan(billing),
+        styleTemplateId:
+          visualChoice.kind === "style"
+            ? visualData.styles.find((style) => style.id === visualChoice.styleId)?.template_id
+            : null,
+      }),
+    [visualChoice, presentationGenerationMode, billing, visualData.styles],
+  );
+  const brandStyleId = visualEnabled ? visualRoute.brandStyleId ?? null : null;
+  const visualBlock = visualEnabled
+    ? visualBlockReason(visualChoice, Boolean(visualData.kit))
+    : undefined;
+
+  // Com o kit salvo, "meu visual" já vem marcado, até o usuário escolher outra coisa.
+  useEffect(() => {
+    if (!visualEnabled || visualTouched.current) return;
+    setVisualChoice(defaultVisualChoice(Boolean(visualData.kit)));
+  }, [visualEnabled, visualData.kit]);
+
+  // O modo interno acompanha o visual escolhido; o usuário não o vê.
+  useEffect(() => {
+    if (visualEnabled) setGenerationMode(visualRoute.generationMode);
+  }, [visualEnabled, visualRoute.generationMode]);
+
+  const handleVisualChange = (choice: VisualChoice) => {
+    visualTouched.current = true;
+    setVisualChoice(choice);
+  };
+
   const [config, setConfig] = useState<PresentationConfig>({
     slides: null,
     language: LanguageType.Portuguese,
@@ -199,6 +248,10 @@ const UploadPage = ({
       isGenerationModeAvailable(presentationGenerationMode, requestedMode)
     ) {
       setGenerationMode(requestedMode);
+      if (requestedMode === "smart") {
+        visualTouched.current = true;
+        setVisualChoice({ kind: "company" });
+      }
     } else {
       setGenerationMode(getInitialGenerationMode(presentationGenerationMode));
     }
@@ -323,7 +376,10 @@ const UploadPage = ({
     }
 
     const params = new URLSearchParams({ id: presentationId });
-    return `/outline?${params.toString()}`;
+    return appendTemplateParam(
+      `/outline?${params.toString()}`,
+      visualEnabled ? visualRoute.templateId : undefined,
+    );
   };
 
   const handleCommunityReferenceChange = (
@@ -386,6 +442,11 @@ const UploadPage = ({
    * @returns boolean indicating if the configuration is valid
    */
   const validateConfiguration = (): boolean => {
+    if (visualBlock) {
+      trackUploadValidationFailure("visual_missing");
+      notify.warning("Escolha o visual", visualBlock);
+      return false;
+    }
     if (!config.language) {
       trackUploadValidationFailure("language_missing");
       notify.warning("Idioma obrigatório", "Selecione um idioma.");
@@ -516,6 +577,8 @@ const UploadPage = ({
         generationMode,
         templateReferenceIds,
       ),
+      brand_style_id: buildBrandStyleId(brandStyleId),
+      use_brand_kit: visualEnabled ? visualRoute.useBrandKit : undefined,
     });
 
     dispatch(setPptGenUploadState({
@@ -583,6 +646,8 @@ const UploadPage = ({
         generationMode,
         templateReferenceIds,
       ),
+      brand_style_id: buildBrandStyleId(brandStyleId),
+      use_brand_kit: visualEnabled ? visualRoute.useBrandKit : undefined,
     });
 
     dispatch(setPptGenUploadState({
@@ -636,12 +701,12 @@ const UploadPage = ({
         duration={loadingState.duration}
         extra_info={loadingState.extra_info}
       />
-      <GenerationModeDialog
+      {!visualEnabled && <GenerationModeDialog
         open={modeDialogOpen}
         onOpenChange={setModeDialogOpen}
         onSelect={handleGenerationModeChange}
         availableMode={presentationGenerationMode}
-      />
+      />}
       <div className="mx-auto max-w-[742px] space-y-[14px] px-4">
         <div data-generate-guide="prompt" className="motion-enter motion-delay-1">
         <PromptInput
@@ -666,6 +731,7 @@ const UploadPage = ({
               disabled={loadingState.isLoading}
               submitDisabledReason={
                 getGenerationBlockReason(billing, generationMode) ??
+                visualBlock ??
                 (!config.prompt?.trim() && files.length === 0 ? "Descreva o tema ou anexe um documento para gerar" : undefined)
               }
             />
@@ -673,6 +739,7 @@ const UploadPage = ({
         />
         </div>
         <div data-generate-guide="setup" className="motion-enter motion-delay-2 flex min-h-[62px] w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          {!visualEnabled ? (
           <div className="flex flex-col gap-2">
             <button type="button" onClick={() => setModeDialogOpen(true)} className="inline-flex items-center gap-1.5 self-start font-syne text-[13px] leading-[18px] text-[#4C4C4C] hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]">
               <Image src="/generate/mode-info.svg" alt="" width={16} height={16} />
@@ -691,6 +758,7 @@ const UploadPage = ({
               {generationMode === "smart" ? "A IA cria o layout de cada slide a partir do seu conteúdo." : "Seu conteúdo é aplicado no template que você escolher."}
             </p>
           </div>
+          ) : <div />}
           <ConfigurationSelects
             compact
             config={config}
@@ -699,6 +767,16 @@ const UploadPage = ({
         </div>
 
       </div>
+
+      {visualEnabled && (
+        <div className="mt-10 px-4 sm:px-6 lg:px-[81px]">
+          <PresentationVisualPicker
+            choice={visualChoice}
+            onChange={handleVisualChange}
+            data={visualData}
+          />
+        </div>
+      )}
 
       {generationMode === "smart" && (
         <div className="mt-10 px-4 sm:px-6 lg:px-[81px]">

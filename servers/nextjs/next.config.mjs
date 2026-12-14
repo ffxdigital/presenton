@@ -1,6 +1,8 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { resolveAllowedDevOrigins } from "./lib/dev-origins.mjs";
+
 const nextjsRoot = path.dirname(fileURLToPath(import.meta.url));
 const isElectronBuild = process.env.PRESENTON_ELECTRON_BUILD === "true";
 const isElectronRuntime = process.env.PRESENTON_ELECTRON === "true";
@@ -46,10 +48,7 @@ const nextConfig = {
   },
   ...(process.env.NODE_ENV !== "production"
     ? {
-        allowedDevOrigins: [
-          "127.0.0.1",
-          "localhost",
-        ],
+        allowedDevOrigins: resolveAllowedDevOrigins(),
       }
     : {}),
 

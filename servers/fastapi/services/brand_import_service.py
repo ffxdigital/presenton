@@ -141,3 +141,151 @@ async def import_brand_from_url(
         "logo": logo,
         "stylesheets_read": len(css_texts),
     }
+
+
+# --- apresentação (PPTX) -------------------------------------------------------
+
+MAX_PPTX_BYTES = 40 * 1024 * 1024
+_MAX_XML_BYTES = 4 * 1024 * 1024
+_A_NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+_REL_NS = "{http://schemas.openxmlformats.org/package/2006/relationships}"
+_IMAGE_TYPES = ("png", "jpg", "jpeg", "svg")
+
+
+class PptxImportError(ValueError):
+    """Arquivo que não é uma apresentação PPTX legível."""
+
+
+def _xml(archive: Any, name: str) -> Any:
+    from lxml import etree
+
+    try:
+        info = archive.getinfo(name)
+    except KeyError:
+        return None
+    if info.file_size > _MAX_XML_BYTES:
+        return None
+    parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
+    try:
+        return etree.fromstring(archive.read(name), parser)
+    except etree.XMLSyntaxError:
+        return None
+
+
+def _scheme_color(scheme: Any, slot: str) -> Optional[str]:
+    node = scheme.find(f"{_A_NS}{slot}") if scheme is not None else None
+    if node is None or not len(node):
+        return None
+    child = node[0]
+    raw = child.get("val") if child.tag == f"{_A_NS}srgbClr" else child.get("lastClr")
+    return to_hex(f"#{raw}") if raw and len(raw) == 6 else None
+
+
+def _theme_part(archive: Any) -> Any:
+    """Tema usado pelo slide mestre (o primeiro, se não achar a relação)."""
+    names = sorted(n for n in archive.namelist() if n.startswith("ppt/theme/theme") and n.endswith(".xml"))
+    rels = _xml(archive, "ppt/slideMasters/_rels/slideMaster1.xml.rels")
+    if rels is not None:
+        for rel in rels.findall(f"{_REL_NS}Relationship"):
+            if str(rel.get("Type", "")).endswith("/theme"):
+                target = "ppt/theme/" + str(rel.get("Target", "")).rsplit("/", 1)[-1]
+                if target in names:
+                    return _xml(archive, target)
+    return _xml(archive, names[0]) if names else None
+
+
+def _master_logo(archive: Any) -> Optional[dict[str, str]]:
+    """Primeira imagem utilizável do slide mestre ou dos layouts (logo da empresa)."""
+    sources = ["ppt/slideMasters/_rels/slideMaster1.xml.rels"] + sorted(
+        n for n in archive.namelist() if n.startswith("ppt/slideLayouts/_rels/") and n.endswith(".rels")
+    )[:6]
+    seen: set[str] = set()
+    for source in sources:
+        rels = _xml(archive, source)
+        if rels is None:
+            continue
+        for rel in rels.findall(f"{_REL_NS}Relationship"):
+            if not str(rel.get("Type", "")).endswith("/image"):
+                continue
+            target = "ppt/media/" + str(rel.get("Target", "")).rsplit("/", 1)[-1]
+            if target in seen or target.rsplit(".", 1)[-1].lower() not in _IMAGE_TYPES:
+                continue
+            seen.add(target)
+            try:
+                info = archive.getinfo(target)
+            except KeyError:
+                continue
+            if info.file_size > max(MAX_RASTER_LOGO_BYTES, MAX_SVG_LOGO_BYTES):
+                continue
+            valid = validated_logo(archive.read(target))
+            if valid:
+                kind, content = valid
+                return {
+                    "format": kind,
+                    "data_base64": base64.b64encode(content).decode("ascii"),
+                    "variant": logo_variant(content, kind),
+                    "source_url": target,
+                }
+    return None
+
+
+def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]:
+    """Sugestão de kit a partir do tema de uma apresentação. Não grava nada.
+
+    Lê só o tema (cores e fontes) e o logo do slide mestre; não copia layouts.
+    Levanta ``PptxImportError`` se o arquivo não for um PPTX.
+    """
+    import zipfile
+
+    from utils.brand_import import match_catalog_font
+
+    if len(content) > MAX_PPTX_BYTES:
+        raise PptxImportError("O arquivo é grande demais.")
+    try:
+        archive = zipfile.ZipFile(BytesIO(content))
+    except zipfile.BadZipFile as exc:
+        raise PptxImportError("O arquivo não é uma apresentação PPTX.") from exc
+    with archive:
+        if "ppt/presentation.xml" not in archive.namelist():
+            raise PptxImportError("O arquivo não é uma apresentação PPTX.")
+        theme = _theme_part(archive)
+        scheme = theme.find(f".//{_A_NS}clrScheme") if theme is not None else None
+        accents = [c for c in (_scheme_color(scheme, f"accent{i}") for i in range(1, 7)) if c]
+        colors: dict[str, str] = {}
+        if accents:
+            colors["primary"] = accents[0]
+        for key, slot in (("background", "lt1"), ("text", "dk1")):
+            value = _scheme_color(scheme, slot)
+            if value:
+                colors[key] = value
+
+        families: dict[str, Optional[str]] = {}
+        font_scheme = theme.find(f".//{_A_NS}fontScheme") if theme is not None else None
+        for role, tag in (("heading", "majorFont"), ("body", "minorFont")):
+            latin = font_scheme.find(f"{_A_NS}{tag}/{_A_NS}latin") if font_scheme is not None else None
+            families[role] = (latin.get("typeface") or "").strip() if latin is not None else None
+        heading = match_catalog_font(families["heading"]) if families["heading"] else None
+        body = match_catalog_font(families["body"]) if families["body"] else None
+        if heading and body and heading["name"] == body["name"]:
+            heading = None
+        unmatched = sorted(
+            {f for f in families.values() if f and not f.startswith("+") and not match_catalog_font(f)}
+        )
+
+        core = _xml(archive, "docProps/core.xml")
+        title = None
+        if core is not None:
+            node = core.find("{http://purl.org/dc/elements/1.1/}title")
+            title = (node.text or "").strip() if node is not None else None
+        stem = filename.rsplit("/", 1)[-1].rsplit(".", 1)[0].strip()
+        name = (title or stem or None)
+        return {
+            "source_url": filename or "apresentação.pptx",
+            "name": name[:80] if name else None,
+            "colors": colors,
+            "heading_font": heading,
+            "body_font": body,
+            "unmatched_fonts": unmatched,
+            "logo": _master_logo(archive),
+            "stylesheets_read": 0,
+        }

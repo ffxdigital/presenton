@@ -21,6 +21,20 @@ export type BrandKitRecord = {
   warnings: string[];
 };
 
+/** Estilo da Rainha (kit pronto, catálogo estático do servidor). */
+export type BrandStyleSummary = {
+  id: string;
+  name: string;
+  tone: "claro" | "escuro" | null;
+  use_for: string[];
+  /** primária, fundo, cartão, texto */
+  colors: string[];
+  heading_font: string;
+  body_font: string;
+  /** Template do modo Padrão que combina com o estilo (id), se existir. */
+  template_id: string | null;
+};
+
 export type LogoVariant = "light" | "dark";
 
 export type UploadedFont = { id: string; font_name: string; font_url: string };
@@ -50,6 +64,16 @@ export class BrandKitApi {
       cache: "no-store",
     });
     return ApiResponseHandler.handleResponse(response, "Não foi possível consultar o kit de marca");
+  }
+
+  static async styles(): Promise<{ enabled: boolean; styles: BrandStyleSummary[] }> {
+    const response = await apiFetch(getApiUrl(`${BASE}/styles`), {
+      method: "GET",
+      headers: getHeader(),
+      credentials,
+      cache: "no-store",
+    });
+    return ApiResponseHandler.handleResponse(response, "Não foi possível carregar os estilos");
   }
 
   static async save(payload: unknown): Promise<BrandKitRecord> {
@@ -100,6 +124,18 @@ export class BrandKitApi {
       body: JSON.stringify({ url }),
     });
     return ApiResponseHandler.handleResponse(response, "Não foi possível importar do site");
+  }
+
+  /** Sugestão de kit a partir do tema de uma apresentação PPTX; não grava nada. */
+  static async importFromPptx(file: File): Promise<BrandImportSuggestion> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiFetch(getApiUrl(`${BASE}/import-pptx`), {
+      method: "POST",
+      credentials,
+      body: formData,
+    });
+    return ApiResponseHandler.handleResponse(response, "Não foi possível ler a apresentação");
   }
 
   static async listFonts(): Promise<UploadedFont[]> {

@@ -266,6 +266,33 @@ async def import_brand_kit(
     return result
 
 
+@BRAND_KIT_ROUTER.post("/import-pptx", response_model=BrandImportResponse)
+async def import_brand_kit_from_pptx(
+    file: UploadFile = File(...),
+    sql_session: AsyncSession = Depends(get_async_session),
+):
+    """Sugere nome, cores, fontes e logo a partir de uma apresentação. Não grava nada."""
+    owner_id = _require_owner_id()
+    if not await owner_can_use_brand_kit(sql_session, owner_id):
+        return feature_denied_response("brand_kit")
+    if not ratelimit.allow(
+        f"brand-import:{owner_id}",
+        limit=BRAND_IMPORT_LIMIT,
+        window_seconds=BRAND_IMPORT_WINDOW_SECONDS,
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Muitas importações em pouco tempo. Tente de novo mais tarde.",
+        )
+    content = await file.read(brand_import_service.MAX_PPTX_BYTES + 1)
+    try:
+        return await asyncio.to_thread(
+            brand_import_service.import_brand_from_pptx, content, file.filename or ""
+        )
+    except brand_import_service.PptxImportError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @BRAND_KIT_ROUTER.post("/logo", response_model=BrandKitResponse)
 async def upload_brand_logo(
     variant: LogoVariant = Query(...),

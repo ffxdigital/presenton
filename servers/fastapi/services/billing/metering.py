@@ -18,7 +18,11 @@ from dataclasses import dataclass
 from typing import Any, Iterator, Optional
 
 from api.v1.auth.context import get_current_owner_id
-from services.billing.rates import credits_for_images, credits_for_llm
+from services.billing.rates import (
+    credits_for_images,
+    credits_for_llm,
+    is_smart_mode_billing,
+)
 from utils.get_env import is_billing_enabled
 
 logger = logging.getLogger(__name__)
@@ -43,12 +47,13 @@ class UsageRecord:
     output_tokens: int = 0
     images: int = 0
     estimated: bool = False
+    smart: bool = False
 
     @property
     def credits(self) -> float:
         if self.kind == "image":
             return credits_for_images(self.images)
-        return credits_for_llm(self.input_tokens, self.output_tokens)
+        return credits_for_llm(self.input_tokens, self.output_tokens, self.smart)
 
 
 async def _persist(record: UsageRecord) -> None:
@@ -178,6 +183,7 @@ def _record_llm(
             input_tokens=input_value,
             output_tokens=output_value,
             estimated=estimated,
+            smart=is_smart_mode_billing(),
         )
     )
 

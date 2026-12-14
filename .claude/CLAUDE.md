@@ -9,6 +9,7 @@ O Claude Code carrega automaticamente `.claude/CLAUDE.md`, `.claude/rules/*.md` 
 
 ### Mapa de contexto
 
+- [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) — panorama completo do projeto (stack, mapa do código, regras, armadilhas).
 - [docs/CURRENT_STATE.md](docs/CURRENT_STATE.md) — trabalho ativo, validações e próximos arquivos a ler.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — componentes, fluxos e decisões técnicas.
 - [docs/RUNBOOK.md](docs/RUNBOOK.md) — operação, deploy, troubleshooting e o guard de documentação.

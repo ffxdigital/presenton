@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Check, ChevronDown, Globe, ImagePlus, Palette, Trash2, Upload } from "lucide-react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Check, ChevronDown, Globe, ImagePlus, Palette, Paperclip, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -369,6 +369,8 @@ export default function MarcaPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [importUrl, setImportUrl] = useState("");
+  const importUrlInput = useRef<HTMLInputElement>(null);
+  const importDeckInput = useRef<HTMLInputElement>(null);
   // No celular a prévia começa fechada para o formulário aparecer primeiro.
   const [previewOpen, setPreviewOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
@@ -459,6 +461,22 @@ export default function MarcaPage() {
       setSuggestion(result);
     });
 
+  const importDeck = (file: File | undefined) =>
+    run(async () => {
+      if (!file) return;
+      setSuggestion(null);
+      try {
+        const result = await BrandKitApi.importFromPptx(file);
+        if (!describeBrandImport(result).length) {
+          flash("error", "Não encontramos cores, fontes nem logo nessa apresentação. Preencha o kit à mão.");
+          return;
+        }
+        setSuggestion(result);
+      } finally {
+        if (importDeckInput.current) importDeckInput.current.value = "";
+      }
+    });
+
   const applySuggestion = (result: BrandImportSuggestion) =>
     run(async () => {
       setForm((current) => applyBrandImport(current, result));
@@ -487,6 +505,14 @@ export default function MarcaPage() {
       update({ bodyFont: { name: uploaded.font_name, url: uploaded.font_url } });
       flash("ok", `Fonte "${uploaded.font_name}" enviada. Salve o kit para usá-la.`);
     });
+
+  // Atalho da tela "Visual da apresentação": /marca?importar=site foca o endereço do site.
+  useEffect(() => {
+    if (loading) return;
+    const target = new URLSearchParams(window.location.search).get("importar");
+    if (target === "site") importUrlInput.current?.focus();
+    if (target === "pptx") importDeckInput.current?.focus();
+  }, [loading]);
 
   if (loading) {
     return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
@@ -579,6 +605,7 @@ export default function MarcaPage() {
               }}
             >
               <Input
+                ref={importUrlInput}
                 aria-label="Endereço do site"
                 placeholder="www.suaempresa.com.br"
                 inputMode="url"
@@ -590,6 +617,27 @@ export default function MarcaPage() {
                 {busy && !suggestion ? "Lendo o site…" : "Importar"}
               </Button>
             </form>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B6B]">
+              <span>Ou use uma apresentação da empresa (só cores, fontes e logo):</span>
+              <input
+                ref={importDeckInput}
+                type="file"
+                accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                className="sr-only"
+                aria-label="Anexar apresentação da empresa"
+                onChange={(event) => void importDeck(event.target.files?.[0])}
+              />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={busy || Boolean(planNotice)}
+                onClick={() => importDeckInput.current?.click()}
+              >
+                <Paperclip className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
+                Anexar .pptx
+              </Button>
+            </div>
             {suggestion ? (
               <div data-testid="brand-import-suggestion" className="space-y-3 rounded-lg border border-[#E1E1E5] bg-white p-3">
                 <p className="text-xs text-[#6B6B6B]">

@@ -11,7 +11,11 @@ from models.sql.subscription import Subscription
 from models.sql.usage_event import UsageEvent
 from models.sql.user import User
 from services.billing import metering
-from services.billing.rates import credits_for_images, credits_for_llm
+from services.billing.rates import (
+    credits_for_images,
+    credits_for_llm,
+    smart_mode_billing,
+)
 from services.billing.usage_report import summarize_usage
 
 
@@ -52,12 +56,12 @@ MESSAGES = [SimpleNamespace(content="a" * 400)]  # ~100 tokens estimados
 
 def test_credits_use_defaults_and_env_overrides(monkeypatch):
     assert credits_for_llm(1000, 1000) == pytest.approx(0.25)
-    assert credits_for_images(3) == pytest.approx(6.0)
+    assert credits_for_images(3) == pytest.approx(15.0)
     monkeypatch.setenv("BILLING_CREDITS_PER_1K_INPUT", "1")
     monkeypatch.setenv("BILLING_CREDITS_PER_1K_OUTPUT", "2")
-    monkeypatch.setenv("BILLING_CREDITS_PER_IMAGE", "5")
+    monkeypatch.setenv("BILLING_CREDITS_PER_IMAGE", "7")
     assert credits_for_llm(1000, 1000) == pytest.approx(3.0)
-    assert credits_for_images(2) == pytest.approx(10.0)
+    assert credits_for_images(2) == pytest.approx(14.0)
 
 
 def test_credits_ignore_invalid_env_values(monkeypatch):
@@ -257,3 +261,48 @@ def test_image_metering_failure_never_breaks_generation(monkeypatch):
         _image_service(stock=False).generate_image(ImagePrompt(prompt="um gato"))
     )
     assert result == "https://example.com/generated.png"
+
+
+def test_smart_mode_costs_more_credits_for_the_same_tokens(monkeypatch):
+    monkeypatch.delenv("BILLING_SMART_MULTIPLIER", raising=False)
+    standard = credits_for_llm(10_000, 5_000)
+    smart = credits_for_llm(10_000, 5_000, smart=True)
+    assert smart == pytest.approx(standard * 10)
+    monkeypatch.setenv("BILLING_SMART_MULTIPLIER", "4")
+    assert credits_for_llm(10_000, 5_000, smart=True) == pytest.approx(standard * 4)
+
+
+def test_image_costs_five_credits_by_default(monkeypatch):
+    monkeypatch.delenv("BILLING_CREDITS_PER_IMAGE", raising=False)
+    assert credits_for_images(1) == pytest.approx(5.0)
+
+
+def test_metering_flags_calls_made_inside_smart_mode(captured):
+    result = SimpleNamespace(usage=_usage(1000, 1000, 2000), content="ok")
+    client = metering.install_metering(FakeClient(result=result))
+
+    client.generate(model="m", messages=MESSAGES)
+    with smart_mode_billing():
+        client.generate(model="m", messages=MESSAGES)
+    client.generate(model="m", messages=MESSAGES)
+
+    standard_before, smart, standard_after = captured
+    assert [standard_before.smart, smart.smart, standard_after.smart] == [False, True, False]
+    assert standard_before.credits == pytest.approx(standard_after.credits)
+    assert smart.credits == pytest.approx(standard_before.credits * 10)
+
+
+def test_generate_smart_presentation_runs_inside_smart_billing(monkeypatch):
+    from services.billing.rates import is_smart_mode_billing
+    from utils.llm_calls import generate_smart_presentation as module
+
+    seen = []
+
+    async def fake_impl(**_kwargs):
+        seen.append(is_smart_mode_billing())
+        return {"slides": []}
+
+    monkeypatch.setattr(module, "_generate_smart_presentation", fake_impl)
+    assert asyncio.run(module.generate_smart_presentation(content="x")) == {"slides": []}
+    assert seen == [True]
+    assert is_smart_mode_billing() is False
