@@ -695,7 +695,21 @@ export type BrandImportSuggestion = {
   unmatched_fonts: string[];
   logo: BrandImportLogo | null;
   stylesheets_read: number;
+  /** Texto do site (descrição, títulos, parágrafos) para a IA escrever a apresentação. */
+  site_summary?: string | null;
 };
+
+/** Pedido da apresentação de exemplo: a IA fala da empresa com o que o site diz dela. */
+export function brandSampleDeckPrompt(suggestion: BrandImportSuggestion): string {
+  const company = suggestion.name?.trim() || suggestion.source_url;
+  const lines = [
+    `Crie uma apresentação institucional de ${company}, apresentando a empresa a um cliente novo.`,
+    "Use só o que o site da empresa diz abaixo; não invente números, clientes nem prêmios.",
+  ];
+  const summary = suggestion.site_summary?.trim();
+  if (summary) lines.push("", "Conteúdo do site:", summary);
+  return lines.join("\n");
+}
 
 /** O que a sugestão traz, em palavras, para o resumo antes de aplicar. */
 export function describeBrandImport(suggestion: BrandImportSuggestion): string[] {

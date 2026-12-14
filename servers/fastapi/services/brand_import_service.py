@@ -16,6 +16,7 @@ from typing import Any, Optional
 import httpx
 
 from utils.brand_import import (
+    summarize_page,
     _COLOR_RE,
     logo_candidates,
     parse_page,
@@ -131,9 +132,11 @@ async def import_brand_from_url(
             }
             break
 
+    name = suggest_name(page, page_result.url)
     return {
         "source_url": page_result.url,
-        "name": suggest_name(page, page_result.url),
+        "name": name,
+        "site_summary": summarize_page(page, name),
         "colors": colors,
         "heading_font": fonts["heading"],
         "body_font": fonts["body"],

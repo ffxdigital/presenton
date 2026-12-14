@@ -705,3 +705,25 @@ test("aviso de plano só aparece quando o servidor diz que o plano não inclui o
     /planos pagos/,
   );
 });
+
+test("sample deck prompt carries the company name and the site text, and forbids inventing facts", () => {
+  const base = { source_url: "https://acme.com.br/", name: "Acme", colors: {}, heading_font: null, body_font: null, unmatched_fonts: [], logo: null, stylesheets_read: 0 };
+  const prompt = lib.brandSampleDeckPrompt({ ...base, site_summary: "Logística que entrega." });
+  assert.match(prompt, /institucional de Acme/);
+  assert.match(prompt, /Conteúdo do site:\nLogística que entrega\./);
+  assert.match(prompt, /não invente/);
+  assert.doesNotMatch(lib.brandSampleDeckPrompt({ ...base, name: null }), /Conteúdo do site/);
+  assert.match(lib.brandSampleDeckPrompt({ ...base, name: null }), /acme\.com\.br/);
+});
+
+test("brand kit page offers to apply the site import and generate a sample smart deck", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
+  assert.match(page, /data-testid="brand-import-sample-deck"/);
+  assert.match(page, /brandSampleDeckPrompt\(result\)/);
+  // Aviso de contraste não bloqueia; só erro de campo.
+  assert.match(page, /hasBlockingIssues\(validateBrandForm\(next\)\)/);
+  assert.match(page, /generation_mode: "smart"/);
+  assert.match(page, /use_brand_kit: true/);
+  assert.match(page, /type=smart/);
+});

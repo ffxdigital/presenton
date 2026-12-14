@@ -155,3 +155,42 @@ def test_import_fails_for_non_html_page_and_internal_address():
         asyncio.run(import_brand_from_url(BASE, **site))
     with pytest.raises(UnsafeUrlError):
         asyncio.run(import_brand_from_url("http://169.254.169.254/latest/meta-data/"))
+
+
+SUMMARY_PAGE = """<!doctype html><html><head><title>Acme</title>
+<meta name="description" content="Consultoria em  logística para indústrias."></head><body>
+<nav><a>Início</a><li>Menu que não descreve a empresa nenhuma vez</li></nav>
+<script>var texto = "não deve aparecer";</script>
+<h1>Logística que entrega</h1>
+<p>Há vinte anos ajudamos indústrias a reduzir o custo do transporte entre fábricas.</p>
+<p>Curto.</p>
+<h2>Serviços</h2>
+<ul><li>Planejamento de rotas e armazenagem para operações de grande porte.</li></ul>
+<footer><p>Rodapé com endereço e telefone que não entram no resumo da empresa.</p></footer>
+</body></html>"""
+
+
+def test_site_summary_keeps_what_the_page_says_about_the_company():
+    from utils.brand_import import summarize_page
+
+    page = parse_page(SUMMARY_PAGE, BASE)
+    summary = summarize_page(page, "Acme")
+
+    assert summary.splitlines()[0] == "Empresa: Acme"
+    assert "Consultoria em logística para indústrias." in summary
+    assert "Logística que entrega" in summary
+    assert "reduzir o custo do transporte" in summary
+    assert "Planejamento de rotas" in summary
+    # Menu, rodapé, script e frases curtas ficam de fora.
+    for ruido in ("Menu que não", "não deve aparecer", "Rodapé", "Curto."):
+        assert ruido not in summary
+
+
+def test_site_summary_is_capped_and_empty_page_has_none():
+    from utils.brand_import import SUMMARY_MAX_CHARS, summarize_page
+
+    long_page = "<html><body>" + "".join(
+        f"<p>Parágrafo número {i} com texto corrido suficiente para entrar.</p>" for i in range(400)
+    )
+    assert len(summarize_page(parse_page(long_page, BASE))) <= SUMMARY_MAX_CHARS
+    assert summarize_page(parse_page("<html><body></body></html>", BASE)) is None

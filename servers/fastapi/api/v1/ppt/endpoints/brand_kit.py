@@ -226,6 +226,7 @@ class BrandImportResponse(BaseModel):
     unmatched_fonts: list[str]
     logo: Optional[BrandImportLogo] = None
     stylesheets_read: int
+    site_summary: Optional[str] = None
 
 
 @BRAND_KIT_ROUTER.post("/import", response_model=BrandImportResponse)

@@ -413,6 +413,7 @@ SUGGESTION = {
     "unmatched_fonts": [],
     "logo": {"format": "svg", "data_base64": "PHN2Zy8+", "variant": "light", "source_url": "https://acme.com.br/l.svg"},
     "stylesheets_read": 1,
+    "site_summary": "Empresa: Acme\nConsultoria em logística.",
 }
 
 

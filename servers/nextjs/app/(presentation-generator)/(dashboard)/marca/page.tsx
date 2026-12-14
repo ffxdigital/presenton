@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Globe, ImagePlus, Paperclip, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,11 +14,13 @@ import {
   type LogoVariant,
   type UploadedFont,
 } from "../../services/api/brand-kit";
+import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 import BrandPreview from "./BrandPreview";
 import { BRAND_SECTIONS, brandProgressLabel, brandSectionProgress } from "./sectionProgress";
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
+  brandSampleDeckPrompt,
   brandImportLogoDataUrl,
   brandImportLogoFile,
   describeBrandImport,
@@ -38,11 +41,11 @@ import {
   brandFontChoices,
   brandFormFromKit,
   buildPreviewTheme,
-  hasBlockingIssues,
   filterBrandFontChoices,
   normalizeHexInput,
   parseTerms,
   toBrandKitPayload,
+  hasBlockingIssues,
   validateBrandForm,
   type BrandFont,
   type BrandFontChoice,
@@ -359,7 +362,10 @@ function GuidelineField({
   );
 }
 
+const SAMPLE_DECK_SLIDES = 6;
+
 export default function MarcaPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [kit, setKit] = useState<BrandKitRecord | null>(null);
   const [form, setForm] = useState<BrandKitForm>(EMPTY_BRAND_FORM);
@@ -459,6 +465,32 @@ export default function MarcaPage() {
         return;
       }
       setSuggestion(result);
+    });
+
+  // Aplica a sugestão, salva o kit e abre uma apresentação de exemplo com a identidade do site.
+  const generateSampleDeck = (result: BrandImportSuggestion) =>
+    run(async () => {
+      const next = applyBrandImport(form, result);
+      if (hasBlockingIssues(validateBrandForm(next))) {
+        flash("error", "Revise os campos do kit antes de gerar a apresentação de exemplo.");
+        return;
+      }
+      let saved = await BrandKitApi.save(toBrandKitPayload({ ...next, enabled: true }));
+      if (result.logo) {
+        saved = await BrandKitApi.uploadLogo(result.logo.variant, brandImportLogoFile(result.logo));
+      }
+      setKit(saved);
+      setForm(brandFormFromKit(saved));
+      setPendingLogo(null);
+      setSuggestion(null);
+      const created = await PresentationGenerationApi.createPresentation({
+        content: brandSampleDeckPrompt(result),
+        n_slides: SAMPLE_DECK_SLIDES,
+        language: "Portuguese",
+        generation_mode: "smart",
+        use_brand_kit: true,
+      });
+      router.push(`/presentation?id=${created.id}&stream=true&type=smart`);
     });
 
   const importDeck = (file: File | undefined) =>
@@ -685,6 +717,18 @@ export default function MarcaPage() {
                   <Button type="button" size="sm" onClick={() => void applySuggestion(suggestion)} disabled={busy}>
                     Aplicar ao kit
                   </Button>
+                  {generationEnabled !== false && suggestion.site_summary ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      data-testid="brand-import-sample-deck"
+                      onClick={() => void generateSampleDeck(suggestion)}
+                      disabled={busy}
+                    >
+                      {busy ? "Gerando…" : "Aplicar e gerar apresentação de exemplo"}
+                    </Button>
+                  ) : null}
                   <Button type="button" size="sm" variant="ghost" onClick={() => setSuggestion(null)} disabled={busy}>
                     Descartar
                   </Button>

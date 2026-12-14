@@ -41,6 +41,13 @@ HEADING_SELECTOR_RE = re.compile(r"(^|[\s,>+~])h[1-3]\b|heading|title|display|he
 BODY_SELECTOR_RE = re.compile(r"(^|[\s,])(html|body|p|:root)\b")
 
 
+_HEADING_TAGS = ("h1", "h2", "h3")
+_TEXT_TAGS = _HEADING_TAGS + ("p", "li")
+_SKIP_TEXT_TAGS = ("script", "style", "noscript", "nav", "footer", "template")
+SUMMARY_MAX_CHARS = 3000
+_MIN_PARAGRAPH_CHARS = 40
+
+
 @dataclass
 class PageData:
     title: str = ""
@@ -51,6 +58,8 @@ class PageData:
     inline_styles: list[str] = field(default_factory=list)
     icons: list[tuple[str, str, str]] = field(default_factory=list)  # (rel, href, type/sizes)
     images: list[tuple[str, str, bool]] = field(default_factory=list)  # (src, texto, no topo)
+    headings: list[str] = field(default_factory=list)  # h1 a h3, na ordem da página
+    paragraphs: list[str] = field(default_factory=list)  # p e li com texto corrido
 
 
 class _PageParser(HTMLParser):
@@ -61,6 +70,9 @@ class _PageParser(HTMLParser):
         self._in_title = False
         self._in_style = False
         self._top = 0  # dentro de header/nav
+        self._skip = 0  # dentro de script/noscript/nav/footer: texto que não descreve a empresa
+        self._text_tag: Optional[str] = None
+        self._text_buf: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         attr = {key.lower(): (value or "") for key, value in attrs}
@@ -91,6 +103,11 @@ class _PageParser(HTMLParser):
             if src and not src.startswith("data:"):
                 text = " ".join(attr.get(key, "") for key in ("alt", "class", "id", "src")).lower()
                 self.data.images.append((urljoin(self.base_url, src), text, self._top > 0))
+        if tag in _SKIP_TEXT_TAGS:
+            self._skip += 1
+        elif tag in _TEXT_TAGS and not self._skip and self._text_tag is None:
+            self._text_tag = tag
+            self._text_buf = []
         if attr.get("style"):
             self.data.inline_styles.append(attr["style"])
 
@@ -101,12 +118,22 @@ class _PageParser(HTMLParser):
             self._in_style = False
         elif tag in ("header", "nav") and self._top:
             self._top -= 1
+        if tag in _SKIP_TEXT_TAGS and self._skip:
+            self._skip -= 1
+        if tag == self._text_tag:
+            text = " ".join("".join(self._text_buf).split())
+            self._text_tag = None
+            if text:
+                bucket = self.data.headings if tag in _HEADING_TAGS else self.data.paragraphs
+                bucket.append(text)
 
     def handle_data(self, data):
         if self._in_title:
             self.data.title += data
         elif self._in_style:
             self.data.styles.append(data)
+        elif self._text_tag is not None and not self._skip:
+            self._text_buf.append(data)
 
 
 def parse_page(html: str, base_url: str) -> PageData:
@@ -120,6 +147,35 @@ def parse_page(html: str, base_url: str) -> PageData:
     data.title = " ".join(data.title.split())
     data.stylesheets = data.stylesheets[:MAX_STYLESHEETS]
     return data
+
+
+def summarize_page(page: PageData, name: Optional[str] = None) -> Optional[str]:
+    """Texto curto do que a página diz da empresa, para a IA escrever sobre ela."""
+    lines: list[str] = []
+    seen: set[str] = set()
+
+    def add(text: str) -> None:
+        key = text.casefold()
+        if text and key not in seen:
+            seen.add(key)
+            lines.append(text)
+
+    if name:
+        add(f"Empresa: {name}")
+    for key in ("og:description", "description", "twitter:description"):
+        if page.meta.get(key):
+            add(" ".join(page.meta[key].split()))
+            break
+    for heading in page.headings:
+        add(heading)
+    for paragraph in page.paragraphs:
+        if len(paragraph) >= _MIN_PARAGRAPH_CHARS:
+            add(paragraph)
+
+    summary = "\n".join(lines)
+    if len(summary) > SUMMARY_MAX_CHARS:
+        summary = summary[:SUMMARY_MAX_CHARS].rsplit(" ", 1)[0]
+    return summary or None
 
 
 # --- cores --------------------------------------------------------------------
