@@ -1942,17 +1942,21 @@ function ActionsSidebar({
   activeAction,
   aiOnly = false,
   blocksUnavailable = false,
+  divided = false,
   onActionSelect,
 }: {
   activeAction: ActionId;
   aiOnly?: boolean;
   blocksUnavailable?: boolean;
+  divided?: boolean;
   onActionSelect: (action: ActionId) => void;
 }) {
   return (
     <aside
       aria-label="Ferramentas do editor"
-      className="ml-auto flex h-full w-[70px] shrink-0 flex-col items-center gap-5 overflow-y-auto border-l border-[#E6E6E6] bg-white py-3.5 hide-scrollbar"
+      className={`ml-auto flex h-full w-[70px] shrink-0 flex-col items-center gap-5 overflow-y-auto bg-white py-3.5 hide-scrollbar${
+        divided ? " border-l border-[#E6E6E6]" : ""
+      }`}
     >
       {aiOnly && (
         <PrimaryActionButton
@@ -2491,6 +2495,7 @@ const PresentationActions = (props: PresentationActionsProps) => {
         activeAction={activeAction}
         aiOnly={aiOnly}
         blocksUnavailable={blocksUnavailable}
+        divided={panelOpen}
         onActionSelect={handleActionSelect}
       />
     </div>

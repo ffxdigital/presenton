@@ -21,11 +21,17 @@ test("o estado vazio separa título e subtítulo com um divisor", async () => {
   assert.ok(source.includes('className="my-3 h-px w-12'));
 });
 
-test("a barra de ferramentas do editor tem divisor à esquerda, separando-a do chat", async () => {
-  const source = await readFile(
+test("a barra de ferramentas só tem divisor com o chat aberto e sem vão quando recolhida", async () => {
+  const actions = await readFile(
     "app/(presentation-generator)/presentation/components/PresentationActions.tsx",
     "utf8",
   );
-  const rail = source.split('aria-label="Ferramentas do editor"')[1].split("\n")[1];
-  assert.ok(rail.includes("border-l border-[#E6E6E6]"));
+  const page = await readFile(
+    "app/(presentation-generator)/presentation/components/PresentationPage.tsx",
+    "utf8",
+  );
+  assert.ok(actions.includes('" border-l border-[#E6E6E6]"'));
+  assert.ok(actions.includes("divided={panelOpen}"));
+  assert.ok(page.includes('"xl:w-[70px]"'));
+  assert.ok(!page.includes('"xl:w-[78px]"'));
 });
