@@ -94,3 +94,9 @@ test("sections scroll clear of the sticky title bar and section menu", async () 
     assert.match(page, new RegExp(`<section id="${id}" className="scroll-mt-40 `));
   }
 });
+
+test("section menu and slide preview stick below the sticky title bar, not under it", async () => {
+  const page = await readFile(`${dir}/page.tsx`, "utf8");
+  assert.match(page, /data-testid="brand-section-nav"\s+className="sticky top-\[117px\] z-20 [^"]*sm:top-\[97px\]/);
+  assert.match(page, /lg:sticky lg:top-\[9\.5rem\]/);
+});

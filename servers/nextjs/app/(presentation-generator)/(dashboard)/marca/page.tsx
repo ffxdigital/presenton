@@ -640,7 +640,7 @@ export default function MarcaPage() {
       <nav
         aria-label="Seções do kit de marca"
         data-testid="brand-section-nav"
-        className="sticky top-0 z-20 -mx-2 mb-6 flex items-center gap-2 overflow-x-auto bg-white/90 px-2 py-2 backdrop-blur"
+        className="sticky top-[117px] z-20 -mx-2 mb-6 flex sm:top-[97px] items-center gap-2 overflow-x-auto bg-white/90 px-2 py-2 backdrop-blur"
       >
         {BRAND_SECTIONS.map((section) => (
           <a
@@ -1214,7 +1214,7 @@ export default function MarcaPage() {
           </div>
         </div>
 
-        <aside aria-label="Prévia" className="order-first lg:order-last lg:sticky lg:top-16 lg:self-start">
+        <aside aria-label="Prévia" className="order-first lg:order-last lg:sticky lg:top-[9.5rem] lg:self-start">
           <button
             type="button"
             data-testid="brand-preview-toggle"
