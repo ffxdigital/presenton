@@ -137,16 +137,26 @@ async def get_brand_kit_status(sql_session: AsyncSession = Depends(get_async_ses
 
 class BrandStylesResponse(BaseModel):
     enabled: bool
+    # False: o plano da conta não inclui o Kit de Marca; a lista vem vazia.
+    plan_allowed: bool = True
     styles: list[dict[str, Any]]
 
 
 @BRAND_KIT_ROUTER.get("/styles", response_model=BrandStylesResponse)
-async def get_brand_styles():
-    """Estilos da Rainha (catálogo estático) para o seletor do modo Inteligente."""
+async def get_brand_styles(sql_session: AsyncSession = Depends(get_async_session)):
+    """Estilos da Rainha (catálogo estático) para o seletor do modo Inteligente.
+
+    Recurso dos planos pagos, como o kit da conta: sem plano com `brand_kit` a lista vem vazia.
+    """
     from services.brand_styles import list_brand_styles
 
     enabled = brand_kit_enabled()
-    return BrandStylesResponse(enabled=enabled, styles=list_brand_styles() if enabled else [])
+    plan_allowed = await owner_can_use_brand_kit(sql_session, get_current_owner_id())
+    return BrandStylesResponse(
+        enabled=enabled,
+        plan_allowed=plan_allowed,
+        styles=list_brand_styles() if enabled and plan_allowed else [],
+    )
 
 
 @BRAND_KIT_ROUTER.get("", response_model=Optional[BrandKitResponse])

@@ -45,6 +45,7 @@ from services.brand_kit_service import (
     brand_kit_enabled,
     brand_identity_prompt_block,
     ensure_brand_body_font,
+    owner_can_use_brand_kit,
     apply_brand_theme_and_fonts,
     attach_template_palette,
     brand_font_from_theme,
@@ -1903,6 +1904,13 @@ async def create_presentation(
         raise HTTPException(
             status_code=400,
             detail="Estilos prontos exigem o Kit de Marca ligado",
+        )
+    if brand_style_id and not await owner_can_use_brand_kit(
+        sql_session, get_current_owner_id()
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Os estilos prontos fazem parte do Kit de Marca, que não está incluído no seu plano",
         )
     if normalized_template_ids:
         # Falha cedo (404/422) em vez de no meio do stream de geração.
