@@ -200,12 +200,20 @@ test("B3/A2: capa e encerramento sempre incluídos, sem perguntar nem mencionar,
   assert.equal((rows.match(/label: "/g) ?? []).length, 5);
 });
 
-test("B4: o logo do cabeçalho vai ao início do app e o site fica só no rodapé", async () => {
+test("B4: /upload usa a moldura do painel, sem logo no cabeçalho e sem rodapé", async () => {
   const header = await read(`${upload}/GenerateHeader.tsx`);
   const page = await read("app/(presentation-generator)/upload/page.tsx");
-  assert.match(header, /<Link href="\/upload"[^>]*><Image src="\/logo-with-bg.png"/);
+  // O logo continua no cabeçalho de quem não tem barra lateral; o /upload o desliga.
+  assert.match(header, /\{showLogo \? <Link href="\/upload"[^>]*><Image src="\/logo-with-bg.png"/);
   assert.doesNotMatch(header, /rainhadoppt\.com\.br/);
-  assert.match(page, /<footer[\s\S]*rainhadoppt\.com\.br/);
+  assert.match(page, /<GenerateHeader showLogo=\{false\} \/>/);
+  assert.match(page, /<SidebarSwitch[\s\S]*<GenerateHeader/);
+  assert.match(page, /data-testid="upload-panel"[\s\S]*Transforme ideias em[\s\S]*<UploadPage/);
+  assert.doesNotMatch(page, /<footer/);
+  // Medidas do print da Ana (tela a 125%): painel de 688 px na cor do fundo do app, título de 36 px, centralizado na altura.
+  assert.match(page, /max-w-\[688px\][^"]*bg-\[#FBFCFD\]/);
+  assert.match(page, /sm:text-\[36px\]/);
+  assert.match(page, /<main className="[^"]*justify-center/);
 });
 
 test("A1: sem a foto grande ao lado do balão; só o avatar pequeno da Ana", async () => {
@@ -252,6 +260,14 @@ test("B4: o Kit de marca aberto pela conversa esconde a barra lateral e mostra s
   assert.match(sidebar, /if \(hidden\) return null/);
   assert.match(marca, /Voltar para a conversa/);
   assert.match(marca, /href="\/upload"/);
+});
+
+test("B5: sem foto lateral; o avatar recortado da Ana segue no balão", async () => {
+  const conversation = await read(`${upload}/ConversationFlow.tsx`);
+  assert.doesNotMatch(conversation, /ana-freire-notebook\.webp|data-testid="ana-photo"/);
+  assert.match(conversation, /AVATAR_SRC = "\/ana-freire-avatar\.webp"/);
+  const { stat } = await import("node:fs/promises");
+  assert.ok((await stat(new URL("../public/ana-freire-avatar.webp", import.meta.url))).size > 0);
 });
 
 test("B6: Visual da minha empresa abre o Kit de marca direto e o retorno escolhe o visual", async () => {
