@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { normalizePresentationGenerationMode } from "@/utils/presentationGenerationMode";
 import { AccentTitle } from "@/components/ui/accent-title";
 import { isCommunityEnabled } from "@/utils/community";
+import SidebarSwitch from "../(dashboard)/Components/SidebarSwitch";
 
 export const metadata: Metadata = {
   title: "Rainha do PPT | Gerador de apresentações com IA de código aberto",
@@ -50,24 +51,32 @@ const page = () => {
   );
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-[#FBFCFD]">
-      <GenerateHeader />
-      <main className="flex flex-1 flex-col pb-10 pt-[46px]">
-        <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
-          <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[36px]">
-            <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
-          </h1>
-        </div>
+    // Mesma moldura do painel: barra lateral à esquerda, conversa num painel claro ao centro.
+    <div className="flex bg-white pr-4">
+      <SidebarSwitch
+        showCommunity={isCommunityEnabled(process.env.PRESENTON_COMMUNITY_ENABLED)}
+        showTemplates={presentationGenerationMode !== "smart"}
+      />
+      <div className="relative flex min-h-dvh w-full min-w-0 flex-col bg-white">
+        <GenerateHeader showLogo={false} />
+        <main className="flex flex-1 flex-col px-4 pb-10 pt-6 sm:pt-[60px]">
+          <section
+            data-testid="upload-panel"
+            className="mx-auto w-full max-w-[860px] rounded-3xl bg-[#F8F9FB] pt-8 sm:pt-10"
+          >
+            <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
+              <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[44px]">
+                <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
+              </h1>
+            </div>
 
-        <UploadPage
-          communityEnabled={isCommunityEnabled(process.env.PRESENTON_COMMUNITY_ENABLED)}
-          presentationGenerationMode={presentationGenerationMode}
-        />
-      </main>
-      <footer className="border-t border-[#E3E6EB] bg-[#FBFCFD] px-4 py-6 text-center text-sm text-[#0E1116]/70">
-        <a href="https://rainhadoppt.com.br" className="font-semibold text-[#0064B0] underline underline-offset-2">Rainha do PPT</a>
-        {" · "}IA da Ana Freire
-      </footer>
+            <UploadPage
+              communityEnabled={isCommunityEnabled(process.env.PRESENTON_COMMUNITY_ENABLED)}
+              presentationGenerationMode={presentationGenerationMode}
+            />
+          </section>
+        </main>
+      </div>
     </div>
   );
 };
