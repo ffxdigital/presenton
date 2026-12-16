@@ -221,9 +221,13 @@ class BrandImportResponse(BaseModel):
     source_url: str
     name: Optional[str] = None
     colors: dict[str, str]
+    graph: list[str] = Field(default_factory=list)
     heading_font: Optional[dict[str, str]] = None
     body_font: Optional[dict[str, str]] = None
     unmatched_fonts: list[str]
+    font_substitutions: list[dict[str, str]] = Field(default_factory=list)
+    footer_text: Optional[str] = None
+    closing_contact: Optional[str] = None
     logo: Optional[BrandImportLogo] = None
     stylesheets_read: int
     site_summary: Optional[str] = None

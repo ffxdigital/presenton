@@ -728,9 +728,8 @@ def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None
         return ui
     ui = apply_brand_fonts(ui, theme)
     options = brand_slide_options(theme)
-    wants_logo = options.logo_scope == "all" or (
-        options.logo_scope == "first" and slide_index == 0
-    )
+    # A capa sempre leva o logo (IA-1B); nos demais vale o escopo salvo no kit.
+    wants_logo = slide_index == 0 or options.logo_scope == "all"
     if wants_logo:
         ui = attach_brand_logo(ui, theme)
     footer = brand_footer_component(theme)
@@ -753,9 +752,9 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
     """
     if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
         return None
+    # Encerramento é sempre incluído (IA-1B): ``closing_slide`` só existe por
+    # compatibilidade com kits já salvos e não desliga mais o slide.
     options = brand_slide_options(theme)
-    if not options.closing_slide:
-        return None
     colors = _theme_colors(theme)
     primary = str(colors.get("primary") or "#000000")
     text_color = str(colors.get("primary_text") or _best_text_on(primary))

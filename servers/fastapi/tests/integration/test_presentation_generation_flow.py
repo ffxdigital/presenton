@@ -541,12 +541,12 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
     # O logo do kit entra em cada slide como elemento próprio (movível no editor),
     # a 32 px do canto inferior direito, sem substituir os elementos do template.
     slides = [item for item in session.added_all if isinstance(item, SlideModel)]
-    # Com o encerramento ligado, ele entra por último, em layout em branco.
-    assert len(slides) == (2 if closing else 1)
-    if closing:
-        assert slides[-1].layout == "__blank_slide__"
-        assert slides[-1].index == 1
-        assert slides[-1].ui["elements"][-1]["runs"][0]["text"] == "Vamos conversar?"
+    # O encerramento é sempre incluído (IA-1B), por último e em layout em branco.
+    assert len(slides) == 2
+    assert slides[-1].layout == "__blank_slide__"
+    assert slides[-1].index == 1
+    expected_closing = "Vamos conversar?" if closing else "Obrigado!"
+    assert slides[-1].ui["elements"][-1]["runs"][0]["text"] == expected_closing
     logo_components = [
         component
         for component in slides[0].ui.get("components", [])
@@ -1941,7 +1941,7 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
         assert _run(consume_stream())
 
     slides = [item for item in session.added_all if isinstance(item, SlideModel)]
-    assert len(slides) == (2 if slide_options else 1)
+    assert len(slides) == 2  # conteúdo + encerramento, sempre
     ui = slides[0].ui
     assert "Causes" in json.dumps(ui["components"])  # conteúdo gerado aplicado
     logo_components = [c for c in ui["components"] if c.get("id") == "brand_logo"]
@@ -1959,11 +1959,11 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
     if slide_options:
         # Rodapé sobrevive à reaplicação do conteúdo; encerramento entra por último.
         assert footers[0]["elements"][0]["runs"][0]["text"] == "acme.com.br"
-        assert slides[-1].layout == "__blank_slide__"
-        assert slides[-1].index == 1
-        assert slides[-1].presentation == presentation_id
     else:
         assert footers == []
+    assert slides[-1].layout == "__blank_slide__"
+    assert slides[-1].index == 1
+    assert slides[-1].presentation == presentation_id
 
 
 def test_stream_presentation_repeats_first_brand_name_on_every_slide():

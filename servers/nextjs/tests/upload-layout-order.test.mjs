@@ -4,12 +4,17 @@ import test from "node:test";
 
 const dir = "app/(presentation-generator)/upload/components";
 
-test("briefing comes before mode and settings on /upload", async () => {
+test("briefing (the conversation) comes before mode and settings on /upload", async () => {
   const page = await readFile(`${dir}/UploadPage.tsx`, "utf8");
-  const prompt = page.indexOf('data-generate-guide="prompt"');
+  const flow = await readFile(`${dir}/ConversationFlow.tsx`, "utf8");
+  // O briefing é o primeiro passo da conversa; o resto fica em "Opções avançadas", no resumo.
+  assert.ok(flow.includes('data-generate-guide="prompt"'));
   const setup = page.indexOf('data-generate-guide="setup"');
-  assert.ok(prompt > 0 && setup > 0);
-  assert.ok(prompt < setup, "o briefing deve vir antes dos seletores");
+  const conversation = page.indexOf("<ConversationFlow");
+  const moreAdjustments = page.indexOf("moreAdjustments={moreAdjustments}");
+  assert.ok(setup > 0 && conversation > 0 && moreAdjustments > conversation);
+  // As opções avançadas só aparecem na tela do resumo final.
+  assert.ok(flow.indexOf("{moreAdjustments}") > flow.indexOf('case "summary":'), "Opções avançadas só no resumo");
 });
 
 test("user guide follows the page order and does not cover the briefing on phones", async () => {

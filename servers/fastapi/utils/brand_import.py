@@ -18,9 +18,10 @@ from typing import Optional
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from templates.pptx_font_utils import get_static_font_catalog, normalize_font_family_name
+from templates.v2.theme import _complete_graph_colors, _surface_variant, contrast_ratio
 from utils.brand_kit import MAX_NAME_LENGTH
 
-MAX_STYLESHEETS = 3
+MAX_STYLESHEETS = 6
 
 _HEX = r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b"
 _HEX_RE = re.compile(_HEX)
@@ -60,6 +61,7 @@ class PageData:
     images: list[tuple[str, str, bool]] = field(default_factory=list)  # (src, texto, no topo)
     headings: list[str] = field(default_factory=list)  # h1 a h3, na ordem da página
     paragraphs: list[str] = field(default_factory=list)  # p e li com texto corrido
+    contacts: list[str] = field(default_factory=list)  # e-mails e telefones de mailto:/tel:
 
 
 class _PageParser(HTMLParser):
@@ -98,6 +100,11 @@ class _PageParser(HTMLParser):
                 self.data.icons.append((rel, href, f"{attr.get('type', '')} {attr.get('sizes', '')}".strip()))
         elif tag in ("header", "nav"):
             self._top += 1
+        elif tag == "a" and attr.get("href", "").lower().startswith(("mailto:", "tel:")):
+            href = attr["href"].split("?", 1)[0]
+            contact = href.split(":", 1)[1].strip()
+            if contact and contact not in self.data.contacts:
+                self.data.contacts.append(contact)
         elif tag == "img":
             src = attr.get("src") or attr.get("data-src") or ""
             if src and not src.startswith("data:"):
@@ -145,8 +152,37 @@ def parse_page(html: str, base_url: str) -> PageData:
         pass
     data = parser.data
     data.title = " ".join(data.title.split())
-    data.stylesheets = data.stylesheets[:MAX_STYLESHEETS]
+    data.stylesheets = prioritize_stylesheets(data.stylesheets, base_url)[:MAX_STYLESHEETS]
     return data
+
+
+_SHEET_OWN_NAME_RE = re.compile(r"/(main|style|styles|theme|custom|app|site|global|brand|colors?|variables|tokens)[\w.-]*\.css", re.I)
+_SHEET_NOISE_RE = re.compile(r"/(plugins|vendor|node_modules|wp-includes|wp-admin)/|fontawesome|font-awesome|bootstrap-icons|icons?[\w.-]*\.css|woocommerce|cookie|swiper|slick|select2", re.I)
+
+
+def prioritize_stylesheets(urls: list[str], base_url: str) -> list[str]:
+    """Folhas do próprio site e do tema antes das de plugins e de terceiros.
+
+    Em sites WordPress as primeiras folhas costumam ser de plugins; sem esta
+    ordem o limite de folhas lidas deixava de fora o CSS que tem a marca.
+    """
+    host = (urlsplit(base_url).hostname or "").removeprefix("www.")
+
+    def score(url: str) -> int:
+        parts = urlsplit(url)
+        value = 0
+        if host and (parts.hostname or "").removeprefix("www.") == host:
+            value += 10
+        if "/themes/" in parts.path:
+            value += 6
+        if _SHEET_OWN_NAME_RE.search(parts.path):
+            value += 5
+        if _SHEET_NOISE_RE.search(parts.path):
+            value -= 12
+        return value
+
+    unique = list(dict.fromkeys(urls))
+    return sorted(unique, key=lambda url: -score(url))
 
 
 def summarize_page(page: PageData, name: Optional[str] = None) -> Optional[str]:
@@ -176,6 +212,18 @@ def summarize_page(page: PageData, name: Optional[str] = None) -> Optional[str]:
     if len(summary) > SUMMARY_MAX_CHARS:
         summary = summary[:SUMMARY_MAX_CHARS].rsplit(" ", 1)[0]
     return summary or None
+
+
+def footer_suggestion(page: PageData, url: str) -> dict[str, Optional[str]]:
+    """Rodapé (site) e contato (e-mail e telefone) achados na página."""
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    emails = [c for c in page.contacts if "@" in c][:1]
+    phones = [c for c in page.contacts if "@" not in c][:1]
+    lines = [*emails, *phones]
+    return {
+        "footer": host[:120] or None,
+        "contact": "\n".join(lines)[:200] or None,
+    }
 
 
 # --- cores --------------------------------------------------------------------
@@ -222,20 +270,101 @@ def _rules(css: str) -> list[tuple[str, list[tuple[str, str]]]]:
     ]
 
 
-def suggest_colors(page: PageData, css_texts: list[str]) -> dict[str, str]:
-    """``primary`` (mais pontuada entre as cores de marca), ``background`` e ``text``."""
+_VAR_RE = re.compile(r"var\(\s*(--[\w-]+)\s*(?:,\s*([^)]*))?\)")
+_BORDER_VAR_RE = re.compile(r"--[\w-]*(border|stroke|divider|hairline|outline)[\w-]*", re.I)
+_CARD_VAR_RE = re.compile(r"--[\w-]*(card|surface|panel)[\w-]*", re.I)
+MIN_TEXT_CONTRAST = 4.5
+MAX_GRAPH = 6
+
+
+_DARK_SELECTOR_RE = re.compile(r"dark|night", re.I)
+
+
+def _custom_props(css_texts: list[str]) -> dict[str, str]:
+    props: dict[str, str] = {}
+    for css in css_texts:
+        for selector, declarations in _rules(css):
+            if _DARK_SELECTOR_RE.search(selector):  # tema escuro não define a marca
+                continue
+            for prop, value in declarations:
+                if prop.startswith("--"):
+                    props[prop] = value
+    return props
+
+
+def _resolve_vars(value: str, props: dict[str, str], depth: int = 0) -> str:
+    """Troca ``var(--x)`` pelo valor declarado (ou pelo reserva), até 4 níveis."""
+    if depth > 4 or "var(" not in value:
+        return value
+
+    def repl(match: "re.Match[str]") -> str:
+        resolved = props.get(match.group(1)) or (match.group(2) or "")
+        return _resolve_vars(resolved.strip(), props, depth + 1)
+
+    return _VAR_RE.sub(repl, value)
+
+
+_BG_NAMES = ("bg-page", "bg-1", "page-bg", "background", "bg", "bg-default", "bg-base", "color-bg", "color-background", "paper", "surface-page")
+_TEXT_NAMES = ("fg-default", "fg", "text", "text-default", "foreground", "color-text", "text-color", "ink", "color-fg", "fg-1", "text-1")
+_CARD_NAMES = ("bg-surface", "surface", "card-bg", "bg-card", "card", "color-surface")
+_STROKE_NAMES = ("border-subtle", "border-default", "border", "border-color", "stroke", "divider", "color-border")
+
+
+def _named_colors(props: dict[str, str]) -> dict[str, str]:
+    """Variáveis do próprio site (sem as do Bootstrap) já resolvidas para hex."""
+    named: dict[str, str] = {}
+    for prop, value in props.items():
+        if prop.startswith("--bs-"):
+            continue
+        color = to_hex(_resolve_vars(value, props).strip())
+        if color:
+            named[prop[2:].lower()] = color
+    return named
+
+
+def _first_named(named: dict[str, str], names: tuple[str, ...]) -> Optional[str]:
+    for name in names:
+        if name in named:
+            return named[name]
+    return None
+
+
+def _distinct(color: str, others: list[str], minimum: float = 40.0) -> bool:
+    channels = [int(color[i : i + 2], 16) for i in (1, 3, 5)]
+    for other in others:
+        other_channels = [int(other[i : i + 2], 16) for i in (1, 3, 5)]
+        if sum((a - b) ** 2 for a, b in zip(channels, other_channels)) ** 0.5 < minimum:
+            return False
+    return True
+
+
+def suggest_colors(page: PageData, css_texts: list[str]) -> dict:
+    """``primary``, ``background``, ``text`` e, quando o site traz, ``card``,
+    ``stroke`` e ``accents`` (outras cores de marca, da mais à menos usada).
+
+    Resolve ``var(--x)`` antes de pontuar, para que ``body{background:var(--paper)}``
+    conte como fundo do corpo.
+    """
+    all_css = [*page.styles, *css_texts]
+    props = _custom_props(all_css)
     scores: Counter[str] = Counter()
     background: Optional[str] = None
     text: Optional[str] = None
+    card: Optional[str] = None
+    stroke: Optional[str] = None
     for key in ("theme-color", "msapplication-tilecolor"):
         color = to_hex(page.meta.get(key, ""))
         if color:
             scores[color] += 40
-    all_css = [*page.styles, *css_texts]
     for css in all_css:
         for selector, declarations in _rules(css):
+            if _DARK_SELECTOR_RE.search(selector):
+                continue
             is_body = bool(re.fullmatch(r"(html\s*,\s*)?body|html|:root", selector.strip(), re.I))
-            for prop, value in declarations:
+            for prop, raw_value in declarations:
+                if prop.startswith("--bs-"):  # padrões do Bootstrap, não da marca
+                    continue
+                value = _resolve_vars(raw_value, props)
                 for raw in _COLOR_RE.findall(value):
                     color = to_hex(raw)
                     if not color:
@@ -250,35 +379,112 @@ def suggest_colors(page: PageData, css_texts: list[str]) -> dict[str, str]:
                         background = color
                     if is_body and prop == "color" and text is None:
                         text = color
+                    if prop.startswith("--") and not prop.startswith("--bs-"):
+                        if _BORDER_VAR_RE.fullmatch(prop) and stroke is None:
+                            stroke = color
+                        elif _CARD_VAR_RE.fullmatch(prop) and card is None:
+                            card = color
     for style in page.inline_styles:
         for raw in _COLOR_RE.findall(style):
             color = to_hex(raw)
             if color:
                 scores[color] += 1
-    result: dict[str, str] = {}
-    for color, _score in scores.most_common():
-        if is_brand_like(color):
-            result["primary"] = color
-            break
+    named = _named_colors(props)
+    background = _first_named(named, _BG_NAMES) or background
+    text = _first_named(named, _TEXT_NAMES) or text
+    card = _first_named(named, _CARD_NAMES) or card
+    stroke = _first_named(named, _STROKE_NAMES) or stroke
+    result: dict = {}
+    ranked = [color for color, _score in scores.most_common() if is_brand_like(color)]
+    if ranked:
+        result["primary"] = ranked[0]
+        chosen = [ranked[0]]
+        accents: list[str] = []
+        for color in ranked[1:]:
+            if scores[color] >= 3 and _distinct(color, chosen, 30.0):
+                accents.append(color)
+                chosen.append(color)
+            if len(accents) >= MAX_GRAPH - 1:
+                break
+        result["accents"] = accents
     if background:
         result["background"] = background
     if text:
         result["text"] = text
+    if card:
+        result["card"] = card
+    if stroke:
+        result["stroke"] = stroke
     return result
+
+
+def _hls_to_hex(hue: float, lightness: float, saturation: float) -> str:
+    r, g, b = colorsys.hls_to_rgb(hue % 1.0, max(0.0, min(1.0, lightness)), max(0.0, min(1.0, saturation)))
+    return "#" + "".join(f"{round(c * 255):02X}" for c in (r, g, b))
+
+
+def _readable_text(background: str, wanted: Optional[str], primary: str) -> str:
+    """Texto escuro (ou claro, em fundo escuro) com contraste mínimo de 4,5:1."""
+    if wanted and contrast_ratio(wanted, background) >= MIN_TEXT_CONTRAST:
+        return wanted
+    hue, _lightness, saturation = _hls(primary)
+    dark_bg = _hls(background)[1] < 0.5
+    for step in range(0, 11):
+        lightness = (0.92 + step * 0.008) if dark_bg else (0.10 - step * 0.008)
+        candidate = _hls_to_hex(hue, lightness, min(saturation, 0.25))
+        if contrast_ratio(candidate, background) >= MIN_TEXT_CONTRAST:
+            return candidate
+    return "#FFFFFF" if dark_bg else "#000000"
+
+
+def complete_colors(colors: dict, extra_graph: Optional[list[str]] = None) -> dict:
+    """Paleta completa a partir do que foi achado: ``primary``, ``background``,
+    ``text``, ``card``, ``stroke`` e ``graph`` (4 a 6 cores). Nada fica vazio.
+
+    O que falta sai da cor principal: fundo claro com o matiz dela, texto escuro
+    com contraste mínimo de 4,5:1 sobre o fundo, cartão e borda em tons do
+    fundo, gráficos com a principal, as secundárias achadas e tons delas.
+    """
+    primary = to_hex(str(colors.get("primary", ""))) or "#0078D4"
+    hue, _lightness, saturation = _hls(primary)
+    background = to_hex(str(colors.get("background", ""))) or _hls_to_hex(hue, 0.985, min(saturation, 0.5))
+    text = _readable_text(background, to_hex(str(colors.get("text", ""))), primary)
+    card = to_hex(str(colors.get("card", "")))
+    if not card or card == background:
+        card = "#FFFFFF" if _hls(background)[1] >= 0.9 and background != "#FFFFFF" else _surface_variant(background, 0.05)
+    stroke = to_hex(str(colors.get("stroke", ""))) or _surface_variant(background, 0.10)
+    accents = [c for c in (to_hex(str(a)) for a in [*(colors.get("accents") or []), *(extra_graph or [])]) if c]
+    graph = _complete_graph_colors([primary, *accents], primary)[:MAX_GRAPH]
+    return {"primary": primary, "background": background, "text": text, "card": card, "stroke": stroke, "graph": graph}
 
 
 # --- fontes -------------------------------------------------------------------
 
 
+_IMPORTANT_RE = re.compile(r"\s*!\s*important\s*$", re.I)
+_FAMILY_OK_RE = re.compile(r"^[^\W\d_][\w .+&'-]{1,59}$")
+
+
+def clean_family(raw: str) -> Optional[str]:
+    """Nome real de família de fonte, ou None para lixo do CSS."""
+    name = _IMPORTANT_RE.sub("", raw.strip()).strip().strip("'\"").strip()
+    name = _IMPORTANT_RE.sub("", name).strip()
+    if not name or "!" in name or name.startswith("var(") or "(" in name:
+        return None
+    if name.lower() in GENERIC_FONTS or not _FAMILY_OK_RE.fullmatch(name):
+        return None
+    return name
+
+
 def _first_family(value: str) -> Optional[str]:
-    for part in value.split(","):
-        name = part.strip().strip("'\"").strip()
-        if not name or name.startswith("var(") or name.lower() in GENERIC_FONTS:
-            continue
-        return name
+    for part in _IMPORTANT_RE.sub("", value).split(","):
+        name = clean_family(part)
+        if name:
+            return name
     return None
 
 
+_ICON_FONT_RE = re.compile(r"awesome|icon|glyph|symbol|dashicons|material|bootstrap|tutor|eicons|genericons|fontello", re.I)
 _FONT_SIZE_RE = re.compile(r"(?:^|\s)[\d.]+(?:px|r?em|pt|%|vw|vh)(?:\s*/\s*[\w.%]+)?\s+(.+)$")
 
 
@@ -306,14 +512,90 @@ def match_catalog_font(name: str) -> Optional[dict[str, str]]:
     return {"name": entry[0], "url": entry[1]}
 
 
+# Parecidas, pela classificação e pelas proporções: sem serifa geométrica,
+# humanista, grotesca, serifada, slab, monoespaçada, manuscrita, display.
+_CLOSEST_BY_NAME = {
+    "geometric": "Outfit",
+    "humanist": "Open Sans",
+    "grotesque": "Inter",
+    "serif": "Lora",
+    "oldstyle": "EB Garamond",
+    "slab": "Roboto Slab",
+    "mono": "Roboto Mono",
+    "script": "Dancing Script",
+    "hand": "Caveat",
+    "display": "Oswald",
+}
+_FAMILY_KIND = {
+    # geométricas
+    "futura": "geometric", "century gothic": "geometric", "avenir": "geometric", "gotham": "geometric",
+    "proxima nova": "geometric", "nunito": "geometric", "quicksand": "geometric", "urbanist": "geometric",
+    "lexend": "geometric", "red hat display": "geometric", "figtree": "geometric", "gilroy": "geometric",
+    "circular": "geometric", "sora": "geometric", "raleway": "geometric", "josefin sans": "geometric",
+    # humanistas
+    "calibri": "humanist", "segoe ui": "humanist", "frutiger": "humanist", "myriad pro": "humanist",
+    "tahoma": "humanist", "verdana": "humanist", "trebuchet ms": "humanist", "noto sans": "humanist",
+    "ubuntu": "humanist", "fira sans": "humanist", "pt sans": "humanist", "cabin": "humanist",
+    # grotescas
+    "arial": "grotesque", "helvetica": "grotesque", "aptos": "grotesque", "san francisco": "grotesque",
+    "sf pro": "grotesque", "akzidenz grotesk": "grotesque", "univers": "grotesque", "ibm plex sans": "grotesque",
+    "barlow": "grotesque", "karla": "grotesque", "public sans": "grotesque", "archivo": "grotesque",
+    # serifadas
+    "georgia": "serif", "times new roman": "serif", "times": "serif", "cambria": "serif", "palatino": "serif",
+    "book antiqua": "serif", "constantia": "serif", "baskerville": "serif", "libre baskerville": "serif",
+    "garamond": "oldstyle", "minion pro": "oldstyle", "sabon": "oldstyle", "bembo": "oldstyle",
+    # slab
+    "rockwell": "slab", "courier": "mono", "courier new": "mono", "consolas": "mono", "monaco": "mono",
+    "menlo": "mono", "lucida console": "mono", "sf mono": "mono", "andale mono": "mono",
+    "brush script mt": "script", "lucida handwriting": "hand", "comic sans ms": "hand", "segoe script": "script",
+    "impact": "display", "haettenschweiler": "display", "bahnschrift": "grotesque",
+}
+_KIND_KEYWORDS = (
+    ("mono", ("mono", "code", "console", "courier")),
+    ("script", ("script", "brush", "calligraph")),
+    ("hand", ("hand", "marker", "pen", "comic")),
+    ("slab", ("slab", "egyptian")),
+    ("oldstyle", ("garamond", "caslon", "bembo", "sabon", "jenson")),
+    ("serif", ("serif", "roman", "baskerville", "didot", "bodoni", "georgia", "book", "text")),
+    ("display", ("display", "black", "condensed", "impact", "poster", "headline")),
+    ("geometric", ("geometric", "round", "gothic")),
+)
+
+
+def font_kind(name: str) -> str:
+    """Classificação aproximada da família (``geometric``, ``serif``, ``mono``...)."""
+    key = normalize_font_family_name(name).casefold()
+    if key in _FAMILY_KIND:
+        return _FAMILY_KIND[key]
+    for kind, words in _KIND_KEYWORDS:
+        if any(word in key for word in words):
+            # "sans serif" não é serifada
+            if kind == "serif" and re.search(r"\bsans\b", key):
+                continue
+            return kind
+    return "grotesque"
+
+
+def closest_catalog_font(name: str) -> Optional[dict[str, str]]:
+    """Fonte do catálogo mais parecida com ``name`` (para quando ela não está nele)."""
+    return match_catalog_font(_CLOSEST_BY_NAME[font_kind(name)]) or match_catalog_font("Inter")
+
+
 def suggest_fonts(page: PageData, css_texts: list[str]) -> dict:
-    """``heading``/``body`` do catálogo do app, e as fontes do site fora dele."""
+    """Fontes do site: ``heading``/``body`` já resolvidas para o catálogo do app.
+
+    Quando a família usada não está no catálogo, entra a mais parecida e a troca
+    fica em ``substitutions`` (``detected`` -> ``used``). ``unmatched`` lista as
+    famílias reais do site que ficaram de fora do catálogo.
+    """
     heading: Counter[str] = Counter()
     body: Counter[str] = Counter()
     seen: Counter[str] = Counter()
     for url in page.font_links:
         for family in _google_families(url):
-            seen[family] += 2
+            clean = clean_family(family)
+            if clean:
+                seen[clean] += 2
     for css in [*page.styles, *css_texts]:
         for selector, declarations in _rules(css):
             if selector.lstrip().startswith("@"):
@@ -322,7 +604,7 @@ def suggest_fonts(page: PageData, css_texts: list[str]) -> dict:
                 if prop not in ("font-family", "font"):
                     continue
                 family = _first_family(value if prop == "font-family" else _shorthand_families(value))
-                if not family:
+                if not family or _ICON_FONT_RE.search(family):
                     continue
                 seen[family] += 1
                 if HEADING_SELECTOR_RE.search(selector):
@@ -330,23 +612,41 @@ def suggest_fonts(page: PageData, css_texts: list[str]) -> dict:
                 elif BODY_SELECTOR_RE.search(selector):
                     body[family] += 1
 
-    def pick(*counters: Counter[str]) -> Optional[dict[str, str]]:
+    def top(*counters: Counter[str]) -> Optional[str]:
         for counter in counters:
             for family, _count in counter.most_common():
-                match = match_catalog_font(family)
-                if match:
-                    return match
+                return family
         return None
 
-    body_font = pick(body, seen)
-    heading_font = pick(heading)
+    body_name = top(body, seen)
+    heading_name = top(heading)
+    substitutions: list[dict[str, str]] = []
+
+    def resolve(family: Optional[str]) -> Optional[dict[str, str]]:
+        if not family:
+            return None
+        exact = match_catalog_font(family)
+        if exact:
+            return exact
+        similar = closest_catalog_font(family)
+        if similar:
+            substitutions.append({"detected": family, "used": similar["name"]})
+        return similar
+
+    body_font = resolve(body_name)
+    heading_font = resolve(heading_name)
     if heading_font and body_font and heading_font["name"] == body_font["name"]:
         heading_font = None
     unmatched = sorted(
         {family for family in seen if not match_catalog_font(family)},
         key=lambda family: -seen[family],
     )[:5]
-    return {"heading": heading_font, "body": body_font, "unmatched": unmatched}
+    return {
+        "heading": heading_font,
+        "body": body_font,
+        "unmatched": unmatched,
+        "substitutions": substitutions,
+    }
 
 
 # --- nome e logo --------------------------------------------------------------
@@ -354,19 +654,30 @@ def suggest_fonts(page: PageData, css_texts: list[str]) -> dict:
 _TITLE_SPLIT_RE = re.compile(r"\s+[|\-–—:·•]\s+")
 
 
+def _segment_for_host(value: str, label: str) -> Optional[str]:
+    """Trecho de um título composto ("Marca - slogan") que lembra o endereço do site."""
+    simplified = label.replace("-", "")
+    segments = [segment.strip() for segment in _TITLE_SPLIT_RE.split(value) if segment.strip()]
+    if len(segments) < 2 or not simplified:
+        return None
+    for segment in segments:
+        if simplified in re.sub(r"[^a-z0-9]", "", segment.lower()):
+            return segment
+    return None
+
+
 def suggest_name(page: PageData, url: str) -> Optional[str]:
+    host = (urlsplit(url).hostname or "").removeprefix("www.")
+    label = host.split(".")[0] if host else ""
     for key in ("og:site_name", "application-name"):
         value = " ".join(page.meta.get(key, "").split())
         if value:
-            return value[:MAX_NAME_LENGTH]
-    host = (urlsplit(url).hostname or "").removeprefix("www.")
-    label = host.split(".")[0] if host else ""
+            return (_segment_for_host(value, label) or value)[:MAX_NAME_LENGTH]
     segments = [segment.strip() for segment in _TITLE_SPLIT_RE.split(page.title) if segment.strip()]
     if segments:
-        simplified = label.replace("-", "")
-        for segment in segments:
-            if simplified and simplified in re.sub(r"[^a-z0-9]", "", segment.lower()):
-                return segment[:MAX_NAME_LENGTH]
+        found = _segment_for_host(page.title, label)
+        if found:
+            return found[:MAX_NAME_LENGTH]
         if len(segments) == 1:
             return segments[0][:MAX_NAME_LENGTH]
     return label.replace("-", " ").title()[:MAX_NAME_LENGTH] or None

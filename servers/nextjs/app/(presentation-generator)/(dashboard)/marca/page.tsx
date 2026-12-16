@@ -14,7 +14,6 @@ import {
   type LogoVariant,
   type UploadedFont,
 } from "../../services/api/brand-kit";
-import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 import BrandPreview from "./BrandPreview";
 import {
   BRAND_SECTIONS,
@@ -28,7 +27,11 @@ import {
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
-  brandSampleDeckPrompt,
+  fontSubstitutionNotice,
+  rederivePaletteForPrimary,
+  withDerivedPalette,
+  BRAND_VOICE_OPTIONS,
+  brandVoiceOptionFor,
   brandImportLogoDataUrl,
   brandImportLogoFile,
   describeBrandImport,
@@ -38,9 +41,6 @@ import {
   BRAND_CLOSING_MESSAGE_MAX_LENGTH,
   BRAND_FOOTER_MAX_LENGTH,
   BRAND_MAX_GRAPH_COLORS,
-  LOGO_POSITION_OPTIONS,
-  LOGO_SCOPE_OPTIONS,
-  LOGO_SIZE_OPTIONS,
   BRAND_COMPANY_MAX_LENGTH,
   BRAND_MAX_TERMS,
   BRAND_TAGLINE_MAX_LENGTH,
@@ -58,9 +58,6 @@ import {
   type BrandFont,
   type BrandFontChoice,
   type BrandKitForm,
-  type LogoPosition,
-  type LogoScope,
-  type LogoSize,
   brandKitPlanNotice,
 } from "@/lib/brand-kit";
 
@@ -74,51 +71,190 @@ const LOGO_SLOTS: { variant: LogoVariant; title: string; hint: string; previewBg
 const errorText = (error: unknown) =>
   error instanceof Error && error.message ? error.message : "Não foi possível concluir a ação.";
 
+const COLOR_SUGGESTIONS = [
+  "#0078D4", "#0064B0", "#D3423D", "#FDBE4A", "#2E7D32", "#00A3A3",
+  "#6A1B9A", "#FF6B00", "#111827", "#475467", "#F3F4F6", "#FFFFFF",
+];
+
+/**
+ * Cor como bolinha: toca e abre sugestões e o seletor do navegador. O código
+ * hexadecimal fica escondido atrás de "Digitar código".
+ */
 function ColorField({
   label,
   value,
   onChange,
   error,
-  optional,
+  suggestions = [],
+  compact,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   error?: string;
-  optional?: boolean;
+  /** Cores já usadas no kit, oferecidas primeiro. */
+  suggestions?: string[];
+  compact?: boolean;
 }) {
+  const [open, setOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
   const normalized = normalizeHexInput(value);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key !== "Escape") return;
+      if (event instanceof MouseEvent && rootRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const offered = Array.from(
+    new Set([...suggestions, ...COLOR_SUGGESTIONS].map((color) => normalizeHexInput(color)).filter((color): color is string => Boolean(color))),
+  ).slice(0, 12);
+
   return (
-    <div>
-      <label className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
-        {label}
-        {optional ? <span className="font-normal text-[#6B6B6B]"> (opcional)</span> : null}
-      </label>
-      <div className="flex items-center gap-2">
-        <input
-          type="color"
-          aria-label={`Seletor de cor: ${label}`}
-          value={normalized ?? "#ffffff"}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-9 w-12 cursor-pointer rounded border border-[#E1E1E5] bg-white p-0.5"
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        data-testid="brand-color-dot"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${label}: ${normalized ?? "sem cor"}. Escolher outra cor`}
+        onClick={() => setOpen((current) => !current)}
+        className={`flex w-full items-center gap-3 rounded-lg border border-[#E1E1E5] bg-white px-3 text-left hover:border-[#B8DAF5] ${compact ? "min-h-11" : "min-h-12"}`}
+      >
+        <span
+          aria-hidden="true"
+          className="h-8 w-8 shrink-0 rounded-full border border-black/10 shadow-inner"
+          style={{ background: normalized ?? "repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 50% / 12px 12px" }}
         />
-        <Input
-          aria-label={label}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          placeholder={optional ? "Automático" : "#0078D4"}
-          className="font-mono"
-        />
-      </div>
+        <span className="text-sm font-semibold text-[#1F1D2A]">{label}</span>
+      </button>
+      {open ? (
+        <div
+          role="dialog"
+          aria-label={`Escolher ${label}`}
+          className="absolute left-0 z-30 mt-2 w-[min(18rem,calc(100vw-3rem))] space-y-3 rounded-xl border border-[#E1E1E5] bg-white p-3 shadow-lg"
+        >
+          <div className="grid grid-cols-6 gap-2">
+            {offered.map((color) => (
+              <button
+                key={color}
+                type="button"
+                aria-label={`Usar ${color}`}
+                aria-pressed={normalized === color}
+                onClick={() => onChange(color)}
+                className={`h-9 w-9 rounded-full border ${normalized === color ? "border-2 border-[#0064B0]" : "border-black/10"}`}
+                style={{ background: color }}
+              />
+            ))}
+          </div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
+            <input
+              type="color"
+              aria-label={`Mais cores: ${label}`}
+              value={normalized ?? "#ffffff"}
+              onChange={(event) => onChange(event.target.value)}
+              className="h-9 w-12 cursor-pointer rounded border border-[#E1E1E5] bg-white p-0.5"
+            />
+            Mais cores
+          </label>
+          <button
+            type="button"
+            onClick={() => setTyping((current) => !current)}
+            className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
+          >
+            Digitar código
+          </button>
+          {typing ? (
+            <Input
+              aria-label={`Código da cor: ${label}`}
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+              placeholder="#0078D4"
+              className="font-mono"
+            />
+          ) : null}
+        </div>
+      ) : null}
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );
 }
 
+/** Carrega a fonte só quando o item entra na área visível da lista. */
+function useVisibleOnce(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || seen) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, seen]);
+  return seen;
+}
+
+function FontOption({
+  choice,
+  selected,
+  onSelect,
+}: {
+  choice: BrandFontChoice;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const visible = useVisibleOnce(ref);
+  const [ready, setReady] = useState(Boolean(choice.local));
+  useEffect(() => {
+    if (!visible || choice.local) return;
+    const load = ensureLocalFontLoaded(choice.name);
+    if (load) void load.then(() => setReady(true));
+  }, [visible, choice.local, choice.name]);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="option"
+      aria-selected={selected}
+      data-testid="brand-font-option"
+      onClick={onSelect}
+      className={`flex min-h-11 w-full items-center justify-between rounded px-2 py-1.5 text-left text-base ${
+        selected ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
+      }`}
+      style={ready ? { fontFamily: `"${choice.name}", sans-serif` } : undefined}
+    >
+      <span className="truncate">{choice.name}</span>
+      <span className="ml-2 flex shrink-0 items-center gap-2 font-sans text-xs">
+        {choice.local ? <span className="rounded-full bg-[#F4F4F6] px-2 py-0.5 text-[#6B6B6B]">Do seu computador</span> : null}
+        {selected ? <span>Selecionada</span> : null}
+      </span>
+    </button>
+  );
+}
+
 /**
- * Lista pesquisável das fontes do kit: "Padrão do template", as fontes enviadas
- * e o catálogo do app. Cada nome é desenhado na própria fonte, carregada só ao
- * passar o mouse ou focar (o catálogo inteiro tem dezenas de MB).
+ * Lista pesquisável das fontes do kit: "Padrão do template", as fontes enviadas,
+ * o catálogo do app e as fontes do Office. Cada nome é desenhado na própria
+ * fonte, sempre; o arquivo só é carregado quando o item aparece na rolagem.
  */
 function FontPicker({
   labelId,
@@ -134,40 +270,11 @@ function FontPicker({
   onChange: (font: BrandFont | null) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
   const visible = filterBrandFontChoices(choices, query);
-  const preview = useCallback((name: string) => {
-    const load = ensureLocalFontLoaded(name);
-    if (!load) return;
-    void load.then(() => setLoaded((current) => (current.has(name) ? current : new Set(current).add(name))));
-  }, []);
-  useEffect(() => {
-    if (value?.name) preview(value.name);
-  }, [value?.name, preview]);
-  const selectedIsListed = !value || choices.some((choice) => choice.url === value.url);
+  const sameFont = (a: BrandFont | null, b: BrandFont) => Boolean(a) && a!.name === b.name && a!.url === b.url;
+  const selectedIsListed = !value || choices.some((choice) => sameFont(value, choice));
+  const usesOffice = Boolean(value && !value.url && choices.some((choice) => choice.local && choice.name === value.name));
   let lastGroup = "";
-
-  const option = (key: string, label: string, font: BrandFont | null, fontFamily?: string) => {
-    const selected = font ? value?.url === font.url : !value;
-    return (
-      <button
-        key={key}
-        type="button"
-        role="option"
-        aria-selected={selected}
-        onClick={() => onChange(font)}
-        onMouseEnter={() => font && preview(font.name)}
-        onFocus={() => font && preview(font.name)}
-        className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
-          selected ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
-        }`}
-        style={fontFamily ? { fontFamily } : undefined}
-      >
-        <span className="truncate">{label}</span>
-        {selected ? <span className="ml-2 text-xs font-sans">Selecionada</span> : null}
-      </button>
-    );
-  };
 
   return (
     <div className="space-y-2">
@@ -181,10 +288,25 @@ function FontPicker({
       <div
         role="listbox"
         aria-labelledby={labelId}
-        className="max-h-64 overflow-y-auto rounded-md border border-[#E1E1E5] bg-white p-1"
+        className="max-h-64 overflow-y-auto rounded-md border border-[#E1E1E5] bg-white p-1 [contain:inline-size]"
       >
-        {query.trim() ? null : option("default", emptyLabel, null)}
-        {!selectedIsListed && value ? option("current", `${value.name} (atual)`, value) : null}
+        {query.trim() ? null : (
+          <button
+            type="button"
+            role="option"
+            aria-selected={!value}
+            onClick={() => onChange(null)}
+            className={`flex min-h-11 w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
+              !value ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
+            }`}
+          >
+            <span className="truncate">{emptyLabel}</span>
+            {!value ? <span className="ml-2 text-xs">Selecionada</span> : null}
+          </button>
+        )}
+        {!selectedIsListed && value ? (
+          <FontOption choice={{ ...value, group: "Atual" }} selected onSelect={() => onChange(value)} />
+        ) : null}
         {visible.map((choice) => {
           const heading =
             choice.group !== lastGroup ? (
@@ -194,10 +316,13 @@ function FontPicker({
             ) : null;
           lastGroup = choice.group;
           return (
-            <React.Fragment key={`${choice.group}-${choice.url}`}>
+            <React.Fragment key={`${choice.group}-${choice.name}-${choice.url}`}>
               {heading}
-              {option(choice.url, choice.name, { name: choice.name, url: choice.url },
-                loaded.has(choice.name) ? `"${choice.name}"` : undefined)}
+              <FontOption
+                choice={choice}
+                selected={sameFont(value, choice)}
+                onSelect={() => onChange({ name: choice.name, url: choice.url })}
+              />
             </React.Fragment>
           );
         })}
@@ -206,9 +331,15 @@ function FontPicker({
         ) : null}
       </div>
       <p className="text-xs text-[#6B6B6B]">
-        {choices.length} fontes disponíveis. As do catálogo do app são do Google Fonts, com licença
-        aberta, e vão embutidas no PowerPoint exportado.
+        {choices.length} fontes disponíveis. As do Google Fonts vão embutidas no PowerPoint exportado.
+        As marcadas “Do seu computador” (Calibri, Arial e outras do Office) aparecem pelo nome e não
+        vão embutidas, por licença.
       </p>
+      {usesOffice ? (
+        <p role="status" data-testid="brand-office-font-note" className="text-xs text-amber-800">
+          Essa fonte é do Office: no PowerPoint exportado ela só aparece em computadores que a tenham instalada.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -217,41 +348,36 @@ function GraphColors({
   colors,
   onChange,
   error,
+  suggestions,
 }: {
   colors: string[];
   onChange: (colors: string[]) => void;
   error?: string;
+  suggestions: string[];
 }) {
   const set = (index: number, value: string) =>
     onChange(colors.map((color, position) => (position === index ? value : color)));
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-[#1F1D2A]">
-        Cores dos gráficos <span className="font-normal text-[#6B6B6B]">(opcional)</span>
-      </p>
-      <p className="mb-2 text-xs text-[#6B6B6B]">
-        Na ordem em que as séries aparecem. As que faltarem são derivadas da cor principal.
-      </p>
-      <div className="space-y-2">
+      <p className="mb-1 text-xs font-semibold text-[#1F1D2A]">Cores dos gráficos</p>
+      <p className="mb-2 text-xs text-[#6B6B6B]">Na ordem em que as séries aparecem nos gráficos.</p>
+      <div className="grid gap-2 sm:grid-cols-2">
         {colors.map((color, index) => (
-          <div key={index} className="flex items-center gap-2">
-            <input
-              type="color"
-              aria-label={`Seletor da cor ${index + 1} dos gráficos`}
-              value={normalizeHexInput(color) ?? "#ffffff"}
-              onChange={(event) => set(index, event.target.value)}
-              className="h-9 w-12 cursor-pointer rounded border border-[#E1E1E5] bg-white p-0.5"
-            />
-            <Input
-              aria-label={`Cor ${index + 1} dos gráficos`}
-              value={color}
-              onChange={(event) => set(index, event.target.value)}
-              className="font-mono"
-            />
+          <div key={index} className="flex items-start gap-1">
+            <div className="min-w-0 flex-1">
+              <ColorField
+                compact
+                label={`Gráfico ${index + 1}`}
+                value={color}
+                suggestions={suggestions}
+                onChange={(value) => set(index, value)}
+              />
+            </div>
             <Button
               type="button"
               variant="ghost"
               size="icon"
+              className="h-11 w-11"
               aria-label={`Remover a cor ${index + 1} dos gráficos`}
               onClick={() => onChange(colors.filter((_, position) => position !== index))}
             >
@@ -265,8 +391,8 @@ function GraphColors({
           type="button"
           variant="outline"
           size="sm"
-          className="mt-2"
-          onClick={() => onChange([...colors, ""])}
+          className="mt-2 min-h-11"
+          onClick={() => onChange([...colors, suggestions[0] ?? "#0078D4"])}
         >
           Adicionar cor de gráfico
         </Button>
@@ -276,38 +402,40 @@ function GraphColors({
   );
 }
 
-function OptionSelect<T extends string>({
-  id,
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: T;
-  options: Array<[T, string]>;
-  onChange: (value: T) => void;
-}) {
+function FontUploadButton({ disabled, onFile }: { disabled: boolean; onFile: (file: File | undefined) => void }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value as T)}
-        className="h-9 w-full rounded-md border border-input bg-white px-3 text-sm"
-      >
-        {options.map(([optionValue, optionLabel]) => (
-          <option key={optionValue} value={optionValue}>
-            {optionLabel}
-          </option>
-        ))}
-      </select>
-    </div>
+    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
+      <Upload className="h-4 w-4" aria-hidden="true" />
+      Enviar arquivo da fonte (.ttf, .otf, .woff, .woff2)
+      <input
+        type="file"
+        accept=".ttf,.otf,.woff,.woff2"
+        className="sr-only"
+        disabled={disabled}
+        onChange={(event) => {
+          onFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+    </label>
   );
+}
+
+/** Papéis das cores encontradas, com o nome simples de cada uma. */
+function suggestionColorRoles(suggestion: BrandImportSuggestion): Array<{ label: string; color: string }> {
+  const roles: Array<{ label: string; color: string }> = [];
+  const add = (label: string, color?: string) => {
+    const hex = normalizeHexInput(color ?? "");
+    if (hex) roles.push({ label, color: hex });
+  };
+  add("Principal", suggestion.colors.primary);
+  add("Fundo", suggestion.colors.background);
+  add("Texto", suggestion.colors.text);
+  const accents = (suggestion.graph ?? []).filter(
+    (color) => normalizeHexInput(color) !== normalizeHexInput(suggestion.colors.primary ?? ""),
+  );
+  accents.slice(0, 3).forEach((color) => add("Destaque", color));
+  return roles;
 }
 
 function GuidelineField({
@@ -370,13 +498,11 @@ function GuidelineField({
   );
 }
 
-const SAMPLE_DECK_SLIDES = 6;
-
 export default function MarcaPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [kit, setKit] = useState<BrandKitRecord | null>(null);
-  const [form, setForm] = useState<BrandKitForm>(EMPTY_BRAND_FORM);
+  const [form, setForm] = useState<BrandKitForm>(() => withDerivedPalette(EMPTY_BRAND_FORM));
   const [fonts, setFonts] = useState<UploadedFont[]>([]);
   const [generationEnabled, setGenerationEnabled] = useState<boolean | null>(null);
   const [planNotice, setPlanNotice] = useState<string | null>(null);
@@ -388,6 +514,9 @@ export default function MarcaPage() {
   // No celular a prévia começa fechada para o formulário aparecer primeiro.
   const [previewOpen, setPreviewOpen] = useState(false);
   const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
+  const [fontNotices, setFontNotices] = useState<string[]>([]);
+  const [splitFontsChoice, setSplitFontsChoice] = useState(false);
+  const [writeOwnVoice, setWriteOwnVoice] = useState(false);
   // Logo importado antes de o kit existir: vai junto no primeiro "Salvar kit".
   const [pendingLogo, setPendingLogo] = useState<{ variant: LogoVariant; file: File; dataUrl: string } | null>(null);
 
@@ -401,7 +530,7 @@ export default function MarcaPage() {
         BrandKitApi.listFonts().catch(() => []),
       ]);
       setKit(record);
-      if (record) setForm(brandFormFromKit(record));
+      if (record) setForm(withDerivedPalette(brandFormFromKit(record)));
       setGenerationEnabled(status.generation_enabled);
       setPlanNotice(brandKitPlanNotice(status));
       setFonts(fontList);
@@ -422,7 +551,7 @@ export default function MarcaPage() {
     () =>
       isBrandFormDirty(
         toBrandKitPayload(form),
-        toBrandKitPayload(kit ? brandFormFromKit(kit) : EMPTY_BRAND_FORM),
+        toBrandKitPayload(withDerivedPalette(kit ? brandFormFromKit(kit) : EMPTY_BRAND_FORM)),
         Boolean(pendingLogo),
       ),
     [form, kit, pendingLogo],
@@ -470,12 +599,16 @@ export default function MarcaPage() {
     run(async () => {
       const saved = await BrandKitApi.save(toBrandKitPayload(form));
       setKit(saved);
-      setForm(brandFormFromKit(saved));
+      setForm(withDerivedPalette(brandFormFromKit(saved)));
       if (pendingLogo) {
         setKit(await BrandKitApi.uploadLogo(pendingLogo.variant, pendingLogo.file));
         setPendingLogo(null);
       }
       flash("ok", "Kit de marca salvo.");
+      // Veio da conversa de criação: volta para ela com o visual da empresa escolhido.
+      if (new URLSearchParams(window.location.search).get("retorno") === "upload") {
+        router.push("/upload?visual=empresa");
+      }
     });
 
   const remove = () =>
@@ -484,7 +617,7 @@ export default function MarcaPage() {
       await BrandKitApi.remove();
       setKit(null);
       setPendingLogo(null);
-      setForm(EMPTY_BRAND_FORM);
+      setForm(withDerivedPalette(EMPTY_BRAND_FORM));
       flash("ok", "Kit de marca apagado.");
     });
 
@@ -498,38 +631,13 @@ export default function MarcaPage() {
   const importSite = () =>
     run(async () => {
       setSuggestion(null);
+      setFontNotices([]);
       const result = await BrandKitApi.importFromSite(importUrl.trim());
       if (!describeBrandImport(result).length) {
         flash("error", "Não encontramos nome, cores, fontes nem logo nesse site. Preencha o kit à mão.");
         return;
       }
       setSuggestion(result);
-    });
-
-  // Aplica a sugestão, salva o kit e abre uma apresentação de exemplo com a identidade do site.
-  const generateSampleDeck = (result: BrandImportSuggestion) =>
-    run(async () => {
-      const next = applyBrandImport(form, result);
-      if (hasBlockingIssues(validateBrandForm(next))) {
-        flash("error", "Revise os campos do kit antes de gerar a apresentação de exemplo.");
-        return;
-      }
-      let saved = await BrandKitApi.save(toBrandKitPayload({ ...next, enabled: true }));
-      if (result.logo) {
-        saved = await BrandKitApi.uploadLogo(result.logo.variant, brandImportLogoFile(result.logo));
-      }
-      setKit(saved);
-      setForm(brandFormFromKit(saved));
-      setPendingLogo(null);
-      setSuggestion(null);
-      const created = await PresentationGenerationApi.createPresentation({
-        content: brandSampleDeckPrompt(result),
-        n_slides: SAMPLE_DECK_SLIDES,
-        language: "Portuguese",
-        generation_mode: "smart",
-        use_brand_kit: true,
-      });
-      router.push(`/presentation?id=${created.id}&stream=true&type=smart`);
     });
 
   const importDeck = (file: File | undefined) =>
@@ -560,7 +668,8 @@ export default function MarcaPage() {
         }
       }
       setSuggestion(null);
-      flash("ok", kit ? "Sugestão aplicada. Revise e salve o kit." : "Sugestão aplicada. Revise e salve o kit; o logo vai junto.");
+      setFontNotices(fontSubstitutionNotice(result));
+      flash("ok", kit ? "Pronto. Revise os campos abaixo e salve o kit." : "Pronto. Revise os campos abaixo e salve o kit; o logo vai junto.");
     });
 
   const removeLogo = (variant: LogoVariant) =>
@@ -568,12 +677,14 @@ export default function MarcaPage() {
       setKit(await BrandKitApi.removeLogo(variant));
     });
 
-  const uploadFont = (file: File | undefined) =>
+  const uploadFont = (file: File | undefined, target: "heading" | "body" = "body") =>
     run(async () => {
       if (!file) return;
       const uploaded = await BrandKitApi.uploadFont(file);
       setFonts(await BrandKitApi.listFonts());
-      update({ bodyFont: { name: uploaded.font_name, url: uploaded.font_url } });
+      const font = { name: uploaded.font_name, url: uploaded.font_url };
+      // Uma fonte só: o arquivo vale para títulos e texto, a não ser que as fontes estejam separadas.
+      update(target === "heading" ? { headingFont: font } : splitFonts ? { bodyFont: font } : { bodyFont: font, headingFont: null });
       flash("ok", `Fonte "${uploaded.font_name}" enviada. Salve o kit para usá-la.`);
     });
 
@@ -590,6 +701,17 @@ export default function MarcaPage() {
   if (loading) {
     return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
   }
+
+  const changePrimary = (primary: string) => setForm((current) => rederivePaletteForPrimary(current, primary));
+  const paletteSuggestions = Array.from(
+    new Set([form.primary, form.background, form.text, ...form.graph].map((color) => normalizeHexInput(color)).filter((color): color is string => Boolean(color))),
+  );
+  const splitFonts = splitFontsChoice || Boolean(form.headingFont && form.headingFont.name !== form.bodyFont?.name);
+  const voiceChoice = brandVoiceOptionFor(form.voice);
+  const showOwnVoice = writeOwnVoice || (form.voice.trim() !== "" && !voiceChoice);
+  const nameMissing = !form.name.trim();
+  const returningToConversation =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("retorno") === "upload";
 
   const logoUrl = (variant: LogoVariant) =>
     (pendingLogo?.variant === variant ? pendingLogo.dataUrl : null) ??
@@ -626,6 +748,11 @@ export default function MarcaPage() {
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           Você pode salvar o kit, mas este servidor ainda não o aplica ao gerar apresentações
           (recurso desligado por <code>PRESENTON_BRAND_KIT</code>).
+        </p>
+      ) : null}
+      {returningToConversation ? (
+        <p role="status" data-testid="brand-return-note" className="mb-4 rounded-lg border border-[#B8DAF5] bg-[#F5F9FD] p-3 text-sm text-[#0064B0]">
+          Monte o visual da sua empresa e salve o kit: você volta para a conversa com ele já escolhido.
         </p>
       ) : null}
       {notice ? (
@@ -677,174 +804,186 @@ export default function MarcaPage() {
               />
             </button>
             <div id="identidade-body" hidden={!sectionOpen("identidade")} className="space-y-4">
+          <p data-testid="brand-intro" className="font-manrope text-sm text-[#475467]">
+            Coloque o que você tiver. Quanto mais você colocar, melhor fica o visual da sua marca. Se não
+            tiver tudo, sem problema.
+          </p>
+
+          <Card className="space-y-2 p-5">
+            <label htmlFor="brand-name" className="block text-sm font-semibold text-[#1F1D2A]">
+              Nome da marca <span className="font-normal text-[#6B6B6B]">(obrigatório)</span>
+            </label>
+            <p className="text-xs text-[#6B6B6B]">Esse é o nome com o qual o seu visual fica salvo</p>
+            <Input
+              id="brand-name"
+              value={form.name}
+              placeholder="Minha Empresa"
+              onChange={(event) => update({ name: event.target.value })}
+              className="min-h-11"
+            />
+            {issues.name ? <p className="mt-1 text-xs text-red-600">{issues.name}</p> : null}
+          </Card>
+
           {!importExpanded ? (
             <button
               type="button"
               data-testid="brand-import-collapsed"
               onClick={() => setImportOpen(true)}
-              className="flex w-full items-center gap-3 rounded-xl border border-dashed border-[#0064B0]/40 bg-[#F5F9FD] px-4 py-3 text-left font-manrope text-sm font-semibold text-[#0064B0] hover:bg-[#EBF3FB]"
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-dashed border-[#0064B0]/40 bg-[#F5F9FD] px-4 py-3 text-left font-manrope text-sm font-semibold text-[#0064B0] hover:bg-[#EBF3FB]"
             >
               <Globe className="h-4 w-4" aria-hidden="true" />
               Atualizar a partir de um site ou apresentação
             </button>
           ) : (
-          <Card
-            data-testid="brand-import-card"
-            className={`space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5 ${kit ? "" : "ring-2 ring-[#0064B0]/20"}`}
-            aria-labelledby="brand-import-title"
-          >
-            <div className="flex items-start gap-3">
-              <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-              <div>
-                <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar de um site</p>
-                <p className="text-xs text-[#6B6B6B]">
-                  {kit
-                    ? "Informe o site da empresa e sugerimos nome, cores, fontes e logo. Você revisa antes de aplicar."
-                    : "O jeito mais rápido de começar: informe o site da empresa e sugerimos nome, cores, fontes e logo; depois a IA monta uma apresentação de exemplo no mesmo padrão."}
-                </p>
-              </div>
-            </div>
-            <form
-              className="flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (importUrl.trim()) void importSite();
-              }}
-            >
-              <Input
-                ref={importUrlInput}
-                aria-label="Endereço do site"
-                placeholder="www.suaempresa.com.br"
-                inputMode="url"
-                value={importUrl}
-                onChange={(event) => setImportUrl(event.target.value)}
-                className="bg-white"
-              />
-              <Button type="submit" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
-                {busy && !suggestion ? "Lendo o site…" : "Importar"}
-              </Button>
-            </form>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B6B]">
-              <span>Ou use uma apresentação da empresa (só cores, fontes e logo):</span>
-              <input
-                ref={importDeckInput}
-                type="file"
-                accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                className="sr-only"
-                aria-label="Anexar apresentação da empresa"
-                onChange={(event) => void importDeck(event.target.files?.[0])}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={busy || Boolean(planNotice)}
-                onClick={() => importDeckInput.current?.click()}
-              >
-                <Paperclip className="mr-1 h-3.5 w-3.5" aria-hidden="true" />
-                Anexar .pptx
-              </Button>
-            </div>
-            {suggestion ? (
-              <div data-testid="brand-import-suggestion" className="space-y-3 rounded-lg border border-[#E1E1E5] bg-white p-3">
-                <p className="text-xs text-[#6B6B6B]">
-                  Encontrado em <span className="font-medium text-[#1F1D2A]">{suggestion.source_url}</span>:{" "}
-                  {describeBrandImport(suggestion).join(", ")}.
-                </p>
-                <div className="flex flex-wrap items-center gap-3">
-                  {suggestion.logo ? (
-                    <img
-                      src={brandImportLogoDataUrl(suggestion.logo)}
-                      alt="Logo encontrado"
-                      className="h-10 max-w-[120px] rounded border border-[#E1E1E5] object-contain p-1"
-                      style={{ background: suggestion.logo.variant === "dark" ? "#101418" : "#ffffff" }}
+            <div data-testid="brand-import-card" className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Card className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
+                  <div className="flex items-start gap-3">
+                    <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                    <div>
+                      <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
+                      <p className="text-xs text-[#6B6B6B]">Sugerimos nome, cores, fontes e logo. Você revisa antes de usar.</p>
+                    </div>
+                  </div>
+                  <form
+                    className="flex flex-col gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (importUrl.trim()) void importSite();
+                    }}
+                  >
+                    <Input
+                      ref={importUrlInput}
+                      aria-label="Endereço do site"
+                      placeholder="www.suaempresa.com.br"
+                      inputMode="url"
+                      value={importUrl}
+                      onChange={(event) => setImportUrl(event.target.value)}
+                      className="min-h-11 bg-white"
                     />
-                  ) : null}
-                  {suggestion.name ? <span className="text-sm font-semibold text-[#1F1D2A]">{suggestion.name}</span> : null}
-                  {(["primary", "background", "text"] as const).map((key) =>
-                    suggestion.colors[key] ? (
-                      <span key={key} className="inline-flex items-center gap-1 text-xs text-[#6B6B6B]">
-                        <span
-                          className="h-4 w-4 rounded border border-[#E1E1E5]"
-                          style={{ background: suggestion.colors[key] }}
-                          aria-hidden="true"
-                        />
-                        {suggestion.colors[key]}
-                      </span>
-                    ) : null,
-                  )}
-                </div>
-                {suggestion.heading_font || suggestion.body_font ? (
-                  <p className="text-xs text-[#6B6B6B]">
-                    {suggestion.heading_font ? `Títulos: ${suggestion.heading_font.name}. ` : ""}
-                    {suggestion.body_font ? `Texto: ${suggestion.body_font.name}.` : ""}
-                  </p>
-                ) : null}
-                {suggestion.unmatched_fonts.length ? (
-                  <p className="text-xs text-amber-800">
-                    Fontes do site fora do catálogo: {suggestion.unmatched_fonts.join(", ")}. Envie o arquivo em
-                    “Fonte do texto” se tiver a licença.
-                  </p>
-                ) : null}
-                <div className="flex gap-2">
+                    <Button type="submit" className="min-h-11" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
+                      {busy && !suggestion ? "Lendo o site…" : "Importar"}
+                    </Button>
+                  </form>
+                </Card>
+                <Card className="flex flex-col justify-between gap-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
+                  <div className="flex items-start gap-3">
+                    <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
+                      <p className="text-xs text-[#6B6B6B]">Lemos só as cores, as fontes e o logo do arquivo.</p>
+                    </div>
+                  </div>
+                  <input
+                    ref={importDeckInput}
+                    type="file"
+                    accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                    className="sr-only"
+                    aria-label="Anexar apresentação da empresa"
+                    onChange={(event) => void importDeck(event.target.files?.[0])}
+                  />
                   <Button
                     type="button"
-                    size="sm"
-                    variant={suggestion.site_summary ? "outline" : "default"}
-                    onClick={() => void applySuggestion(suggestion)}
-                    disabled={busy}
+                    variant="outline"
+                    data-testid="brand-import-pptx"
+                    className="min-h-11 w-full border-[#0064B0] bg-white text-[#0064B0]"
+                    disabled={busy || Boolean(planNotice)}
+                    onClick={() => importDeckInput.current?.click()}
                   >
-                    Aplicar ao kit
+                    <Paperclip className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Anexar .pptx
                   </Button>
-                  {generationEnabled !== false && suggestion.site_summary ? (
+                </Card>
+              </div>
+              <a
+                href="#cores"
+                data-testid="brand-fill-by-hand"
+                className="inline-flex min-h-11 items-center font-manrope text-sm text-[#0064B0] underline underline-offset-2"
+              >
+                Ou preencher à mão
+              </a>
+              {suggestion ? (
+                <Card data-testid="brand-import-suggestion" className="space-y-4 border-[#0064B0]/40 bg-white p-5 shadow-sm">
+                  <p className="text-sm font-semibold text-[#1F1D2A]">Encontrei isto na sua empresa</p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {suggestion.logo ? (
+                      <img
+                        src={brandImportLogoDataUrl(suggestion.logo)}
+                        alt="Logo encontrado"
+                        className="h-12 max-w-[140px] rounded border border-[#E1E1E5] object-contain p-1"
+                        style={{ background: suggestion.logo.variant === "dark" ? "#101418" : "#ffffff" }}
+                      />
+                    ) : null}
+                    {suggestion.name ? <span className="text-base font-semibold text-[#1F1D2A]">{suggestion.name}</span> : null}
+                  </div>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Cores encontradas">
+                    {suggestionColorRoles(suggestion).map((role) => (
+                      <li key={`${role.label}-${role.color}`} className="inline-flex items-center gap-2 text-xs text-[#475467]">
+                        <span
+                          className="h-6 w-6 rounded-full border border-black/10"
+                          style={{ background: role.color }}
+                          aria-hidden="true"
+                        />
+                        {role.label}
+                      </li>
+                    ))}
+                  </ul>
+                  {suggestion.heading_font || suggestion.body_font ? (
+                    <div className="space-y-1">
+                      {suggestion.heading_font ? (
+                        <p className="text-lg text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.heading_font.name}", sans-serif` }}>
+                          Títulos: {suggestion.heading_font.name}
+                        </p>
+                      ) : null}
+                      {suggestion.body_font ? (
+                        <p className="text-sm text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.body_font.name}", sans-serif` }}>
+                          Texto: {suggestion.body_font.name}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {fontSubstitutionNotice(suggestion).map((line) => (
+                    <p key={line} role="status" className="text-xs text-amber-800">
+                      {line}
+                    </p>
+                  ))}
+                  <div className="flex flex-wrap items-center gap-3">
                     <Button
                       type="button"
-                      size="sm"
-                      data-testid="brand-import-sample-deck"
-                      onClick={() => void generateSampleDeck(suggestion)}
+                      className="min-h-11"
+                      data-testid="brand-import-apply"
+                      onClick={() => void applySuggestion(suggestion)}
                       disabled={busy}
                     >
-                      {busy ? "Gerando…" : "Aplicar e gerar apresentação de exemplo"}
+                      Usar no meu kit
                     </Button>
-                  ) : null}
-                  <Button type="button" size="sm" variant="ghost" onClick={() => setSuggestion(null)} disabled={busy}>
-                    Descartar
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-          </Card>
+                    <button
+                      type="button"
+                      className="min-h-11 text-sm text-[#475467] underline underline-offset-2"
+                      onClick={() => setSuggestion(null)}
+                      disabled={busy}
+                    >
+                      Descartar
+                    </button>
+                  </div>
+                </Card>
+              ) : null}
+            </div>
           )}
 
-          <Card className="space-y-4 p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-[#1F1D2A]">Usar nas novas apresentações</p>
-                <p className="text-xs text-[#6B6B6B]">Desligado, o kit fica salvo mas não é aplicado.</p>
-              </div>
-              <Switch
-                aria-label="Usar o kit de marca nas novas apresentações"
-                checked={form.enabled}
-                onCheckedChange={(enabled) => update({ enabled })}
-              />
-            </div>
-            <div>
-              <label htmlFor="brand-name" className="mb-1 block text-xs font-semibold text-[#1F1D2A]">
-                Nome da marca
-              </label>
-              <Input id="brand-name" value={form.name} onChange={(event) => update({ name: event.target.value })} />
-              {issues.name ? <p className="mt-1 text-xs text-red-600">{issues.name}</p> : null}
-            </div>
-          </Card>
-
-          <Card className="space-y-4 p-5">
+          <Card id="cores" className="scroll-mt-40 space-y-4 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Cores</p>
-            <ColorField label="Cor principal" value={form.primary} onChange={(primary) => update({ primary })} error={issues.primary} />
-            <ColorField label="Cor de fundo" optional value={form.background} onChange={(background) => update({ background })} error={issues.background} />
-            <ColorField label="Cor do texto" optional value={form.text} onChange={(text) => update({ text })} error={issues.text} />
-            <ColorField label="Cor dos cartões" optional value={form.card} onChange={(card) => update({ card })} error={issues.card} />
-            <ColorField label="Cor da borda" optional value={form.stroke} onChange={(stroke) => update({ stroke })} error={issues.stroke} />
-            <GraphColors colors={form.graph} onChange={(graph) => update({ graph })} error={issues.graph} />
+            <p className="text-xs text-[#6B6B6B]">
+              Toque na bolinha para escolher. Se você mudar só a cor principal, o resto se ajusta sozinho.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ColorField label="Cor principal" value={form.primary} suggestions={paletteSuggestions} onChange={changePrimary} error={issues.primary} />
+              <ColorField label="Fundo" value={form.background} suggestions={paletteSuggestions} onChange={(background) => update({ background })} error={issues.background} />
+              <ColorField label="Texto" value={form.text} suggestions={paletteSuggestions} onChange={(text) => update({ text })} error={issues.text} />
+              <ColorField label="Cartões" value={form.card} suggestions={paletteSuggestions} onChange={(card) => update({ card })} error={issues.card} />
+              <ColorField label="Bordas" value={form.stroke} suggestions={paletteSuggestions} onChange={(stroke) => update({ stroke })} error={issues.stroke} />
+            </div>
+            <GraphColors colors={form.graph} suggestions={paletteSuggestions} onChange={(graph) => update({ graph })} error={issues.graph} />
             {warnings.map((warning) => (
               <p key={warning} role="status" className="text-xs text-amber-800">
                 {warning}
@@ -912,6 +1051,20 @@ export default function MarcaPage() {
             </div>
           </Card>
 
+          <Card className="space-y-4 p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-[#1F1D2A]">Usar nas novas apresentações</p>
+                <p className="text-xs text-[#6B6B6B]">Desligado, o kit fica salvo mas não é aplicado.</p>
+              </div>
+              <Switch
+                aria-label="Usar o kit de marca nas novas apresentações"
+                checked={form.enabled}
+                onCheckedChange={(enabled) => update({ enabled })}
+              />
+            </div>
+          </Card>
+
             </div>
           </section>
 
@@ -925,7 +1078,7 @@ export default function MarcaPage() {
             >
               <span>
                 <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Tipografia</span>
-                <span className="block text-xs text-[#9A9AA5]">Fontes dos títulos e do texto dos slides.</span>
+                <span className="block text-xs text-[#9A9AA5]">A fonte da apresentação.</span>
               </span>
               <ChevronDown
                 aria-hidden="true"
@@ -933,50 +1086,72 @@ export default function MarcaPage() {
               />
             </button>
             <div id="tipografia-body" hidden={!sectionOpen("tipografia")} className="space-y-4">
-          <Card className="space-y-3 p-5">
-            <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
-            <p className="text-xs text-[#6B6B6B]">
-              Vale para títulos, destaques e números grandes. Sem escolha, os títulos usam a fonte do texto.
+          {fontNotices.map((line) => (
+            <p key={line} role="status" data-testid="brand-font-notice" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              {line}
             </p>
-            <FontPicker
-              labelId="brand-heading-font-title"
-              emptyLabel="Mesma fonte do texto"
-              choices={fontChoices}
-              value={form.headingFont}
-              onChange={(headingFont) => update({ headingFont })}
-            />
-          </Card>
-
+          ))}
           <Card className="space-y-3 p-5">
-            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">
+              {splitFonts ? "Fonte do texto" : "Fonte da apresentação"}
+            </p>
             <p className="text-xs text-[#6B6B6B]">
-              Substitui as fontes do template no texto dos slides gerados. Sem escolha, ficam as do template.
+              {splitFonts
+                ? "Substitui as fontes do template no texto dos slides gerados."
+                : "Vale para títulos e texto dos slides gerados. Sem escolha, ficam as do template."}
             </p>
             <FontPicker
               labelId="brand-font-title"
               emptyLabel="Padrão do template"
               choices={fontChoices}
               value={form.bodyFont}
-              onChange={(bodyFont) => update({ bodyFont })}
+              onChange={(bodyFont) => update(splitFonts ? { bodyFont } : { bodyFont, headingFont: null })}
             />
-            <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              Enviar arquivo de fonte (.ttf, .otf, .woff, .woff2)
-              <input
-                type="file"
-                accept=".ttf,.otf,.woff,.woff2"
-                className="sr-only"
-                disabled={busy}
-                onChange={(event) => {
-                  void uploadFont(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
-            </label>
+            <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
             <p className="text-xs text-[#6B6B6B]">
               Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
             </p>
+            {!splitFonts ? (
+              <button
+                type="button"
+                data-testid="brand-split-fonts"
+                onClick={() => setSplitFontsChoice(true)}
+                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
+              >
+                Usar fontes diferentes para título e texto
+              </button>
+            ) : null}
           </Card>
+
+          {splitFonts ? (
+            <Card className="space-y-3 p-5">
+              <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
+              <p className="text-xs text-[#6B6B6B]">
+                Vale para títulos, destaques e números grandes. Sem escolha, os títulos usam a fonte do texto.
+              </p>
+              <FontPicker
+                labelId="brand-heading-font-title"
+                emptyLabel="Mesma fonte do texto"
+                choices={fontChoices}
+                value={form.headingFont}
+                onChange={(headingFont) => update({ headingFont })}
+              />
+              <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "heading")} />
+              <p className="text-xs text-[#6B6B6B]">
+                Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  update({ headingFont: null });
+                  setSplitFontsChoice(false);
+                }}
+                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
+              >
+                Voltar a uma fonte só
+              </button>
+            </Card>
+          ) : null}
 
             </div>
           </section>
@@ -1005,80 +1180,49 @@ export default function MarcaPage() {
                 Aplicação nos slides
               </p>
               <p className="text-xs text-[#6B6B6B]">
-                Vale para as próximas apresentações geradas. Tudo continua editável no editor.
+                Vale para as próximas apresentações geradas. O logo sempre aparece na capa e no
+                encerramento. Tudo continua editável no editor.
               </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <OptionSelect<LogoPosition>
-                id="brand-logo-position"
-                label="Canto do logo"
-                value={form.logoPosition}
-                options={LOGO_POSITION_OPTIONS}
-                onChange={(logoPosition) => update({ logoPosition })}
-              />
-              <OptionSelect<LogoSize>
-                id="brand-logo-size"
-                label="Tamanho do logo"
-                value={form.logoSize}
-                options={LOGO_SIZE_OPTIONS}
-                onChange={(logoSize) => update({ logoSize })}
-              />
-              <OptionSelect<LogoScope>
-                id="brand-logo-scope"
-                label="Onde aparece o logo"
-                value={form.logoScope}
-                options={LOGO_SCOPE_OPTIONS}
-                onChange={(logoScope) => update({ logoScope })}
-              />
             </div>
             <GuidelineField
               id="brand-footer"
               label="Rodapé em todos os slides"
-              hint="Site, contato ou aviso legal, em uma linha. Vazio, sem rodapé."
+              hint="Aparece em todos os slides. Pode deixar vazio."
               value={form.footerText}
               max={BRAND_FOOTER_MAX_LENGTH}
               error={issues.footerText}
               onChange={(footerText) => update({ footerText })}
               placeholder="Ex.: acme.com.br · contato@acme.com.br"
             />
-            <div className="flex items-center justify-between gap-4 border-t border-[#E1E1E5] pt-4">
+            <div className="space-y-3 border-t border-[#E1E1E5] pt-4">
               <div>
                 <p className="text-sm font-semibold text-[#1F1D2A]">Slide de encerramento</p>
                 <p className="text-xs text-[#6B6B6B]">
-                  Acrescenta ao fim um slide na cor principal, com o logo, a mensagem e o contato.
+                  Sempre incluído ao fim, na cor principal, com o logo, a mensagem de fechamento e o contato.
                 </p>
               </div>
-              <Switch
-                aria-label="Acrescentar slide de encerramento da marca"
-                checked={form.closingSlide}
-                onCheckedChange={(closingSlide) => update({ closingSlide })}
+              <GuidelineField
+                id="brand-closing-message"
+                label="Mensagem"
+                hint="Vazio, usa “Obrigado!”."
+                value={form.closingMessage}
+                max={BRAND_CLOSING_MESSAGE_MAX_LENGTH}
+                error={issues.closingMessage}
+                onChange={(closingMessage) => update({ closingMessage })}
+                placeholder="Ex.: Vamos conversar?"
+              />
+              <GuidelineField
+                id="brand-closing-contact"
+                label="Contato"
+                hint="Até 3 linhas."
+                value={form.closingContact}
+                max={BRAND_CLOSING_CONTACT_MAX_LENGTH}
+                multiline
+                error={issues.closingContact}
+                onChange={(closingContact) => update({ closingContact })}
+                placeholder={"contato@acme.com.br\nacme.com.br"}
               />
             </div>
-            {form.closingSlide ? (
-              <div className="space-y-3">
-                <GuidelineField
-                  id="brand-closing-message"
-                  label="Mensagem"
-                  hint="Vazio, usa “Obrigado!”."
-                  value={form.closingMessage}
-                  max={BRAND_CLOSING_MESSAGE_MAX_LENGTH}
-                  error={issues.closingMessage}
-                  onChange={(closingMessage) => update({ closingMessage })}
-                  placeholder="Ex.: Vamos conversar?"
-                />
-                <GuidelineField
-                  id="brand-closing-contact"
-                  label="Contato"
-                  hint="Até 3 linhas."
-                  value={form.closingContact}
-                  max={BRAND_CLOSING_CONTACT_MAX_LENGTH}
-                  multiline
-                  error={issues.closingContact}
-                  onChange={(closingContact) => update({ closingContact })}
-                  placeholder={"contato@acme.com.br\nacme.com.br"}
-                />
-              </div>
-            ) : null}
           </Card>
 
             </div>
@@ -1102,20 +1246,63 @@ export default function MarcaPage() {
               />
             </button>
             <div id="conteudo-body" hidden={!sectionOpen("conteudo")} className="space-y-4">
-          <Card className="space-y-2 p-5">
-            <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
-              Tom de voz e regras de redação
-            </label>
-            <Textarea
-              id="brand-voice"
-              rows={5}
-              value={form.voice}
-              onChange={(event) => update({ voice: event.target.value })}
-              placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
-            />
-            <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
-              {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
-            </p>
+          <Card className="space-y-3 p-5" aria-labelledby="brand-voice-title">
+            <div>
+              <p id="brand-voice-title" className="text-sm font-semibold text-[#1F1D2A]">
+                Tom de voz <span className="font-normal text-[#6B6B6B]">(opcional)</span>
+              </p>
+              <p className="text-xs text-[#6B6B6B]">Escolha o jeito de escrever que mais combina com a sua marca.</p>
+            </div>
+            <div role="radiogroup" aria-labelledby="brand-voice-title" className="grid gap-2">
+              {BRAND_VOICE_OPTIONS.map((option) => {
+                const selected = voiceChoice?.id === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    data-testid="brand-voice-option"
+                    onClick={() => {
+                      setWriteOwnVoice(false);
+                      update({ voice: selected ? "" : option.text });
+                    }}
+                    className={`min-h-11 rounded-lg border px-3 py-2 text-left ${
+                      selected ? "border-[#0064B0] bg-[#E8F1FA]" : "border-[#E1E1E5] bg-white hover:border-[#B8DAF5]"
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold text-[#1F1D2A]">{option.label}</span>
+                    <span className="block text-xs italic text-[#475467]">“{option.example}”</span>
+                  </button>
+                );
+              })}
+            </div>
+            {!showOwnVoice ? (
+              <button
+                type="button"
+                data-testid="brand-voice-own"
+                onClick={() => setWriteOwnVoice(true)}
+                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
+              >
+                Escrever o meu
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">
+                  Tom de voz e regras de redação
+                </label>
+                <Textarea
+                  id="brand-voice"
+                  rows={5}
+                  value={form.voice}
+                  onChange={(event) => update({ voice: event.target.value })}
+                  placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
+                />
+                <p className={`text-right text-xs ${issues.voice ? "text-red-600" : "text-[#6B6B6B]"}`}>
+                  {form.voice.length}/{BRAND_VOICE_MAX_LENGTH}
+                </p>
+              </div>
+            )}
           </Card>
 
           <Card className="space-y-4 p-5" aria-labelledby="brand-guidelines-title">
@@ -1184,7 +1371,7 @@ export default function MarcaPage() {
           <div className="sticky bottom-0 z-10 -mx-1 flex items-center gap-3 border-t border-[#E1E1E5] bg-white/95 px-1 py-3 backdrop-blur">
             <Button
               onClick={() => void save()}
-              disabled={busy || Boolean(planNotice) || hasBlockingIssues(issues)}
+              disabled={busy || Boolean(planNotice) || hasBlockingIssues(issues) || nameMissing}
             >
               {busy ? "Salvando…" : "Salvar kit"}
             </Button>
@@ -1197,6 +1384,10 @@ export default function MarcaPage() {
             {hasBlockingIssues(issues) ? (
               <span role="status" className="text-xs text-red-600">
                 Corrija os campos marcados para salvar.
+              </span>
+            ) : nameMissing ? (
+              <span role="status" data-testid="brand-name-required" className="text-xs text-amber-800">
+                Dê um nome à marca para salvar.
               </span>
             ) : (
               <span
@@ -1235,9 +1426,8 @@ export default function MarcaPage() {
               <p className="text-xs text-[#6B6B6B]">Atualiza enquanto você edita</p>
             </div>
             <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
-            <p className="mt-3 text-xs text-[#6B6B6B]">
-              Prévia aproximada: cada template tem o próprio desenho. Cores, fontes, logo, rodapé e
-              encerramento seguem as regras usadas na geração e continuam editáveis no editor.
+            <p data-testid="brand-preview-caption" className="mt-3 text-xs text-[#6B6B6B]">
+              É só uma prévia. Sua apresentação sai com o desenho completo do estilo.
             </p>
           </div>
         </aside>

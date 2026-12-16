@@ -55,9 +55,20 @@ def _pptx(*, logo: bool = True) -> bytes:
 def test_extracts_palette_fonts_name_and_logo_from_the_theme():
     result = import_brand_from_pptx(_pptx(), "institucional.pptx")
     assert result["name"] == "Acme Consultoria"
-    assert result["colors"] == {"primary": "#0057B8", "background": "#FFFFFF", "text": "#111111"}
+    colors = result["colors"]
+    assert {k: colors[k] for k in ("primary", "background", "text")} == {
+        "primary": "#0057B8",
+        "background": "#FFFFFF",
+        "text": "#111111",
+    }
+    # Nenhum papel fica vazio: cartão, borda e 4 a 6 cores de gráficos.
+    assert colors["card"] and colors["stroke"] and 4 <= len(result["graph"]) <= 6
     assert result["heading_font"]["name"] == "Montserrat"
-    assert result["body_font"] is None
+    # Fonte do tema fora do catálogo: entra a mais parecida e a troca é informada.
+    assert result["body_font"]["name"] and result["body_font"]["url"].startswith("/vendor/fonts/")
+    assert result["font_substitutions"] == [
+        {"detected": "Fonte Desconhecida XYZ", "used": result["body_font"]["name"]}
+    ]
     assert result["unmatched_fonts"] == ["Fonte Desconhecida XYZ"]
     assert result["logo"]["format"] == "png" and result["logo"]["variant"] == "light"
 

@@ -10,7 +10,8 @@ import { notify } from "@/components/ui/sonner";
 interface SupportingDocProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
-  onSubmit: () => void;
+  /** Sem `onSubmit` não há botão Gerar (a conversa tem o próprio botão). */
+  onSubmit?: () => void;
   disabled?: boolean;
   submitDisabledReason?: string;
   multiple?: boolean;
@@ -110,9 +111,9 @@ export default function SupportingDoc({
       )}
 
       <div className="flex items-center justify-between gap-3">
-        <label className={`relative inline-flex h-[34px] w-[42px] items-center justify-center rounded-full border border-[#EDEEEF] bg-white hover:bg-[#F6F6F9] focus-within:ring-2 focus-within:ring-[#0078D4] ${disabled ? "cursor-not-allowed opacity-50" : "motion-press cursor-pointer"}`}>
+        <label className={`relative inline-flex items-center justify-center gap-2 rounded-full border ${onSubmit ? "h-[34px] w-[42px]" : "min-h-[44px] px-5 text-[15px] font-semibold text-[#0E1116]"} border-[#EDEEEF] bg-white hover:bg-[#F6F6F9] focus-within:ring-2 focus-within:ring-[#0078D4] ${disabled ? "cursor-not-allowed opacity-50" : "motion-press cursor-pointer"}`}>
           <Image src="/generate/paperclip.svg" alt="" width={14} height={14} />
-          <span className="sr-only">{files.length ? `Anexar mais (${files.length})` : "Anexar arquivos"}</span>
+          <span className={onSubmit ? "sr-only" : ""}>{files.length ? `Anexar mais (${files.length})` : "Anexar arquivos"}</span>
           <input
             type="file"
             className="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
@@ -124,18 +125,20 @@ export default function SupportingDoc({
           />
         </label>
 
-        <span title={submitDisabledReason} className="inline-flex">
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={disabled || Boolean(submitDisabledReason)}
-            aria-label="Gerar apresentação"
-            className="motion-press group flex h-10 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Gerar
-            <Image src="/generate/submit-arrow.svg" alt="" width={16} height={16} className="motion-arrow" />
-          </button>
-        </span>
+        {onSubmit && (
+          <span title={submitDisabledReason} className="inline-flex">
+            <button
+              type="button"
+              onClick={onSubmit}
+              disabled={disabled || Boolean(submitDisabledReason)}
+              aria-label="Gerar apresentação"
+              className="motion-press group flex h-10 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Gerar
+              <Image src="/generate/submit-arrow.svg" alt="" width={16} height={16} className="motion-arrow" />
+            </button>
+          </span>
+        )}
       </div>
     </div>
   );

@@ -68,7 +68,11 @@ def test_colors_fonts_name_and_logo_from_page_and_stylesheet():
     assert page.stylesheets == ["https://www.acme.com.br/css/site.css"]
 
     colors = suggest_colors(page, [SITE_CSS])
-    assert colors == {"primary": "#0057B8", "background": "#FFFFFF", "text": "#1F1D2A"}
+    assert {k: colors[k] for k in ("primary", "background", "text")} == {
+        "primary": "#0057B8",
+        "background": "#FFFFFF",
+        "text": "#1F1D2A",
+    }
 
     fonts = suggest_fonts(page, [SITE_CSS])
     assert fonts["body"]["name"] == "Lora"
@@ -194,3 +198,118 @@ def test_site_summary_is_capped_and_empty_page_has_none():
     )
     assert len(summarize_page(parse_page(long_page, BASE))) <= SUMMARY_MAX_CHARS
     assert summarize_page(parse_page("<html><body></body></html>", BASE)) is None
+
+
+# --- IA-1B: fontes limpas, paleta completa e fonte mais parecida ----------------
+
+from utils.brand_import import (  # noqa: E402
+    match_catalog_font,
+    clean_family,
+    closest_catalog_font,
+    complete_colors,
+    footer_suggestion,
+    prioritize_stylesheets,
+)
+from utils.brand_kit import MIN_TEXT_CONTRAST  # noqa: E402
+from templates.v2.theme import contrast_ratio  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("tutor!important", "tutor"),
+        ("tutor !important", "tutor"),
+        ("Sora !important", "Sora"),
+        ("'Manrope'", "Manrope"),
+        ("inherit", None),
+        ("sans-serif", None),
+        ("system-ui", None),
+        ("var(--font)", None),
+        ("-apple-system", None),
+    ],
+)
+def test_clean_family_drops_css_garbage(raw, expected):
+    assert clean_family(raw) == expected
+
+
+def test_important_marker_and_icon_fonts_never_become_the_detected_font():
+    page = parse_page("<style>.i{font-family:tutor !important, tutor}.j{font-family:'Font Awesome 5 Free'}body{font-family:Sora}</style>", BASE)
+    fonts = suggest_fonts(page, [])
+    assert fonts["body"]["name"] == "Sora"
+    assert not any("important" in name or name == "tutor" for name in fonts["unmatched"])
+
+
+def test_site_tokens_resolve_to_the_full_palette_and_ignore_dark_theme():
+    css = """
+    :root{--rp-blue-500:#0078d4;--rp-paper:#fbfcfd;--rp-ink-900:#0e1116;--rp-ink-200:#e3e6eb;--rp-red-500:#d3423d;
+      --bg-page:var(--rp-paper);--fg-1:var(--rp-ink-900);--border-subtle:var(--rp-ink-200);--bs-body-bg:#fff;--bs-primary:#0d6efd}
+    :root[data-bs-theme="dark"]{--bg-page:#0d1117;--fg-1:#e6edf3}
+    body{background-color:var(--bg-page);color:var(--fg-1)}
+    .btn{background:var(--rp-blue-500)}.btn2{background:var(--rp-blue-500)}.x{color:var(--rp-red-500)}.y{color:var(--rp-red-500)}.z{color:var(--rp-red-500)}
+    """
+    found = suggest_colors(parse_page("", BASE), [css])
+    assert found["primary"] == "#0078D4"
+    assert found["background"] == "#FBFCFD" and found["text"] == "#0E1116"
+    assert found["stroke"] == "#E3E6EB"
+    assert "#0D6EFD" not in found["accents"]
+    assert "#D3423D" in found["accents"]
+    full = complete_colors(found)
+    assert set(full) == {"primary", "background", "text", "card", "stroke", "graph"}
+    assert 4 <= len(full["graph"]) <= 6 and full["graph"][0] == "#0078D4"
+
+
+def test_one_color_derives_everything_with_readable_text():
+    for primary in ("#0057B8", "#FDBE4A", "#D3423D", "#222222"):
+        full = complete_colors({"primary": primary})
+        assert full["primary"] == primary
+        assert all(full[key] for key in ("background", "text", "card", "stroke"))
+        assert contrast_ratio(full["text"], full["background"]) >= MIN_TEXT_CONTRAST
+        assert 4 <= len(full["graph"]) <= 6
+
+
+def test_low_contrast_text_is_replaced_and_dark_background_gets_light_text():
+    weak = complete_colors({"primary": "#0057B8", "background": "#FFFFFF", "text": "#CCCCCC"})
+    assert contrast_ratio(weak["text"], "#FFFFFF") >= MIN_TEXT_CONTRAST
+    dark = complete_colors({"primary": "#0057B8", "background": "#0D1117"})
+    assert contrast_ratio(dark["text"], "#0D1117") >= MIN_TEXT_CONTRAST
+
+
+def test_unknown_font_gets_the_closest_catalog_font_and_the_swap_is_reported():
+    assert closest_catalog_font("Garamond Premier")["name"] == "EB Garamond"
+    assert closest_catalog_font("Consolas")["name"] == "Roboto Mono"
+    assert closest_catalog_font("Fonte Proprietária Acme") is not None
+    page = parse_page("<style>body{font-family:Futura}h1{font-family:Georgia}</style>", BASE)
+    fonts = suggest_fonts(page, [])
+    assert fonts["body"] and fonts["heading"]
+    assert {item["detected"] for item in fonts["substitutions"]} == {"Futura", "Georgia"}
+
+
+def test_sora_and_manrope_are_in_the_app_catalog():
+    assert match_catalog_font("Sora")["url"].endswith("Sora[wght].ttf")
+    assert match_catalog_font("Manrope")
+
+
+def test_own_theme_stylesheets_come_before_plugin_ones():
+    urls = [
+        "https://x.com/wp-content/plugins/tutor/assets/css/tutor.min.css",
+        "https://x.com/wp-content/plugins/woocommerce/a.css",
+        "https://x.com/wp-content/themes/child/assets/css/main.css",
+        "https://cdn.other.com/lib.css",
+    ]
+    ordered = prioritize_stylesheets(urls, "https://x.com/")
+    assert ordered[0].endswith("themes/child/assets/css/main.css")
+    assert ordered[-1].endswith("tutor.min.css") or ordered[-1].endswith("a.css")
+
+
+def test_footer_and_contact_come_from_the_page():
+    page = parse_page('<a href="mailto:oi@acme.com.br?subject=x">e</a><a href="tel:+551133334444">t</a>', BASE)
+    suggestion = footer_suggestion(page, "https://www.acme.com.br/")
+    assert suggestion["footer"] == "acme.com.br"
+    assert suggestion["contact"] == "oi@acme.com.br\n+551133334444"
+
+
+def test_composite_site_name_keeps_only_the_brand_segment():
+    page = parse_page('<meta property="og:site_name" content="Rainha do PPT - PowerPoint além de apresentações!">', BASE)
+    assert suggest_name(page, "https://rainhadoppt.com.br/") == "Rainha do PPT"
+    plain = parse_page('<meta property="og:site_name" content="Acme S.A.">', BASE)
+    assert suggest_name(plain, "https://acme.com.br/") == "Acme S.A."

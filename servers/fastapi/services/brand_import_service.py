@@ -20,6 +20,9 @@ from utils.brand_import import (
     _COLOR_RE,
     logo_candidates,
     parse_page,
+    closest_catalog_font,
+    complete_colors,
+    footer_suggestion,
     suggest_colors,
     suggest_fonts,
     suggest_name,
@@ -113,8 +116,9 @@ async def import_brand_from_url(
     )
     css_texts = [sheet.body.decode("utf-8", errors="replace") for sheet in sheets if sheet]
 
-    colors = suggest_colors(page, css_texts)
+    found = suggest_colors(page, css_texts)
     fonts = suggest_fonts(page, css_texts)
+    colors = complete_colors(found) if found.get("primary") else {}
 
     logo: Optional[dict[str, str]] = None
     for candidate in logo_candidates(page):
@@ -133,15 +137,20 @@ async def import_brand_from_url(
             break
 
     name = suggest_name(page, page_result.url)
+    footer = footer_suggestion(page, page_result.url)
     return {
         "source_url": page_result.url,
         "name": name,
         "site_summary": summarize_page(page, name),
         "colors": colors,
+        "graph": colors.pop("graph", []) if colors else [],
         "heading_font": fonts["heading"],
         "body_font": fonts["body"],
         "unmatched_fonts": fonts["unmatched"],
+        "font_substitutions": fonts["substitutions"],
         "logo": logo,
+        "footer_text": footer["footer"],
+        "closing_contact": footer["contact"],
         "stylesheets_read": len(css_texts),
     }
 
@@ -240,7 +249,7 @@ def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]
     """
     import zipfile
 
-    from utils.brand_import import match_catalog_font
+    from utils.brand_import import closest_catalog_font, match_catalog_font
 
     if len(content) > MAX_PPTX_BYTES:
         raise PptxImportError("O arquivo é grande demais.")
@@ -254,21 +263,40 @@ def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]
         theme = _theme_part(archive)
         scheme = theme.find(f".//{_A_NS}clrScheme") if theme is not None else None
         accents = [c for c in (_scheme_color(scheme, f"accent{i}") for i in range(1, 7)) if c]
-        colors: dict[str, str] = {}
+        found: dict[str, Any] = {}
         if accents:
-            colors["primary"] = accents[0]
+            found["primary"] = accents[0]
+            found["accents"] = accents[1:]
         for key, slot in (("background", "lt1"), ("text", "dk1")):
             value = _scheme_color(scheme, slot)
             if value:
-                colors[key] = value
+                found[key] = value
+        # dk2/lt2 viram cartão e borda quando existirem
+        card_color = _scheme_color(scheme, "lt2")
+        if card_color and card_color != found.get("background"):
+            found["card"] = card_color
+        colors: dict[str, Any] = complete_colors(found) if found.get("primary") else {}
 
         families: dict[str, Optional[str]] = {}
         font_scheme = theme.find(f".//{_A_NS}fontScheme") if theme is not None else None
         for role, tag in (("heading", "majorFont"), ("body", "minorFont")):
             latin = font_scheme.find(f"{_A_NS}{tag}/{_A_NS}latin") if font_scheme is not None else None
             families[role] = (latin.get("typeface") or "").strip() if latin is not None else None
-        heading = match_catalog_font(families["heading"]) if families["heading"] else None
-        body = match_catalog_font(families["body"]) if families["body"] else None
+        substitutions: list[dict[str, str]] = []
+
+        def resolve(family: Optional[str]) -> Optional[dict[str, str]]:
+            if not family or family.startswith("+"):
+                return None
+            exact = match_catalog_font(family)
+            if exact:
+                return exact
+            similar = closest_catalog_font(family)
+            if similar:
+                substitutions.append({"detected": family, "used": similar["name"]})
+            return similar
+
+        heading = resolve(families["heading"])
+        body = resolve(families["body"])
         if heading and body and heading["name"] == body["name"]:
             heading = None
         unmatched = sorted(
@@ -286,9 +314,11 @@ def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]
             "source_url": filename or "apresentação.pptx",
             "name": name[:80] if name else None,
             "colors": colors,
+            "graph": colors.pop("graph", []) if colors else [],
             "heading_font": heading,
             "body_font": body,
             "unmatched_fonts": unmatched,
+            "font_substitutions": substitutions,
             "logo": _master_logo(archive),
             "stylesheets_read": 0,
         }

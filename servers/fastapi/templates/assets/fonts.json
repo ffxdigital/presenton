@@ -176,6 +176,10 @@
         "font_url": "/vendor/fonts/sans_serif/manrope/Manrope[wght].ttf"
     },
     {
+        "font_name": "Sora",
+        "font_url": "/vendor/fonts/sans_serif/sora/Sora[wght].ttf"
+    },
+    {
         "font_name": "Montserrat",
         "font_url": "/vendor/fonts/sans_serif/montserrat/Montserrat[wght].ttf"
     },

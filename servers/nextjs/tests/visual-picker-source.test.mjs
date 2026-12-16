@@ -21,7 +21,7 @@ test("o upload usa o roteamento do visual e esconde o seletor Inteligente/Padrã
   assert.match(page, /resolveVisualRoute/);
   assert.match(page, /use_brand_kit: visualEnabled \? visualRoute\.useBrandKit : undefined/);
   assert.match(page, /appendTemplateParam\(/);
-  assert.match(page, /\{!visualEnabled \? \(/);
+  assert.match(page, /\{!visualEnabled && \(/);
   assert.doesNotMatch(page, /BrandStylePicker/);
 });
 
@@ -31,4 +31,19 @@ test("o kit aceita anexar a apresentação e o atalho ?importar= da tela /marca"
   assert.match(marca, /get\("importar"\)/);
   const api = await read("app/(presentation-generator)/services/api/brand-kit.ts");
   assert.match(api, /\/import-pptx/);
+});
+
+test("o visual da apresentação fica alinhado ao briefing e com cartões enxutos", async () => {
+  const page = await read(`${upload}/UploadPage.tsx`);
+  // Parte IA-1: o visual agora é o passo 5 da conversa, na mesma coluna estreita do briefing.
+  assert.doesNotMatch(page, /<PresentationVisualPicker/);
+  const conversation = await read(`${upload}/ConversationFlow.tsx`);
+  assert.match(conversation, /max-w-\[600px\]/);
+  assert.match(conversation, /<StyleGrid/);
+  assert.doesNotMatch(conversation, /<CompanyVisual/, "o kit abre direto em /marca, sem painel intermediário");
+  const picker = await read(`${upload}/PresentationVisualPicker.tsx`);
+  assert.match(picker, /grid grid-cols-2 gap-2\.5/);
+  // a fonte deixa de ocupar uma linha do cartão e vira dica (title)
+  assert.doesNotMatch(picker, /\{style\.heading_font\}\s*\{style\.body_font/);
+  assert.match(picker, /title=\{`\$\{style\.heading_font\}/);
 });

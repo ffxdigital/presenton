@@ -89,3 +89,12 @@ O login oferece "Esqueceu a senha?" quando o cadastro público está ligado: `Fo
 ## Visual da apresentação (roteamento interno)
 
 O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentationVisual.ts` converte a escolha em `{generationMode, brandStyleId, useBrandKit, templateId}`: visual da empresa roda no Inteligente quando o plano inclui `smart_generation` (senão no Padrão, com a recoloração do kit, que só troca cor principal e de gráfico); visual pronto roda no Padrão com o template de origem do estilo (barato e previsível) e sem o kit da conta. O servidor continua decidindo permissões (`enforcement`). `POST /brand-kit/import-pptx` sugere kit a partir do tema do PPTX (lxml sem entidades, limites de tamanho) e nunca grava; quem salva é o cliente, depois da revisão.
+
+
+## Conversa de criação em `/upload` (Parte IA-1)
+
+`UploadPage` continua dono do estado (config, anexos, escolha de visual, roteamento Inteligente/Padrão, chamadas a `createPresentation`); `ConversationFlow` só decide COMO cada parâmetro é perguntado, um por vez, com a resposta sugerida já marcada. As sugestões (`utils/conversationFlow.ts`) são heurísticas locais, sem chamada a modelo. A conversa se persiste em `localStorage` (`rainha-ia:conversa:v1`) e os anexos em IndexedDB (`rainha-ia-conversa`), apagados quando a geração começa. Quando o Kit de Marca está desligado no servidor o passo do visual some e o seletor Inteligente/Padrão aparece em "Mais ajustes". Regra de produto: nenhum preço em nenhuma tela desta fluxo.
+
+## Kit de marca e importação (Parte IA-1B)
+
+`utils/brand_import.py` descobre a marca de um site em quatro passos: escolhe as folhas de estilo (as do domínio e do tema antes das de plugins), resolve as variáveis CSS ignorando tema escuro e `--bs-*`, pontua as cores de marca e completa a paleta com `complete_colors` (a mesma lógica existe em TypeScript, `deriveBrandPalette` em `lib/brand-kit.ts`; mudar uma exige mudar a outra). Fontes passam por `clean_family` e viram uma entrada do catálogo do app; se a família não existe lá, `closest_catalog_font` escolhe a mais parecida por classificação e o cliente mostra a troca. Fontes do Office são escolhidas só pelo nome (`url` vazia) e não vão embutidas. O slide de encerramento é sempre gerado para temas do kit (`closing_slide` ficou só por compatibilidade com kits salvos) e a capa sempre leva o logo.

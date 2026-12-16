@@ -11,7 +11,7 @@ export const BRAND_SECTIONS: { id: BrandSectionId; label: string }[] = [
 
 type ProgressInput = Pick<
   BrandKitForm,
-  "name" | "primary" | "headingFont" | "bodyFont" | "footerText" | "closingSlide" | "voice" | "company"
+  "name" | "primary" | "headingFont" | "bodyFont" | "footerText" | "closingMessage" | "closingContact" | "voice" | "company"
 >;
 
 /** Quais seções já têm o essencial preenchido, para o menu marcar com check. */
@@ -19,7 +19,8 @@ export function brandSectionProgress(form: ProgressInput, hasLogo: boolean): Rec
   return {
     identidade: Boolean(form.name.trim() && form.primary.trim() && hasLogo),
     tipografia: Boolean(form.headingFont || form.bodyFont),
-    slides: Boolean(form.footerText.trim() || form.closingSlide),
+    // O encerramento é sempre incluído: a seção só conta como pronta com rodapé ou dados de fechamento.
+    slides: Boolean(form.footerText.trim() || form.closingMessage.trim() || form.closingContact.trim()),
     conteudo: Boolean(form.voice.trim() || form.company.trim()),
   };
 }

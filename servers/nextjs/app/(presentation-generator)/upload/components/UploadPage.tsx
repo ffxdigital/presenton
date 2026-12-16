@@ -15,9 +15,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { clearOutlines, setPresentationId } from "@/store/slices/presentationGeneration";
-import { PromptInput } from "./PromptInput";
 import { LanguageType, PresentationConfig, ToneType, VerbosityType } from "../type";
-import SupportingDoc from "./SupportingDoc";
 import { notify } from "@/components/ui/sonner";
 import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 import { OverlayLoader } from "@/components/ui/overlay-loader";
@@ -25,7 +23,8 @@ import Wrapper from "@/components/Wrapper";
 import { setPptGenUploadState } from "@/store/slices/presentationGenUpload";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
-import { ConfigurationSelects } from "./ConfigurationSelects";
+import AdvanceSettings from "./AdvanceSettings";
+import ConversationFlow, { clearConversationState } from "./ConversationFlow";
 import { RootState } from "@/store/store";
 import { ImagesApi } from "../../services/api/images";
 import GenerationModeDialog from "./GenerationModeDialog";
@@ -44,7 +43,7 @@ import {
 } from "@/utils/presentationGenerationMode";
 import CommunityReferencePicker from "./CommunityReferencePicker";
 import TemplateReferencePicker from "./TemplateReferencePicker";
-import PresentationVisualPicker, { useBrandVisualData } from "./PresentationVisualPicker";
+import { useBrandVisualData } from "./PresentationVisualPicker";
 import { buildBrandStyleId } from "@/utils/brandStyles";
 import {
   appendTemplateParam,
@@ -232,7 +231,7 @@ const UploadPage = ({
     verbosity: VerbosityType.Standard,
     instructions: "",
     includeTableOfContents: false,
-    includeTitleSlide: false,
+    includeTitleSlide: true,
     webSearch: false,
   });
 
@@ -321,7 +320,7 @@ const UploadPage = ({
       tone: config.tone,
       verbosity: config.verbosity,
       include_table_of_contents: !!config.includeTableOfContents,
-      include_title_slide: !!config.includeTitleSlide,
+      include_title_slide: true, // capa obrigatória (IA-1B)
       web_search: !!config.webSearch,
       generation_mode: generationMode,
       community_reference_id: communityReference?.id ?? null,
@@ -566,7 +565,7 @@ const UploadPage = ({
       verbosity: config?.verbosity,
       instructions: config?.instructions || null,
       include_table_of_contents: !!config?.includeTableOfContents,
-      include_title_slide: !!config?.includeTitleSlide,
+      include_title_slide: true, // capa obrigatória (IA-1B)
       web_search: !!config?.webSearch,
       generation_mode: generationMode,
       community_design_ids:
@@ -603,6 +602,7 @@ const UploadPage = ({
       destination:
         generationMode === "smart" ? "/presentation" : "/outline",
     });
+    void clearConversationState();
     const destination = getGenerationDestination(createResponse.id);
     trackEvent(MixpanelEvent.Navigation, { from: pathname, to: destination });
     router.push(destination);
@@ -635,7 +635,7 @@ const UploadPage = ({
       verbosity: config?.verbosity,
       instructions: config?.instructions || null,
       include_table_of_contents: !!config?.includeTableOfContents,
-      include_title_slide: !!config?.includeTitleSlide,
+      include_title_slide: true, // capa obrigatória (IA-1B)
       web_search: !!config?.webSearch,
       generation_mode: generationMode,
       community_design_ids:
@@ -662,6 +662,7 @@ const UploadPage = ({
       destination:
         generationMode === "smart" ? "/presentation" : "/outline",
     });
+    void clearConversationState();
     const destination = getGenerationDestination(createResponse.id);
     trackEvent(MixpanelEvent.Navigation, { from: pathname, to: destination });
     router.push(destination);
@@ -691,6 +692,71 @@ const UploadPage = ({
     );
   };
 
+  const moreAdjustments = (
+    <>
+      {!visualEnabled && (
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={() => setModeDialogOpen(true)} className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-[13px] leading-[18px] text-[#4C4C4C] hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]">
+            <Image src="/generate/mode-info.svg" alt="" width={16} height={16} />
+            Modo de apresentação
+            <Image src="/generate/mode-arrow.svg" alt="" width={14} height={14} />
+          </button>
+          <div role="group" aria-label="Modo de apresentação" data-selection={generationMode === "standard" ? "1" : "0"} className="motion-segments inline-flex h-11 w-[220px] items-center rounded-xl border border-[#E3E6EB] bg-white p-1 text-[13px] font-medium text-[#0E1116] [--motion-segment-inset:4px]">
+            <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#E5F1FB]" />
+            {(["smart", "standard"] as const).map((mode) => (
+              <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-9 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "font-semibold text-[#0064B0]" : "hover:bg-[#FAFBFC]"}`}>
+                {mode === "smart" ? "Inteligente" : "Padrão"}
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite" className="max-w-[320px] text-xs leading-[16px] text-[#6B6B6B]">
+            {generationMode === "smart" ? "A IA cria o layout de cada slide a partir do seu conteúdo." : "Seu conteúdo é aplicado no template que você escolher."}
+          </p>
+        </div>
+      )}
+
+      <div data-generate-guide="setup" className="flex flex-col gap-2">
+        <p className="text-sm text-[#0E1116]/70">
+          Tom detalhado, nível de detalhe, sumário e instruções extras.
+        </p>
+        <div className="self-start">
+          <AdvanceSettings config={config} onConfigChange={handleConfigChange} label="Ajustes detalhados" />
+        </div>
+      </div>
+
+      {generationMode === "smart" && (
+        <TemplateReferencePicker
+          selectedIds={templateReferenceIds}
+          maxReached={
+            templateReferenceIds.length + (communityReference ? 1 : 0) >=
+            MAX_DESIGN_REFERENCES
+          }
+          onToggle={(templateId) =>
+            setTemplateReferenceIds((current) =>
+              toggleTemplateReference(
+                current,
+                templateId,
+                communityReference ? 1 : 0,
+              ),
+            )
+          }
+        />
+      )}
+
+      {communityEnabled && generationMode === "smart" && (
+        <div data-generate-guide="designs">
+          <CommunityReferencePicker
+            selectedId={communityReference?.id ?? null}
+            onUsePrompt={(prompt) => handleConfigChange("prompt", prompt)}
+            onSelect={(presentation) =>
+              handleCommunityReferenceChange(presentation, "community_picker")
+            }
+          />
+        </div>
+      )}
+    </>
+  );
+
   return (
     <Wrapper className="w-full pb-10">
       <GenerateUserGuide mode={generationMode} communityEnabled={communityEnabled} />
@@ -707,109 +773,25 @@ const UploadPage = ({
         onSelect={handleGenerationModeChange}
         availableMode={presentationGenerationMode}
       />}
-      <div className="mx-auto max-w-[742px] space-y-[14px] px-4">
-        <div data-generate-guide="prompt" className="motion-enter motion-delay-1">
-        <PromptInput
-          value={config.prompt}
-          variant={generationMode}
-          references={
-            communityEnabled && generationMode === "smart" && communityReference
-              ? [{ id: String(communityReference.id), label: communityReference.title || "Design da comunidade" }]
-              : []
-          }
-          onRemoveReference={() =>
-            handleCommunityReferenceChange(null, "prompt_reference")
-          }
-          onChange={(value) => handleConfigChange("prompt", value)}
-          onSubmit={handleGeneratePresentation}
-          hasAttachments={files.length > 0}
-          footer={
-            <SupportingDoc
-              files={files}
-              onFilesChange={setFiles}
-              onSubmit={handleGeneratePresentation}
-              disabled={loadingState.isLoading}
-              submitDisabledReason={
-                getGenerationBlockReason(billing, generationMode) ??
-                visualBlock ??
-                (!config.prompt?.trim() && files.length === 0 ? "Descreva o tema ou anexe um documento para gerar" : undefined)
-              }
-            />
-          }
-        />
-        </div>
-        <div data-generate-guide="setup" className="motion-enter motion-delay-2 flex min-h-[62px] w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          {!visualEnabled ? (
-          <div className="flex flex-col gap-2">
-            <button type="button" onClick={() => setModeDialogOpen(true)} className="inline-flex items-center gap-1.5 self-start font-syne text-[13px] leading-[18px] text-[#4C4C4C] hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]">
-              <Image src="/generate/mode-info.svg" alt="" width={16} height={16} />
-              Modo de apresentação
-              <Image src="/generate/mode-arrow.svg" alt="" width={14} height={14} />
-            </button>
-            <div role="group" aria-label="Modo de apresentação" data-selection={generationMode === "standard" ? "1" : "0"} className="motion-segments inline-flex h-9 w-[188px] items-center rounded-xl border border-[#EDEEEF] bg-white p-1 font-manrope text-[13px] font-medium text-[#191919] [--motion-segment-inset:4px]">
-              <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#E5F1FB]" />
-              {(["smart", "standard"] as const).map((mode) => (
-                <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-7 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "font-semibold text-[#0064B0]" : "hover:bg-[#FAFBFC]"}`}>
-                  {mode === "smart" ? "Inteligente" : "Padrão"}
-                </button>
-              ))}
-            </div>
-            <p aria-live="polite" className="max-w-[280px] font-manrope text-xs leading-[16px] text-[#6B6B6B]">
-              {generationMode === "smart" ? "A IA cria o layout de cada slide a partir do seu conteúdo." : "Seu conteúdo é aplicado no template que você escolher."}
-            </p>
-          </div>
-          ) : <div />}
-          <ConfigurationSelects
-            compact
-            config={config}
-            onConfigChange={handleConfigChange}
-          />
-        </div>
-
-      </div>
-
-      {visualEnabled && (
-        <div className="mt-10 px-4 sm:px-6 lg:px-[81px]">
-          <PresentationVisualPicker
-            choice={visualChoice}
-            onChange={handleVisualChange}
-            data={visualData}
-          />
-        </div>
-      )}
-
-      {generationMode === "smart" && (
-        <div className="mt-10 px-4 sm:px-6 lg:px-[81px]">
-          <TemplateReferencePicker
-            selectedIds={templateReferenceIds}
-            maxReached={
-              templateReferenceIds.length + (communityReference ? 1 : 0) >=
-              MAX_DESIGN_REFERENCES
-            }
-            onToggle={(templateId) =>
-              setTemplateReferenceIds((current) =>
-                toggleTemplateReference(
-                  current,
-                  templateId,
-                  communityReference ? 1 : 0,
-                ),
-              )
-            }
-          />
-        </div>
-      )}
-
-      {communityEnabled && generationMode === "smart" && (
-        <div data-generate-guide="designs" className="motion-fade motion-delay-3 mt-[92px] px-4 sm:px-6 lg:px-[81px]">
-          <CommunityReferencePicker
-            selectedId={communityReference?.id ?? null}
-            onUsePrompt={(prompt) => handleConfigChange("prompt", prompt)}
-            onSelect={(presentation) =>
-              handleCommunityReferenceChange(presentation, "community_picker")
-            }
-          />
-        </div>
-      )}
+      <ConversationFlow
+        config={config}
+        onConfigChange={handleConfigChange}
+        files={files}
+        onFilesChange={setFiles}
+        visualEnabled={visualEnabled}
+        visualChoice={visualChoice}
+        onVisualChange={handleVisualChange}
+        visualData={visualData}
+        visualBlock={visualBlock}
+        blockReason={getGenerationBlockReason(billing, generationMode) ?? undefined}
+        hasDesignReference={
+          (communityEnabled && generationMode === "smart" && Boolean(communityReference)) ||
+          (generationMode === "smart" && templateReferenceIds.length > 0)
+        }
+        generating={loadingState.isLoading}
+        onGenerate={handleGeneratePresentation}
+        moreAdjustments={moreAdjustments}
+      />
     </Wrapper>
   );
 };

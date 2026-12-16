@@ -50,14 +50,13 @@ const page = () => {
   );
 
   return (
-    <div className="relative flex min-h-dvh flex-col">
+    <div className="relative flex min-h-dvh flex-col bg-[#FBFCFD]">
       <GenerateHeader />
       <main className="flex flex-1 flex-col pb-10 pt-[46px]">
-        <div className="motion-enter mb-7 flex flex-col items-center justify-center gap-1.5 px-4 text-center">
-          <h1 className="font-syne text-[36px] font-bold leading-normal tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px] lg:leading-[70px]">
+        <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
+          <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[36px]">
             <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
           </h1>
-          <p className="max-w-[609px] font-syne text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">Descreva sua ideia ou anexe um documento. A IA monta os slides para você.</p>
         </div>
 
         <UploadPage
@@ -65,6 +64,10 @@ const page = () => {
           presentationGenerationMode={presentationGenerationMode}
         />
       </main>
+      <footer className="border-t border-[#E3E6EB] bg-[#FBFCFD] px-4 py-6 text-center text-sm text-[#0E1116]/70">
+        <a href="https://rainhadoppt.com.br" className="font-semibold text-[#0064B0] underline underline-offset-2">Rainha do PPT</a>
+        {" · "}IA da Ana Freire
+      </footer>
     </div>
   );
 };

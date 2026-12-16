@@ -11,10 +11,10 @@ export default function GenerateUserGuide({ mode, communityEnabled }: { mode: Ge
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const steps = [
-    { target: "prompt", title: "Escreva o briefing da apresentação", description: "Descreva o tema, o público e os pontos principais, ou clique em um exemplo para começar. Use o clipe para anexar documentos de apoio." },
-    { target: "setup", title: "Escolha como seus slides são criados", description: "O modo Inteligente cria layouts em torno do seu conteúdo. O modo Padrão usa o template escolhido. Abaixo do briefing você define o número de slides, o idioma e as configurações avançadas." },
-    ...(mode === "smart" && communityEnabled ? [{ target: "designs", title: "Escolha uma referência de design (opcional)", description: "Busque designs da Comunidade, pré-visualize com o botão de olho e depois escolha Usar. O menu também permite reutilizar um prompt. Ver todos abre a biblioteca completa da comunidade." }] : []),
-    { target: "prompt", title: "Gere sua apresentação", description: "Clique em Gerar ou pressione Command/Ctrl + Enter no briefing. O modo Inteligente abre a apresentação gerada; o modo Padrão começa com a estrutura e a seleção de template. Pressione ? nesta página para reabrir este guia." },
+    { target: "prompt", title: "Converse com a Ana Freire", description: "Conte o que você precisa apresentar, do seu jeito. A Ana faz uma pergunta por vez e já sugere a resposta: se concordar, é só tocar no botão principal. Na pergunta seguinte você pode anexar Word, planilha, PDF ou outra apresentação." },
+    { target: "setup", title: "Opções avançadas", description: "No resumo final, o link Opções avançadas guarda o que não aparece na conversa (tom detalhado, nível de detalhe, instruções extras, modo e referências de design). Nada some do produto." },
+    ...(mode === "smart" && communityEnabled ? [{ target: "designs", title: "Escolha uma referência de design (opcional)", description: "Em Opções avançadas, busque designs da Comunidade, pré-visualize com o botão de olho e depois escolha Usar." }] : []),
+    { target: "prompt", title: "Crie sua apresentação", description: "No resumo, confira as respostas e toque em Criar minha apresentação. Pressione ? nesta página para reabrir este guia." },
   ];
   const current = steps[Math.min(step, steps.length - 1)];
 

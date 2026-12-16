@@ -69,9 +69,18 @@ export const DEFAULT_SLIDE_OPTIONS: BrandSlideOptions = {
 export type BrandFont = { name: string; url: string };
 
 /** Opção do seletor de fonte do kit: fonte enviada ou do catálogo do app. */
-export type BrandFontChoice = BrandFont & { group: string };
+export type BrandFontChoice = BrandFont & { group: string; local?: boolean };
 
 export const UPLOADED_FONTS_GROUP = "Suas fontes";
+/** Fontes do Office: usadas pelo nome, sem arquivo; não vão embutidas no PowerPoint exportado. */
+export const OFFICE_FONTS_GROUP = "Do seu computador";
+export const OFFICE_FONT_NAMES = [
+  "Aptos", "Arial", "Arial Narrow", "Bahnschrift", "Book Antiqua", "Calibri", "Calibri Light",
+  "Candara", "Cambria", "Century Gothic", "Comic Sans MS", "Consolas", "Constantia", "Corbel",
+  "Courier New", "Franklin Gothic Medium", "Garamond", "Georgia", "Gill Sans MT", "Impact",
+  "Lucida Sans", "Palatino Linotype", "Rockwell", "Segoe UI", "Segoe UI Light", "Tahoma",
+  "Times New Roman", "Trebuchet MS", "Verdana",
+];
 
 /**
  * Categorias do catálogo (`/vendor/fonts/<categoria>/...`), na ordem em que
@@ -109,7 +118,13 @@ export function brandFontChoices(
       (a, b) =>
         order.indexOf(a.group) - order.indexOf(b.group) || a.name.localeCompare(b.name, "pt-BR"),
     );
-  return [...mine, ...app];
+  const office = OFFICE_FONT_NAMES.map((name) => ({
+    name,
+    url: "",
+    group: OFFICE_FONTS_GROUP,
+    local: true,
+  }));
+  return [...mine, ...app, ...office];
 }
 
 function searchKey(value: string): string {
@@ -202,7 +217,8 @@ export const EMPTY_BRAND_FORM: BrandKitForm = {
   logoSize: "medium",
   logoScope: "all",
   footerText: "",
-  closingSlide: false,
+  // O encerramento é sempre incluído (IA-1B): não é mais uma escolha do kit.
+  closingSlide: true,
   closingMessage: "",
   closingContact: "",
 };
@@ -222,7 +238,7 @@ export function slideOptionsFromForm(form: BrandKitForm): BrandSlideOptions {
     logo_size: form.logoSize,
     logo_scope: form.logoScope,
     footer_text: form.footerText.trim() || null,
-    closing_slide: form.closingSlide,
+    closing_slide: true,
     closing_message: form.closingMessage.trim() || null,
     closing_contact: contact || null,
   };
@@ -463,7 +479,7 @@ function slideOptionsToForm(options: BrandSlideOptions) {
     logoSize: options.logo_size,
     logoScope: options.logo_scope,
     footerText: options.footer_text ?? "",
-    closingSlide: options.closing_slide,
+    closingSlide: true,
     closingMessage: options.closing_message ?? "",
     closingContact: options.closing_contact ?? "",
   };
@@ -689,10 +705,16 @@ export type BrandImportLogo = {
 export type BrandImportSuggestion = {
   source_url: string;
   name: string | null;
-  colors: { primary?: string; background?: string; text?: string };
+  colors: { primary?: string; background?: string; text?: string; card?: string; stroke?: string };
+  /** 4 a 6 cores de gráficos, a primeira é a principal. */
+  graph?: string[];
   heading_font: BrandFont | null;
   body_font: BrandFont | null;
   unmatched_fonts: string[];
+  /** Fonte que o site usa e a mais parecida do app que entrou no lugar dela. */
+  font_substitutions?: Array<{ detected: string; used: string }>;
+  footer_text?: string | null;
+  closing_contact?: string | null;
   logo: BrandImportLogo | null;
   stylesheets_read: number;
   /** Texto do site (descrição, títulos, parágrafos) para a IA escrever a apresentação. */
@@ -718,23 +740,42 @@ export function describeBrandImport(suggestion: BrandImportSuggestion): string[]
   if (suggestion.colors.primary) found.push("cor principal");
   if (suggestion.colors.background) found.push("cor de fundo");
   if (suggestion.colors.text) found.push("cor do texto");
+  if (suggestion.graph?.length) found.push("cores dos gráficos");
   if (suggestion.heading_font) found.push("fonte dos títulos");
   if (suggestion.body_font) found.push("fonte do texto");
   if (suggestion.logo) found.push("logo");
   return found;
 }
 
-/** Aplica só o que a sugestão encontrou; o resto do formulário continua. */
+/** Aplica o que a sugestão encontrou e completa o resto da paleta; o restante do formulário continua. */
 export function applyBrandImport(form: BrandKitForm, suggestion: BrandImportSuggestion): BrandKitForm {
   const next: BrandKitForm = { ...form };
   if (suggestion.name) next.name = suggestion.name.slice(0, 80);
-  for (const key of ["primary", "background", "text"] as const) {
+  for (const key of ["primary", "background", "text", "card", "stroke"] as const) {
     const color = normalizeHexInput(suggestion.colors[key] ?? "");
     if (color) next[key] = color;
   }
+  const graph = (suggestion.graph ?? [])
+    .map((color) => normalizeHexInput(color))
+    .filter((color): color is string => Boolean(color));
+  if (graph.length) next.graph = graph.slice(0, BRAND_MAX_GRAPH_COLORS);
   if (suggestion.heading_font) next.headingFont = { ...suggestion.heading_font };
   if (suggestion.body_font) next.bodyFont = { ...suggestion.body_font };
-  return next;
+  const footer = suggestion.footer_text?.trim();
+  if (footer && !next.footerText.trim()) next.footerText = footer.slice(0, BRAND_FOOTER_MAX_LENGTH);
+  const contact = suggestion.closing_contact?.trim();
+  if (contact && !next.closingContact.trim()) {
+    next.closingContact = contactLines(contact).slice(0, BRAND_CLOSING_CONTACT_MAX_LINES).join("\n");
+  }
+  return withDerivedPalette(next);
+}
+
+/** "Sua fonte é X. Usei Y, a mais parecida. Se você tiver o arquivo, envie." */
+export function fontSubstitutionNotice(suggestion: Pick<BrandImportSuggestion, "font_substitutions">): string[] {
+  return (suggestion.font_substitutions ?? []).map(
+    ({ detected, used }) =>
+      `Sua fonte é ${detected}. Usei ${used}, a mais parecida. Se você tiver o arquivo, envie.`,
+  );
 }
 
 const LOGO_MIME: Record<BrandImportLogo["format"], string> = {
@@ -755,4 +796,204 @@ export function brandImportLogoFile(logo: BrandImportLogo): File {
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
   const extension = logo.format === "jpeg" ? "jpg" : logo.format;
   return new File([bytes], `logo-importado.${extension}`, { type: LOGO_MIME[logo.format] });
+}
+
+// --- Paleta derivada -------------------------------------------------------------
+// Espelha `complete_colors` de `utils/brand_import.py`: quem informa só a cor
+// principal recebe o resto (fundo, texto, cartão, borda e gráficos) já pronto.
+
+function hexToRgb(hex: string): [number, number, number] {
+  const normalized = normalizeHexInput(hex) ?? "#000000";
+  return [1, 3, 5].map((index) => parseInt(normalized.slice(index, index + 2), 16)) as [number, number, number];
+}
+
+function rgbToHls(red: number, green: number, blue: number): [number, number, number] {
+  const r = red / 255;
+  const g = green / 255;
+  const b = blue / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const lightness = (max + min) / 2;
+  if (max === min) return [0, lightness, 0];
+  const delta = max - min;
+  const saturation = lightness <= 0.5 ? delta / (max + min) : delta / (2 - max - min);
+  let hue: number;
+  if (max === r) hue = ((g - b) / delta) % 6;
+  else if (max === g) hue = (b - r) / delta + 2;
+  else hue = (r - g) / delta + 4;
+  return [(((hue / 6) % 1) + 1) % 1, lightness, saturation];
+}
+
+function hlsToHex(hue: number, lightness: number, saturation: number): string {
+  const l = Math.min(1, Math.max(0, lightness));
+  const s = Math.min(1, Math.max(0, saturation));
+  const h = ((hue % 1) + 1) % 1;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const channel = (t: number) => {
+    const x = ((t % 1) + 1) % 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  const value = (t: number) => Math.round(channel(t) * 255).toString(16).padStart(2, "0");
+  return `#${value(h + 1 / 3)}${value(h)}${value(h - 1 / 3)}`;
+}
+
+function surfaceVariant(color: string, distance: number): string {
+  const [hue, lightness, saturation] = rgbToHls(...hexToRgb(color));
+  return hlsToHex(hue, lightness > 0.55 ? Math.max(0, lightness - distance) : Math.min(1, lightness + distance), saturation);
+}
+
+function readableText(background: string, wanted: string | null, primary: string): string {
+  if (wanted && contrastRatio(wanted, background) >= MIN_TEXT_CONTRAST) return wanted;
+  const [hue, , saturation] = rgbToHls(...hexToRgb(primary));
+  const darkBackground = rgbToHls(...hexToRgb(background))[1] < 0.5;
+  for (let step = 0; step <= 10; step += 1) {
+    const lightness = darkBackground ? 0.92 + step * 0.008 : 0.1 - step * 0.008;
+    const candidate = hlsToHex(hue, lightness, Math.min(saturation, 0.25));
+    if (contrastRatio(candidate, background) >= MIN_TEXT_CONTRAST) return candidate;
+  }
+  return darkBackground ? "#ffffff" : "#000000";
+}
+
+function completeGraph(selected: string[], primary: string): string[] {
+  const colors: string[] = [];
+  for (const color of [...selected, primary]) {
+    const normalized = normalizeHexInput(color);
+    if (normalized && !colors.includes(normalized)) colors.push(normalized);
+  }
+  const [hue, lightness, saturation] = rgbToHls(...hexToRgb(primary));
+  for (let index = 1; index < 25 && colors.length < 10; index += 1) {
+    const generated = hlsToHex(
+      hue + index * 0.137,
+      Math.max(0.25, Math.min(0.78, lightness + (index % 2 ? 0.1 : -0.08))),
+      Math.max(0.45, saturation),
+    );
+    if (!colors.includes(generated)) colors.push(generated);
+  }
+  return colors.slice(0, 10);
+}
+
+export const BRAND_DERIVED_GRAPH_COLORS = 6;
+
+export type DerivedPalette = Pick<BrandKitForm, "background" | "text" | "card" | "stroke" | "graph">;
+
+/** Paleta completa a partir da cor principal e do que a pessoa já fixou. */
+export function deriveBrandPalette(
+  primaryInput: string,
+  known: Partial<Pick<BrandKitForm, "background" | "text" | "card" | "stroke">> = {},
+  accents: string[] = [],
+): DerivedPalette {
+  const primary = normalizeHexInput(primaryInput) ?? "#0078d4";
+  const [hue, , saturation] = rgbToHls(...hexToRgb(primary));
+  const background = normalizeHexInput(known.background ?? "") ?? hlsToHex(hue, 0.985, Math.min(saturation, 0.5));
+  const text = readableText(background, normalizeHexInput(known.text ?? ""), primary);
+  let card = normalizeHexInput(known.card ?? "");
+  if (!card || card === background) {
+    card = rgbToHls(...hexToRgb(background))[1] >= 0.9 && background !== "#ffffff" ? "#ffffff" : surfaceVariant(background, 0.05);
+  }
+  const stroke = normalizeHexInput(known.stroke ?? "") ?? surfaceVariant(background, 0.1);
+  return {
+    background,
+    text,
+    card,
+    stroke,
+    graph: completeGraph([primary, ...accents], primary).slice(0, BRAND_DERIVED_GRAPH_COLORS),
+  };
+}
+
+/** Preenche o que estiver vazio; nunca mexe no que a pessoa já definiu. */
+export function withDerivedPalette(form: BrandKitForm): BrandKitForm {
+  const known = {
+    background: form.background,
+    text: form.text,
+    card: form.card,
+    stroke: form.stroke,
+  };
+  const derived = deriveBrandPalette(form.primary, known);
+  const graph = form.graph.filter((color) => normalizeHexInput(color));
+  return {
+    ...form,
+    background: normalizeHexInput(form.background) ? form.background : derived.background,
+    text: normalizeHexInput(form.text) ? form.text : derived.text,
+    card: normalizeHexInput(form.card) ? form.card : derived.card,
+    stroke: normalizeHexInput(form.stroke) ? form.stroke : derived.stroke,
+    graph: graph.length ? form.graph : derived.graph,
+  };
+}
+
+/**
+ * Ao trocar a cor principal à mão, refaz só o que veio da derivação anterior;
+ * o que a pessoa mexeu (ou importou) fica como está.
+ */
+export function rederivePaletteForPrimary(form: BrandKitForm, nextPrimary: string): BrandKitForm {
+  const next = { ...form, primary: nextPrimary };
+  if (!normalizeHexInput(nextPrimary)) return next;
+  const before = deriveBrandPalette(form.primary);
+  const same = (a: string, b: string) => (normalizeHexInput(a) ?? "") === (normalizeHexInput(b) ?? "");
+  const known: Partial<Record<"background" | "text" | "card" | "stroke", string>> = {};
+  for (const key of ["background", "text", "card", "stroke"] as const) {
+    if (form[key].trim() && !same(form[key], before[key])) known[key] = form[key];
+  }
+  const derived = deriveBrandPalette(nextPrimary, known);
+  for (const key of ["background", "text", "card", "stroke"] as const) {
+    if (!known[key]) next[key] = derived[key];
+  }
+  const graph = form.graph.filter((color) => normalizeHexInput(color));
+  const untouchedGraph =
+    graph.length === 0 || (graph.length === before.graph.length && graph.every((color, index) => same(color, before.graph[index])));
+  if (untouchedGraph) next.graph = derived.graph;
+  return next;
+}
+
+// --- Tom de voz: opções prontas ----------------------------------------------------
+
+export type BrandVoiceOption = { id: string; label: string; example: string; text: string };
+
+/** Seis tons bem diferentes entre si; o escolhido preenche "Tom de voz e regras de redação". */
+export const BRAND_VOICE_OPTIONS: BrandVoiceOption[] = [
+  {
+    id: "direto",
+    label: "Direto e objetivo",
+    example: "Vendas cresceram 20%. Próximo passo: ampliar o time.",
+    text: "Tom direto e objetivo. Frases curtas, vá direto ao ponto, sem rodeios e sem adjetivos desnecessários.",
+  },
+  {
+    id: "tecnico",
+    label: "Técnico e preciso",
+    example: "A margem operacional subiu 3,2 p.p. no trimestre.",
+    text: "Tom técnico e preciso. Use dados, termos exatos e linguagem de especialista, sem exageros.",
+  },
+  {
+    id: "proximo",
+    label: "Próximo e humano",
+    example: "A gente notou que os clientes queriam algo mais simples.",
+    text: "Tom próximo e humano. Linguagem simples, de igual para igual, sem jargão e sem formalidade excessiva.",
+  },
+  {
+    id: "inspirador",
+    label: "Inspirador e ousado",
+    example: "Imagine uma empresa em que toda ideia sai do papel.",
+    text: "Tom inspirador e ousado. Ideias fortes, verbos de ação e visão de futuro, sem exagero de promessas.",
+  },
+  {
+    id: "formal",
+    label: "Formal e institucional",
+    example: "A companhia informa o resultado do exercício de 2026.",
+    text: "Tom formal e institucional. Linguagem sóbria e corporativa, em terceira pessoa, sem gírias.",
+  },
+  {
+    id: "leve",
+    label: "Leve e criativo",
+    example: "Spoiler: o cliente adorou.",
+    text: "Tom leve e criativo. Bom humor na medida, metáforas simples e frases que prendem a atenção.",
+  },
+];
+
+/** Opção cujo texto é exatamente o que está no campo, ou null (texto livre). */
+export function brandVoiceOptionFor(voice: string): BrandVoiceOption | null {
+  const value = voice.trim();
+  return BRAND_VOICE_OPTIONS.find((option) => option.text === value) ?? null;
 }

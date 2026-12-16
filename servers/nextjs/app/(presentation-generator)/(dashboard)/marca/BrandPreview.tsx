@@ -92,7 +92,8 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
   const bodyFamily = family(form.bodyFont) ?? "Inter, system-ui, sans-serif";
   const title = form.name.trim() || "Sua marca";
   const footer = form.footerText.trim();
-  const showLogo = kind !== "closing" && previewShowsLogo(form.logoScope, kind);
+  // Na capa o logo é sempre obrigatório (IA-1B); nos demais, a regra do kit.
+  const showLogo = kind === "cover" ? false : kind !== "closing" && previewShowsLogo(form.logoScope, kind);
   const logoSrc = pickLogoForBackground(theme.background, logos);
   const logoBox = previewLogoBox(form.logoPosition, form.logoSize);
   const [vertical, horizontal] = form.logoPosition.split("_");
@@ -161,12 +162,26 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
     >
       {kind === "cover" ? (
         <>
-          <div style={{ position: "absolute", left: 0, top: 0, width: 24, height: PREVIEW_SLIDE_HEIGHT, background: "var(--primary-color)" }} />
+          <div style={{ position: "absolute", right: 0, top: 0, width: 440, height: PREVIEW_SLIDE_HEIGHT, background: "var(--primary-color)" }} />
+          <div
+            style={{ position: "absolute", right: 120, top: 360, width: 420, height: 420, borderRadius: 999, background: "var(--graph-1, var(--primary-color))", opacity: 0.35 }}
+          />
+          <div
+            style={{ position: "absolute", right: 40, top: -80, width: 260, height: 260, borderRadius: 999, background: "var(--graph-2, var(--primary-color))", opacity: 0.45 }}
+          />
+          {logoSrc ? (
+            <img
+              src={logoSrc}
+              alt=""
+              data-testid="brand-preview-logo"
+              style={{ position: "absolute", left: 96, top: 64, width: 260, height: 80, objectFit: "contain", objectPosition: "left center" }}
+            />
+          ) : null}
           <p
             style={{
               position: "absolute",
               left: 96,
-              top: Math.max(top, 190),
+              top: 200,
               fontSize: 20,
               fontWeight: 700,
               letterSpacing: 4,
@@ -181,8 +196,8 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
             style={{
               position: "absolute",
               left: 96,
-              top: Math.max(top, 190) + 48,
-              width: 980,
+              top: 248,
+              width: 700,
               fontSize: 76,
               fontWeight: 800,
               lineHeight: 1.05,
@@ -191,7 +206,7 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
           >
             {form.tagline.trim() || "Título da apresentação"}
           </h3>
-          <p style={{ position: "absolute", left: 96, top: Math.max(top, 190) + 230, width: 900, fontSize: 26, opacity: 0.8 }}>
+          <p style={{ position: "absolute", left: 96, top: 470, width: 640, fontSize: 26, opacity: 0.8 }}>
             {form.audience.trim() ? `Para ${form.audience.trim()}` : "Subtítulo com o contexto da apresentação"}
           </p>
         </>
@@ -357,12 +372,6 @@ export default function BrandPreview({
         </ScaledSlide>
       </div>
 
-      {active === "closing" && !form.closingSlide ? (
-        <p role="status" className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          O slide de encerramento está desligado. Ligue em “Aplicação nos slides” para que ele entre nas apresentações.
-        </p>
-      ) : null}
-
       <div className="mt-3 grid grid-cols-3 gap-2">
         {PREVIEW_SLIDES.map((slide) => (
           <button
@@ -372,7 +381,7 @@ export default function BrandPreview({
             aria-label={`Ver ${slide.label}`}
             className={`overflow-hidden rounded-lg border-2 text-left transition ${
               active === slide.kind ? "border-[#0064B0]" : "border-transparent opacity-80 hover:opacity-100"
-            } ${slide.kind === "closing" && !form.closingSlide ? "grayscale" : ""}`}
+            }`}
           >
             <ScaledSlide label={slide.label}>
               <SlideCanvas kind={slide.kind} form={form} theme={theme} logos={logos} />

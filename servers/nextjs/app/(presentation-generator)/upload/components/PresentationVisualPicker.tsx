@@ -76,7 +76,9 @@ export function useBrandVisualData(): BrandVisualData {
 
 const card = (selected: boolean) =>
   `rounded-xl border p-4 text-left text-sm transition-colors ${
-    selected ? "border-[#5146E5] bg-[#5146E5]/10" : "border-[#EDEEEF] bg-white"
+    selected
+      ? "border-[#0078D4] bg-[#E5F1FB] ring-1 ring-[#0078D4]"
+      : "border-[#E4E6E8] bg-white"
   }`;
 
 function Swatches({ colors }: { colors: string[] }) {
@@ -85,7 +87,7 @@ function Swatches({ colors }: { colors: string[] }) {
       {colors.filter(Boolean).map((color) => (
         <span
           key={color}
-          className="h-5 w-5 rounded-full border border-black/10"
+          className="h-4 w-4 rounded-full border border-black/10"
           style={{ backgroundColor: color }}
         />
       ))}
@@ -93,14 +95,17 @@ function Swatches({ colors }: { colors: string[] }) {
   );
 }
 
-function CompanyVisual({
+export function CompanyVisual({
   data,
   selected,
   onSelect,
+  intro,
 }: {
   data: BrandVisualData;
   selected: boolean;
   onSelect: () => void;
+  /** Texto de entrada quando ainda não há visual salvo (usado na conversa). */
+  intro?: string;
 }) {
   const { kit, planNotice, setKit } = data;
   const fileInput = useRef<HTMLInputElement>(null);
@@ -171,19 +176,19 @@ function CompanyVisual({
         onClick={onSelect}
         className="block w-full text-left"
       >
-        <span className="flex items-center gap-2 font-medium text-[#191919]">
-          <Building2 className="h-4 w-4" aria-hidden="true" />
+        <span className="flex items-center gap-2 font-semibold text-[#191919]">
+          <Building2 className="h-4 w-4 text-[#0078D4]" aria-hidden="true" />
           Usar o visual da minha empresa
-          {selected && <Check className="ml-auto h-4 w-4 text-[#5146E5]" />}
+          {selected && <Check className="ml-auto h-4 w-4 text-[#0078D4]" />}
         </span>
         {kit ? (
-          <span className="mt-3 flex items-center gap-3">
+          <span className="mt-2 flex items-center gap-3 pl-6">
             <Swatches colors={kitColors} />
             <span className="text-[#191919]/70">{kit.name}</span>
           </span>
         ) : (
-          <span className="mt-1 block text-[#191919]/60">
-            Ainda não há um visual salvo. Cadastre abaixo e ele fica pronto para as próximas vezes.
+          <span className="mt-1 block pl-6 text-[#191919]/60">
+            {intro ?? "Ainda não há um visual salvo. Cadastre abaixo e ele fica pronto para as próximas vezes."}
           </span>
         )}
       </button>
@@ -193,11 +198,11 @@ function CompanyVisual({
           {planNotice}
         </p>
       ) : (
-        <div className="mt-4 space-y-3 border-t border-[#EDEEEF] pt-3">
+        <div className="mt-3 space-y-2 border-t border-[#0078D4]/15 pt-3 pl-6">
           <div>
-            <p className="text-[#191919]">Você já tem uma apresentação da empresa? Anexe aqui.</p>
+            <p className="font-medium text-[#191919]">Você já tem uma apresentação da empresa? Anexe aqui.</p>
             <p className="mt-0.5 text-xs text-[#191919]/60">
-              Usamos só cores, fontes e logo, e você confere antes de salvar. Os layouts não são copiados.
+              Usamos só cores, fontes e logo, e você confere antes de salvar.
             </p>
             <input
               ref={fileInput}
@@ -212,7 +217,7 @@ function CompanyVisual({
               type="button"
               disabled={busy}
               onClick={() => fileInput.current?.click()}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#EDEEEF] px-3 py-1.5 text-[13px] font-medium text-[#191919] hover:bg-[#F6F6F9] disabled:opacity-50"
+              className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#C9CDD2] bg-white px-3 py-1.5 text-[13px] font-medium text-[#191919] hover:bg-[#F6F6F9] disabled:opacity-50"
             >
               <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
               {busy && !suggestion ? "Lendo a apresentação…" : "Anexar apresentação (.pptx)"}
@@ -254,7 +259,7 @@ function CompanyVisual({
                   type="button"
                   disabled={busy}
                   onClick={() => void saveSuggestion()}
-                  className="rounded-lg bg-[#5146E5] px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
+                  className="rounded-lg bg-[#0078D4] px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
                 >
                   {kit ? "Substituir meu visual" : "Salvar como visual da empresa"}
                 </button>
@@ -270,16 +275,13 @@ function CompanyVisual({
             </div>
           )}
 
-          <p className="text-[#191919]">
+          <p className="text-[13px] text-[#191919]/70">
             Prefere informar cores, logo e fontes?{" "}
-            <Link href="/marca" className="font-medium text-[#5146E5] underline">
+            <Link href="/marca" className="font-medium text-[#0064B0] underline">
               Clique aqui
             </Link>
-            .
-          </p>
-          <p className="text-xs text-[#191919]/60">
-            Ou{" "}
-            <Link href="/marca?importar=site" className="font-medium text-[#5146E5] underline">
+            . Ou{" "}
+            <Link href="/marca?importar=site" className="font-medium text-[#0064B0] underline">
               importe do site da empresa
             </Link>
             .
@@ -287,6 +289,45 @@ function CompanyVisual({
         </div>
       )}
     </div>
+  );
+}
+
+export function StyleGrid({
+  styles,
+  styleId,
+  onChange,
+}: {
+  styles: BrandStyleSummary[];
+  styleId: string | null;
+  onChange: (choice: VisualChoice) => void;
+}) {
+  return (
+  <div className="mt-3 grid grid-cols-2 gap-2.5">
+    {styles.map((style) => {
+      const selected = styleId === style.id;
+      return (
+        <button
+          key={style.id}
+          type="button"
+          aria-pressed={selected}
+          onClick={() => onChange({ kind: "style", styleId: selected ? null : style.id })}
+          title={`${style.heading_font}${style.body_font !== style.heading_font ? ` + ${style.body_font}` : ""}`}
+          className={`${card(selected)} px-3.5 py-3 ${selected ? "" : "hover:border-[#9FC9EC] hover:bg-[#F7FAFD]"}`}
+        >
+          <span className="flex items-center justify-between gap-2">
+            <span className="font-medium text-[#191919]">{style.name}</span>
+            {selected && <Check className="h-4 w-4 shrink-0 text-[#0078D4]" />}
+          </span>
+          {style.use_for.length > 0 && (
+            <span className="mt-0.5 block text-xs text-[#191919]/55">{style.use_for[0]}</span>
+          )}
+          <span className="mt-2 block">
+            <Swatches colors={style.colors} />
+          </span>
+        </button>
+      );
+    })}
+  </div>
   );
 }
 
@@ -302,7 +343,7 @@ export default function PresentationVisualPicker({
   const styleId = choice.kind === "style" ? choice.styleId : null;
   return (
     <section className="w-full font-manrope" data-testid="presentation-visual-picker">
-      <h2 className="text-base font-medium text-[#191919]">Visual da apresentação</h2>
+      <h2 className="text-lg font-semibold text-[#191919]">Visual da apresentação</h2>
       <p className="mt-1 text-sm text-[#191919]/60">
         Escolha como os slides vão parecer. O visual vale só para esta apresentação.
       </p>
@@ -315,39 +356,11 @@ export default function PresentationVisualPicker({
         />
       </div>
 
-      <h3 className="mt-6 flex items-center gap-2 text-sm font-medium text-[#191919]">
-        <Palette className="h-4 w-4" aria-hidden="true" />
+      <h3 className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#191919]">
+        <Palette className="h-4 w-4 text-[#0078D4]" aria-hidden="true" />
         Ou escolha um visual pronto
       </h3>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {data.styles.map((style) => {
-          const selected = styleId === style.id;
-          return (
-            <button
-              key={style.id}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onChange({ kind: "style", styleId: selected ? null : style.id })}
-              className={`${card(selected)} hover:bg-[#F6F6F9]`}
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="font-medium text-[#191919]">{style.name}</span>
-                {selected && <Check className="h-4 w-4 text-[#5146E5]" />}
-              </span>
-              <span className="mt-2 block">
-                <Swatches colors={style.colors} />
-              </span>
-              <span className="mt-2 block text-[#191919]/60">
-                {style.heading_font}
-                {style.body_font !== style.heading_font ? ` + ${style.body_font}` : ""}
-              </span>
-              {style.use_for.length > 0 && (
-                <span className="mt-1 block text-xs text-[#191919]/50">{style.use_for[0]}</span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <StyleGrid styles={data.styles} styleId={styleId} onChange={onChange} />
     </section>
   );
 }

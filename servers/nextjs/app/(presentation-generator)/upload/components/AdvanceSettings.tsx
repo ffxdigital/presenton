@@ -19,6 +19,8 @@ interface ConfigurationSelectsProps {
     config: PresentationConfig;
     onConfigChange: (key: keyof PresentationConfig, value: any) => void;
     compact?: boolean;
+    /** Com texto, o botão vira uma pílula legível (usado em "Mais ajustes"). */
+    label?: string;
 }
 
 const TONE_LABELS: Record<ToneType, string> = {
@@ -58,6 +60,7 @@ const AdvanceSettings = ({
     config,
     onConfigChange,
     compact = false,
+    label,
 }: ConfigurationSelectsProps) => {
     const [openAdvanced, setOpenAdvanced] = useState(false);
     const [openSelect, setOpenSelect] = useState<'tone' | 'verbosity' | null>(null);
@@ -92,7 +95,8 @@ const AdvanceSettings = ({
         onConfigChange('verbosity', advancedDraft.verbosity);
         onConfigChange('instructions', advancedDraft.instructions);
         onConfigChange('includeTableOfContents', advancedDraft.includeTableOfContents);
-        onConfigChange('includeTitleSlide', advancedDraft.includeTitleSlide);
+        // Capa e encerramento são obrigatórios: a capa nunca é desligada.
+        onConfigChange('includeTitleSlide', true);
         setOpenSelect(null);
         setOpenAdvanced(false);
     };
@@ -112,13 +116,16 @@ const AdvanceSettings = ({
                             onClick={handleOpenAdvanced}
                             className={cn(
                                 "flex items-center justify-center rounded-full border bg-white text-[#1C1C27] transition hover:bg-[#F7F7FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]/25",
-                                compact
+                                label
+                                    ? "min-h-[44px] gap-2 border-[#E3E6EB] px-5 text-[15px] font-semibold shadow-none"
+                                    : compact
                                     ? "h-[34px] w-[42px] border-[#EDEEEF] shadow-none"
                                     : "h-10 w-10 border-[#E4E5E8] shadow-sm min-[1800px]:h-11 min-[1800px]:w-11 min-[2200px]:h-12 min-[2200px]:w-12"
                             )}
                             data-testid="advanced-settings-button"
                         >
-                            {compact ? <Image src="/generate/settings.svg" alt="" width={14} height={14} /> : <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />}
+                            {compact && !label ? <Image src="/generate/settings.svg" alt="" width={14} height={14} /> : <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />}
+                            {label}
                         </button>
                     </DialogTrigger>
                 </ToolTip>
@@ -228,17 +235,6 @@ const AdvanceSettings = ({
                                     checked={advancedDraft.includeTableOfContents}
                                     onCheckedChange={(checked) =>
                                         setAdvancedDraft((prev) => ({ ...prev, includeTableOfContents: checked }))
-                                    }
-                                    className={toggleClassName}
-                                />
-                            </SettingRow>
-
-                            <SettingRow label="Slide de título" hint="Começa a apresentação com uma capa" htmlFor="advanced-title-slide">
-                                <Switch
-                                    id="advanced-title-slide"
-                                    checked={advancedDraft.includeTitleSlide}
-                                    onCheckedChange={(checked) =>
-                                        setAdvancedDraft((prev) => ({ ...prev, includeTitleSlide: checked }))
                                     }
                                     className={toggleClassName}
                                 />

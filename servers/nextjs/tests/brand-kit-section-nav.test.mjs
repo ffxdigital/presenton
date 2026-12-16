@@ -9,7 +9,7 @@ import { build } from "esbuild";
 const dir = "app/(presentation-generator)/(dashboard)/marca";
 let mod;
 let temporaryDirectory;
-const empty = { name: "", primary: "#0078D4", headingFont: null, bodyFont: null, footerText: "", closingSlide: false, voice: "", company: "" };
+const empty = { name: "", primary: "#0078D4", headingFont: null, bodyFont: null, footerText: "", closingMessage: "", closingContact: "", voice: "", company: "" };
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-brand-nav-"));
@@ -25,7 +25,7 @@ test.after(async () => {
 test("section progress marks only filled sections", () => {
   assert.deepEqual(mod.brandSectionProgress(empty, false), { identidade: false, tipografia: false, slides: false, conteudo: false });
   assert.equal(mod.brandSectionProgress({ ...empty, name: "Acme" }, false).identidade, false);
-  const full = mod.brandSectionProgress({ ...empty, name: "Acme", headingFont: { name: "Inter" }, closingSlide: true, voice: "direto" }, true);
+  const full = mod.brandSectionProgress({ ...empty, name: "Acme", headingFont: { name: "Inter" }, closingContact: "oi@acme.com", voice: "direto" }, true);
   assert.deepEqual(full, { identidade: true, tipografia: true, slides: true, conteudo: true });
   assert.equal(mod.brandProgressLabel(full), "4 de 4 seções prontas");
 });

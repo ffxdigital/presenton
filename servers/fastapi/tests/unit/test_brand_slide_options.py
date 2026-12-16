@@ -53,7 +53,8 @@ def test_defaults_keep_the_previous_behaviour_and_are_not_stored():
     assert logo["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 56}
     assert logo["size"] == {"width": 180, "height": 56}
     assert _component(ui, BRAND_FOOTER_COMPONENT_ID) is None
-    assert brand_closing_slide_ui(_theme()) is None
+    # O encerramento não é mais escolha: existe mesmo com as opções padrão.
+    assert brand_closing_slide_ui(_theme()) is not None
 
 
 @pytest.mark.parametrize(
@@ -79,12 +80,14 @@ def test_logo_size_scales_the_fitted_box(size, expected):
     assert (logo["size"]["width"], logo["size"]["height"]) == expected
 
 
-def test_logo_scope_first_only_marks_the_cover_and_none_marks_nothing():
+def test_logo_scope_first_only_marks_the_cover_and_none_skips_inner_slides():
     first = _theme({"logo_scope": "first"})
     assert _logo(attach_brand_elements({}, first, 0)) is not None
     assert _logo(attach_brand_elements({}, first, 1)) is None
+    # IA-1B: a capa sempre leva o logo, mesmo em kits antigos com escopo "none".
     none = _theme({"logo_scope": "none"})
-    assert _logo(attach_brand_elements({}, none, 0)) is None
+    assert _logo(attach_brand_elements({}, none, 0)) is not None
+    assert _logo(attach_brand_elements({}, none, 1)) is None
 
 
 def test_invalid_options_are_refused_on_input_and_ignored_when_read():
@@ -187,7 +190,7 @@ def test_closing_slide_model_is_a_blank_layout_slide_after_the_last_one():
     assert closing.ui["elements"][-1]["runs"][0]["text"] == "Obrigado!"
 
     presentation.theme = _theme()
-    assert _brand_closing_slide(presentation, slides) is None
+    assert _brand_closing_slide(presentation, slides) is not None
     assert _brand_closing_slide(PresentationModel(content="x", n_slides=0, language="pt"), []) is None
 
 
