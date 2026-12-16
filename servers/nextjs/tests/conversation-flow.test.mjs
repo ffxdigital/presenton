@@ -56,6 +56,9 @@ test("tom: sugere pelo briefing e usa Profissional como padrão", () => {
   assert.equal(flow.suggestTone("pitch para investidores da minha startup"), "sales_pitch");
   assert.equal(flow.suggestTone("aula sobre fotossíntese para alunos"), "educational");
   assert.equal(flow.suggestTone("resultados do trimestre"), "professional");
+  // "equipe" aparece em briefing sério; só palavras de festa e evento sugerem Divertido.
+  assert.equal(flow.suggestTone("Resultados do trimestre para a diretoria, com metas e próximos passos da equipe comercial"), "professional");
+  assert.equal(flow.suggestTone("confraternização de fim de ano"), "funny");
 });
 
 test("tons da conversa (IA-1C, B1): só quatro, bem diferentes, cada um com uma linha de descrição", () => {

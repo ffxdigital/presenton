@@ -90,7 +90,7 @@ export function detectLanguage(text: string): LanguageType {
 const TONE_HINTS: Array<{ tone: ToneType; pattern: RegExp }> = [
   { tone: ToneType.Sales_Pitch, pattern: /\b(pitch|investidor|investidores|vendas?|venda|proposta comercial|cliente novo|captação|rodada)\b/i },
   { tone: ToneType.Educational, pattern: /\b(aula|curso|treinamento|workshop|tutorial|ensinar|alunos?|palestra|educacional)\b/i },
-  { tone: ToneType.Funny, pattern: /\b(equipe|time|amigos?|comemora\w*|confraterniza\w*|boas-vindas|integração|evento|festa|redes sociais)\b/i },
+  { tone: ToneType.Funny, pattern: /\b(amigos?|comemora\w*|confraterniza\w*|boas-vindas|integração|evento|festa|redes sociais)\b/i },
 ];
 
 /** Tom do Kit de marca (IA-1C, C8): o texto salvo é o de uma das quatro opções, ou texto livre (sem tom). */
