@@ -17,6 +17,9 @@ export type BrandKitRecord = {
   logo_light_url: string | null;
   /** Logo para fundo escuro (variant=dark). */
   logo_dark_url: string | null;
+  /** Versão gerada pelo app (logo sobre base de contraste), não enviada pela pessoa. */
+  logo_light_auto?: boolean;
+  logo_dark_auto?: boolean;
   theme: Record<string, unknown>;
   warnings: string[];
 };
@@ -95,7 +98,8 @@ export class BrandKitApi {
     await ApiResponseHandler.handleResponse(response, "Não foi possível apagar o kit de marca");
   }
 
-  static async uploadLogo(variant: LogoVariant, file: File): Promise<BrandKitRecord> {
+  /** `auto`: o servidor decide o lado do logo e gera a versão do outro fundo. */
+  static async uploadLogo(variant: LogoVariant | "auto", file: File): Promise<BrandKitRecord> {
     const formData = new FormData();
     formData.append("file", file);
     const response = await apiFetch(getApiUrl(`${BASE}/logo?variant=${variant}`), {

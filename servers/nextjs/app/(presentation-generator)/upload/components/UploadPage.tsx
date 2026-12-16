@@ -10,6 +10,7 @@
  */
 
 "use client";
+import { CREATING_EXTRA, CREATING_MESSAGE, CREATING_PROGRESS_KEY } from "@/utils/conversationFlow";
 import { isGPTImage25Provider } from "@/utils/providerConstants";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -164,6 +165,14 @@ const getDocumentPaths = (files: unknown): string[] => {
 type UploadPageProps = {
   communityEnabled: boolean;
   presentationGenerationMode: PresentationGenerationMode;
+};
+
+const CREATING_LOADING: LoadingState = {
+  isLoading: true,
+  message: CREATING_MESSAGE,
+  showProgress: true,
+  duration: 90,
+  extra_info: CREATING_EXTRA,
 };
 
 const UploadPage = ({
@@ -514,13 +523,7 @@ const UploadPage = ({
    * Handles document processing
    */
   const handleDocumentProcessing = async () => {
-    setLoadingState({
-      isLoading: true,
-      message: "Processando documentos...",
-      showProgress: true,
-      duration: 90,
-      extra_info: files.length > 0 ? "Documentos grandes podem levar alguns minutos." : "",
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     let documents = [];
 
@@ -544,16 +547,7 @@ const UploadPage = ({
     const responses = await Promise.all(promises);
     const documentPaths = getDocumentPaths(responses);
 
-    setLoadingState({
-      isLoading: true,
-      message:
-        generationMode === "smart"
-          ? "Iniciando apresentação Inteligente..."
-          : "Gerando a estrutura da apresentação...",
-      showProgress: true,
-      duration: 40,
-      extra_info: "",
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     const createResponse = await PresentationGenerationApi.createPresentation({
       content: config?.prompt ?? "",
@@ -612,15 +606,7 @@ const UploadPage = ({
    * Handles direct presentation generation without documents
    */
   const handleDirectPresentationGeneration = async () => {
-    setLoadingState({
-      isLoading: true,
-      message:
-        generationMode === "smart"
-          ? "Iniciando apresentação Inteligente..."
-          : "Preparando a geração da estrutura...",
-      showProgress: true,
-      duration: 30,
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     const selectedLanguage = config?.language ?? "";
 
@@ -766,6 +752,7 @@ const UploadPage = ({
         showProgress={loadingState.showProgress}
         duration={loadingState.duration}
         extra_info={loadingState.extra_info}
+        progressKey={CREATING_PROGRESS_KEY}
       />
       {!visualEnabled && <GenerationModeDialog
         open={modeDialogOpen}

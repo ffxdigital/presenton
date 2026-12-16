@@ -18,6 +18,8 @@ import { Building2, Palette } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
   BRIEF_PLACEHOLDERS,
+  CREATING_EXTRA,
+  CREATING_MESSAGE,
   EMPTY_BRIEF_MESSAGE,
   FLOW_STORAGE_KEY,
   FLOW_TONE_OPTIONS,
@@ -44,7 +46,6 @@ import SupportingDoc from "./SupportingDoc";
 import { StyleGrid, type BrandVisualData } from "./PresentationVisualPicker";
 
 const AVATAR_SRC = "/ana-freire-avatar.webp";
-const PHOTO_SRC = "/ana-freire-notebook.webp";
 /** Kit de marca em tela cheia; ao salvar, a página volta para /upload?visual=empresa. */
 export const COMPANY_VISUAL_URL = "/marca?retorno=upload";
 const DB_NAME = "rainha-ia-conversa";
@@ -211,7 +212,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const [reached, setReached] = useState(0);
   const [sizeConfirmed, setSizeConfirmed] = useState(false);
   const [toneConfirmed, setToneConfirmed] = useState(false);
-  const [structureConfirmed, setStructureConfirmed] = useState(false);
   const [adjustingSize, setAdjustingSize] = useState(false);
   const [draftSlides, setDraftSlides] = useState("");
   const [draftLanguage, setDraftLanguage] = useState<string>(LanguageType.Portuguese);
@@ -226,14 +226,15 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const returnToSummary = useRef(false);
   const [returnTick, setReturnTick] = useState(0);
 
-  const stepName: FlowStep = steps[Math.min(active, steps.length - 1)];
-
   const suggestedSlides = useMemo(
     () => suggestSlideCount(config.prompt, files),
     [config.prompt, files],
   );
   const suggestedLanguage = useMemo(() => detectLanguage(config.prompt), [config.prompt]);
-  const suggestedTone = useMemo(() => suggestTone(config.prompt), [config.prompt]);
+  const suggestedTone = useMemo(
+    () => suggestTone(config.prompt, visualData.kit?.voice),
+    [config.prompt, visualData.kit?.voice],
+  );
 
   const slidesNow = config.slides ? Number(config.slides) : suggestedSlides;
   const languageNow = config.language ?? LanguageType.Portuguese;
@@ -254,10 +255,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         if (snapshot.slides) onConfigChange("slides", snapshot.slides);
         if (snapshot.language) onConfigChange("language", snapshot.language);
         onConfigChange("tone", snapshot.tone as ToneType);
-        onConfigChange("includeTableOfContents", snapshot.includeTableOfContents);
         setSizeConfirmed(snapshot.sizeConfirmed);
         setToneConfirmed(snapshot.toneConfirmed);
-        setStructureConfirmed(snapshot.structureConfirmed);
         setActive(snapshot.stepIndex);
         setReached(snapshot.stepIndex);
         if (snapshot.visual) onVisualChange(snapshot.visual);
@@ -291,7 +290,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     setReached(target);
   }, [steps, returnTick]);
 
-  // Capa e encerramento são obrigatórios: a capa nunca fica desligada.
+  // A capa é obrigatória e nunca fica desligada; o encerramento também entra sempre, sem perguntar.
   useEffect(() => {
     if (!config.includeTitleSlide) onConfigChange("includeTitleSlide", true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -310,7 +309,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       includeTableOfContents: config.includeTableOfContents,
       sizeConfirmed,
       toneConfirmed,
-      structureConfirmed,
       visual: visualChoice,
     };
     try {
@@ -328,7 +326,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     config.includeTableOfContents,
     sizeConfirmed,
     toneConfirmed,
-    structureConfirmed,
     visualChoice,
   ]);
 
@@ -385,9 +382,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     onConfigChange("slides", String(slides));
     onConfigChange("language", language);
     onConfigChange("includeTitleSlide", true);
-    if (!structureConfirmed) {
-      onConfigChange("includeTableOfContents", defaultIncludeIndex(slides));
-    }
+    // IA-1C, A2/D2: o índice não é mais uma pergunta; segue a regra provisória (mais de 12 slides).
+    onConfigChange("includeTableOfContents", defaultIncludeIndex(slides));
     setSizeConfirmed(true);
     setAdjustingSize(false);
     advance();
@@ -599,7 +595,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
             <AnaBubble>Que tom combina mais com essa apresentação?</AnaBubble>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Tom da apresentação">
+                <div className="grid gap-2" role="group" aria-label="Tom da apresentação">
                   {FLOW_TONE_OPTIONS.map((option) => {
                     const current = toneConfirmed ? config.tone : suggestedTone;
                     return (
@@ -613,18 +609,21 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                           setToneConfirmed(true);
                           advance();
                         }}
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
+                        className={`flex min-h-[44px] flex-col items-start rounded-2xl border px-4 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
                           current === option.tone
                             ? "border-[#0078D4] bg-[#E5F1FB] text-[#0064B0]"
                             : "border-[#E3E6EB] bg-white text-[#0E1116] hover:border-[#0078D4]"
                         }`}
                       >
-                        {option.label}
-                        {suggestedTone === option.tone && (
-                          <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
-                            Sugerido
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold">
+                          {option.label}
+                          {suggestedTone === option.tone && (
+                            <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
+                              Sugerido
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[13px] font-normal text-[#0E1116]/70">{option.description}</span>
                       </button>
                     );
                   })}
@@ -650,53 +649,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
             )}
           </div>
         );
-
-      case "structure": {
-        const suggestedIndex = defaultIncludeIndex(slidesNow);
-        const index_ = structureConfirmed ? config.includeTableOfContents : suggestedIndex;
-        const choose = (value: boolean) => {
-          onConfigChange("includeTitleSlide", true);
-          onConfigChange("includeTableOfContents", value);
-          setStructureConfirmed(true);
-          advance();
-        };
-        return (
-          <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>
-              Quer um índice? A capa e o encerramento entram sempre.
-            </AnaBubble>
-            {isActive ? (
-              <div className="flex flex-wrap gap-2 sm:ml-[52px]" role="group" aria-label="Índice">
-                {([true, false] as const).map((value) => (
-                  <button
-                    key={String(value)}
-                    type="button"
-                    aria-pressed={index_ === value}
-                    data-testid={value ? "flow-toc-yes" : "flow-toc-no"}
-                    onClick={() => choose(value)}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
-                      index_ === value
-                        ? "border-[#0078D4] bg-[#E5F1FB] text-[#0064B0]"
-                        : "border-[#E3E6EB] bg-white text-[#0E1116] hover:border-[#0078D4]"
-                    }`}
-                  >
-                    {value ? "Sim" : "Não"}
-                    {suggestedIndex === value && (
-                      <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Sugerido
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <UserBubble onEdit={edit} label="índice">
-                {config.includeTableOfContents ? "Com índice" : "Sem índice"}
-              </UserBubble>
-            )}
-          </div>
-        );
-      }
 
       case "visual": {
         const kit = visualData.kit;
@@ -788,8 +740,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
           { label: "Anexos", value: attachmentsText, step: "attachments" },
           { label: "Slides e idioma", value: slidesText, step: "size" },
           { label: "Tom", value: toneLabel(config.tone), step: "tone" },
-          { label: "Índice", value: config.includeTableOfContents ? "Com índice" : "Sem índice", step: "structure" },
-          { label: "Capa e encerramento", value: "incluídos" },
           ...(visualEnabled
             ? [{ label: "Visual", value: visualLabel, step: "visual" as FlowStep }]
             : []),
@@ -859,24 +809,12 @@ export default function ConversationFlow(props: ConversationFlowProps) {
 
   return (
     <div className="relative mx-auto w-full max-w-[600px] px-4 font-manrope" data-testid="conversation-flow">
-      {stepName === "content" && (
-        // Só no desktop: no celular a foto grande empurraria o campo para baixo.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={PHOTO_SRC}
-          alt="Ana Freire trabalhando no notebook"
-          data-testid="ana-photo"
-          loading="lazy"
-          width={600}
-          height={625}
-          style={{ width: "clamp(140px, calc((100vw - 600px) / 2 - 64px), 300px)" }}
-          className="absolute left-full top-0 ml-8 hidden h-auto rounded-2xl object-cover shadow-[0_8px_24px_rgba(14,17,22,0.12)] lg:block"
-        />
-      )}
       <div role="log" aria-live="polite" className="space-y-6">
         {steps.slice(0, reached + 1).map((name, index) => renderStep(name, index))}
         {generating && (
-          <AnaBubble testId="ana-bubble-creating">Estou criando. Leva alguns instantes.</AnaBubble>
+          <AnaBubble testId="ana-bubble-creating">
+            {CREATING_MESSAGE} {CREATING_EXTRA}
+          </AnaBubble>
         )}
       </div>
 

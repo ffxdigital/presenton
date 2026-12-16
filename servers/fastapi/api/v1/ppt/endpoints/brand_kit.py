@@ -54,6 +54,13 @@ _LOGO_EXTENSIONS = {"png": ".png", "jpeg": ".jpg", "svg": ".svg"}
 _LOGO_FIELDS = {"light": "logo_light_path", "dark": "logo_dark_path"}
 
 LogoVariant = Literal["light", "dark"]
+# "auto": o app olha o logo e decide se ele é escuro (fundo claro) ou claro (fundo escuro).
+LogoUploadVariant = Literal["light", "dark", "auto"]
+_AUTO_MARK = "-auto-"
+
+
+def _is_auto_logo(path: Optional[str]) -> bool:
+    return bool(path) and _AUTO_MARK in os.path.basename(path or "")
 
 
 class BrandKitResponse(BaseModel):
@@ -68,6 +75,9 @@ class BrandKitResponse(BaseModel):
     slide_options: dict[str, Any]
     logo_light_url: Optional[str] = None
     logo_dark_url: Optional[str] = None
+    # True quando a versão foi gerada pelo app (logo sobre base de contraste), não enviada pela pessoa.
+    logo_light_auto: bool = False
+    logo_dark_auto: bool = False
     theme: dict[str, Any]
     warnings: list[str]
 
@@ -101,6 +111,8 @@ def _to_response(kit: BrandKit) -> BrandKitResponse:
         slide_options=BrandSlideOptions(**(kit.slide_options or {})).model_dump(),
         logo_light_url=url(kit.logo_light_path),
         logo_dark_url=url(kit.logo_dark_path),
+        logo_light_auto=_is_auto_logo(kit.logo_light_path),
+        logo_dark_auto=_is_auto_logo(kit.logo_dark_path),
         theme=theme.model_dump(),
         warnings=warnings,
     )
@@ -222,6 +234,8 @@ class BrandImportResponse(BaseModel):
     name: Optional[str] = None
     colors: dict[str, str]
     graph: list[str] = Field(default_factory=list)
+    # Cores de marca realmente encontradas além da principal, da mais à menos usada.
+    accents: list[str] = Field(default_factory=list)
     heading_font: Optional[dict[str, str]] = None
     body_font: Optional[dict[str, str]] = None
     unmatched_fonts: list[str]
@@ -298,12 +312,29 @@ async def import_brand_kit_from_pptx(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+def _write_logo(variant: str, kind: str, content: bytes, *, auto: bool) -> str:
+    directory = os.path.join(get_images_directory(), "brand")
+    os.makedirs(directory, exist_ok=True)
+    mark = "auto-" if auto else ""
+    path = os.path.join(
+        directory, f"logo-{variant}-{mark}{uuid.uuid4().hex[:12]}{_LOGO_EXTENSIONS[kind]}"
+    )
+    with open(path, "wb") as handle:
+        handle.write(content)
+    return path
+
+
 @BRAND_KIT_ROUTER.post("/logo", response_model=BrandKitResponse)
 async def upload_brand_logo(
-    variant: LogoVariant = Query(...),
+    variant: LogoUploadVariant = Query(...),
     file: UploadFile = File(...),
     sql_session: AsyncSession = Depends(get_async_session),
 ):
+    """Envia o logo. ``variant=auto`` (o campo único "Logo da empresa") deixa o app decidir o lado
+    e gerar a versão do fundo oposto sobre uma base de contraste; ``light``/``dark`` enviam a
+    versão para aquele fundo (o link "Tenho uma versão para fundo escuro")."""
+    from utils.brand_logo_plate import plated_logo
+
     owner_id = _require_owner_id()
     if not await owner_can_use_brand_kit(sql_session, owner_id):
         return feature_denied_response("brand_kit")
@@ -325,25 +356,38 @@ async def upload_brand_logo(
     except LogoValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    directory = os.path.join(get_images_directory(), "brand")
-    os.makedirs(directory, exist_ok=True)
-    path = os.path.join(
-        directory, f"logo-{variant}-{uuid.uuid4().hex[:12]}{_LOGO_EXTENSIONS[kind]}"
-    )
-    with open(path, "wb") as handle:
-        handle.write(content)
+    side = variant
+    if variant == "auto":
+        side = brand_import_service.logo_variant(content, kind)
+    path = _write_logo(side, kind, content, auto=False)
+    written = [path]
+    previous: list[Optional[str]] = []
 
-    field = _LOGO_FIELDS[variant]
-    previous = getattr(kit, field)
+    field = _LOGO_FIELDS[side]
+    previous.append(getattr(kit, field))
     setattr(kit, field, path)
+
+    # A versão do outro fundo: só o campo único gera; só ocupa a vaga vazia ou uma gerada antes.
+    other_side = "dark" if side == "light" else "light"
+    other_field = _LOGO_FIELDS[other_side]
+    other_current = getattr(kit, other_field)
+    if variant == "auto" and (not other_current or _is_auto_logo(other_current)):
+        generated = plated_logo(content, kind, art_is_dark=side == "light")
+        if generated:
+            other_path = _write_logo(other_side, generated[0], generated[1], auto=True)
+            written.append(other_path)
+            previous.append(other_current)
+            setattr(kit, other_field, other_path)
     sql_session.add(kit)
     try:
         await sql_session.commit()
     except Exception:
         await sql_session.rollback()
-        _remove_file(path)
+        for item in written:
+            _remove_file(item)
         raise
-    _remove_file(previous)
+    for item in previous:
+        _remove_file(item)
     return _to_response(kit)
 
 
@@ -355,10 +399,18 @@ async def delete_brand_logo(
     kit = await _get_kit(sql_session, _require_owner_id())
     if kit is None:
         raise HTTPException(status_code=404, detail="Brand kit not found")
+    removed: list[Optional[str]] = []
     field = _LOGO_FIELDS[variant]
-    previous = getattr(kit, field)
+    removed.append(getattr(kit, field))
     setattr(kit, field, None)
+    # Sem o logo de origem, a versão gerada a partir dele não faz sentido sozinha.
+    other_field = _LOGO_FIELDS["dark" if variant == "light" else "light"]
+    other = getattr(kit, other_field)
+    if _is_auto_logo(other):
+        removed.append(other)
+        setattr(kit, other_field, None)
     sql_session.add(kit)
     await sql_session.commit()
-    _remove_file(previous)
+    for item in removed:
+        _remove_file(item)
     return _to_response(kit)

@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Globe, ImagePlus, Paperclip, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ChevronDown, Globe, ImagePlus, Paperclip, Trash2, Upload } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,10 +17,7 @@ import {
 } from "../../services/api/brand-kit";
 import BrandPreview from "./BrandPreview";
 import {
-  BRAND_SECTIONS,
   DEFAULT_OPEN_SECTIONS,
-  brandProgressLabel,
-  brandSectionProgress,
   isBrandFormDirty,
   sectionsWithIssues,
   type BrandSectionId,
@@ -27,20 +25,20 @@ import {
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
+  brandElementColors,
+  foundFontsGroupLabel,
+  mergeBrandImports,
+  type BrandImportSource,
   fontSubstitutionNotice,
   rederivePaletteForPrimary,
   withDerivedPalette,
   BRAND_VOICE_OPTIONS,
   brandVoiceOptionFor,
-  brandImportLogoDataUrl,
   brandImportLogoFile,
   describeBrandImport,
   type BrandImportSuggestion,
   BRAND_AUDIENCE_MAX_LENGTH,
-  BRAND_CLOSING_CONTACT_MAX_LENGTH,
-  BRAND_CLOSING_MESSAGE_MAX_LENGTH,
   BRAND_FOOTER_MAX_LENGTH,
-  BRAND_MAX_GRAPH_COLORS,
   BRAND_COMPANY_MAX_LENGTH,
   BRAND_MAX_TERMS,
   BRAND_TAGLINE_MAX_LENGTH,
@@ -63,10 +61,16 @@ import {
 
 type Notice = { kind: "ok" | "error"; text: string };
 
-const LOGO_SLOTS: { variant: LogoVariant; title: string; hint: string; previewBg: string }[] = [
-  { variant: "light", title: "Logo para fundo claro", hint: "Versão escura do logo", previewBg: "#ffffff" },
-  { variant: "dark", title: "Logo para fundo escuro", hint: "Versão clara do logo", previewBg: "#101418" },
-];
+const LOGO_ACCEPT = ".png,.jpg,.jpeg,.svg";
+const LOGO_EXTENSION_RE = /\.(png|jpe?g|svg)$/i;
+
+const fileToDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 const errorText = (error: unknown) =>
   error instanceof Error && error.message ? error.message : "Não foi possível concluir a ação.";
@@ -127,7 +131,7 @@ function ColorField({
         data-testid="brand-color-dot"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${label}: ${normalized ?? "sem cor"}. Escolher outra cor`}
+        aria-label={`${label}: ${normalized ?? "sem cor"}. Editar a cor`}
         onClick={() => setOpen((current) => !current)}
         className={`flex w-full items-center gap-3 rounded-lg border border-[#E1E1E5] bg-white px-3 text-left hover:border-[#B8DAF5] ${compact ? "min-h-11" : "min-h-12"}`}
       >
@@ -252,9 +256,9 @@ function FontOption({
 }
 
 /**
- * Lista pesquisável das fontes do kit: "Padrão do template", as fontes enviadas,
- * o catálogo do app e as fontes do Office. Cada nome é desenhado na própria
- * fonte, sempre; o arquivo só é carregado quando o item aparece na rolagem.
+ * Lista pesquisável das fontes do kit: as encontradas na importação (no topo, já selecionadas), "Deixar a IA
+ * escolher", as fontes enviadas, o catálogo do app e as fontes do Office. Cada nome é desenhado na própria
+ * fonte; o arquivo só é carregado quando o item aparece na rolagem.
  */
 function FontPicker({
   labelId,
@@ -273,8 +277,22 @@ function FontPicker({
   const visible = filterBrandFontChoices(choices, query);
   const sameFont = (a: BrandFont | null, b: BrandFont) => Boolean(a) && a!.name === b.name && a!.url === b.url;
   const selectedIsListed = !value || choices.some((choice) => sameFont(value, choice));
-  const usesOffice = Boolean(value && !value.url && choices.some((choice) => choice.local && choice.name === value.name));
+  const hasFound = visible.length > 0 && visible[0].group.startsWith(FOUND_FONTS_PREFIX);
   let lastGroup = "";
+  const emptyOption = query.trim() ? null : (
+    <button
+      type="button"
+      role="option"
+      aria-selected={!value}
+      onClick={() => onChange(null)}
+      className={`flex min-h-11 w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
+        !value ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
+      }`}
+    >
+      <span className="truncate">{emptyLabel}</span>
+      {!value ? <span className="ml-2 text-xs">Selecionada</span> : null}
+    </button>
+  );
 
   return (
     <div className="space-y-2">
@@ -290,24 +308,11 @@ function FontPicker({
         aria-labelledby={labelId}
         className="max-h-64 overflow-y-auto rounded-md border border-[#E1E1E5] bg-white p-1 [contain:inline-size]"
       >
-        {query.trim() ? null : (
-          <button
-            type="button"
-            role="option"
-            aria-selected={!value}
-            onClick={() => onChange(null)}
-            className={`flex min-h-11 w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm ${
-              !value ? "bg-[#E8F1FA] text-[#0064B0]" : "text-[#1F1D2A] hover:bg-[#F4F4F6]"
-            }`}
-          >
-            <span className="truncate">{emptyLabel}</span>
-            {!value ? <span className="ml-2 text-xs">Selecionada</span> : null}
-          </button>
-        )}
+        {hasFound ? null : emptyOption}
         {!selectedIsListed && value ? (
           <FontOption choice={{ ...value, group: "Atual" }} selected onSelect={() => onChange(value)} />
         ) : null}
-        {visible.map((choice) => {
+        {visible.map((choice, position) => {
           const heading =
             choice.group !== lastGroup ? (
               <p key={`group-${choice.group}`} className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-[#6B6B6B]">
@@ -315,6 +320,8 @@ function FontPicker({
               </p>
             ) : null;
           lastGroup = choice.group;
+          const endOfFound =
+            hasFound && choice.group.startsWith(FOUND_FONTS_PREFIX) && !visible[position + 1]?.group.startsWith(FOUND_FONTS_PREFIX);
           return (
             <React.Fragment key={`${choice.group}-${choice.name}-${choice.url}`}>
               {heading}
@@ -323,6 +330,7 @@ function FontPicker({
                 selected={sameFont(value, choice)}
                 onSelect={() => onChange({ name: choice.name, url: choice.url })}
               />
+              {endOfFound ? emptyOption : null}
             </React.Fragment>
           );
         })}
@@ -330,21 +338,19 @@ function FontPicker({
           <p className="px-2 py-3 text-sm text-[#6B6B6B]">Nenhuma fonte encontrada.</p>
         ) : null}
       </div>
-      <p className="text-xs text-[#6B6B6B]">
-        {choices.length} fontes disponíveis. As do Google Fonts vão embutidas no PowerPoint exportado.
-        As marcadas “Do seu computador” (Calibri, Arial e outras do Office) aparecem pelo nome e não
-        vão embutidas, por licença.
-      </p>
-      {usesOffice ? (
-        <p role="status" data-testid="brand-office-font-note" className="text-xs text-amber-800">
-          Essa fonte é do Office: no PowerPoint exportado ela só aparece em computadores que a tenham instalada.
-        </p>
-      ) : null}
     </div>
   );
 }
 
-function GraphColors({
+const FOUND_FONTS_PREFIX = "Fontes encontradas";
+
+/** Mensagem única, só quando a fonte escolhida é do Office. */
+const OFFICE_FONT_NOTE = "Essa fonte precisa estar instalada no computador de quem abrir o PowerPoint.";
+
+const ELEMENT_COLOR_COUNT = 6;
+
+/** Seis cores fixas, só editáveis (IA-1C, A9): a IA as usa na ordem Cor 1 a Cor 6. */
+function ElementColors({
   colors,
   onChange,
   error,
@@ -359,44 +365,20 @@ function GraphColors({
     onChange(colors.map((color, position) => (position === index ? value : color)));
   return (
     <div>
-      <p className="mb-1 text-xs font-semibold text-[#1F1D2A]">Cores dos gráficos</p>
-      <p className="mb-2 text-xs text-[#6B6B6B]">Na ordem em que as séries aparecem nos gráficos.</p>
+      <p className="mb-1 text-xs font-semibold text-[#1F1D2A]">Cores dos elementos</p>
+      <p className="mb-2 text-xs text-[#6B6B6B]">Usadas em gráficos, tabelas e outros detalhes dos slides.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         {colors.map((color, index) => (
-          <div key={index} className="flex items-start gap-1">
-            <div className="min-w-0 flex-1">
-              <ColorField
-                compact
-                label={`Gráfico ${index + 1}`}
-                value={color}
-                suggestions={suggestions}
-                onChange={(value) => set(index, value)}
-              />
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-11 w-11"
-              aria-label={`Remover a cor ${index + 1} dos gráficos`}
-              onClick={() => onChange(colors.filter((_, position) => position !== index))}
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </div>
+          <ColorField
+            key={index}
+            compact
+            label={`Cor ${index + 1}`}
+            value={color}
+            suggestions={suggestions}
+            onChange={(value) => set(index, value)}
+          />
         ))}
       </div>
-      {colors.length < BRAND_MAX_GRAPH_COLORS ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-2 min-h-11"
-          onClick={() => onChange([...colors, suggestions[0] ?? "#0078D4"])}
-        >
-          Adicionar cor de gráfico
-        </Button>
-      ) : null}
       {error ? <p className="mt-1 text-xs text-red-600">{error}</p> : null}
     </div>
   );
@@ -404,38 +386,27 @@ function GraphColors({
 
 function FontUploadButton({ disabled, onFile }: { disabled: boolean; onFile: (file: File | undefined) => void }) {
   return (
-    <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
-      <Upload className="h-4 w-4" aria-hidden="true" />
-      Enviar arquivo da fonte (.ttf, .otf, .woff, .woff2)
-      <input
-        type="file"
-        accept=".ttf,.otf,.woff,.woff2"
-        className="sr-only"
-        disabled={disabled}
-        onChange={(event) => {
-          onFile(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      />
-    </label>
+    <div className="space-y-1">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-[#0064B0]">
+        <Upload className="h-4 w-4" aria-hidden="true" />
+        Enviar as fontes da minha empresa
+        <input
+          type="file"
+          accept=".ttf,.otf,.woff,.woff2"
+          className="sr-only"
+          disabled={disabled}
+          onChange={(event) => {
+            onFile(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+      </label>
+      <p className="text-xs text-[#6B6B6B]">
+        Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
+      </p>
+      <p className="text-[11px] text-[#9A9AA5]">.ttf, .otf, .woff, .woff2</p>
+    </div>
   );
-}
-
-/** Papéis das cores encontradas, com o nome simples de cada uma. */
-function suggestionColorRoles(suggestion: BrandImportSuggestion): Array<{ label: string; color: string }> {
-  const roles: Array<{ label: string; color: string }> = [];
-  const add = (label: string, color?: string) => {
-    const hex = normalizeHexInput(color ?? "");
-    if (hex) roles.push({ label, color: hex });
-  };
-  add("Principal", suggestion.colors.primary);
-  add("Fundo", suggestion.colors.background);
-  add("Texto", suggestion.colors.text);
-  const accents = (suggestion.graph ?? []).filter(
-    (color) => normalizeHexInput(color) !== normalizeHexInput(suggestion.colors.primary ?? ""),
-  );
-  accents.slice(0, 3).forEach((color) => add("Destaque", color));
-  return roles;
 }
 
 function GuidelineField({
@@ -498,6 +469,103 @@ function GuidelineField({
   );
 }
 
+/**
+ * Campo de logo: o quadro inteiro é clicável e aceita arrastar, com o botão "Enviar logo" sempre visível.
+ * Funciona antes de o kit existir (o envio fica de rascunho e segue ao salvar).
+ */
+function LogoDropzone({
+  title,
+  hint,
+  url,
+  previewBg,
+  disabled,
+  onFile,
+  onRemove,
+  testId,
+}: {
+  title: string;
+  hint?: string;
+  url: string | null;
+  previewBg: string;
+  disabled: boolean;
+  onFile: (file: File) => void;
+  onRemove: () => void;
+  testId: string;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const pick = (file: File | undefined) => {
+    if (file) onFile(file);
+  };
+  return (
+    <div className="rounded-lg border border-[#E1E1E5] p-3" data-testid={testId}>
+      <p className="text-xs font-semibold text-[#1F1D2A]">{title}</p>
+      {hint ? <p className="mb-2 text-xs text-[#6B6B6B]">{hint}</p> : null}
+      <div
+        role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={`${title}: ${url ? "trocar" : "enviar"} logo`}
+        aria-disabled={disabled}
+        data-testid={`${testId}-box`}
+        onClick={() => !disabled && input.current?.click()}
+        onKeyDown={(event) => {
+          if (!disabled && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            input.current?.click();
+          }
+        }}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!disabled) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          if (!disabled) pick(event.dataTransfer.files?.[0]);
+        }}
+        className={`mb-2 flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded border-2 border-dashed text-center ${
+          dragging ? "border-[#0064B0]" : "border-[#E1E1E5] hover:border-[#B8DAF5]"
+        } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
+        style={{ background: previewBg }}
+      >
+        {url ? (
+          <img src={url} alt={title} className="max-h-16 max-w-full object-contain" />
+        ) : (
+          <>
+            <ImagePlus className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
+            <span className="text-xs text-[#6B6B6B]">Clique ou arraste o logo até aqui</span>
+          </>
+        )}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept={LOGO_ACCEPT}
+        className="sr-only"
+        tabIndex={-1}
+        disabled={disabled}
+        onChange={(event) => {
+          pick(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <div className="flex items-center gap-2">
+        <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={disabled} onClick={() => input.current?.click()}>
+          <Upload className="mr-2 h-4 w-4" aria-hidden="true" />
+          {url ? "Trocar logo" : "Enviar logo"}
+        </Button>
+        <span className="text-xs text-[#6B6B6B]">PNG, JPG ou SVG</span>
+        {url ? (
+          <button type="button" className="ml-auto min-h-11 text-xs text-red-600" disabled={disabled} onClick={onRemove}>
+            Remover
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export default function MarcaPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -509,16 +577,26 @@ export default function MarcaPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [importUrl, setImportUrl] = useState("");
+  const [importDeckFile, setImportDeckFile] = useState<File | null>(null);
   const importUrlInput = useRef<HTMLInputElement>(null);
   const importDeckInput = useRef<HTMLInputElement>(null);
+  const colorsCard = useRef<HTMLDivElement>(null);
+  // Estado da importação (IA-1C, A5): uma linha de status no lugar do cartão "Encontrei isto".
+  const [importStatus, setImportStatus] = useState<"idle" | "reading" | "done" | "error">("idle");
+  // Depois de importar, mudar uma cor muda só aquela cor (C2).
+  const [imported, setImported] = useState(false);
+  const [foundFonts, setFoundFonts] = useState<{ source: BrandImportSource; fonts: BrandFont[] } | null>(null);
+  // O que a pessoa mexeu à mão: a importação não sobrescreve (A5).
+  const touched = useRef<Set<keyof BrandKitForm>>(new Set());
   // No celular a prévia começa fechada para o formulário aparecer primeiro.
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
   const [fontNotices, setFontNotices] = useState<string[]>([]);
   const [splitFontsChoice, setSplitFontsChoice] = useState(false);
   const [writeOwnVoice, setWriteOwnVoice] = useState(false);
-  // Logo importado antes de o kit existir: vai junto no primeiro "Salvar kit".
-  const [pendingLogo, setPendingLogo] = useState<{ variant: LogoVariant; file: File; dataUrl: string } | null>(null);
+  // Logos enviados antes de o kit existir (C5b): ficam de rascunho e seguem ao salvar o kit.
+  type PendingLogo = { file: File; dataUrl: string };
+  const [pendingLogos, setPendingLogos] = useState<{ main?: PendingLogo; dark?: PendingLogo }>({});
+  const [showDarkLogo, setShowDarkLogo] = useState(false);
 
   const flash = (kind: Notice["kind"], text: string) => setNotice({ kind, text });
 
@@ -552,9 +630,9 @@ export default function MarcaPage() {
       isBrandFormDirty(
         toBrandKitPayload(form),
         toBrandKitPayload(withDerivedPalette(kit ? brandFormFromKit(kit) : EMPTY_BRAND_FORM)),
-        Boolean(pendingLogo),
+        Boolean(pendingLogos.main || pendingLogos.dark),
       ),
-    [form, kit, pendingLogo],
+    [form, kit, pendingLogos],
   );
   const [openSections, setOpenSections] = useState<Set<BrandSectionId>>(() => new Set(DEFAULT_OPEN_SECTIONS));
   const [importOpen, setImportOpen] = useState<boolean | null>(null);
@@ -566,7 +644,6 @@ export default function MarcaPage() {
       else next.add(id);
       return next;
     });
-  const openSection = (id: BrandSectionId) => setOpenSections((current) => new Set(current).add(id));
   // Sair com alteração pendente pede confirmação do navegador.
   useEffect(() => {
     if (!dirty) return;
@@ -581,7 +658,10 @@ export default function MarcaPage() {
   // Antes de qualquer retorno antecipado: hooks precisam rodar sempre na mesma ordem.
   const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
 
-  const update = (patch: Partial<BrandKitForm>) => setForm((current) => ({ ...current, ...patch }));
+  const update = (patch: Partial<BrandKitForm>) => {
+    for (const key of Object.keys(patch) as Array<keyof BrandKitForm>) touched.current.add(key);
+    setForm((current) => ({ ...current, ...patch }));
+  };
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -600,10 +680,14 @@ export default function MarcaPage() {
       const saved = await BrandKitApi.save(toBrandKitPayload(form));
       setKit(saved);
       setForm(withDerivedPalette(brandFormFromKit(saved)));
-      if (pendingLogo) {
-        setKit(await BrandKitApi.uploadLogo(pendingLogo.variant, pendingLogo.file));
-        setPendingLogo(null);
+      if (pendingLogos.main) {
+        setKit(await BrandKitApi.uploadLogo("auto", pendingLogos.main.file));
       }
+      if (pendingLogos.dark) {
+        setKit(await BrandKitApi.uploadLogo("dark", pendingLogos.dark.file));
+      }
+      setPendingLogos({});
+      touched.current.clear();
       flash("ok", "Kit de marca salvo.");
       // Veio da conversa de criação: volta para ela com o visual da empresa escolhido.
       if (new URLSearchParams(window.location.search).get("retorno") === "upload") {
@@ -616,65 +700,68 @@ export default function MarcaPage() {
       if (!window.confirm("Apagar o kit de marca e os logos enviados? Esta ação não pode ser desfeita.")) return;
       await BrandKitApi.remove();
       setKit(null);
-      setPendingLogo(null);
+      setPendingLogos({});
+      setImported(false);
+      setFoundFonts(null);
       setForm(withDerivedPalette(EMPTY_BRAND_FORM));
       flash("ok", "Kit de marca apagado.");
     });
 
-  const uploadLogo = (variant: LogoVariant, file: File | undefined) =>
+  const sendLogo = (variant: LogoVariant | "auto", file: File) =>
     run(async () => {
-      if (!file) return;
-      setKit(await BrandKitApi.uploadLogo(variant, file));
-      flash("ok", "Logo enviado.");
-    });
-
-  const importSite = () =>
-    run(async () => {
-      setSuggestion(null);
-      setFontNotices([]);
-      const result = await BrandKitApi.importFromSite(importUrl.trim());
-      if (!describeBrandImport(result).length) {
-        flash("error", "Não encontramos nome, cores, fontes nem logo nesse site. Preencha o kit à mão.");
+      if (!LOGO_EXTENSION_RE.test(file.name)) {
+        flash("error", "Envie o logo em PNG, JPG ou SVG.");
         return;
       }
-      setSuggestion(result);
-    });
-
-  const importDeck = (file: File | undefined) =>
-    run(async () => {
-      if (!file) return;
-      setSuggestion(null);
-      try {
-        const result = await BrandKitApi.importFromPptx(file);
-        if (!describeBrandImport(result).length) {
-          flash("error", "Não encontramos cores, fontes nem logo nessa apresentação. Preencha o kit à mão.");
-          return;
-        }
-        setSuggestion(result);
-      } finally {
-        if (importDeckInput.current) importDeckInput.current.value = "";
+      if (kit) {
+        setKit(await BrandKitApi.uploadLogo(variant, file));
+        flash("ok", "Logo enviado.");
+        return;
       }
+      // Sem kit ainda: guarda de rascunho e anexa ao salvar.
+      const pending = { file, dataUrl: await fileToDataUrl(file) };
+      setPendingLogos((current) => (variant === "dark" ? { ...current, dark: pending } : { ...current, main: pending }));
     });
 
-  const applySuggestion = (result: BrandImportSuggestion) =>
+  /** Importa do site, da apresentação ou dos dois, e aplica tudo nos campos abaixo (A5, C1). */
+  const importFromCompany = () =>
     run(async () => {
-      setForm((current) => applyBrandImport(current, result));
+      const url = importUrl.trim();
+      if (!url && !importDeckFile) return;
+      setImportStatus("reading");
+      let site: BrandImportSuggestion | null = null;
+      let deck: BrandImportSuggestion | null = null;
+      if (url) site = await BrandKitApi.importFromSite(url).catch(() => null);
+      if (importDeckFile) deck = await BrandKitApi.importFromPptx(importDeckFile).catch(() => null);
+      if (importDeckInput.current) importDeckInput.current.value = "";
+      const result = mergeBrandImports(site, deck);
+      if (!result || !describeBrandImport(result).length) {
+        setImportStatus("error");
+        return;
+      }
+      setForm((current) => applyBrandImport(current, result, touched.current));
+      setImported(true);
+      const sources = [site?.heading_font || site?.body_font ? "site" : null, deck?.heading_font || deck?.body_font ? "pptx" : null].filter(Boolean);
+      const found = [result.heading_font, result.body_font].filter((font): font is BrandFont => Boolean(font));
+      setFoundFonts(found.length ? { source: sources.length > 1 ? "both" : ((sources[0] ?? "site") as BrandImportSource), fonts: found } : null);
       if (result.logo) {
+        // O logo importado fica de rascunho e só grava ao salvar o kit, como o resto da importação.
         const file = brandImportLogoFile(result.logo);
-        if (kit) {
-          setKit(await BrandKitApi.uploadLogo(result.logo.variant, file));
-        } else {
-          setPendingLogo({ variant: result.logo.variant, file, dataUrl: brandImportLogoDataUrl(result.logo) });
-        }
+        setPendingLogos((current) => ({ ...current, main: { file, dataUrl: `data:${file.type};base64,${result.logo!.data_base64}` } }));
       }
-      setSuggestion(null);
       setFontNotices(fontSubstitutionNotice(result));
-      flash("ok", kit ? "Pronto. Revise os campos abaixo e salve o kit." : "Pronto. Revise os campos abaixo e salve o kit; o logo vai junto.");
+      setImportStatus("done");
+      window.setTimeout(() => colorsCard.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     });
 
-  const removeLogo = (variant: LogoVariant) =>
+  const removeLogo = (which: "main" | "dark") =>
     run(async () => {
-      setKit(await BrandKitApi.removeLogo(variant));
+      if (!kit || pendingLogos[which]) {
+        setPendingLogos((current) => ({ ...current, [which]: undefined }));
+        return;
+      }
+      const variant = which === "main" ? mainVariant : altVariant;
+      if (variant) setKit(await BrandKitApi.removeLogo(variant));
     });
 
   const uploadFont = (file: File | undefined, target: "heading" | "body" = "body") =>
@@ -702,30 +789,73 @@ export default function MarcaPage() {
     return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
   }
 
-  const changePrimary = (primary: string) => setForm((current) => rederivePaletteForPrimary(current, primary));
+  const changePrimary = (primary: string) => {
+    touched.current.add("primary");
+    setForm((current) => {
+      // Importado, mudar uma cor muda só aquela cor; a Cor 1 acompanha a principal (C2).
+      if (imported) {
+        const same = (a: string, b: string) => (normalizeHexInput(a) ?? "") === (normalizeHexInput(b) ?? "");
+        const graph = current.graph.map((color, index) => (index === 0 && same(color, current.primary) ? primary : color));
+        return { ...current, primary, graph };
+      }
+      return rederivePaletteForPrimary(current, primary);
+    });
+  };
   const paletteSuggestions = Array.from(
     new Set([form.primary, form.background, form.text, ...form.graph].map((color) => normalizeHexInput(color)).filter((color): color is string => Boolean(color))),
   );
   const splitFonts = splitFontsChoice || Boolean(form.headingFont && form.headingFont.name !== form.bodyFont?.name);
   const voiceChoice = brandVoiceOptionFor(form.voice);
   const showOwnVoice = writeOwnVoice || (form.voice.trim() !== "" && !voiceChoice);
+  const elementFallback = brandElementColors(form.primary, form.graph.slice(1), form.text);
+  const elementColors = Array.from({ length: ELEMENT_COLOR_COUNT }, (_, index) => form.graph[index] ?? elementFallback[index]);
+  const selectedFonts = [form.bodyFont, form.headingFont].filter((font): font is BrandFont => Boolean(font));
+  const usesOfficeFont = selectedFonts.some(
+    (font) => !font.url && fontChoices.some((choice) => choice.local && choice.name === font.name),
+  );
+  const foundChoices: BrandFontChoice[] = foundFonts
+    ? foundFonts.fonts.map((font) => ({ ...font, group: foundFontsGroupLabel(foundFonts.source) }))
+    : [];
+  const choicesWithFound = foundChoices.length
+    ? [
+        ...foundChoices,
+        ...fontChoices.filter((choice) => !foundChoices.some((found) => found.name === choice.name && found.url === choice.url)),
+      ]
+    : fontChoices;
   const nameMissing = !form.name.trim();
   const returningToConversation =
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("retorno") === "upload";
 
-  const logoUrl = (variant: LogoVariant) =>
-    (pendingLogo?.variant === variant ? pendingLogo.dataUrl : null) ??
-    (variant === "light" ? kit?.logo_light_url : kit?.logo_dark_url) ??
-    null;
-  const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
-  const progress = brandSectionProgress(form, Boolean(previewLogos.forLight || previewLogos.forDark));
-  const importExpanded = importOpen ?? (!kit || Boolean(suggestion));
+  // Um campo só de logo (C5c): o do kit que a pessoa enviou; o outro lado, se existir, foi gerado pelo app.
+  const mainVariant: LogoVariant | null =
+    kit?.logo_light_url && !kit.logo_light_auto ? "light" : kit?.logo_dark_url && !kit.logo_dark_auto ? "dark" : null;
+  const altVariant: LogoVariant | null = mainVariant === "light" ? "dark" : mainVariant === "dark" ? "light" : null;
+  const variantUrl = (variant: LogoVariant | null) =>
+    variant === "light" ? kit?.logo_light_url ?? null : variant === "dark" ? kit?.logo_dark_url ?? null : null;
+  const altIsUploaded = Boolean(altVariant && variantUrl(altVariant) && !(altVariant === "light" ? kit?.logo_light_auto : kit?.logo_dark_auto));
+  const mainLogoUrl = pendingLogos.main?.dataUrl ?? variantUrl(mainVariant);
+  const darkLogoUrl = pendingLogos.dark?.dataUrl ?? (altIsUploaded ? variantUrl(altVariant) : null);
+  const previewLogos = {
+    forLight: pendingLogos.main?.dataUrl ?? kit?.logo_light_url ?? null,
+    forDark: pendingLogos.dark?.dataUrl ?? pendingLogos.main?.dataUrl ?? kit?.logo_dark_url ?? null,
+  };
+  const importExpanded = importOpen ?? (!kit || importStatus !== "idle");
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
     <>
     <div className="sticky top-0 right-0 z-50 border-b border-[#EDEEEF] bg-white/80 px-4 py-5 backdrop-blur sm:px-6">
       <div className="min-w-0">
+        {returningToConversation ? (
+          <Link
+            href="/upload"
+            data-testid="brand-back-to-conversation"
+            className="mb-2 inline-flex min-h-11 items-center gap-1.5 font-manrope text-sm font-semibold text-[#0064B0] hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Voltar para a conversa
+          </Link>
+        ) : null}
         <h1 data-testid="brand-kit-title" className="font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
           Kit de marca
         </h1>
@@ -763,26 +893,6 @@ export default function MarcaPage() {
           {notice.text}
         </p>
       ) : null}
-
-      <nav
-        aria-label="Seções do kit de marca"
-        data-testid="brand-section-nav"
-        className="sticky top-[117px] z-20 -mx-2 mb-6 flex sm:top-[97px] items-center gap-2 overflow-x-auto bg-white/90 px-2 py-2 backdrop-blur"
-      >
-        {BRAND_SECTIONS.map((section) => (
-          <a
-            key={section.id}
-            href={`#${section.id}`}
-            onClick={() => openSection(section.id)}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 font-manrope text-xs font-semibold transition-colors ${progress[section.id] ? "border-[#B8DAF5] bg-[#E5F1FB] text-[#0064B0]" : "border-[#E6E6EB] bg-white text-[#475467] hover:border-[#B8DAF5]"}`}
-          >
-            {progress[section.id] ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : null}
-            {section.label}
-            <span className="sr-only">{progress[section.id] ? " (pronta)" : " (pendente)"}</span>
-          </a>
-        ))}
-        <span className="ml-auto hidden shrink-0 font-manrope text-xs text-[#6B6B6B] sm:inline">{brandProgressLabel(progress)}</span>
-      </nav>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
         <div className="space-y-8">
@@ -835,147 +945,86 @@ export default function MarcaPage() {
               Atualizar a partir de um site ou apresentação
             </button>
           ) : (
-            <div data-testid="brand-import-card" className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Card className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
-                  <div className="flex items-start gap-3">
-                    <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                    <div>
-                      <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
-                      <p className="text-xs text-[#6B6B6B]">Sugerimos nome, cores, fontes e logo. Você revisa antes de usar.</p>
-                    </div>
-                  </div>
-                  <form
-                    className="flex flex-col gap-2"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      if (importUrl.trim()) void importSite();
-                    }}
-                  >
-                    <Input
-                      ref={importUrlInput}
-                      aria-label="Endereço do site"
-                      placeholder="www.suaempresa.com.br"
-                      inputMode="url"
-                      value={importUrl}
-                      onChange={(event) => setImportUrl(event.target.value)}
-                      className="min-h-11 bg-white"
-                    />
-                    <Button type="submit" className="min-h-11" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
-                      {busy && !suggestion ? "Lendo o site…" : "Importar"}
-                    </Button>
-                  </form>
-                </Card>
-                <Card className="flex flex-col justify-between gap-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
-                  <div className="flex items-start gap-3">
-                    <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
-                      <p className="text-xs text-[#6B6B6B]">Lemos só as cores, as fontes e o logo do arquivo.</p>
-                    </div>
-                  </div>
-                  <input
-                    ref={importDeckInput}
-                    type="file"
-                    accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                    className="sr-only"
-                    aria-label="Anexar apresentação da empresa"
-                    onChange={(event) => void importDeck(event.target.files?.[0])}
-                  />
+            <Card data-testid="brand-import-card" className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
+              <div className="flex items-start gap-3">
+                <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                <div>
+                  <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar da sua empresa</p>
+                  <p className="text-xs text-[#6B6B6B]">
+                    Informe o site, anexe uma apresentação ou use os dois. Eu leio nome, cores, fontes e logo.
+                  </p>
+                </div>
+              </div>
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void importFromCompany();
+                }}
+              >
+                <Input
+                  ref={importUrlInput}
+                  aria-label="Endereço do site"
+                  placeholder="www.suaempresa.com.br"
+                  inputMode="url"
+                  value={importUrl}
+                  onChange={(event) => setImportUrl(event.target.value)}
+                  className="min-h-11 bg-white"
+                />
+                <input
+                  ref={importDeckInput}
+                  type="file"
+                  accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                  className="sr-only"
+                  aria-label="Anexar apresentação da empresa"
+                  onChange={(event) => setImportDeckFile(event.target.files?.[0] ?? null)}
+                />
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     data-testid="brand-import-pptx"
-                    className="min-h-11 w-full border-[#0064B0] bg-white text-[#0064B0]"
+                    className="min-h-11 border-[#0064B0] bg-white text-[#0064B0]"
                     disabled={busy || Boolean(planNotice)}
                     onClick={() => importDeckInput.current?.click()}
                   >
                     <Paperclip className="mr-2 h-4 w-4" aria-hidden="true" />
                     Anexar .pptx
                   </Button>
-                </Card>
-              </div>
-              <a
-                href="#cores"
-                data-testid="brand-fill-by-hand"
-                className="inline-flex min-h-11 items-center font-manrope text-sm text-[#0064B0] underline underline-offset-2"
-              >
-                Ou preencher à mão
-              </a>
-              {suggestion ? (
-                <Card data-testid="brand-import-suggestion" className="space-y-4 border-[#0064B0]/40 bg-white p-5 shadow-sm">
-                  <p className="text-sm font-semibold text-[#1F1D2A]">Encontrei isto na sua empresa</p>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {suggestion.logo ? (
-                      <img
-                        src={brandImportLogoDataUrl(suggestion.logo)}
-                        alt="Logo encontrado"
-                        className="h-12 max-w-[140px] rounded border border-[#E1E1E5] object-contain p-1"
-                        style={{ background: suggestion.logo.variant === "dark" ? "#101418" : "#ffffff" }}
-                      />
-                    ) : null}
-                    {suggestion.name ? <span className="text-base font-semibold text-[#1F1D2A]">{suggestion.name}</span> : null}
-                  </div>
-                  <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Cores encontradas">
-                    {suggestionColorRoles(suggestion).map((role) => (
-                      <li key={`${role.label}-${role.color}`} className="inline-flex items-center gap-2 text-xs text-[#475467]">
-                        <span
-                          className="h-6 w-6 rounded-full border border-black/10"
-                          style={{ background: role.color }}
-                          aria-hidden="true"
-                        />
-                        {role.label}
-                      </li>
-                    ))}
-                  </ul>
-                  {suggestion.heading_font || suggestion.body_font ? (
-                    <div className="space-y-1">
-                      {suggestion.heading_font ? (
-                        <p className="text-lg text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.heading_font.name}", sans-serif` }}>
-                          Títulos: {suggestion.heading_font.name}
-                        </p>
-                      ) : null}
-                      {suggestion.body_font ? (
-                        <p className="text-sm text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.body_font.name}", sans-serif` }}>
-                          Texto: {suggestion.body_font.name}
-                        </p>
-                      ) : null}
-                    </div>
+                  {importDeckFile ? (
+                    <span data-testid="brand-import-deck-name" className="min-w-0 truncate text-xs text-[#475467]">
+                      {importDeckFile.name}
+                    </span>
                   ) : null}
-                  {fontSubstitutionNotice(suggestion).map((line) => (
-                    <p key={line} role="status" className="text-xs text-amber-800">
-                      {line}
-                    </p>
-                  ))}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="button"
-                      className="min-h-11"
-                      data-testid="brand-import-apply"
-                      onClick={() => void applySuggestion(suggestion)}
-                      disabled={busy}
-                    >
-                      Usar no meu kit
-                    </Button>
-                    <button
-                      type="button"
-                      className="min-h-11 text-sm text-[#475467] underline underline-offset-2"
-                      onClick={() => setSuggestion(null)}
-                      disabled={busy}
-                    >
-                      Descartar
-                    </button>
-                  </div>
-                </Card>
+                </div>
+                <Button
+                  type="submit"
+                  data-testid="brand-import-submit"
+                  className="min-h-11"
+                  disabled={busy || (!importUrl.trim() && !importDeckFile) || Boolean(planNotice)}
+                >
+                  {importStatus === "reading" ? "Importando…" : "Importar"}
+                </Button>
+              </form>
+              {importStatus !== "idle" ? (
+                <p
+                  role={importStatus === "error" ? "alert" : "status"}
+                  data-testid="brand-import-status"
+                  className={`text-sm ${importStatus === "error" ? "text-red-700" : "text-[#0064B0]"}`}
+                >
+                  {importStatus === "reading"
+                    ? "Estou lendo o que a sua empresa já tem…"
+                    : importStatus === "done"
+                      ? "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser."
+                      : "Não consegui ler esse site. Tente outro endereço ou preencha abaixo."}
+                </p>
               ) : null}
-            </div>
+            </Card>
           )}
 
-          <Card id="cores" className="scroll-mt-40 space-y-4 p-5">
+          <Card id="cores" ref={colorsCard} className="scroll-mt-40 space-y-4 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Cores</p>
-            <p className="text-xs text-[#6B6B6B]">
-              Toque na bolinha para escolher. Se você mudar só a cor principal, o resto se ajusta sozinho.
-            </p>
+            <p className="text-xs text-[#6B6B6B]">Caso queira alterar as cores, toque na bolinha para editar.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <ColorField label="Cor principal" value={form.primary} suggestions={paletteSuggestions} onChange={changePrimary} error={issues.primary} />
               <ColorField label="Fundo" value={form.background} suggestions={paletteSuggestions} onChange={(background) => update({ background })} error={issues.background} />
@@ -983,7 +1032,7 @@ export default function MarcaPage() {
               <ColorField label="Cartões" value={form.card} suggestions={paletteSuggestions} onChange={(card) => update({ card })} error={issues.card} />
               <ColorField label="Bordas" value={form.stroke} suggestions={paletteSuggestions} onChange={(stroke) => update({ stroke })} error={issues.stroke} />
             </div>
-            <GraphColors colors={form.graph} suggestions={paletteSuggestions} onChange={(graph) => update({ graph })} error={issues.graph} />
+            <ElementColors colors={elementColors} suggestions={paletteSuggestions} onChange={(graph) => update({ graph })} error={issues.graph} />
             {warnings.map((warning) => (
               <p key={warning} role="status" className="text-xs text-amber-800">
                 {warning}
@@ -992,63 +1041,37 @@ export default function MarcaPage() {
           </Card>
 
           <Card className="space-y-3 p-5">
-            <p className="text-sm font-semibold text-[#1F1D2A]">Logos</p>
-            {!kit ? (
-              <p className="text-xs text-[#6B6B6B]">
-                {pendingLogo
-                  ? "O logo importado será enviado quando você salvar o kit."
-                  : "Salve o kit primeiro para enviar os logos."}
-              </p>
-            ) : null}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {LOGO_SLOTS.map((slot) => {
-                const url = logoUrl(slot.variant);
-                return (
-                  <div key={slot.variant} className="rounded-lg border border-[#E1E1E5] p-3">
-                    <p className="text-xs font-semibold text-[#1F1D2A]">{slot.title}</p>
-                    <p className="mb-2 text-xs text-[#6B6B6B]">{slot.hint}</p>
-                    <div
-                      className="mb-2 flex h-20 items-center justify-center rounded"
-                      style={{ background: slot.previewBg }}
-                    >
-                      {url ? (
-                        <img src={url} alt={slot.title} className="max-h-16 max-w-full object-contain" />
-                      ) : (
-                        <ImagePlus className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <label
-                        className={`inline-flex items-center gap-1 text-xs ${kit && !busy && !planNotice ? "cursor-pointer text-[#0064B0]" : "cursor-not-allowed text-[#9A9AA5]"}`}
-                      >
-                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                        {url ? "Trocar" : "Enviar"} (PNG, JPG ou SVG)
-                        <input
-                          type="file"
-                          accept=".png,.jpg,.jpeg,.svg"
-                          className="sr-only"
-                          disabled={!kit || busy || Boolean(planNotice)}
-                          onChange={(event) => {
-                            void uploadLogo(slot.variant, event.target.files?.[0]);
-                            event.target.value = "";
-                          }}
-                        />
-                      </label>
-                      {url ? (
-                        <button
-                          type="button"
-                          className="ml-auto text-xs text-red-600"
-                          disabled={busy}
-                          onClick={() => void removeLogo(slot.variant)}
-                        >
-                          Remover
-                        </button>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <p className="text-sm font-semibold text-[#1F1D2A]">Logo</p>
+            <LogoDropzone
+              testId="brand-logo-main"
+              title="Logo da empresa"
+              url={mainLogoUrl}
+              previewBg="#ffffff"
+              disabled={busy || Boolean(planNotice)}
+              onFile={(file) => void sendLogo("auto", file)}
+              onRemove={() => void removeLogo("main")}
+            />
+            {showDarkLogo || darkLogoUrl ? (
+              <LogoDropzone
+                testId="brand-logo-dark"
+                title="Logo para fundo escuro"
+                hint="Versão clara do logo, usada em slides escuros."
+                url={darkLogoUrl}
+                previewBg="#101418"
+                disabled={busy || Boolean(planNotice)}
+                onFile={(file) => void sendLogo("dark", file)}
+                onRemove={() => void removeLogo("dark")}
+              />
+            ) : (
+              <button
+                type="button"
+                data-testid="brand-logo-dark-link"
+                onClick={() => setShowDarkLogo(true)}
+                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
+              >
+                Tenho uma versão para fundo escuro
+              </button>
+            )}
           </Card>
 
           <Card className="space-y-4 p-5">
@@ -1092,137 +1115,103 @@ export default function MarcaPage() {
             </p>
           ))}
           <Card className="space-y-3 p-5">
-            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">
-              {splitFonts ? "Fonte do texto" : "Fonte da apresentação"}
-            </p>
-            <p className="text-xs text-[#6B6B6B]">
-              {splitFonts
-                ? "Substitui as fontes do template no texto dos slides gerados."
-                : "Vale para títulos e texto dos slides gerados. Sem escolha, ficam as do template."}
-            </p>
-            <FontPicker
-              labelId="brand-font-title"
-              emptyLabel="Padrão do template"
-              choices={fontChoices}
-              value={form.bodyFont}
-              onChange={(bodyFont) => update(splitFonts ? { bodyFont } : { bodyFont, headingFont: null })}
-            />
-            <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
-            <p className="text-xs text-[#6B6B6B]">
-              Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
-            </p>
-            {!splitFonts ? (
-              <button
-                type="button"
+            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte da apresentação</p>
+            <p className="text-xs text-[#6B6B6B]">Vale para títulos e texto dos slides.</p>
+            <div className="flex items-center justify-between gap-4">
+              <label htmlFor="brand-split-fonts" className="text-sm text-[#1F1D2A]">
+                Fontes diferentes para título e texto
+              </label>
+              <Switch
+                id="brand-split-fonts"
                 data-testid="brand-split-fonts"
-                onClick={() => setSplitFontsChoice(true)}
-                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
-              >
-                Usar fontes diferentes para título e texto
-              </button>
+                checked={splitFonts}
+                onCheckedChange={(on) => {
+                  if (on) {
+                    setSplitFontsChoice(true);
+                  } else {
+                    update({ headingFont: null });
+                    setSplitFontsChoice(false);
+                  }
+                }}
+              />
+            </div>
+            {splitFonts ? (
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
+                  <p className="text-xs text-[#6B6B6B]">Vale para títulos, destaques e números grandes.</p>
+                  <FontPicker
+                    labelId="brand-heading-font-title"
+                    emptyLabel="Mesma fonte do texto"
+                    choices={choicesWithFound}
+                    value={form.headingFont}
+                    onChange={(headingFont) => update({ headingFont })}
+                  />
+                  <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "heading")} />
+                </div>
+                <div className="space-y-2">
+                  <p id="brand-body-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
+                  <FontPicker
+                    labelId="brand-body-font-title"
+                    emptyLabel="Deixar a IA escolher"
+                    choices={choicesWithFound}
+                    value={form.bodyFont}
+                    onChange={(bodyFont) => update({ bodyFont })}
+                  />
+                  <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
+                </div>
+              </div>
+            ) : (
+              <>
+                <FontPicker
+                  labelId="brand-font-title"
+                  emptyLabel="Deixar a IA escolher"
+                  choices={choicesWithFound}
+                  value={form.bodyFont}
+                  onChange={(bodyFont) => update({ bodyFont, headingFont: null })}
+                />
+                <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
+              </>
+            )}
+            {usesOfficeFont ? (
+              <p role="status" data-testid="brand-office-font-note" className="text-xs text-amber-800">
+                {OFFICE_FONT_NOTE}
+              </p>
             ) : null}
           </Card>
-
-          {splitFonts ? (
-            <Card className="space-y-3 p-5">
-              <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
-              <p className="text-xs text-[#6B6B6B]">
-                Vale para títulos, destaques e números grandes. Sem escolha, os títulos usam a fonte do texto.
-              </p>
-              <FontPicker
-                labelId="brand-heading-font-title"
-                emptyLabel="Mesma fonte do texto"
-                choices={fontChoices}
-                value={form.headingFont}
-                onChange={(headingFont) => update({ headingFont })}
-              />
-              <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "heading")} />
-              <p className="text-xs text-[#6B6B6B]">
-                Envie apenas fontes que a sua empresa tem licença para usar e incorporar em documentos.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  update({ headingFont: null });
-                  setSplitFontsChoice(false);
-                }}
-                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
-              >
-                Voltar a uma fonte só
-              </button>
-            </Card>
-          ) : null}
 
             </div>
           </section>
 
-          <section id="slides" className="scroll-mt-40 space-y-4">
+          <section id="rodape" className="scroll-mt-40 space-y-4">
             <button
               type="button"
-              aria-expanded={sectionOpen("slides")}
-              aria-controls="slides-body"
-              onClick={() => toggleSection("slides")}
+              aria-expanded={sectionOpen("rodape")}
+              aria-controls="rodape-body"
+              onClick={() => toggleSection("rodape")}
               className="flex w-full items-center justify-between gap-3 text-left"
             >
               <span>
-                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Slides</span>
-                <span className="block text-xs text-[#9A9AA5]">Onde entram o logo, o rodapé e o encerramento.</span>
+                <span className="block text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Rodapé</span>
+                <span className="block text-xs text-[#9A9AA5]">Uma mensagem no rodapé de todos os slides, se quiser.</span>
               </span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("slides") ? "rotate-180" : ""}`}
+                className={`h-4 w-4 shrink-0 text-[#6B6B6B] transition-transform ${sectionOpen("rodape") ? "rotate-180" : ""}`}
               />
             </button>
-            <div id="slides-body" hidden={!sectionOpen("slides")} className="space-y-4">
-          <Card className="space-y-4 p-5" aria-labelledby="brand-slides-title">
-            <div>
-              <p id="brand-slides-title" className="text-sm font-semibold text-[#1F1D2A]">
-                Aplicação nos slides
-              </p>
-              <p className="text-xs text-[#6B6B6B]">
-                Vale para as próximas apresentações geradas. O logo sempre aparece na capa e no
-                encerramento. Tudo continua editável no editor.
-              </p>
-            </div>
+            <div id="rodape-body" hidden={!sectionOpen("rodape")} className="space-y-4">
+          <Card className="space-y-4 p-5">
             <GuidelineField
               id="brand-footer"
-              label="Rodapé em todos os slides"
-              hint="Aparece em todos os slides. Pode deixar vazio."
+              label="Quer uma mensagem no rodapé de todos os slides?"
+              hint="Pode deixar vazio."
               value={form.footerText}
               max={BRAND_FOOTER_MAX_LENGTH}
               error={issues.footerText}
               onChange={(footerText) => update({ footerText })}
               placeholder="Ex.: acme.com.br · contato@acme.com.br"
             />
-            <div className="space-y-3 border-t border-[#E1E1E5] pt-4">
-              <div>
-                <p className="text-sm font-semibold text-[#1F1D2A]">Slide de encerramento</p>
-                <p className="text-xs text-[#6B6B6B]">
-                  Sempre incluído ao fim, na cor principal, com o logo, a mensagem de fechamento e o contato.
-                </p>
-              </div>
-              <GuidelineField
-                id="brand-closing-message"
-                label="Mensagem"
-                hint="Vazio, usa “Obrigado!”."
-                value={form.closingMessage}
-                max={BRAND_CLOSING_MESSAGE_MAX_LENGTH}
-                error={issues.closingMessage}
-                onChange={(closingMessage) => update({ closingMessage })}
-                placeholder="Ex.: Vamos conversar?"
-              />
-              <GuidelineField
-                id="brand-closing-contact"
-                label="Contato"
-                hint="Até 3 linhas."
-                value={form.closingContact}
-                max={BRAND_CLOSING_CONTACT_MAX_LENGTH}
-                multiline
-                error={issues.closingContact}
-                onChange={(closingContact) => update({ closingContact })}
-                placeholder={"contato@acme.com.br\nacme.com.br"}
-              />
-            </div>
           </Card>
 
             </div>
@@ -1251,7 +1240,9 @@ export default function MarcaPage() {
               <p id="brand-voice-title" className="text-sm font-semibold text-[#1F1D2A]">
                 Tom de voz <span className="font-normal text-[#6B6B6B]">(opcional)</span>
               </p>
-              <p className="text-xs text-[#6B6B6B]">Escolha o jeito de escrever que mais combina com a sua marca.</p>
+              <p className="text-xs text-[#6B6B6B]">
+                Escolha o jeito de escrever que mais combina com a sua marca. Ele vira o tom sugerido na conversa.
+              </p>
             </div>
             <div role="radiogroup" aria-labelledby="brand-voice-title" className="grid gap-2">
               {BRAND_VOICE_OPTIONS.map((option) => {
@@ -1272,7 +1263,7 @@ export default function MarcaPage() {
                     }`}
                   >
                     <span className="block text-sm font-semibold text-[#1F1D2A]">{option.label}</span>
-                    <span className="block text-xs italic text-[#475467]">“{option.example}”</span>
+                    <span className="block text-xs text-[#475467]">{option.example}</span>
                   </button>
                 );
               })}

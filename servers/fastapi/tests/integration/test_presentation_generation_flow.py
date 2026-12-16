@@ -635,9 +635,11 @@ def test_create_presentation_applies_brand_theme_and_voice(fake_async_session):
 
     assert resolver.await_args.args[1] is True
     assert presentation.theme == application.theme
-    assert presentation.instructions == (
-        f"Foque em dados.\n\n{BRAND_VOICE_HEADING}\nTom direto."
+    # Tom de voz do kit e, depois, as regras curtas para a IA geradora (IA-1C, D).
+    assert presentation.instructions.startswith(
+        f"Foque em dados.\n\n{BRAND_VOICE_HEADING}\nTom direto.\n\nGENERATION RULES"
     )
+    assert "do not generate another closing slide" in presentation.instructions
 
 
 def test_create_presentation_without_brand_kit_keeps_theme_and_instructions(
@@ -659,7 +661,9 @@ def test_create_presentation_without_brand_kit_keeps_theme_and_instructions(
 
     assert resolver.await_args.args[1] is False
     assert presentation.theme is None
-    assert presentation.instructions == "Foque em dados."
+    # Sem kit, só as regras gerais: a IA escreve o encerramento.
+    assert presentation.instructions.startswith("Foque em dados.\n\nGENERATION RULES")
+    assert "do not generate another closing slide" not in presentation.instructions
 
 
 def _prepare(presentation, template, template_id, presentation_id):

@@ -51,6 +51,7 @@ from services.brand_kit_service import (
     brand_font_from_theme,
     brand_prompt_block,
     merge_brand_voice,
+    merge_generation_rules,
     resolve_brand_kit_application,
 )
 from models.presentation_from_template import EditPresentationRequest
@@ -1942,7 +1943,7 @@ async def create_presentation(
         file_paths=validated_file_paths,
         tone=tone.value,
         verbosity=verbosity.value,
-        instructions=merge_brand_voice(instructions, brand_kit),
+        instructions=merge_generation_rules(merge_brand_voice(instructions, brand_kit), brand_kit),
         theme=brand_kit.theme if brand_kit else None,
         include_table_of_contents=include_table_of_contents,
         include_title_slide=include_title_slide,
@@ -3291,12 +3292,13 @@ async def generate_presentation_handler(
         brand_kit = await resolve_brand_kit_application(
             sql_session, request.use_brand_kit
         )
-        if brand_prompt_block(brand_kit) is not None:
-            request = request.model_copy(
-                update={
-                    "instructions": merge_brand_voice(request.instructions, brand_kit)
-                }
-            )
+        request = request.model_copy(
+            update={
+                "instructions": merge_generation_rules(
+                    merge_brand_voice(request.instructions, brand_kit), brand_kit
+                )
+            }
+        )
         using_slides_markdown = False
         language_to_use = (request.language or "").strip() or None
         additional_context = ""

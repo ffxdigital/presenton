@@ -40,9 +40,9 @@ test("slides: cresce com o briefing e com os anexos, dentro de 6 a 20", () => {
   assert.ok(flow.suggestSlideCount("uma frase com mais de quinze palavras " + "a ".repeat(15), []) >= 6);
 });
 
-test("índice só vem marcado quando passa de 10 slides", () => {
-  assert.equal(flow.defaultIncludeIndex(10), false);
-  assert.equal(flow.defaultIncludeIndex(11), true);
+test("índice (IA-1C, D2): regra provisória, só vem marcado acima de 12 slides", () => {
+  assert.equal(flow.defaultIncludeIndex(12), false);
+  assert.equal(flow.defaultIncludeIndex(13), true);
 });
 
 test("idioma: detecta pelo briefing e cai em português sem sinal claro", () => {
@@ -58,16 +58,33 @@ test("tom: sugere pelo briefing e usa Profissional como padrão", () => {
   assert.equal(flow.suggestTone("resultados do trimestre"), "professional");
 });
 
-test("tons da conversa: Profissional e Direto vêm primeiro e nenhum tom do app some", () => {
-  const labels = flow.FLOW_TONE_OPTIONS.map((option) => option.label);
-  assert.deepEqual(labels.slice(0, 2), ["Profissional", "Direto"]);
-  const tones = flow.FLOW_TONE_OPTIONS.map((option) => option.tone).sort();
-  assert.deepEqual(tones, ["casual", "default", "educational", "funny", "professional", "sales_pitch"]);
+test("tons da conversa (IA-1C, B1): só quatro, bem diferentes, cada um com uma linha de descrição", () => {
+  assert.deepEqual(flow.FLOW_TONE_OPTIONS.map((option) => option.label), ["Profissional", "Educacional", "Venda", "Divertido"]);
+  assert.deepEqual(flow.FLOW_TONE_OPTIONS.map((option) => option.tone), ["professional", "educational", "sales_pitch", "funny"]);
+  assert.deepEqual(flow.FLOW_TONE_OPTIONS.map((option) => option.description), [
+    "Sério e confiável, para clientes, diretoria e reuniões.",
+    "Explica passo a passo, para aulas, treinamentos e tutoriais.",
+    "Persuasivo, destaca benefícios e chama para a ação, para propostas e pitch.",
+    "Leve e bem-humorado, para eventos, redes sociais e equipes.",
+  ]);
+  // Padrão e Casual continuam existindo no app (Opções avançadas), só não aparecem na conversa.
+  assert.equal(flow.toneLabel("default"), "Padrão");
+  assert.equal(flow.toneLabel("casual"), "Casual");
 });
 
-test("o passo do visual some quando o servidor não oferece o seletor", () => {
-  assert.deepEqual(flow.stepsFor(true), ["content", "attachments", "size", "tone", "structure", "visual", "summary"]);
-  assert.deepEqual(flow.stepsFor(false), ["content", "attachments", "size", "tone", "structure", "summary"]);
+test("tom sugerido: palavras do briefing primeiro, depois o tom de voz do Kit de marca, depois Profissional (C8)", async () => {
+  const kit = await import("node:fs/promises");
+  void kit;
+  assert.equal(flow.suggestTone("resultados do trimestre", null), "professional");
+  assert.equal(flow.suggestTone("resultados do trimestre", "Tom divertido. Leve e bem-humorado, para eventos, redes sociais e equipes."), "funny");
+  assert.equal(flow.suggestTone("pitch para investidores", "Tom divertido. Leve e bem-humorado, para eventos, redes sociais e equipes."), "sales_pitch");
+  assert.equal(flow.suggestTone("resultados do trimestre", "texto livre da empresa"), "professional");
+  assert.equal(flow.toneFromBrandVoice("texto livre"), null);
+});
+
+test("a conversa tem seis telas: o índice saiu (IA-1C, A2)", () => {
+  assert.deepEqual(flow.stepsFor(true), ["content", "attachments", "size", "tone", "visual", "summary"]);
+  assert.deepEqual(flow.stepsFor(false), ["content", "attachments", "size", "tone", "summary"]);
 });
 
 test("a conversa guardada no navegador é lida e lixo é ignorado", () => {
@@ -90,14 +107,11 @@ test("a tela /upload é a conversa, com os textos finais da Ana e sem botões de
     "Pode ser",
     "Ajustar",
     "Que tom combina mais com essa apresentação?",
-    "Quer um índice?",
     "Não tenho, seguir sem anexo",
     "Opções avançadas",
-    "incluídos",
     "Agora o visual. Quer usar o da sua empresa ou escolher um pronto?",
     "Pronto. Confere se está tudo certo.",
     "Criar minha apresentação",
-    "Estou criando. Leva alguns instantes.",
     "IA da Ana Freire",
     "Recomendado",
     "Sugerido, continuar",
@@ -169,17 +183,21 @@ test("B2: nenhum atalho de excesso nas telas; as opções ficam só no resumo, e
   assert.equal(conversation.split("{moreAdjustments}").length - 1, 1);
 });
 
-test("B3: capa e encerramento sempre incluídos, índice é Sim ou Não", async () => {
+test("B3/A2: capa e encerramento sempre incluídos, sem perguntar nem mencionar, e o índice não é mais pergunta", async () => {
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
   const page = await read(`${upload}/UploadPage.tsx`);
   const advanced = await read(`${upload}/AdvanceSettings.tsx`);
   assert.doesNotMatch(conversation, /flow-title-slide|aria-label="Capa"/);
-  assert.match(conversation, /Quer um índice\?/);
-  assert.match(conversation, /data-testid=\{value \? "flow-toc-yes" : "flow-toc-no"\}/);
+  assert.doesNotMatch(conversation, /Quer um índice|flow-toc-|Capa e encerramento|incluídos|"Índice"|case "structure"/);
   assert.doesNotMatch(page, /include_title_slide: !!/);
   assert.equal(page.split("include_title_slide: true").length - 1, 3);
   assert.doesNotMatch(advanced, /Slide de título/);
   assert.match(advanced, /onConfigChange\('includeTitleSlide', true\)/);
+  // O resumo tem só as linhas CONTEÚDO, ANEXOS, SLIDES E IDIOMA, TOM e VISUAL.
+  const summary = conversation.slice(conversation.indexOf('case "summary":'));
+  for (const label of ["Conteúdo", "Anexos", "Slides e idioma", "Tom", "Visual"]) assert.ok(summary.includes(`label: "${label}"`), label);
+  const rows = summary.slice(summary.indexOf("const rows"), summary.indexOf("const reason"));
+  assert.equal((rows.match(/label: "/g) ?? []).length, 5);
 });
 
 test("B4: o logo do cabeçalho vai ao início do app e o site fica só no rodapé", async () => {
@@ -190,14 +208,50 @@ test("B4: o logo do cabeçalho vai ao início do app e o site fica só no rodap�
   assert.match(page, /<footer[\s\S]*rainhadoppt\.com\.br/);
 });
 
-test("B5: foto só no desktop e avatar recortado existem", async () => {
+test("A1: sem a foto grande ao lado do balão; só o avatar pequeno da Ana", async () => {
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
-  assert.match(conversation, /\/ana-freire-notebook\.webp/);
-  assert.match(conversation, /hidden[^"]*lg:block/);
+  assert.doesNotMatch(conversation, /ana-freire-notebook|ana-photo|PHOTO_SRC/);
+  assert.match(conversation, /\/ana-freire-avatar\.webp/);
   const { stat } = await import("node:fs/promises");
   assert.ok((await stat(new URL("../public/ana-freire-avatar.webp", import.meta.url))).size > 0);
-  const photo = await stat(new URL("../public/ana-freire-notebook.webp", import.meta.url));
-  assert.ok(photo.size > 0 && photo.size <= 150 * 1024);
+  await assert.rejects(stat(new URL("../public/ana-freire-notebook.webp", import.meta.url)));
+});
+
+test("B1: o passo do tom mostra a descrição de uma linha abaixo de cada nome e mantém o Sugerido", async () => {
+  const conversation = await read(`${upload}/ConversationFlow.tsx`);
+  const tone = conversation.slice(conversation.indexOf('case "tone":'), conversation.indexOf('case "visual"'));
+  assert.match(tone, /option\.description/);
+  assert.match(tone, /Sugerido, continuar/);
+  assert.match(tone, /flow-tone-suggested/);
+  assert.match(tone, /suggestedTone === option\.tone/);
+});
+
+test("B3: uma só mensagem de espera e uma barra que nunca volta, do /upload até o editor", async () => {
+  const page = await read(`${upload}/UploadPage.tsx`);
+  const editor = await read("app/(presentation-generator)/presentation/components/PresentationPage.tsx");
+  const bar = await read("components/ui/progress-bar.tsx");
+  const overlay = await read("components/ui/overlay-loader.tsx");
+  assert.equal(flow.CREATING_MESSAGE, "Estou criando a sua apresentação.");
+  assert.equal(flow.CREATING_EXTRA, "Pode levar alguns minutos, dependendo da quantidade de slides.");
+  for (const source of [page, editor]) {
+    assert.doesNotMatch(source, /Iniciando apresentação Inteligente|Criando sua apresentação|Processando documentos|Preparando a geração da estrutura|Gerando a estrutura da apresentação/);
+    assert.match(source, /progressKey=\{CREATING_PROGRESS_KEY\}/);
+  }
+  assert.ok(page.split("CREATING_LOADING").length > 3, "as etapas do /upload usam o mesmo estado de espera");
+  assert.match(editor, /message: CREATING_MESSAGE/);
+  assert.match(bar, /sessionStorage/);
+  assert.match(overlay, /clearProgress\(progressKey\)/);
+  const conversation = await read(`${upload}/ConversationFlow.tsx`);
+  assert.match(conversation, /CREATING_MESSAGE\} \{CREATING_EXTRA\}/);
+});
+
+test("B4: o Kit de marca aberto pela conversa esconde a barra lateral e mostra só Voltar para a conversa", async () => {
+  const sidebar = await read("app/(presentation-generator)/(dashboard)/Components/SidebarSwitch.tsx");
+  const marca = await read("app/(presentation-generator)/(dashboard)/marca/page.tsx");
+  assert.match(sidebar, /isReturningToConversation\(pathname, window\.location\.search\)/);
+  assert.match(sidebar, /if \(hidden\) return null/);
+  assert.match(marca, /Voltar para a conversa/);
+  assert.match(marca, /href="\/upload"/);
 });
 
 test("B6: Visual da minha empresa abre o Kit de marca direto e o retorno escolhe o visual", async () => {
@@ -210,6 +264,6 @@ test("B6: Visual da minha empresa abre o Kit de marca direto e o retorno escolhe
   assert.match(conversation, /Usar o visual da \$\{kit\.name\}/);
 });
 
-test("a conversa guardada usa a chave v2 (os índices da v1 não valem mais)", () => {
-  assert.equal(flow.FLOW_STORAGE_KEY, "rainha-ia:conversa:v2");
+test("a conversa guardada usa a chave v3 (os índices da v2 não valem mais, o passo do índice saiu)", () => {
+  assert.equal(flow.FLOW_STORAGE_KEY, "rainha-ia:conversa:v3");
 });

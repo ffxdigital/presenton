@@ -98,3 +98,10 @@ O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentation
 ## Kit de marca e importação (Parte IA-1B)
 
 `utils/brand_import.py` descobre a marca de um site em quatro passos: escolhe as folhas de estilo (as do domínio e do tema antes das de plugins), resolve as variáveis CSS ignorando tema escuro e `--bs-*`, pontua as cores de marca e completa a paleta com `complete_colors` (a mesma lógica existe em TypeScript, `deriveBrandPalette` em `lib/brand-kit.ts`; mudar uma exige mudar a outra). Fontes passam por `clean_family` e viram uma entrada do catálogo do app; se a família não existe lá, `closest_catalog_font` escolhe a mais parecida por classificação e o cliente mostra a troca. Fontes do Office são escolhidas só pelo nome (`url` vazia) e não vão embutidas. O slide de encerramento é sempre gerado para temas do kit (`closing_slide` ficou só por compatibilidade com kits salvos) e a capa sempre leva o logo.
+
+## Rodada IA-1C: importação combinada e logo único
+
+- Importação do Kit: o front chama `/brand-kit/import` (site) e `/brand-kit/import-pptx` e junta as respostas em `mergeBrandImports`; o servidor não combina. As duas respostas trazem `accents` (cores de marca reais além da principal). Tema padrão do Office no `.pptx` (accent1 em `OFFICE_DEFAULT_ACCENT1`) é ignorado em favor das cores dos slides (`slide_colors`); sem cor de marca ali, `colors` vem vazio.
+- Logo: `variant=auto` no upload; o outro fundo é gerado por `utils/brand_logo_plate.py` (logo sobre base arredondada de contraste, PNG ou SVG) e marcado pelo `-auto-` no nome do arquivo; `logo_light_auto`/`logo_dark_auto` na resposta. Enviar uma versão explícita (`light`/`dark`) nunca é sobrescrito pela gerada.
+- Espera da geração: `CREATING_MESSAGE`/`CREATING_EXTRA`/`CREATING_PROGRESS_KEY` em `utils/conversationFlow.ts`; a barra guarda o início em `sessionStorage` e é limpa quando o carregador fecha.
+- Regras para a IA geradora: bloco "GENERATION RULES" concatenado às instruções na criação e no `/generate`; com kit, diz que o app anexa o encerramento.
