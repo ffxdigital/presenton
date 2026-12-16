@@ -908,6 +908,26 @@ export function applyBrandImport(
   return withDerivedPalette(next);
 }
 
+/** Depois de importar, o kit fica com UMA fonte (IA-1D, item 5): a do texto, ou a única achada.
+ *  A fonte dos títulos só entra quando a pessoa liga "Fontes diferentes para título e texto". */
+export function singleFontAfterImport(
+  applied: BrandKitForm,
+  suggestion: Pick<BrandImportSuggestion, "heading_font" | "body_font">,
+  protect: BrandProtectedFields = new Set(),
+): BrandKitForm {
+  const next: BrandKitForm = { ...applied };
+  if (!protect.has("headingFont")) next.headingFont = null;
+  if (!protect.has("bodyFont") && !suggestion.body_font && suggestion.heading_font) {
+    next.bodyFont = { ...suggestion.heading_font };
+  }
+  return next;
+}
+
+/** A outra fonte encontrada (diferente da do texto), para os títulos ao ligar o interruptor. */
+export function foundHeadingFont(found: readonly BrandFont[], body: BrandFont | null): BrandFont | null {
+  return found.find((font) => font.name !== body?.name) ?? null;
+}
+
 /** "Sua fonte é X. Usei Y, a mais parecida. Se você tiver o arquivo, envie." */
 export function fontSubstitutionNotice(suggestion: Pick<BrandImportSuggestion, "font_substitutions">): string[] {
   return (suggestion.font_substitutions ?? []).map(

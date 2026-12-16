@@ -88,9 +88,10 @@ export function detectLanguage(text: string): LanguageType {
 }
 
 const TONE_HINTS: Array<{ tone: ToneType; pattern: RegExp }> = [
-  { tone: ToneType.Sales_Pitch, pattern: /\b(pitch|investidor|investidores|vendas?|venda|proposta comercial|cliente novo|captação|rodada)\b/i },
+  // IA-1D, item 9: serviços, produtos e clientes são briefing de venda.
+  { tone: ToneType.Sales_Pitch, pattern: /\b(pitch|investidor|investidores|vendas?|venda|vender|proposta|propostas|orçamento|orçamentos|clientes?|possível cliente|serviços?|produtos?|captação|rodada)\b/i },
   { tone: ToneType.Educational, pattern: /\b(aula|curso|treinamento|workshop|tutorial|ensinar|alunos?|palestra|educacional)\b/i },
-  { tone: ToneType.Funny, pattern: /\b(amigos?|comemora\w*|confraterniza\w*|boas-vindas|integração|evento|festa|redes sociais)\b/i },
+  { tone: ToneType.Funny, pattern: /\b(divertid\w*|descontra\w*|brincadeira|comemora\w*|confraterniza\w*|evento|festa|redes sociais)\b/i },
 ];
 
 /** Tom do Kit de marca (IA-1C, C8): o texto salvo é o de uma das quatro opções, ou texto livre (sem tom). */
@@ -173,3 +174,11 @@ export function parseFlowSnapshot(raw: string | null): FlowSnapshot | null {
 export const CREATING_MESSAGE = "Estou criando a sua apresentação.";
 export const CREATING_EXTRA = "Pode levar alguns minutos, dependendo da quantidade de slides.";
 export const CREATING_PROGRESS_KEY = "geracao";
+
+/** IA-1D, item 1: parâmetro que o Kit de marca usa para pedir "continue de onde parou". */
+export const RESUME_PARAM = "retomar";
+
+/** A conversa só continua quando a pessoa volta do Kit de marca; em qualquer outro caminho recomeça. */
+export function shouldResumeConversation(params: URLSearchParams): boolean {
+  return params.get(RESUME_PARAM) === "1" || params.get("visual") === "empresa";
+}

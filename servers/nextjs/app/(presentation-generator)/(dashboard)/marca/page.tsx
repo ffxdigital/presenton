@@ -26,6 +26,8 @@ import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-font
 import {
   applyBrandImport,
   brandElementColors,
+  foundHeadingFont,
+  singleFontAfterImport,
   foundFontsGroupLabel,
   mergeBrandImports,
   type BrandImportSource,
@@ -440,6 +442,7 @@ function GuidelineField({
         <Textarea
           id={id}
           rows={3}
+          className="bg-white"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
@@ -449,6 +452,7 @@ function GuidelineField({
       ) : (
         <Input
           id={id}
+          className="bg-white"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
@@ -566,6 +570,30 @@ function LogoDropzone({
   );
 }
 
+/** Linha de status de cada bloco de importação (IA-1D, item 3). */
+function ImportStatusLine({ status, kind, testId }: { status: "idle" | "reading" | "done" | "error"; kind: "site" | "deck"; testId: string }) {
+  if (status === "idle") return null;
+  const text =
+    status === "reading"
+      ? kind === "site"
+        ? "Estou lendo o site da sua empresa…"
+        : "Estou lendo a sua apresentação…"
+      : status === "done"
+        ? "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser."
+        : kind === "site"
+          ? "Não consegui ler esse site. Tente outro endereço ou preencha abaixo."
+          : "Não consegui ler essa apresentação. Tente outro arquivo ou preencha abaixo.";
+  return (
+    <p
+      role={status === "error" ? "alert" : "status"}
+      data-testid={testId}
+      className={`text-sm ${status === "error" ? "text-red-700" : "text-[#0064B0]"}`}
+    >
+      {text}
+    </p>
+  );
+}
+
 export default function MarcaPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
@@ -582,7 +610,13 @@ export default function MarcaPage() {
   const importDeckInput = useRef<HTMLInputElement>(null);
   const colorsCard = useRef<HTMLDivElement>(null);
   // Estado da importação (IA-1C, A5): uma linha de status no lugar do cartão "Encontrei isto".
-  const [importStatus, setImportStatus] = useState<"idle" | "reading" | "done" | "error">("idle");
+  // IA-1D, item 3: dois blocos, cada um com a sua linha de status; os resultados se somam.
+  type ImportStatus = "idle" | "reading" | "done" | "error";
+  const [siteStatus, setSiteStatus] = useState<ImportStatus>("idle");
+  const [deckStatus, setDeckStatus] = useState<ImportStatus>("idle");
+  const importStatus: ImportStatus = siteStatus !== "idle" ? siteStatus : deckStatus;
+  const siteImport = useRef<BrandImportSuggestion | null>(null);
+  const deckImport = useRef<BrandImportSuggestion | null>(null);
   // Depois de importar, mudar uma cor muda só aquela cor (C2).
   const [imported, setImported] = useState(false);
   const [foundFonts, setFoundFonts] = useState<{ source: BrandImportSource; fonts: BrandFont[] } | null>(null);
@@ -702,6 +736,10 @@ export default function MarcaPage() {
       setKit(null);
       setPendingLogos({});
       setImported(false);
+      setSiteStatus("idle");
+      setDeckStatus("idle");
+      siteImport.current = null;
+      deckImport.current = null;
       setFoundFonts(null);
       setForm(withDerivedPalette(EMPTY_BRAND_FORM));
       flash("ok", "Kit de marca apagado.");
@@ -723,35 +761,49 @@ export default function MarcaPage() {
       setPendingLogos((current) => (variant === "dark" ? { ...current, dark: pending } : { ...current, main: pending }));
     });
 
-  /** Importa do site, da apresentação ou dos dois, e aplica tudo nos campos abaixo (A5, C1). */
-  const importFromCompany = () =>
+  /** Soma o que o site e a apresentação trouxeram e aplica nos campos abaixo (IA-1C, C1; IA-1D, item 3). */
+  const applyImports = (): boolean => {
+    const site = siteImport.current;
+    const deck = deckImport.current;
+    const result = mergeBrandImports(site, deck);
+    if (!result || !describeBrandImport(result).length) return false;
+    // A importação sempre deixa uma fonte só (IA-1D, item 5); a outra entra nos títulos ao ligar o interruptor.
+    setForm((current) =>
+      singleFontAfterImport(applyBrandImport(current, result, touched.current), result, touched.current),
+    );
+    setSplitFontsChoice(false);
+    setImported(true);
+    const sources = [site?.heading_font || site?.body_font ? "site" : null, deck?.heading_font || deck?.body_font ? "pptx" : null].filter(Boolean);
+    const found = [result.heading_font, result.body_font].filter((font): font is BrandFont => Boolean(font));
+    setFoundFonts(found.length ? { source: sources.length > 1 ? "both" : ((sources[0] ?? "site") as BrandImportSource), fonts: found } : null);
+    if (result.logo) {
+      // O logo importado fica de rascunho e só grava ao salvar o kit, como o resto da importação.
+      const file = brandImportLogoFile(result.logo);
+      setPendingLogos((current) => ({ ...current, main: { file, dataUrl: `data:${file.type};base64,${result.logo!.data_base64}` } }));
+    }
+    setFontNotices(fontSubstitutionNotice(result));
+    window.setTimeout(() => colorsCard.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    return true;
+  };
+
+  /** Bloco 1: pelo site da empresa. */
+  const importFromSite = () =>
     run(async () => {
       const url = importUrl.trim();
-      if (!url && !importDeckFile) return;
-      setImportStatus("reading");
-      let site: BrandImportSuggestion | null = null;
-      let deck: BrandImportSuggestion | null = null;
-      if (url) site = await BrandKitApi.importFromSite(url).catch(() => null);
-      if (importDeckFile) deck = await BrandKitApi.importFromPptx(importDeckFile).catch(() => null);
+      if (!url) return;
+      setSiteStatus("reading");
+      siteImport.current = await BrandKitApi.importFromSite(url).catch(() => null);
+      setSiteStatus(siteImport.current && applyImports() ? "done" : "error");
+    });
+
+  /** Bloco 2: por uma apresentação; a leitura começa sozinha ao anexar o arquivo. */
+  const importFromDeck = (file: File) =>
+    run(async () => {
+      setImportDeckFile(file);
+      setDeckStatus("reading");
+      deckImport.current = await BrandKitApi.importFromPptx(file).catch(() => null);
       if (importDeckInput.current) importDeckInput.current.value = "";
-      const result = mergeBrandImports(site, deck);
-      if (!result || !describeBrandImport(result).length) {
-        setImportStatus("error");
-        return;
-      }
-      setForm((current) => applyBrandImport(current, result, touched.current));
-      setImported(true);
-      const sources = [site?.heading_font || site?.body_font ? "site" : null, deck?.heading_font || deck?.body_font ? "pptx" : null].filter(Boolean);
-      const found = [result.heading_font, result.body_font].filter((font): font is BrandFont => Boolean(font));
-      setFoundFonts(found.length ? { source: sources.length > 1 ? "both" : ((sources[0] ?? "site") as BrandImportSource), fonts: found } : null);
-      if (result.logo) {
-        // O logo importado fica de rascunho e só grava ao salvar o kit, como o resto da importação.
-        const file = brandImportLogoFile(result.logo);
-        setPendingLogos((current) => ({ ...current, main: { file, dataUrl: `data:${file.type};base64,${result.logo!.data_base64}` } }));
-      }
-      setFontNotices(fontSubstitutionNotice(result));
-      setImportStatus("done");
-      window.setTimeout(() => colorsCard.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+      setDeckStatus(deckImport.current && applyImports() ? "done" : "error");
     });
 
   const removeLogo = (which: "main" | "dark") =>
@@ -848,7 +900,7 @@ export default function MarcaPage() {
       <div className="min-w-0">
         {returningToConversation ? (
           <Link
-            href="/upload"
+            href="/upload?retomar=1"
             data-testid="brand-back-to-conversation"
             className="mb-2 inline-flex min-h-11 items-center gap-1.5 font-manrope text-sm font-semibold text-[#0064B0] hover:underline"
           >
@@ -919,7 +971,7 @@ export default function MarcaPage() {
             tiver tudo, sem problema.
           </p>
 
-          <Card className="space-y-2 p-5">
+          <Card className="bg-[#F5F9FD] space-y-2 p-5">
             <label htmlFor="brand-name" className="block text-sm font-semibold text-[#1F1D2A]">
               Nome da marca <span className="font-normal text-[#6B6B6B]">(obrigatório)</span>
             </label>
@@ -929,7 +981,7 @@ export default function MarcaPage() {
               value={form.name}
               placeholder="Minha Empresa"
               onChange={(event) => update({ name: event.target.value })}
-              className="min-h-11"
+              className="min-h-11 bg-white"
             />
             {issues.name ? <p className="mt-1 text-xs text-red-600">{issues.name}</p> : null}
           </Card>
@@ -945,39 +997,60 @@ export default function MarcaPage() {
               Atualizar a partir de um site ou apresentação
             </button>
           ) : (
-            <Card data-testid="brand-import-card" className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
-              <div className="flex items-start gap-3">
-                <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                <div>
-                  <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar da sua empresa</p>
-                  <p className="text-xs text-[#6B6B6B]">
-                    Informe o site, anexe uma apresentação ou use os dois. Eu leio nome, cores, fontes e logo.
-                  </p>
+            <>
+              <Card data-testid="brand-import-site" className="bg-[#F5F9FD] space-y-3 p-5">
+                <div className="flex items-start gap-3">
+                  <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
+                    <p className="text-xs text-[#6B6B6B]">Eu leio nome, cores, fontes e logo do site.</p>
+                  </div>
                 </div>
-              </div>
-              <form
-                className="flex flex-col gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void importFromCompany();
-                }}
-              >
-                <Input
-                  ref={importUrlInput}
-                  aria-label="Endereço do site"
-                  placeholder="www.suaempresa.com.br"
-                  inputMode="url"
-                  value={importUrl}
-                  onChange={(event) => setImportUrl(event.target.value)}
-                  className="min-h-11 bg-white"
-                />
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void importFromSite();
+                  }}
+                >
+                  <Input
+                    ref={importUrlInput}
+                    aria-label="Endereço do site"
+                    placeholder="www.suaempresa.com.br"
+                    inputMode="url"
+                    value={importUrl}
+                    onChange={(event) => setImportUrl(event.target.value)}
+                    className="min-h-11 bg-white"
+                  />
+                  <Button
+                    type="submit"
+                    data-testid="brand-import-submit"
+                    className="min-h-11"
+                    disabled={busy || !importUrl.trim() || Boolean(planNotice)}
+                  >
+                    {siteStatus === "reading" ? "Importando…" : "Importar"}
+                  </Button>
+                </form>
+                <ImportStatusLine testId="brand-import-site-status" status={siteStatus} kind="site" />
+              </Card>
+              <Card data-testid="brand-import-deck" className="bg-[#F5F9FD] space-y-3 p-5">
+                <div className="flex items-start gap-3">
+                  <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                  <div>
+                    <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
+                    <p className="text-xs text-[#6B6B6B]">Anexe um arquivo .pptx e eu começo a ler na hora.</p>
+                  </div>
+                </div>
                 <input
                   ref={importDeckInput}
                   type="file"
                   accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
                   className="sr-only"
                   aria-label="Anexar apresentação da empresa"
-                  onChange={(event) => setImportDeckFile(event.target.files?.[0] ?? null)}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) void importFromDeck(file);
+                  }}
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
@@ -997,32 +1070,12 @@ export default function MarcaPage() {
                     </span>
                   ) : null}
                 </div>
-                <Button
-                  type="submit"
-                  data-testid="brand-import-submit"
-                  className="min-h-11"
-                  disabled={busy || (!importUrl.trim() && !importDeckFile) || Boolean(planNotice)}
-                >
-                  {importStatus === "reading" ? "Importando…" : "Importar"}
-                </Button>
-              </form>
-              {importStatus !== "idle" ? (
-                <p
-                  role={importStatus === "error" ? "alert" : "status"}
-                  data-testid="brand-import-status"
-                  className={`text-sm ${importStatus === "error" ? "text-red-700" : "text-[#0064B0]"}`}
-                >
-                  {importStatus === "reading"
-                    ? "Estou lendo o que a sua empresa já tem…"
-                    : importStatus === "done"
-                      ? "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser."
-                      : "Não consegui ler esse site. Tente outro endereço ou preencha abaixo."}
-                </p>
-              ) : null}
-            </Card>
+                <ImportStatusLine testId="brand-import-deck-status" status={deckStatus} kind="deck" />
+              </Card>
+            </>
           )}
 
-          <Card id="cores" ref={colorsCard} className="scroll-mt-40 space-y-4 p-5">
+          <Card id="cores" ref={colorsCard} className="bg-[#F5F9FD] scroll-mt-40 space-y-4 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Cores</p>
             <p className="text-xs text-[#6B6B6B]">Caso queira alterar as cores, toque na bolinha para editar.</p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1040,7 +1093,7 @@ export default function MarcaPage() {
             ))}
           </Card>
 
-          <Card className="space-y-3 p-5">
+          <Card className="bg-[#F5F9FD] space-y-3 p-5">
             <p className="text-sm font-semibold text-[#1F1D2A]">Logo</p>
             <LogoDropzone
               testId="brand-logo-main"
@@ -1074,7 +1127,7 @@ export default function MarcaPage() {
             )}
           </Card>
 
-          <Card className="space-y-4 p-5">
+          <Card className="bg-[#F5F9FD] space-y-4 p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold text-[#1F1D2A]">Usar nas novas apresentações</p>
@@ -1114,10 +1167,20 @@ export default function MarcaPage() {
               {line}
             </p>
           ))}
-          <Card className="space-y-3 p-5">
-            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte da apresentação</p>
-            <p className="text-xs text-[#6B6B6B]">Vale para títulos e texto dos slides.</p>
-            <div className="flex items-center justify-between gap-4">
+          <Card className="bg-[#F5F9FD] space-y-3 p-5">
+            <p id="brand-font-title" className="text-sm font-semibold text-[#1F1D2A]">
+              {splitFonts ? "Fonte do texto" : "Fonte da apresentação"}
+            </p>
+            <FontPicker
+              labelId="brand-font-title"
+              emptyLabel="Deixar a IA escolher"
+              choices={choicesWithFound}
+              value={form.bodyFont}
+              onChange={(bodyFont) => update(splitFonts ? { bodyFont } : { bodyFont, headingFont: null })}
+            />
+            <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
+            {/* IA-1D, item 5: primeiro escolhe, depois envia as da empresa, e só então separa título e texto. */}
+            <div className="flex items-center justify-between gap-4 border-t border-[#E6E6EB] pt-3">
               <label htmlFor="brand-split-fonts" className="text-sm text-[#1F1D2A]">
                 Fontes diferentes para título e texto
               </label>
@@ -1128,6 +1191,11 @@ export default function MarcaPage() {
                 onCheckedChange={(on) => {
                   if (on) {
                     setSplitFontsChoice(true);
+                    // A outra fonte encontrada no site ou na apresentação já vem escolhida para os títulos.
+                    if (!form.headingFont) {
+                      const other = foundHeadingFont(foundFonts?.fonts ?? [], form.bodyFont);
+                      if (other) update({ headingFont: { ...other } });
+                    }
                   } else {
                     update({ headingFont: null });
                     setSplitFontsChoice(false);
@@ -1136,43 +1204,19 @@ export default function MarcaPage() {
               />
             </div>
             {splitFonts ? (
-              <div className="space-y-5">
-                <div className="space-y-2">
-                  <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
-                  <p className="text-xs text-[#6B6B6B]">Vale para títulos, destaques e números grandes.</p>
-                  <FontPicker
-                    labelId="brand-heading-font-title"
-                    emptyLabel="Mesma fonte do texto"
-                    choices={choicesWithFound}
-                    value={form.headingFont}
-                    onChange={(headingFont) => update({ headingFont })}
-                  />
-                  <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "heading")} />
-                </div>
-                <div className="space-y-2">
-                  <p id="brand-body-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte do texto</p>
-                  <FontPicker
-                    labelId="brand-body-font-title"
-                    emptyLabel="Deixar a IA escolher"
-                    choices={choicesWithFound}
-                    value={form.bodyFont}
-                    onChange={(bodyFont) => update({ bodyFont })}
-                  />
-                  <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
-                </div>
-              </div>
-            ) : (
-              <>
+              <div className="space-y-2">
+                <p id="brand-heading-font-title" className="text-sm font-semibold text-[#1F1D2A]">Fonte dos títulos</p>
+                <p className="text-xs text-[#6B6B6B]">Vale para títulos, destaques e números grandes.</p>
                 <FontPicker
-                  labelId="brand-font-title"
-                  emptyLabel="Deixar a IA escolher"
+                  labelId="brand-heading-font-title"
+                  emptyLabel="Mesma fonte do texto"
                   choices={choicesWithFound}
-                  value={form.bodyFont}
-                  onChange={(bodyFont) => update({ bodyFont, headingFont: null })}
+                  value={form.headingFont}
+                  onChange={(headingFont) => update({ headingFont })}
                 />
-                <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "body")} />
-              </>
-            )}
+                <FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, "heading")} />
+              </div>
+            ) : null}
             {usesOfficeFont ? (
               <p role="status" data-testid="brand-office-font-note" className="text-xs text-amber-800">
                 {OFFICE_FONT_NOTE}
@@ -1201,7 +1245,7 @@ export default function MarcaPage() {
               />
             </button>
             <div id="rodape-body" hidden={!sectionOpen("rodape")} className="space-y-4">
-          <Card className="space-y-4 p-5">
+          <Card className="bg-[#F5F9FD] space-y-4 p-5">
             <GuidelineField
               id="brand-footer"
               label="Quer uma mensagem no rodapé de todos os slides?"
@@ -1235,7 +1279,7 @@ export default function MarcaPage() {
               />
             </button>
             <div id="conteudo-body" hidden={!sectionOpen("conteudo")} className="space-y-4">
-          <Card className="space-y-3 p-5" aria-labelledby="brand-voice-title">
+          <Card className="bg-[#F5F9FD] space-y-3 p-5" aria-labelledby="brand-voice-title">
             <div>
               <p id="brand-voice-title" className="text-sm font-semibold text-[#1F1D2A]">
                 Tom de voz <span className="font-normal text-[#6B6B6B]">(opcional)</span>
@@ -1285,6 +1329,7 @@ export default function MarcaPage() {
                 <Textarea
                   id="brand-voice"
                   rows={5}
+                  className="bg-white"
                   value={form.voice}
                   onChange={(event) => update({ voice: event.target.value })}
                   placeholder="Ex.: tom direto e próximo; frases curtas; nunca usar jargão técnico."
@@ -1296,7 +1341,7 @@ export default function MarcaPage() {
             )}
           </Card>
 
-          <Card className="space-y-4 p-5" aria-labelledby="brand-guidelines-title">
+          <Card className="bg-[#F5F9FD] space-y-4 p-5" aria-labelledby="brand-guidelines-title">
             <div>
               <p id="brand-guidelines-title" className="text-sm font-semibold text-[#1F1D2A]">
                 Diretrizes de conteúdo
@@ -1412,14 +1457,11 @@ export default function MarcaPage() {
             <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${previewOpen ? "rotate-180" : ""}`} />
           </button>
           <div id="brand-preview-panel" className={`${previewOpen ? "mt-3 block" : "hidden"} lg:mt-0 lg:block`}>
-            <div className="mb-2 hidden items-baseline justify-between gap-3 lg:flex">
-              <p className="text-sm font-semibold text-[#1F1D2A]">Prévia dos slides</p>
-              <p className="text-xs text-[#6B6B6B]">Atualiza enquanto você edita</p>
-            </div>
-            <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
-            <p data-testid="brand-preview-caption" className="mt-3 text-xs text-[#6B6B6B]">
+            <p className="mb-1 text-sm font-semibold text-[#1F1D2A]">Prévia dos slides</p>
+            <p data-testid="brand-preview-caption" className="mb-3 text-xs text-[#6B6B6B]">
               É só uma prévia. Sua apresentação sai com o desenho completo do estilo.
             </p>
+            <BrandPreview form={form} theme={previewTheme} logos={previewLogos} />
           </div>
         </aside>
       </div>

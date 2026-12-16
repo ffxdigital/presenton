@@ -33,6 +33,7 @@ from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
+from utils.closing_slide import build_smart_closing_slide, smart_last_is_closing
 from utils.brand_identity import BrandIdentity
 from utils.text_fit import slide_text_fit_validator
 from utils.ordered_slide_contents import (
@@ -2737,6 +2738,14 @@ async def stream_smart_presentation(
 
         final_title = deck["title"]
         final_fonts = dict(presentation.fonts or {})
+        # IA-1D, item 8: o encerramento é obrigatório. Se a IA não o fez, o app acrescenta um no fim
+        # (um slide a mais é melhor que perder conteúdo).
+        if len(deck["slides"]) >= 2 and not smart_last_is_closing(deck["slides"]):
+            deck["slides"] = [
+                *deck["slides"],
+                build_smart_closing_slide(presentation.theme, presentation.language),
+            ]
+            slide_count = len(deck["slides"])
 
         # Start a fresh transaction so this session sees slides committed by
         # the checkpoint sessions. Do not delete/reinsert them: the editor may

@@ -484,9 +484,11 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   }
   assert.match(page, /Fonte dos títulos/);
   // IA-1C: importação única (site, apresentação ou os dois), aplicada sem confirmação; logo vai junto ao salvar.
-  assert.match(page, /Importar da sua empresa/);
+  // IA-1D, item 3: dois blocos, cada um funciona sozinho e os resultados se somam.
+  assert.match(page, /Pelo site da empresa/);
+  assert.match(page, /Por uma apresentação da empresa/);
   assert.match(page, /BrandKitApi\.importFromSite\(url\)/);
-  assert.match(page, /BrandKitApi\.importFromPptx\(importDeckFile\)/);
+  assert.match(page, /BrandKitApi\.importFromPptx\(file\)/);
   assert.match(page, /mergeBrandImports\(site, deck\)/);
   assert.match(page, /applyBrandImport\(current, result, touched\.current\)/);
   assert.doesNotMatch(page, /Usar no meu kit|Descartar/);
@@ -503,7 +505,11 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(page, /lg:grid-cols-\[minmax\(0,6fr\)_minmax\(0,5fr\)\]/);
   assert.match(page, /lg:sticky/);
   const preview = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/BrandPreview.tsx"), "utf8");
-  for (const label of ["Capa", "Slide interno", "Encerramento"]) assert.match(preview, new RegExp(`label: "${label}"`));
+  // IA-1D, item 6: só duas abas e duas miniaturas (Capa e Slide interno); a legenda sobe para baixo do título.
+  for (const label of ["Capa", "Slide interno"]) assert.match(preview, new RegExp(`label: "${label}"`));
+  assert.doesNotMatch(preview, /label: "Encerramento"/);
+  assert.match(preview, /grid-cols-2/);
+  assert.ok(page.indexOf("brand-preview-caption") < page.indexOf("<BrandPreview form"), "legenda acima da prévia");
   assert.match(preview, /role="tablist"/);
   assert.match(preview, /previewLogoBox\(form\.logoPosition, form\.logoSize\)/);
   assert.match(preview, /previewFooterBox\(form\.logoPosition, form\.logoSize, form\.logoScope\)/);
@@ -731,7 +737,7 @@ test("sample deck prompt carries the company name and the site text, and forbids
   assert.match(lib.brandSampleDeckPrompt({ ...base, name: null }), /acme\.com\.br/);
 });
 
-test("brand kit page follows the IA-1C order: name, one import card with status line, colors", async () => {
+test("brand kit page follows the IA-1D order: name, two import blocks with their own status line, colors", async () => {
   const { readFile } = await import("node:fs/promises");
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   const at = (text) => {
@@ -742,17 +748,22 @@ test("brand kit page follows the IA-1C order: name, one import card with status 
   assert.ok(at("Coloque o que você tiver") < at("Nome da marca"));
   assert.match(page, /Esse é o nome com o qual o seu visual fica salvo/);
   assert.match(page, /placeholder="Minha Empresa"/);
-  assert.ok(at("Nome da marca") < at("Importar da sua empresa"));
-  assert.ok(at("Importar da sua empresa") < at('id="cores"'));
-  // C1: um cartão só, com site, .pptx e um botão; texto de apoio exato.
-  assert.match(page, /Informe o site, anexe uma apresentação ou use os dois\. Eu leio nome, cores, fontes e logo\./);
+  assert.ok(at("Nome da marca") < at("Pelo site da empresa"));
+  assert.ok(at("Pelo site da empresa") < at("Por uma apresentação da empresa"));
+  assert.ok(at("Por uma apresentação da empresa") < at('id="cores"'));
+  // IA-1D, item 3: o site tem botão Importar; o .pptx lê sozinho ao anexar (sem botão Importar).
   assert.match(page, /Anexar \.pptx/);
   assert.equal((page.match(/data-testid="brand-import-submit"/g) ?? []).length, 1);
-  assert.doesNotMatch(page, /Pelo site da empresa|Por uma apresentação da empresa|Você revisa antes de usar|Lemos só as cores/);
+  assert.match(page, /void importFromDeck\(file\)/);
+  assert.doesNotMatch(page, /Importar da sua empresa|Você revisa antes de usar|Lemos só as cores/);
+  // Cada bloco com a sua linha de status.
+  assert.match(page, /brand-import-site-status/);
+  assert.match(page, /brand-import-deck-status/);
   // A4/A5: sem "Ou preencher à mão", sem cartão "Encontrei isto" e com a linha de status.
   assert.doesNotMatch(page, /Ou preencher à mão|Encontrei isto na sua empresa/);
   for (const text of [
-    "Estou lendo o que a sua empresa já tem…",
+    "Estou lendo o site da sua empresa…",
+    "Estou lendo a sua apresentação…",
     "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser.",
     "Não consegui ler esse site. Tente outro endereço ou preencha abaixo.",
   ]) assert.ok(page.includes(text), text);
@@ -771,7 +782,11 @@ test("brand kit page follows the IA-1C order: name, one import card with status 
   assert.doesNotMatch(page, /Automático/);
   // C6: um quadro "Fonte da apresentação", com interruptor para duas fontes e envio com o título novo.
   assert.match(page, /Fonte da apresentação/);
-  assert.match(page, /Vale para títulos e texto dos slides\./);
+  // IA-1D, item 5: sem a frase de apoio; o interruptor começa desligado e vem depois do envio de fontes.
+  assert.doesNotMatch(page, /Vale para títulos e texto dos slides\./);
+  assert.ok(page.indexOf("<FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, \"body\")} />") < page.indexOf('id="brand-split-fonts"'));
+  assert.match(page, /foundHeadingFont\(foundFonts\?\.fonts \?\? \[\], form\.bodyFont\)/);
+  assert.match(page, /setSplitFontsChoice\(false\);\n\s+setImported\(true\)/);
   assert.match(page, /Fontes diferentes para título e texto/);
   assert.match(page, /Enviar as fontes da minha empresa/);
   assert.match(page, /Deixar a IA escolher/);
@@ -966,4 +981,54 @@ test("Office fonts are listed by name without a file and flagged as local", () =
 test("the closing slide is always on and logo position stays out of the form UI", () => {
   assert.equal(lib.slideOptionsFromForm(form({ closingSlide: false })).closing_slide, true);
   assert.equal(lib.EMPTY_BRAND_FORM.closingSlide, true);
+});
+
+test("IA-1D item 3: site e apresentação juntos nunca passam de 6 cores dos elementos", () => {
+  const suggestion = (primary, accents) => ({
+    name: null,
+    source_url: null,
+    colors: { primary },
+    graph: [primary, ...accents],
+    accents,
+    heading_font: null,
+    body_font: null,
+    unmatched_fonts: [],
+    font_substitutions: [],
+    logo: null,
+    stylesheets_read: 0,
+    site_summary: null,
+  });
+  const site = suggestion("#0078D4", ["#0064B0", "#D3423D", "#FDBE4A", "#112233", "#445566", "#778899"]);
+  const deck = suggestion("#5146E5", ["#111111", "#222222", "#333333", "#444444", "#555555", "#666666"]);
+  const merged = lib.mergeBrandImports(site, deck);
+  assert.ok(merged.accents.length > 5, "o caso do PR 5: o tema e o site somam mais de 6 cores");
+  const applied = lib.applyBrandImport(lib.withDerivedPalette(lib.EMPTY_BRAND_FORM), merged);
+  assert.equal(applied.graph.length, 6);
+  assert.equal(applied.graph[0], "#5146E5".toUpperCase().replace("#5146E5", applied.primary));
+  assert.equal(new Set(applied.graph).size, 6);
+});
+
+test("IA-1D item 5: a importação deixa uma fonte só; a outra vai para os títulos ao ligar o interruptor", () => {
+  const sora = { name: "Sora", url: "/s.woff2" };
+  const manrope = { name: "Manrope", url: "/m.woff2" };
+  const base = lib.withDerivedPalette(lib.EMPTY_BRAND_FORM);
+  const applied = lib.applyBrandImport(base, {
+    name: null, source_url: null, colors: { primary: "#0078D4" }, graph: [], accents: [],
+    heading_font: sora, body_font: manrope, unmatched_fonts: [], font_substitutions: [], logo: null,
+    stylesheets_read: 0, site_summary: null,
+  });
+  const single = lib.singleFontAfterImport(applied, { heading_font: sora, body_font: manrope });
+  assert.equal(single.bodyFont.name, "Manrope");
+  assert.equal(single.headingFont, null, "interruptor começa desligado: sem fonte de títulos");
+  assert.equal(lib.foundHeadingFont([sora, manrope], single.bodyFont).name, "Sora");
+  // Só uma fonte achada: ela vale como fonte única.
+  const only = lib.singleFontAfterImport(
+    { ...applied, bodyFont: null },
+    { heading_font: sora, body_font: null },
+  );
+  assert.equal(only.bodyFont.name, "Sora");
+  assert.equal(lib.foundHeadingFont([manrope], manrope), null);
+  // Fonte editada à mão fica como está.
+  const protectedBody = lib.singleFontAfterImport(applied, { heading_font: sora, body_font: manrope }, new Set(["bodyFont", "headingFont"]));
+  assert.equal(protectedBody.headingFont?.name, applied.headingFont?.name);
 });

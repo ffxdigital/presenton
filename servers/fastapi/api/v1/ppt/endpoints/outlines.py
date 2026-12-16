@@ -36,6 +36,8 @@ from utils.llm_calls.generate_presentation_outlines import (
 )
 from utils.sse import safe_sse_stream
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
+from utils.brand_kit import brand_closing_slide_ui
+from utils.closing_slide import ensure_closing_outline
 
 OUTLINES_ROUTER = APIRouter(prefix="/outlines", tags=["Outlines"])
 LOGGER = logging.getLogger(__name__)
@@ -242,6 +244,15 @@ async def stream_outlines(
             presentation_outlines.slides = presentation_outlines.slides[
                 :n_slides_to_generate
             ]
+
+        # IA-1D, item 8: capa e encerramento são obrigatórios. Sem encerramento no esboço, o app
+        # acrescenta um (um slide a mais é melhor que perder conteúdo); com o encerramento do Kit
+        # de marca a caminho, o da IA sai do esboço para não repetir.
+        ensure_closing_outline(
+            presentation_outlines,
+            presentation.language,
+            app_adds_closing=brand_closing_slide_ui(presentation.theme) is not None,
+        )
 
         if presentation.n_slides <= 0:
             presentation.n_slides = len(presentation_outlines.slides)

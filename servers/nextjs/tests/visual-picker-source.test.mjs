@@ -21,7 +21,8 @@ test("o upload usa o roteamento do visual e esconde o seletor Inteligente/Padrã
   assert.match(page, /resolveVisualRoute/);
   assert.match(page, /use_brand_kit: visualEnabled \? visualRoute\.useBrandKit : undefined/);
   assert.match(page, /appendTemplateParam\(/);
-  assert.match(page, /\{!visualEnabled && \(/);
+  // IA-1D, item 7: o seletor Inteligente/Padrão saiu junto com "Opções avançadas".
+  assert.doesNotMatch(page, /Modo de apresentação/);
   assert.doesNotMatch(page, /BrandStylePicker/);
 });
 

@@ -111,7 +111,6 @@ test("a tela /upload é a conversa, com os textos finais da Ana e sem botões de
     "Ajustar",
     "Que tom combina mais com essa apresentação?",
     "Não tenho, seguir sem anexo",
-    "Opções avançadas",
     "Agora o visual. Quer usar o da sua empresa ou escolher um pronto?",
     "Pronto. Confere se está tudo certo.",
     "Criar minha apresentação",
@@ -143,11 +142,13 @@ test("nenhum parâmetro de geração saiu: tudo continua indo para createPresent
   ]) {
     assert.ok(page.includes(field), `parâmetro removido: ${field}`);
   }
-  // O que saiu da frente continua acessível em "Opções avançadas".
-  assert.match(page, /<AdvanceSettings/);
+  // IA-1D, item 7: sem "Opções avançadas"; esses valores vão sempre com o padrão do estado inicial.
+  assert.match(page, /verbosity: VerbosityType\.Standard/);
+  assert.match(page, /instructions: ""/);
+  assert.match(page, /includeTableOfContents: false/);
+  assert.doesNotMatch(page, /<AdvanceSettings|<CommunityReferencePicker|Modo de apresentação/);
+  // O único que valia, "Meus templates como referência", vive na tela do Visual.
   assert.match(page, /<TemplateReferencePicker/);
-  assert.match(page, /<CommunityReferencePicker/);
-  assert.match(page, /Modo de apresentação/);
 });
 
 test("a conversa guarda o estado no navegador e restaura ao recarregar", async () => {
@@ -174,7 +175,7 @@ test("B1: uma pergunta por tela, com o briefing sozinho na tela 1 e os anexos na
   assert.match(attachments, /Não tenho, seguir sem anexo/);
 });
 
-test("B2: nenhum atalho de excesso nas telas; as opções ficam só no resumo, em um link recolhido", async () => {
+test("B2: nenhum atalho de excesso nas telas e sem link de opções avançadas no resumo", async () => {
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
   const page = await read(`${upload}/UploadPage.tsx`);
   for (const gone of ["Criar agora", "Mais ajustes", "Esconder mais ajustes", "Configurações avançadas"]) {
@@ -182,14 +183,13 @@ test("B2: nenhum atalho de excesso nas telas; as opções ficam só no resumo, e
     assert.ok(!page.includes(`label="${gone}"`), `ainda aparece na página: ${gone}`);
   }
   const summary = conversation.slice(conversation.indexOf('case "summary":'));
-  assert.ok(summary.includes("Opções avançadas") && summary.includes("{moreAdjustments}"));
-  assert.equal(conversation.split("{moreAdjustments}").length - 1, 1);
+  assert.ok(!summary.includes("Opções avançadas") && !conversation.includes("moreAdjustments"));
 });
 
 test("B3/A2: capa e encerramento sempre incluídos, sem perguntar nem mencionar, e o índice não é mais pergunta", async () => {
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
   const page = await read(`${upload}/UploadPage.tsx`);
-  const advanced = await read(`${upload}/AdvanceSettings.tsx`);
+  const advanced = await read(`${upload}/AdvanceSettings.tsx`); // continua no app, só não aparece mais no /upload
   assert.doesNotMatch(conversation, /flow-title-slide|aria-label="Capa"/);
   assert.doesNotMatch(conversation, /Quer um índice|flow-toc-|Capa e encerramento|incluídos|"Índice"|case "structure"/);
   assert.doesNotMatch(page, /include_title_slide: !!/);
@@ -252,8 +252,9 @@ test("B3: uma só mensagem de espera e uma barra que nunca volta, do /upload at�
   assert.match(editor, /message: CREATING_MESSAGE/);
   assert.match(bar, /sessionStorage/);
   assert.match(overlay, /clearProgress\(progressKey\)/);
+  // IA-1D, item 10: a frase aparece uma vez só, na janela com a barra; sem balão duplicado na conversa.
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
-  assert.match(conversation, /CREATING_MESSAGE\} \{CREATING_EXTRA\}/);
+  assert.doesNotMatch(conversation, /CREATING_MESSAGE|CREATING_EXTRA|ana-bubble-creating/);
 });
 
 test("B4: o Kit de marca aberto pela conversa esconde a barra lateral e mostra só Voltar para a conversa", async () => {
@@ -262,7 +263,7 @@ test("B4: o Kit de marca aberto pela conversa esconde a barra lateral e mostra s
   assert.match(sidebar, /isReturningToConversation\(pathname, window\.location\.search\)/);
   assert.match(sidebar, /if \(hidden\) return null/);
   assert.match(marca, /Voltar para a conversa/);
-  assert.match(marca, /href="\/upload"/);
+  assert.match(marca, /href="\/upload\?retomar=1"/);
 });
 
 test("B5: sem foto lateral; o avatar recortado da Ana segue no balão", async () => {
@@ -285,4 +286,46 @@ test("B6: Visual da minha empresa abre o Kit de marca direto e o retorno escolhe
 
 test("a conversa guardada usa a chave v3 (os índices da v2 não valem mais, o passo do índice saiu)", () => {
   assert.equal(flow.FLOW_STORAGE_KEY, "rainha-ia:conversa:v3");
+});
+
+test("IA-1D item 1: /upload sempre começa do zero; só continua ao voltar do Kit de marca", async () => {
+  const conversation = await read(`${upload}/ConversationFlow.tsx`);
+  const marca = await read("app/(presentation-generator)/(dashboard)/marca/page.tsx");
+  // Sem parâmetro (menu, link, endereço, recarregar): recomeça e apaga rascunho e anexos guardados.
+  assert.equal(flow.shouldResumeConversation(new URLSearchParams("")), false);
+  assert.equal(flow.shouldResumeConversation(new URLSearchParams("foo=1")), false);
+  assert.equal(flow.shouldResumeConversation(new URLSearchParams("retomar=1")), true);
+  assert.equal(flow.shouldResumeConversation(new URLSearchParams("visual=empresa")), true);
+  assert.match(conversation, /if \(!resume\) await clearConversationState\(\)/);
+  assert.match(conversation, /if \(!resume\) return null/);
+  // Ao voltar, o parâmetro sai do endereço: recarregar depois recomeça.
+  assert.match(conversation, /params\.delete\(RESUME_PARAM\)/);
+  // Os dois caminhos de volta do Kit levam o parâmetro.
+  assert.match(marca, /href="\/upload\?retomar=1"/);
+  assert.match(marca, /router\.push\("\/upload\?visual=empresa"\)/);
+  // O Kit já salvo nunca é apagado por esse recomeço.
+  assert.doesNotMatch(conversation, /BrandKitApi|brand-kit/);
+});
+
+test("IA-1D item 9: venda e produtos/serviços sugerem Venda; Divertido só com sinal explícito", () => {
+  assert.equal(
+    flow.suggestTone("Preciso apresentar meus serviços e produtos para um possível cliente"),
+    "sales_pitch",
+  );
+  for (const text of ["proposta para o cliente", "orçamento do projeto", "vamos vender o plano anual"]) {
+    assert.equal(flow.suggestTone(text), "sales_pitch", text);
+  }
+  for (const text of ["uma apresentação divertida para o time", "festa de fim de ano", "conteúdo descontraído para redes sociais", "brincadeira de integração"]) {
+    assert.equal(flow.suggestTone(text), "funny", text);
+  }
+  // Sem sinal, Profissional; "equipe" e "amigos" sozinhos não bastam.
+  for (const text of ["relatório mensal da equipe", "reunião com amigos da diretoria", "resultados do trimestre"]) {
+    assert.equal(flow.suggestTone(text), "professional", text);
+  }
+});
+
+test("IA-1D item 11: a barra lateral some no celular em /upload e /marca, sem mudar o computador", async () => {
+  const sidebar = await read("app/(presentation-generator)/(dashboard)/Components/SidebarSwitch.tsx");
+  assert.match(sidebar, /HIDE_ON_PHONE_PATHS = \["\/upload", "\/marca"\]/);
+  assert.match(sidebar, /className="hidden sm:contents"/);
 });

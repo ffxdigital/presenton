@@ -639,7 +639,7 @@ def test_create_presentation_applies_brand_theme_and_voice(fake_async_session):
     assert presentation.instructions.startswith(
         f"Foque em dados.\n\n{BRAND_VOICE_HEADING}\nTom direto.\n\nGENERATION RULES"
     )
-    assert "do not generate another closing slide" in presentation.instructions
+    assert "includes both" in presentation.instructions
 
 
 def test_create_presentation_without_brand_kit_keeps_theme_and_instructions(

@@ -216,7 +216,8 @@ def generation_rules_block(application: Optional[BrandKitApplication]) -> str:
     """Regras curtas para a IA geradora (IA-1C, D1 a D6). Valem com ou sem Kit de marca."""
     lines = [
         GENERATION_RULES_HEADING,
-        "- Every presentation has a cover slide and a closing slide. Never ask the user about them.",
+        "- Every presentation has a cover slide and a closing slide. Never ask the user about them. "
+        "The requested number of slides includes both: the first is the cover and the last is the closing slide.",
         "- Table of contents: follow the Include Table Of Contents setting; do not mention or ask about it.",
         "- Logo: when a brand logo is provided it must appear on the cover and on the closing slide; "
         "elsewhere place it as each layout suggests. Everything stays editable.",
@@ -229,10 +230,6 @@ def generation_rules_block(application: Optional[BrandKitApplication]) -> str:
         "- Element colors (charts, tables and other details): use the brand element colors in the order "
         "Color 1 to Color 6 when they are provided.",
     ]
-    if application is not None:
-        lines.append(
-            "- The app appends the brand closing slide at the end; do not generate another closing slide."
-        )
     return "\n".join(lines)
 
 

@@ -35,7 +35,7 @@ test("as quatro seções ficam uma abaixo da outra, e dentro de Identidade a ord
   for (const id of ["identidade", "tipografia", "rodape", "conteudo"]) {
     assert.match(page, new RegExp(`<section id="${id}"`));
   }
-  const order = ['id="brand-name"', 'data-testid="brand-import-card"', '<Card id="cores"', 'testId="brand-logo-main"', "Usar nas novas apresentações"].map((marker) => page.indexOf(marker));
+  const order = ['id="brand-name"', 'data-testid="brand-import-site"', 'data-testid="brand-import-deck"', '<Card id="cores"', 'testId="brand-logo-main"', "Usar nas novas apresentações"].map((marker) => page.indexOf(marker));
   assert.ok(order.every((index) => index > 0), "falta um bloco");
   assert.deepEqual([...order].sort((a, b) => a - b), order, "ordem dos blocos de Identidade");
 });

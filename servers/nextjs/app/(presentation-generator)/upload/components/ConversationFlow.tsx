@@ -18,8 +18,7 @@ import { Building2, Palette } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
   BRIEF_PLACEHOLDERS,
-  CREATING_EXTRA,
-  CREATING_MESSAGE,
+  RESUME_PARAM,
   EMPTY_BRIEF_MESSAGE,
   FLOW_STORAGE_KEY,
   FLOW_TONE_OPTIONS,
@@ -27,6 +26,7 @@ import {
   defaultIncludeIndex,
   detectLanguage,
   parseFlowSnapshot,
+  shouldResumeConversation,
   stepsFor,
   suggestSlideCount,
   suggestTone,
@@ -183,9 +183,8 @@ export type ConversationFlowProps = {
   hasDesignReference: boolean;
   generating: boolean;
   onGenerate: () => void;
-  /** Tudo o que saiu da frente: modo, referências de design, ajustes avançados.
-   *  Aparece só no resumo final, atrás do link "Opções avançadas". */
-  moreAdjustments: ReactNode;
+  /** IA-1D, item 7: "Meus templates como referência" aparece na tela do Visual (só quem tem template salvo vê algo). */
+  templateReferences?: ReactNode;
 };
 
 export default function ConversationFlow(props: ConversationFlowProps) {
@@ -203,7 +202,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     hasDesignReference,
     generating,
     onGenerate,
-    moreAdjustments,
+    templateReferences,
   } = props;
 
   const router = useRouter();
@@ -216,7 +215,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const [draftSlides, setDraftSlides] = useState("");
   const [draftLanguage, setDraftLanguage] = useState<string>(LanguageType.Portuguese);
   const [briefError, setBriefError] = useState("");
-  const [showMore, setShowMore] = useState(false);
   const [showStyles, setShowStyles] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [restored, setRestored] = useState(false);
@@ -242,7 +240,12 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   // Restaura a conversa guardada no navegador (recarregar ou trocar de aba não perde nada).
   useEffect(() => {
     let cancelled = false;
+    // IA-1D, item 1: a conversa sempre começa do zero. Só continua de onde parou quando a pessoa
+    // volta do Kit de marca (link "Voltar para a conversa" ou kit salvo).
+    const params = new URLSearchParams(window.location.search);
+    const resume = shouldResumeConversation(params);
     const snapshot = (() => {
+      if (!resume) return null;
       try {
         return parseFlowSnapshot(localStorage.getItem(FLOW_STORAGE_KEY));
       } catch {
@@ -250,6 +253,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       }
     })();
     (async () => {
+      if (!resume) await clearConversationState();
       if (snapshot) {
         onConfigChange("prompt", snapshot.prompt);
         if (snapshot.slides) onConfigChange("slides", snapshot.slides);
@@ -264,12 +268,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         if (!cancelled && saved.length > 0) onFilesChange(saved);
       }
       // Volta do Kit de marca (/marca salvou o kit): o visual da empresa já fica escolhido.
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("visual") === "empresa") {
-        onVisualChange({ kind: "company" });
-        returnToSummary.current = true;
-        setReturnTick((tick) => tick + 1);
+      if (resume) {
+        if (params.get("visual") === "empresa") {
+          onVisualChange({ kind: "company" });
+          returnToSummary.current = true;
+          setReturnTick((tick) => tick + 1);
+        }
         params.delete("visual");
+        params.delete(RESUME_PARAM);
         const query = params.toString();
         window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
       }
@@ -724,6 +730,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     }}
                   />
                 )}
+                {templateReferences}
               </div>
             ) : (
               <UserBubble onEdit={edit} label="visual">
@@ -787,18 +794,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                 >
                   Criar minha apresentação
                 </button>
-                <div data-testid="flow-more">
-                  <button
-                    type="button"
-                    aria-expanded={showMore}
-                    onClick={() => setShowMore((value) => !value)}
-                    className="inline-flex min-h-[44px] items-center text-[13px] text-[#6B7280] underline underline-offset-2 hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]"
-                    data-testid="flow-more-toggle"
-                  >
-                    Opções avançadas
-                  </button>
-                  {showMore && <div className="mt-2 space-y-6 pb-4">{moreAdjustments}</div>}
-                </div>
               </div>
             )}
           </div>
@@ -811,11 +806,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     <div className="relative mx-auto w-full max-w-[600px] px-4 font-manrope" data-testid="conversation-flow">
       <div role="log" aria-live="polite" className="space-y-6">
         {steps.slice(0, reached + 1).map((name, index) => renderStep(name, index))}
-        {generating && (
-          <AnaBubble testId="ana-bubble-creating">
-            {CREATING_MESSAGE} {CREATING_EXTRA}
-          </AnaBubble>
-        )}
       </div>
 
       <div className="mt-6 flex justify-center gap-1.5" aria-hidden="true">

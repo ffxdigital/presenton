@@ -14,6 +14,9 @@ export function isReturningToConversation(pathname: string | null, search: strin
   return pathname === "/marca" && new URLSearchParams(search).get("retorno") === "upload";
 }
 
+/** IA-1D, item 11: no celular a barra do painel some em /upload e /marca; a conversa usa a largura toda. */
+export const HIDE_ON_PHONE_PATHS = ["/upload", "/marca"];
+
 /** Páginas de conta usam o menu próprio; as demais, o menu do painel. */
 export default function SidebarSwitch(props: Props) {
   const pathname = usePathname();
@@ -24,5 +27,10 @@ export default function SidebarSwitch(props: Props) {
     () => false,
   );
   if (hidden) return null;
-  return ACCOUNT_PATHS.includes(pathname) ? <AccountSidebar /> : <DashboardSidebar {...props} />;
+  const sidebar = ACCOUNT_PATHS.includes(pathname) ? <AccountSidebar /> : <DashboardSidebar {...props} />;
+  if (pathname && HIDE_ON_PHONE_PATHS.includes(pathname)) {
+    // "contents" no computador: o invólucro não existe para o layout, nada muda lá.
+    return <div className="hidden sm:contents" data-testid="sidebar-phone-wrapper">{sidebar}</div>;
+  }
+  return sidebar;
 }

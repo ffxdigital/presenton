@@ -444,8 +444,10 @@ def test_generation_rules_cover_d1_to_d6_with_and_without_kit():
         "Color 1 to Color 6",  # D6
     ):
         assert expected.lower() in without_kit.lower(), expected
-    assert "do not generate another closing slide" not in without_kit
-    assert "do not generate another closing slide" in generation_rules_block(APPLICATION)
+    # IA-1D, item 8: o número de slides inclui capa e encerramento, com ou sem kit.
+    assert "includes both" in without_kit
+    assert "includes both" in generation_rules_block(APPLICATION)
+    assert "appends the brand closing slide" not in generation_rules_block(APPLICATION)
     merged = merge_generation_rules("Foque em dados.", None)
     assert merged.startswith("Foque em dados.") and GENERATION_RULES_HEADING in merged
     # Não duplica quando o bloco já está nas instruções.
