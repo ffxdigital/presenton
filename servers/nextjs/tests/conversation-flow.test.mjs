@@ -192,6 +192,10 @@ test("B4: /upload usa a moldura do painel, sem logo no cabeçalho e sem rodapé"
   assert.match(page, /<SidebarSwitch[\s\S]*<GenerateHeader/);
   assert.match(page, /data-testid="upload-panel"[\s\S]*Transforme ideias em[\s\S]*<UploadPage/);
   assert.doesNotMatch(page, /<footer/);
+  // Medidas do print da Ana (tela a 125%): painel de 688 px na cor do fundo do app, título de 36 px, centralizado na altura.
+  assert.match(page, /max-w-\[688px\][^"]*bg-\[#FBFCFD\]/);
+  assert.match(page, /sm:text-\[36px\]/);
+  assert.match(page, /<main className="[^"]*justify-center/);
 });
 
 test("B5: sem foto lateral; o avatar recortado da Ana segue no balão", async () => {

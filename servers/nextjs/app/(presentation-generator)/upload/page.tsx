@@ -59,13 +59,13 @@ const page = () => {
       />
       <div className="relative flex min-h-dvh w-full min-w-0 flex-col bg-white">
         <GenerateHeader showLogo={false} />
-        <main className="flex flex-1 flex-col px-4 pb-10 pt-6 sm:pt-[60px]">
+        <main className="flex flex-1 flex-col justify-center px-4 py-6 sm:pb-[106px] sm:pt-10">
           <section
             data-testid="upload-panel"
-            className="mx-auto w-full max-w-[860px] rounded-3xl bg-[#F8F9FB] pt-8 sm:pt-10"
+            className="mx-auto w-full max-w-[688px] rounded-2xl bg-[#FBFCFD] pb-8 pt-6 sm:rounded-none sm:pt-2"
           >
             <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
-              <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[44px]">
+              <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[36px]">
                 <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
               </h1>
             </div>
