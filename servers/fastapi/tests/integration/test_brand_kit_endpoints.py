@@ -439,7 +439,8 @@ def test_import_returns_suggestion_without_saving(env, monkeypatch):
     calls = _fake_import(monkeypatch, SUGGESTION)
     response = client.post("/brand-kit/import", json={"url": "acme.com.br"}, headers=as_(OWNER_A))
     assert response.status_code == 200
-    assert response.json() == SUGGESTION
+    # brand_colors e office_default_theme têm valor padrão quando o serviço não manda.
+    assert response.json() == {**SUGGESTION, "brand_colors": [], "office_default_theme": False}
     assert calls == ["acme.com.br"]
     assert client.get("/brand-kit", headers=as_(OWNER_A)).json() is None
 

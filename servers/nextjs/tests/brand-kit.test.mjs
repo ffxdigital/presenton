@@ -483,11 +483,10 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
     assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
   }
   assert.match(page, /Fonte dos títulos/);
-  // Importar de um site: sugestão revisada antes de aplicar; logo vai junto ao salvar.
+  // Importar de um site: aplicado direto nos campos (IA-1C, A5); logo vai junto ao salvar.
   assert.match(page, /Pelo site da empresa/);
   assert.match(page, /BrandKitApi\.importFromSite\(importUrl\.trim\(\)\)/);
-  assert.match(page, /applyBrandImport\(current, result\)/);
-  assert.match(page, /Usar no meu kit/);
+  assert.match(page, /applyBrandImport\(current, combined, handEdited\.current\)/);
   assert.match(page, /BrandKitApi\.uploadLogo\(pendingLogo\.variant, pendingLogo\.file\)/);
   // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
   assert.match(page, /Aplicação nos slides/);
@@ -731,7 +730,7 @@ test("sample deck prompt carries the company name and the site text, and forbids
   assert.match(lib.brandSampleDeckPrompt({ ...base, name: null }), /acme\.com\.br/);
 });
 
-test("brand kit page follows the IA-1B order: name, two import cards, found card, colors", async () => {
+test("brand kit page follows the order: name, site block, deck block, colors", async () => {
   const { readFile } = await import("node:fs/promises");
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   const at = (text) => {
@@ -745,10 +744,7 @@ test("brand kit page follows the IA-1B order: name, two import cards, found card
   assert.ok(at("Nome da marca") < at("Pelo site da empresa"));
   assert.ok(at("Pelo site da empresa") < at("Por uma apresentação da empresa"));
   assert.ok(at("Por uma apresentação da empresa") < at("Ou preencher à mão"));
-  assert.ok(at("Ou preencher à mão") < at("Encontrei isto na sua empresa"));
-  assert.ok(at("Encontrei isto na sua empresa") < at('id="cores"'));
-  assert.match(page, /Usar no meu kit/);
-  assert.match(page, /Descartar/);
+  assert.ok(at("Ou preencher à mão") < at('id="cores"'));
   // A apresentação de exemplo saiu: a prévia ao lado já mostra o resultado.
   assert.doesNotMatch(page, /brand-import-sample-deck|Aplicar e gerar apresentação de exemplo|generation_mode: "smart"/);
   // Bolinhas com seletor; o código fica atrás de "Digitar código".
@@ -808,7 +804,7 @@ test("changing only the primary color re-derives what was derived and keeps what
   assert.ok(lib.contrastRatio(next.text, next.background) >= lib.MIN_TEXT_CONTRAST);
 });
 
-test("applyBrandImport applies the full palette, footer and contact, and keeps typed footer", () => {
+test("applyBrandImport applies the full palette and contact, but never fills the footer", () => {
   const suggestion = {
     source_url: "https://acme.com.br/",
     name: "Acme",
@@ -826,7 +822,8 @@ test("applyBrandImport applies the full palette, footer and contact, and keeps t
   const applied = lib.applyBrandImport(form(), suggestion);
   assert.deepEqual([applied.background, applied.text, applied.card, applied.stroke], ["#fbfcfd", "#0e1116", "#ffffff", "#e3e6eb"]);
   assert.deepEqual(applied.graph, ["#0078d4", "#0064b0", "#d3423d", "#fdbe4a"]);
-  assert.equal(applied.footerText, "acme.com.br");
+  // IA-1C, C1 regra 5: o rodapé não é preenchido sozinho.
+  assert.equal(applied.footerText, "");
   assert.equal(applied.closingContact, "oi@acme.com.br");
   assert.equal(lib.applyBrandImport(form({ footerText: "meu rodapé" }), suggestion).footerText, "meu rodapé");
   assert.deepEqual(lib.fontSubstitutionNotice(suggestion), [

@@ -84,7 +84,7 @@ test("page has collapsible sections, an unsaved-changes notice and a compact imp
   assert.match(page, /data-testid="brand-save-state"/);
   assert.match(page, /Alterações não salvas/);
   assert.match(page, /data-testid="brand-import-collapsed"/);
-  assert.match(page, /importOpen \?\? \(!kit \|\| Boolean\(suggestion\)\)/);
+  assert.match(page, /importOpen \?\? \(!kit \|\| importActive\)/);
   assert.match(page, /max-w-\[1480px\]/);
 });
 

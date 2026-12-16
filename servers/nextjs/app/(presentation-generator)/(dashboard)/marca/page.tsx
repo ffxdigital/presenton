@@ -27,6 +27,8 @@ import {
 import { ensureLocalFontLoaded } from "@/components/slide-editor/text/local-fonts";
 import {
   applyBrandImport,
+  brandImportStatusText,
+  combineBrandImports,
   fontSubstitutionNotice,
   rederivePaletteForPrimary,
   withDerivedPalette,
@@ -35,6 +37,8 @@ import {
   brandImportLogoDataUrl,
   brandImportLogoFile,
   describeBrandImport,
+  type BrandImportField,
+  type BrandImportStatus,
   type BrandImportSuggestion,
   BRAND_AUDIENCE_MAX_LENGTH,
   BRAND_CLOSING_CONTACT_MAX_LENGTH,
@@ -421,23 +425,6 @@ function FontUploadButton({ disabled, onFile }: { disabled: boolean; onFile: (fi
   );
 }
 
-/** Papéis das cores encontradas, com o nome simples de cada uma. */
-function suggestionColorRoles(suggestion: BrandImportSuggestion): Array<{ label: string; color: string }> {
-  const roles: Array<{ label: string; color: string }> = [];
-  const add = (label: string, color?: string) => {
-    const hex = normalizeHexInput(color ?? "");
-    if (hex) roles.push({ label, color: hex });
-  };
-  add("Principal", suggestion.colors.primary);
-  add("Fundo", suggestion.colors.background);
-  add("Texto", suggestion.colors.text);
-  const accents = (suggestion.graph ?? []).filter(
-    (color) => normalizeHexInput(color) !== normalizeHexInput(suggestion.colors.primary ?? ""),
-  );
-  accents.slice(0, 3).forEach((color) => add("Destaque", color));
-  return roles;
-}
-
 function GuidelineField({
   id,
   label,
@@ -513,7 +500,16 @@ export default function MarcaPage() {
   const importDeckInput = useRef<HTMLInputElement>(null);
   // No celular a prévia começa fechada para o formulário aparecer primeiro.
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [suggestion, setSuggestion] = useState<BrandImportSuggestion | null>(null);
+  // IA-1C: site e apresentação são importados cada um no seu bloco; o resultado
+  // soma os dois (regras do C1) e é aplicado direto nos campos, sem confirmação.
+  const [imports, setImports] = useState<{ site?: BrandImportSuggestion; pptx?: BrandImportSuggestion }>({});
+  const [importStatus, setImportStatus] = useState<{ site: BrandImportStatus; pptx: BrandImportStatus }>({
+    site: "idle",
+    pptx: "idle",
+  });
+  // Campos que a pessoa mexeu à mão: a importação nunca os sobrescreve.
+  const handEdited = useRef<Set<BrandImportField>>(new Set());
+  const logoFromImport = useRef(false);
   const [fontNotices, setFontNotices] = useState<string[]>([]);
   const [splitFontsChoice, setSplitFontsChoice] = useState(false);
   const [writeOwnVoice, setWriteOwnVoice] = useState(false);
@@ -581,7 +577,13 @@ export default function MarcaPage() {
   // Antes de qualquer retorno antecipado: hooks precisam rodar sempre na mesma ordem.
   const fontChoices = useMemo(() => brandFontChoices(fonts), [fonts]);
 
-  const update = (patch: Partial<BrandKitForm>) => setForm((current) => ({ ...current, ...patch }));
+  const markHandEdited = (patch: Partial<BrandKitForm>) => {
+    for (const key of Object.keys(patch)) handEdited.current.add(key as BrandImportField);
+  };
+  const update = (patch: Partial<BrandKitForm>) => {
+    markHandEdited(patch);
+    setForm((current) => ({ ...current, ...patch }));
+  };
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -617,6 +619,10 @@ export default function MarcaPage() {
       await BrandKitApi.remove();
       setKit(null);
       setPendingLogo(null);
+      setImports({});
+      setImportStatus({ site: "idle", pptx: "idle" });
+      handEdited.current.clear();
+      logoFromImport.current = false;
       setForm(withDerivedPalette(EMPTY_BRAND_FORM));
       flash("ok", "Kit de marca apagado.");
     });
@@ -624,53 +630,61 @@ export default function MarcaPage() {
   const uploadLogo = (variant: LogoVariant, file: File | undefined) =>
     run(async () => {
       if (!file) return;
+      logoFromImport.current = false;
       setKit(await BrandKitApi.uploadLogo(variant, file));
       flash("ok", "Logo enviado.");
     });
 
-  const importSite = () =>
+  // Aplica a soma do site e da apresentação, sem sobrescrever o que a pessoa editou.
+  const applyImports = async (next: { site?: BrandImportSuggestion; pptx?: BrandImportSuggestion }) => {
+    const combined = combineBrandImports(next);
+    if (!combined) return;
+    setForm((current) => applyBrandImport(current, combined, handEdited.current));
+    setFontNotices(fontSubstitutionNotice(combined));
+    const hasLogo = Boolean(pendingLogo || kit?.logo_light_url || kit?.logo_dark_url);
+    // Logo enviado à mão ou já salvo no kit fica; o da importação entra só no lugar vazio
+    // ou no lugar do que veio de uma importação anterior.
+    if (combined.logo && (!hasLogo || logoFromImport.current)) {
+      const file = brandImportLogoFile(combined.logo);
+      if (kit) {
+        setKit(await BrandKitApi.uploadLogo(combined.logo.variant, file));
+      } else {
+        setPendingLogo({ variant: combined.logo.variant, file, dataUrl: brandImportLogoDataUrl(combined.logo) });
+      }
+      logoFromImport.current = true;
+    }
+  };
+
+  const runImport = (source: "site" | "pptx", read: () => Promise<BrandImportSuggestion>) =>
     run(async () => {
-      setSuggestion(null);
-      setFontNotices([]);
-      const result = await BrandKitApi.importFromSite(importUrl.trim());
-      if (!describeBrandImport(result).length) {
-        flash("error", "Não encontramos nome, cores, fontes nem logo nesse site. Preencha o kit à mão.");
+      setImportStatus((current) => ({ ...current, [source]: "reading" }));
+      let result: BrandImportSuggestion;
+      try {
+        result = await read();
+      } catch {
+        setImportStatus((current) => ({ ...current, [source]: "error" }));
         return;
       }
-      setSuggestion(result);
+      if (!describeBrandImport(result).length) {
+        setImportStatus((current) => ({ ...current, [source]: "error" }));
+        return;
+      }
+      const next = { ...imports, [source]: result };
+      setImports(next);
+      await applyImports(next);
+      setImportStatus((current) => ({ ...current, [source]: "done" }));
+      document.getElementById("cores")?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-  const importDeck = (file: File | undefined) =>
-    run(async () => {
-      if (!file) return;
-      setSuggestion(null);
-      try {
-        const result = await BrandKitApi.importFromPptx(file);
-        if (!describeBrandImport(result).length) {
-          flash("error", "Não encontramos cores, fontes nem logo nessa apresentação. Preencha o kit à mão.");
-          return;
-        }
-        setSuggestion(result);
-      } finally {
-        if (importDeckInput.current) importDeckInput.current.value = "";
-      }
-    });
+  const importSite = () => runImport("site", () => BrandKitApi.importFromSite(importUrl.trim()));
 
-  const applySuggestion = (result: BrandImportSuggestion) =>
-    run(async () => {
-      setForm((current) => applyBrandImport(current, result));
-      if (result.logo) {
-        const file = brandImportLogoFile(result.logo);
-        if (kit) {
-          setKit(await BrandKitApi.uploadLogo(result.logo.variant, file));
-        } else {
-          setPendingLogo({ variant: result.logo.variant, file, dataUrl: brandImportLogoDataUrl(result.logo) });
-        }
-      }
-      setSuggestion(null);
-      setFontNotices(fontSubstitutionNotice(result));
-      flash("ok", kit ? "Pronto. Revise os campos abaixo e salve o kit." : "Pronto. Revise os campos abaixo e salve o kit; o logo vai junto.");
+  // Anexou o .pptx: a leitura começa sozinha, sem botão extra.
+  const importDeck = (file: File | undefined) => {
+    if (!file) return;
+    void runImport("pptx", () => BrandKitApi.importFromPptx(file)).finally(() => {
+      if (importDeckInput.current) importDeckInput.current.value = "";
     });
+  };
 
   const removeLogo = (variant: LogoVariant) =>
     run(async () => {
@@ -702,7 +716,10 @@ export default function MarcaPage() {
     return <div className="p-10 font-syne text-sm text-[#6B6B6B]">Carregando…</div>;
   }
 
-  const changePrimary = (primary: string) => setForm((current) => rederivePaletteForPrimary(current, primary));
+  const changePrimary = (primary: string) => {
+    handEdited.current.add("primary");
+    setForm((current) => rederivePaletteForPrimary(current, primary));
+  };
   const paletteSuggestions = Array.from(
     new Set([form.primary, form.background, form.text, ...form.graph].map((color) => normalizeHexInput(color)).filter((color): color is string => Boolean(color))),
   );
@@ -719,7 +736,22 @@ export default function MarcaPage() {
     null;
   const previewLogos = { forLight: logoUrl("light"), forDark: logoUrl("dark") };
   const progress = brandSectionProgress(form, Boolean(previewLogos.forLight || previewLogos.forDark));
-  const importExpanded = importOpen ?? (!kit || Boolean(suggestion));
+  const importActive = importStatus.site !== "idle" || importStatus.pptx !== "idle";
+  const importExpanded = importOpen ?? (!kit || importActive);
+  const statusLine = (source: "site" | "pptx") => {
+    const text = brandImportStatusText(importStatus[source], source);
+    if (!text) return null;
+    return (
+      <p
+        role={importStatus[source] === "error" ? "alert" : "status"}
+        aria-live="polite"
+        data-testid={`brand-import-status-${source}`}
+        className={`text-sm ${importStatus[source] === "error" ? "text-red-700" : "text-[#0064B0]"}`}
+      >
+        {text}
+      </p>
+    );
+  };
   const warnings = [...(issues.textContrast ? [issues.textContrast] : []), ...(kit?.warnings ?? [])];
 
   return (
@@ -836,65 +868,64 @@ export default function MarcaPage() {
             </button>
           ) : (
             <div data-testid="brand-import-card" className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Card className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
-                  <div className="flex items-start gap-3">
-                    <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                    <div>
-                      <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
-                      <p className="text-xs text-[#6B6B6B]">Sugerimos nome, cores, fontes e logo. Você revisa antes de usar.</p>
-                    </div>
-                  </div>
-                  <form
-                    className="flex flex-col gap-2"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      if (importUrl.trim()) void importSite();
-                    }}
-                  >
-                    <Input
-                      ref={importUrlInput}
-                      aria-label="Endereço do site"
-                      placeholder="www.suaempresa.com.br"
-                      inputMode="url"
-                      value={importUrl}
-                      onChange={(event) => setImportUrl(event.target.value)}
-                      className="min-h-11 bg-white"
-                    />
-                    <Button type="submit" className="min-h-11" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
-                      {busy && !suggestion ? "Lendo o site…" : "Importar"}
-                    </Button>
-                  </form>
-                </Card>
-                <Card className="flex flex-col justify-between gap-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
-                  <div className="flex items-start gap-3">
-                    <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
-                      <p className="text-xs text-[#6B6B6B]">Lemos só as cores, as fontes e o logo do arquivo.</p>
-                    </div>
-                  </div>
-                  <input
-                    ref={importDeckInput}
-                    type="file"
-                    accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                    className="sr-only"
-                    aria-label="Anexar apresentação da empresa"
-                    onChange={(event) => void importDeck(event.target.files?.[0])}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    data-testid="brand-import-pptx"
-                    className="min-h-11 w-full border-[#0064B0] bg-white text-[#0064B0]"
-                    disabled={busy || Boolean(planNotice)}
-                    onClick={() => importDeckInput.current?.click()}
-                  >
-                    <Paperclip className="mr-2 h-4 w-4" aria-hidden="true" />
-                    Anexar .pptx
-                  </Button>
-                </Card>
+              <div>
+                <p id="brand-import-title" className="text-sm font-semibold text-[#1F1D2A]">Importar da sua empresa</p>
+                <p className="text-xs text-[#6B6B6B]">Use o site, uma apresentação ou os dois. Eu leio nome, cores, fontes e logo.</p>
               </div>
+              {/* Dois blocos, um embaixo do outro: cada um funciona sozinho e o segundo soma ao primeiro. */}
+              <Card data-testid="brand-import-site" className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
+                <div className="flex items-start gap-3">
+                  <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
+                </div>
+                <form
+                  className="flex flex-col gap-2 sm:flex-row"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (importUrl.trim()) void importSite();
+                  }}
+                >
+                  <Input
+                    ref={importUrlInput}
+                    aria-label="Endereço do site"
+                    placeholder="www.suaempresa.com.br"
+                    inputMode="url"
+                    value={importUrl}
+                    onChange={(event) => setImportUrl(event.target.value)}
+                    className="min-h-11 bg-white"
+                  />
+                  <Button type="submit" className="min-h-11 sm:w-32" disabled={busy || !importUrl.trim() || Boolean(planNotice)}>
+                    Importar
+                  </Button>
+                </form>
+                {statusLine("site")}
+              </Card>
+              <Card data-testid="brand-import-deck" className="space-y-3 border-[#0064B0]/30 bg-[#F5F9FD] p-5">
+                <div className="flex items-start gap-3">
+                  <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
+                </div>
+                <input
+                  ref={importDeckInput}
+                  type="file"
+                  accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                  className="sr-only"
+                  aria-label="Anexar apresentação da empresa"
+                  onChange={(event) => importDeck(event.target.files?.[0])}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="brand-import-pptx"
+                  className="min-h-11 w-full border-[#0064B0] bg-white text-[#0064B0] sm:w-auto"
+                  disabled={busy || Boolean(planNotice)}
+                  onClick={() => importDeckInput.current?.click()}
+                >
+                  <Paperclip className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Anexar .pptx
+                </Button>
+                {statusLine("pptx")}
+              </Card>
               <a
                 href="#cores"
                 data-testid="brand-fill-by-hand"
@@ -902,72 +933,6 @@ export default function MarcaPage() {
               >
                 Ou preencher à mão
               </a>
-              {suggestion ? (
-                <Card data-testid="brand-import-suggestion" className="space-y-4 border-[#0064B0]/40 bg-white p-5 shadow-sm">
-                  <p className="text-sm font-semibold text-[#1F1D2A]">Encontrei isto na sua empresa</p>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {suggestion.logo ? (
-                      <img
-                        src={brandImportLogoDataUrl(suggestion.logo)}
-                        alt="Logo encontrado"
-                        className="h-12 max-w-[140px] rounded border border-[#E1E1E5] object-contain p-1"
-                        style={{ background: suggestion.logo.variant === "dark" ? "#101418" : "#ffffff" }}
-                      />
-                    ) : null}
-                    {suggestion.name ? <span className="text-base font-semibold text-[#1F1D2A]">{suggestion.name}</span> : null}
-                  </div>
-                  <ul className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Cores encontradas">
-                    {suggestionColorRoles(suggestion).map((role) => (
-                      <li key={`${role.label}-${role.color}`} className="inline-flex items-center gap-2 text-xs text-[#475467]">
-                        <span
-                          className="h-6 w-6 rounded-full border border-black/10"
-                          style={{ background: role.color }}
-                          aria-hidden="true"
-                        />
-                        {role.label}
-                      </li>
-                    ))}
-                  </ul>
-                  {suggestion.heading_font || suggestion.body_font ? (
-                    <div className="space-y-1">
-                      {suggestion.heading_font ? (
-                        <p className="text-lg text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.heading_font.name}", sans-serif` }}>
-                          Títulos: {suggestion.heading_font.name}
-                        </p>
-                      ) : null}
-                      {suggestion.body_font ? (
-                        <p className="text-sm text-[#1F1D2A]" style={{ fontFamily: `"${suggestion.body_font.name}", sans-serif` }}>
-                          Texto: {suggestion.body_font.name}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {fontSubstitutionNotice(suggestion).map((line) => (
-                    <p key={line} role="status" className="text-xs text-amber-800">
-                      {line}
-                    </p>
-                  ))}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="button"
-                      className="min-h-11"
-                      data-testid="brand-import-apply"
-                      onClick={() => void applySuggestion(suggestion)}
-                      disabled={busy}
-                    >
-                      Usar no meu kit
-                    </Button>
-                    <button
-                      type="button"
-                      className="min-h-11 text-sm text-[#475467] underline underline-offset-2"
-                      onClick={() => setSuggestion(null)}
-                      disabled={busy}
-                    >
-                      Descartar
-                    </button>
-                  </div>
-                </Card>
-              ) : null}
             </div>
           )}
 

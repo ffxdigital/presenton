@@ -113,3 +113,70 @@ def test_entities_in_the_theme_are_not_expanded():
 def test_endpoint_exists_for_pptx_import():
     paths = {route.path for route in kit_endpoint.BRAND_KIT_ROUTER.routes}
     assert any(path.endswith("/import-pptx") for path in paths)
+
+
+# --- IA-1C (C1): tema padrão do Office e cores achadas -----------------------
+
+OFFICE_THEME = THEME.replace('val="0057B8"', 'val="4472C4"').replace('val="FF6A13"', 'val="ED7D31"')
+
+SLIDE = """<?xml version="1.0" encoding="UTF-8"?>
+<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+ xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree>
+<a:solidFill><a:srgbClr val="C8102E"/></a:solidFill><a:solidFill><a:srgbClr val="C8102E"/></a:solidFill>
+<a:solidFill><a:srgbClr val="C8102E"/></a:solidFill><a:solidFill><a:srgbClr val="0A7C59"/></a:solidFill>
+<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:solidFill><a:srgbClr val="333333"/></a:solidFill>
+</p:spTree></p:cSld></p:sld>"""
+
+
+def _deck(theme: str, slides: dict[str, str] | None = None) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("ppt/presentation.xml", "<p:presentation xmlns:p='x'/>")
+        archive.writestr("ppt/theme/theme1.xml", theme)
+        archive.writestr("ppt/slideMasters/_rels/slideMaster1.xml.rels", MASTER_RELS)
+        for name, xml in (slides or {}).items():
+            archive.writestr(name, xml)
+    return buffer.getvalue()
+
+
+def test_own_theme_reports_found_brand_colors_without_derived_tones():
+    result = import_brand_from_pptx(_pptx(), "x.pptx")
+    assert result["office_default_theme"] is False
+    assert result["brand_colors"] == ["#0057B8", "#FF6A13", "#2E7D32", "#8E24AA", "#00897B", "#F9A825"]
+
+
+def test_office_default_theme_reads_the_colors_most_used_in_the_slides():
+    result = import_brand_from_pptx(_deck(OFFICE_THEME, {"ppt/slides/slide1.xml": SLIDE}), "x.pptx")
+    assert result["office_default_theme"] is True
+    # Cinzas, branco e preto ficam de fora; a mais usada vira a principal.
+    assert result["brand_colors"] == ["#C8102E", "#0A7C59"]
+    assert result["colors"]["primary"] == "#C8102E"
+    assert "#4472C4" not in result["graph"]
+
+
+def test_office_default_theme_without_brand_colors_returns_no_colors():
+    result = import_brand_from_pptx(_deck(OFFICE_THEME), "x.pptx")
+    assert result["office_default_theme"] is True
+    assert result["colors"] == {} and result["graph"] == [] and result["brand_colors"] == []
+
+
+def test_logo_falls_back_to_an_image_on_the_cover_slide():
+    rels = MASTER_RELS.replace(
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/>',
+        "",
+    )
+    cover_rels = (
+        '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/capa.png"/>'
+        "</Relationships>"
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("ppt/presentation.xml", "<p:presentation xmlns:p='x'/>")
+        archive.writestr("ppt/theme/theme1.xml", THEME)
+        archive.writestr("ppt/slideMasters/_rels/slideMaster1.xml.rels", rels)
+        archive.writestr("ppt/slides/slide1.xml", SLIDE)
+        archive.writestr("ppt/slides/_rels/slide1.xml.rels", cover_rels)
+        archive.writestr("ppt/media/capa.png", _png())
+    result = import_brand_from_pptx(buffer.getvalue(), "x.pptx")
+    assert result["logo"] and result["logo"]["source_url"] == "ppt/media/capa.png"
