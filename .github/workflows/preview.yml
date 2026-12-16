@@ -1,0 +1,159 @@
+name: Preview do PR
+
+# Sobe o app real (imagem de produção do Dockerfile) dentro do GitHub Actions e o
+# expõe por um túnel temporário do Cloudflare (trycloudflare.com, sem conta).
+# Não toca na VPS nem na main. O link vale enquanto o job roda (até ~5h30) e some
+# quando ele termina. Um novo push na branch troca o preview pelo novo.
+#
+# O link e a senha não aparecem em texto no log (o repositório é público): saem
+# cifrados com a chave pública abaixo, em "PREVIEW_SECRET=...". A chave privada
+# fica na pasta do projeto do Claude (preview/preview-key.pem) e decifra com:
+#   echo "<valor>" | base64 -d | openssl pkeyutl -decrypt -inkey preview-key.pem \
+#     -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+
+on:
+  push:
+    branches:
+      - "claude/project-thread-8xuf19"
+      - "preview/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PREVIEW_PUBLIC_KEY: |
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAurE2ImDa3s4fid+dWUhS
+    YNaa9lfx9aHdU+YB6HViq1NIZPMYvGC2FRKzHesmW8CJHbk2i+kDUK1T7PvNRngT
+    MGS1jnU4utgdWbldksDta79LEuOTQVqv17wItExBmkxlh0+EPjAc2pVUJ1ntPfoC
+    LtFT9E3KlXS/Ao0Hd0q97rVyMG/N+1q5r+B5SjJai90m4xCAlEKnQ9T8fr2oVTyV
+    XA42n6g3MLCSsfjIUGeoxNViHPWdu7Sxr43XWnJy+xQhGCSLAOFI5MpKtXvnrz3n
+    9X9AXdDNA/gh3aL9Ju9/q9HXsOCs/oYzMrZBh4pvvNRWdiTStrSsLCzVuw0lsouD
+    3QIDAQAB
+    -----END PUBLIC KEY-----
+
+jobs:
+  preview:
+    name: App real com link temporário
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: presenton-preview:local
+          build-args: |
+            INSTALL_CJK_FONTS=false
+            INSTALL_MEM0_NLP=false
+          cache-from: type=gha,scope=preview
+          cache-to: type=gha,scope=preview,mode=max
+
+      - name: Start tunnel
+        run: |
+          curl -fsSL -o /usr/local/bin/cloudflared \
+            https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /usr/local/bin/cloudflared
+          nohup cloudflared tunnel --no-autoupdate --url http://localhost:5001 > "${RUNNER_TEMP}/tunnel.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            URL=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "${RUNNER_TEMP}/tunnel.log" | head -1 || true)
+            [ -n "${URL}" ] && break
+            sleep 2
+          done
+          if [ -z "${URL}" ]; then
+            echo "O túnel não devolveu endereço."
+            exit 1
+          fi
+          echo "::add-mask::${URL}"
+          printf '%s' "${URL}" > "${RUNNER_TEMP}/preview-url"
+
+      - name: Start app
+        run: |
+          URL="$(cat "${RUNNER_TEMP}/preview-url")"
+          docker run -d --name presenton -p 5001:80 \
+            -e MIGRATE_DATABASE_ON_STARTUP=true \
+            -e PRESENTON_BRAND_KIT=1 \
+            -e PRESENTON_PUBLIC_URL="${URL}" \
+            -e START_OLLAMA=false \
+            -e PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium \
+            presenton-preview:local
+          for _ in $(seq 1 120); do
+            if curl -fsS http://localhost:5001/api/v1/auth/status > /dev/null 2>&1 \
+              && curl -fsS -o /dev/null http://localhost:5001/; then
+              echo "App no ar."
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs --tail 200 presenton
+          exit 1
+
+      - name: Create login and publish encrypted link
+        run: |
+          URL="$(cat "${RUNNER_TEMP}/preview-url")"
+          PASS="$(openssl rand -hex 12)"
+          echo "::add-mask::${PASS}"
+          curl -fsS -X POST http://localhost:5001/api/v1/auth/setup \
+            -H 'Content-Type: application/json' \
+            -d "{\"username\":\"ana\",\"password\":\"${PASS}\"}" > /dev/null
+          printf '%s\n' "${PREVIEW_PUBLIC_KEY}" > "${RUNNER_TEMP}/preview.pub"
+          SECRET="$(printf '%s\nana\n%s\n' "${URL}" "${PASS}" \
+            | openssl pkeyutl -encrypt -pubin -inkey "${RUNNER_TEMP}/preview.pub" \
+                -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            | base64 -w0)"
+          echo "PREVIEW_SECRET=${SECRET}"
+          {
+            echo "### Preview no ar"
+            echo
+            echo "Commit ${GITHUB_SHA}. Link e senha cifrados:"
+            echo
+            echo "PREVIEW_SECRET=${SECRET}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Check public link
+        run: |
+          URL="$(cat "${RUNNER_TEMP}/preview-url")"
+          for _ in $(seq 1 30); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' "${URL}/" || true)
+            echo "HTTP ${CODE}"
+            case "${CODE}" in 2*|3*) exit 0 ;; esac
+            sleep 5
+          done
+          exit 1
+
+      - name: Keep preview online
+        run: |
+          END=$(( $(date +%s) + 5*3600 + 20*60 ))
+          while [ "$(date +%s)" -lt "${END}" ]; do
+            if ! docker ps --filter name=presenton --filter status=running -q | grep -q .; then
+              echo "O app parou."
+              docker logs --tail 200 presenton
+              exit 1
+            fi
+            if ! pgrep -x cloudflared > /dev/null; then
+              echo "O túnel caiu."
+              exit 1
+            fi
+            sleep 60
+          done
+          echo "Tempo do preview esgotado. Rode de novo para gerar outro link."
