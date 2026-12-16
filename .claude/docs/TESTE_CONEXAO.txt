@@ -1,0 +1,1 @@
+Teste de conexao: arquivo criado pelo Claude da Ana em 2026-12-16 para validar escrita no repositorio. Pode apagar esta branch.
