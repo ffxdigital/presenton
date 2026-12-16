@@ -708,6 +708,10 @@ export type BrandImportSuggestion = {
   colors: { primary?: string; background?: string; text?: string; card?: string; stroke?: string };
   /** 4 a 6 cores de gráficos, a primeira é a principal. */
   graph?: string[];
+  /** Só as cores achadas na fonte (principal e destaques), sem as derivadas. */
+  brand_colors?: string[];
+  /** Apresentação com o tema padrão do Office: as cores vieram dos slides. */
+  office_default_theme?: boolean;
   heading_font: BrandFont | null;
   body_font: BrandFont | null;
   unmatched_fonts: string[];
@@ -747,27 +751,164 @@ export function describeBrandImport(suggestion: BrandImportSuggestion): string[]
   return found;
 }
 
-/** Aplica o que a sugestão encontrou e completa o resto da paleta; o restante do formulário continua. */
-export function applyBrandImport(form: BrandKitForm, suggestion: BrandImportSuggestion): BrandKitForm {
+/** Campos que a importação preenche e que a pessoa pode ter editado à mão. */
+export type BrandImportField =
+  | "name"
+  | "primary"
+  | "background"
+  | "text"
+  | "card"
+  | "stroke"
+  | "graph"
+  | "headingFont"
+  | "bodyFont"
+  | "closingContact";
+
+/**
+ * Aplica o que a sugestão encontrou e completa o resto da paleta; o restante do formulário continua.
+ *
+ * Regras (IA-1C, C1 e A5): o nome só entra se o campo estiver vazio; o que a pessoa
+ * editou à mão (`handEdited`) nunca é sobrescrito; o rodapé não é preenchido sozinho.
+ */
+export function applyBrandImport(
+  form: BrandKitForm,
+  suggestion: BrandImportSuggestion,
+  handEdited: ReadonlySet<BrandImportField> = new Set(),
+): BrandKitForm {
   const next: BrandKitForm = { ...form };
-  if (suggestion.name) next.name = suggestion.name.slice(0, 80);
+  const free = (field: BrandImportField) => !handEdited.has(field);
+  if (suggestion.name && !next.name.trim() && free("name")) next.name = suggestion.name.slice(0, 80);
   for (const key of ["primary", "background", "text", "card", "stroke"] as const) {
     const color = normalizeHexInput(suggestion.colors[key] ?? "");
-    if (color) next[key] = color;
+    if (color && free(key)) next[key] = color;
   }
   const graph = (suggestion.graph ?? [])
     .map((color) => normalizeHexInput(color))
     .filter((color): color is string => Boolean(color));
-  if (graph.length) next.graph = graph.slice(0, BRAND_MAX_GRAPH_COLORS);
-  if (suggestion.heading_font) next.headingFont = { ...suggestion.heading_font };
-  if (suggestion.body_font) next.bodyFont = { ...suggestion.body_font };
-  const footer = suggestion.footer_text?.trim();
-  if (footer && !next.footerText.trim()) next.footerText = footer.slice(0, BRAND_FOOTER_MAX_LENGTH);
+  if (graph.length && free("graph")) next.graph = graph.slice(0, BRAND_MAX_GRAPH_COLORS);
+  if (suggestion.heading_font && free("headingFont")) next.headingFont = { ...suggestion.heading_font };
+  else if (!suggestion.heading_font && suggestion.body_font && free("headingFont") && free("bodyFont")) {
+    // Uma fonte só na fonte importada: título e texto usam a mesma.
+    next.headingFont = null;
+  }
+  if (suggestion.body_font && free("bodyFont")) next.bodyFont = { ...suggestion.body_font };
   const contact = suggestion.closing_contact?.trim();
-  if (contact && !next.closingContact.trim()) {
+  if (contact && !next.closingContact.trim() && free("closingContact")) {
     next.closingContact = contactLines(contact).slice(0, BRAND_CLOSING_CONTACT_MAX_LINES).join("\n");
   }
   return withDerivedPalette(next);
+}
+
+/** Fontes genéricas do Office e do sistema: perdem para a fonte própria da marca (C1, regra 4). */
+export const GENERIC_BRAND_FONTS = [
+  "Calibri",
+  "Calibri Light",
+  "Aptos",
+  "Aptos Display",
+  "Arial",
+  "Times New Roman",
+  "Segoe UI",
+  "Cambria",
+  "Verdana",
+  "Tahoma",
+  "Georgia",
+] as const;
+
+export function isGenericBrandFont(name: string | null | undefined): boolean {
+  const key = (name ?? "").trim().toLowerCase();
+  return GENERIC_BRAND_FONTS.some((font) => font.toLowerCase() === key);
+}
+
+function pickBrandFont(site: BrandFont | null, deck: BrandFont | null): BrandFont | null {
+  if (!site || !deck) return deck ?? site;
+  if (isGenericBrandFont(deck.name) && !isGenericBrandFont(site.name)) return site;
+  // Própria contra genérica fica com a própria; duas próprias e diferentes, a da apresentação.
+  return deck;
+}
+
+function colorDistance(a: string, b: string): number {
+  const [ar, ag, ab] = hexToRgb(a);
+  const [br, bg, bb] = hexToRgb(b);
+  return Math.hypot(ar - br, ag - bg, ab - bb);
+}
+
+/** Lista sem repetidas nem quase iguais (mesma distância mínima do backend). */
+function distinctColors(colors: Array<string | null | undefined>): string[] {
+  const result: string[] = [];
+  for (const raw of colors) {
+    const color = normalizeHexInput(raw ?? "");
+    if (color && result.every((other) => colorDistance(color, other) >= 40)) result.push(color);
+  }
+  return result;
+}
+
+function hasImportedColors(suggestion: BrandImportSuggestion | null | undefined): suggestion is BrandImportSuggestion {
+  return Boolean(suggestion && normalizeHexInput(suggestion.colors.primary ?? ""));
+}
+
+/**
+ * Soma o que veio do site e da apresentação, com as regras do C1 da IA-1C:
+ * nome do site (ou da apresentação); logo do site e, sem ele, o da apresentação;
+ * cores com a apresentação como base e as do site que não estão nela como
+ * candidatas a destaque; fonte própria ganha da genérica e, entre duas próprias,
+ * vale a da apresentação; rodapé nunca. Com uma fonte só, devolve só ela.
+ */
+export function combineBrandImports(sources: {
+  site?: BrandImportSuggestion | null;
+  pptx?: BrandImportSuggestion | null;
+}): BrandImportSuggestion | null {
+  const { site, pptx } = sources;
+  if (!site || !pptx) {
+    const only = site ?? pptx;
+    return only ? { ...only, footer_text: null } : null;
+  }
+  const deckHasColors = hasImportedColors(pptx);
+  const base = deckHasColors ? pptx : hasImportedColors(site) ? site : pptx;
+  let graph = base.graph ?? [];
+  if (deckHasColors && hasImportedColors(site)) {
+    const deckBrand = pptx.brand_colors?.length ? pptx.brand_colors : [pptx.colors.primary];
+    const siteBrand = site.brand_colors?.length ? site.brand_colors : [site.colors.primary, ...(site.graph ?? [])];
+    graph = distinctColors([...deckBrand, ...siteBrand, ...(pptx.graph ?? [])]).slice(0, BRAND_MAX_GRAPH_COLORS);
+  }
+  const effectiveHeading = (suggestion: BrandImportSuggestion) => suggestion.heading_font ?? suggestion.body_font;
+  const body = pickBrandFont(site.body_font, pptx.body_font);
+  let heading = pickBrandFont(effectiveHeading(site), effectiveHeading(pptx));
+  if (heading && body && heading.name === body.name) heading = null;
+  const usedFonts = new Set([heading?.name, body?.name].filter(Boolean));
+  const substitutions = [...(site.font_substitutions ?? []), ...(pptx.font_substitutions ?? [])].filter(
+    (item, index, list) =>
+      usedFonts.has(item.used) && list.findIndex((other) => other.detected === item.detected) === index,
+  );
+  return {
+    source_url: `${site.source_url} + ${pptx.source_url}`,
+    name: site.name ?? pptx.name,
+    colors: { ...base.colors },
+    graph,
+    brand_colors: distinctColors([...(pptx.brand_colors ?? []), ...(site.brand_colors ?? [])]),
+    heading_font: heading,
+    body_font: body,
+    unmatched_fonts: Array.from(new Set([...(site.unmatched_fonts ?? []), ...(pptx.unmatched_fonts ?? [])])),
+    font_substitutions: substitutions,
+    footer_text: null,
+    closing_contact: site.closing_contact ?? null,
+    logo: site.logo ?? pptx.logo,
+    stylesheets_read: site.stylesheets_read,
+    site_summary: site.site_summary ?? null,
+  };
+}
+
+/** Linha de status da importação (IA-1C, A5), igual para o site e para a apresentação. */
+export type BrandImportStatus = "idle" | "reading" | "done" | "error";
+
+export function brandImportStatusText(status: BrandImportStatus, source: "site" | "pptx"): string | null {
+  if (status === "reading") return "Estou lendo o que a sua empresa já tem…";
+  if (status === "done") return "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser.";
+  if (status === "error") {
+    return source === "site"
+      ? "Não consegui ler esse site. Tente outro endereço ou preencha abaixo."
+      : "Não consegui ler essa apresentação. Tente outro arquivo ou preencha abaixo.";
+  }
+  return null;
 }
 
 /** "Sua fonte é X. Usei Y, a mais parecida. Se você tiver o arquivo, envie." */

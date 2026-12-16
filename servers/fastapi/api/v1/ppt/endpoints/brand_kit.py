@@ -222,6 +222,10 @@ class BrandImportResponse(BaseModel):
     name: Optional[str] = None
     colors: dict[str, str]
     graph: list[str] = Field(default_factory=list)
+    # Cores achadas na fonte (principal e destaques), sem as derivadas: o front
+    # usa para somar site e apresentação.
+    brand_colors: list[str] = Field(default_factory=list)
+    office_default_theme: bool = False
     heading_font: Optional[dict[str, str]] = None
     body_font: Optional[dict[str, str]] = None
     unmatched_fonts: list[str]
