@@ -91,7 +91,13 @@ test("site and deck together follow the C1 rules", () => {
   assert.equal(both.colors.primary, "#C8102E");
   assert.equal(both.colors.background, "#FFFFFF");
   assert.deepEqual(both.graph.slice(0, 5), ["#c8102e", "#0a7c59", "#0078d4", "#d3423d", "#fdbe4a"]);
-  assert.ok(both.graph.length <= lib.BRAND_MAX_GRAPH_COLORS);
+  assert.equal(both.graph.length, 6);
+  // Tema com 6 destaques próprios: ficam só eles (no máximo 6 cores, como no backend).
+  const fullDeck = lib.combineBrandImports({
+    site: site(),
+    pptx: deck({ brand_colors: ["#C8102E", "#0A7C59", "#6A1B9A", "#EF6C00", "#00838F", "#558B2F"] }),
+  });
+  assert.deepEqual(fullDeck.graph, ["#c8102e", "#0a7c59", "#6a1b9a", "#ef6c00", "#00838f", "#558b2f"]);
   // Fontes: própria (Sora/Manrope do site) ganha da genérica (Calibri da apresentação).
   assert.equal(both.heading_font.name, "Sora");
   assert.equal(both.body_font.name, "Manrope");

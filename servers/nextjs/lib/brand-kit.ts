@@ -819,6 +819,9 @@ export function isGenericBrandFont(name: string | null | undefined): boolean {
   return GENERIC_BRAND_FONTS.some((font) => font.toLowerCase() === key);
 }
 
+/** Cores de elementos que uma importação traz (igual ao `MAX_GRAPH` do backend). */
+export const BRAND_IMPORT_GRAPH_COLORS = 6;
+
 function pickBrandFont(site: BrandFont | null, deck: BrandFont | null): BrandFont | null {
   if (!site || !deck) return deck ?? site;
   if (isGenericBrandFont(deck.name) && !isGenericBrandFont(site.name)) return site;
@@ -868,7 +871,7 @@ export function combineBrandImports(sources: {
   if (deckHasColors && hasImportedColors(site)) {
     const deckBrand = pptx.brand_colors?.length ? pptx.brand_colors : [pptx.colors.primary];
     const siteBrand = site.brand_colors?.length ? site.brand_colors : [site.colors.primary, ...(site.graph ?? [])];
-    graph = distinctColors([...deckBrand, ...siteBrand, ...(pptx.graph ?? [])]).slice(0, BRAND_MAX_GRAPH_COLORS);
+    graph = distinctColors([...deckBrand, ...siteBrand, ...(pptx.graph ?? [])]).slice(0, BRAND_IMPORT_GRAPH_COLORS);
   }
   const effectiveHeading = (suggestion: BrandImportSuggestion) => suggestion.heading_font ?? suggestion.body_font;
   const body = pickBrandFont(site.body_font, pptx.body_font);
