@@ -36,6 +36,10 @@ test("active nav item matches the section and its subpages only", () => {
   assert.equal(state.isNavItemActive("/templates/abc", "/templates"), true);
   assert.equal(state.isNavItemActive("/templates-old", "/templates"), false);
   assert.equal(state.isNavItemActive(null, "/marca"), false);
+  // Criar apresentação faz parte do Painel.
+  assert.equal(state.isNavItemActive("/upload", "/dashboard"), true);
+  assert.equal(state.isNavItemActive("/upload", "/marca"), false);
+  assert.equal(state.isNavItemActive("/uploads", "/dashboard"), false);
 });
 
 test("the new-presentation button lives in the page header, not in the sidebar; labels and compact parts stay", async () => {

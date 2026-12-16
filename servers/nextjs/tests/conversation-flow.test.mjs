@@ -182,22 +182,28 @@ test("B3: capa e encerramento sempre incluídos, índice é Sim ou Não", async 
   assert.match(advanced, /onConfigChange\('includeTitleSlide', true\)/);
 });
 
-test("B4: o logo do cabeçalho vai ao início do app e o site fica só no rodapé", async () => {
+test("B4: /upload usa a moldura do painel, sem logo no cabeçalho e sem rodapé", async () => {
   const header = await read(`${upload}/GenerateHeader.tsx`);
   const page = await read("app/(presentation-generator)/upload/page.tsx");
-  assert.match(header, /<Link href="\/upload"[^>]*><Image src="\/logo-with-bg.png"/);
+  // O logo continua no cabeçalho de quem não tem barra lateral; o /upload o desliga.
+  assert.match(header, /\{showLogo \? <Link href="\/upload"[^>]*><Image src="\/logo-with-bg.png"/);
   assert.doesNotMatch(header, /rainhadoppt\.com\.br/);
-  assert.match(page, /<footer[\s\S]*rainhadoppt\.com\.br/);
+  assert.match(page, /<GenerateHeader showLogo=\{false\} \/>/);
+  assert.match(page, /<SidebarSwitch[\s\S]*<GenerateHeader/);
+  assert.match(page, /data-testid="upload-panel"[\s\S]*Transforme ideias em[\s\S]*<UploadPage/);
+  assert.doesNotMatch(page, /<footer/);
+  // Medidas do print da Ana (tela a 125%): painel de 688 px na cor do fundo do app, título de 36 px, centralizado na altura.
+  assert.match(page, /max-w-\[688px\][^"]*bg-\[#FBFCFD\]/);
+  assert.match(page, /sm:text-\[36px\]/);
+  assert.match(page, /<main className="[^"]*justify-center/);
 });
 
-test("B5: foto só no desktop e avatar recortado existem", async () => {
+test("B5: sem foto lateral; o avatar recortado da Ana segue no balão", async () => {
   const conversation = await read(`${upload}/ConversationFlow.tsx`);
-  assert.match(conversation, /\/ana-freire-notebook\.webp/);
-  assert.match(conversation, /hidden[^"]*lg:block/);
+  assert.doesNotMatch(conversation, /ana-freire-notebook\.webp|data-testid="ana-photo"/);
+  assert.match(conversation, /AVATAR_SRC = "\/ana-freire-avatar\.webp"/);
   const { stat } = await import("node:fs/promises");
   assert.ok((await stat(new URL("../public/ana-freire-avatar.webp", import.meta.url))).size > 0);
-  const photo = await stat(new URL("../public/ana-freire-notebook.webp", import.meta.url));
-  assert.ok(photo.size > 0 && photo.size <= 150 * 1024);
 });
 
 test("B6: Visual da minha empresa abre o Kit de marca direto e o retorno escolhe o visual", async () => {

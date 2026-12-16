@@ -44,7 +44,6 @@ import SupportingDoc from "./SupportingDoc";
 import { StyleGrid, type BrandVisualData } from "./PresentationVisualPicker";
 
 const AVATAR_SRC = "/ana-freire-avatar.webp";
-const PHOTO_SRC = "/ana-freire-notebook.webp";
 /** Kit de marca em tela cheia; ao salvar, a página volta para /upload?visual=empresa. */
 export const COMPANY_VISUAL_URL = "/marca?retorno=upload";
 const DB_NAME = "rainha-ia-conversa";
@@ -859,20 +858,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
 
   return (
     <div className="relative mx-auto w-full max-w-[600px] px-4 font-manrope" data-testid="conversation-flow">
-      {stepName === "content" && (
-        // Só no desktop: no celular a foto grande empurraria o campo para baixo.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={PHOTO_SRC}
-          alt="Ana Freire trabalhando no notebook"
-          data-testid="ana-photo"
-          loading="lazy"
-          width={600}
-          height={625}
-          style={{ width: "clamp(140px, calc((100vw - 600px) / 2 - 64px), 300px)" }}
-          className="absolute left-full top-0 ml-8 hidden h-auto rounded-2xl object-cover shadow-[0_8px_24px_rgba(14,17,22,0.12)] lg:block"
-        />
-      )}
       <div role="log" aria-live="polite" className="space-y-6">
         {steps.slice(0, reached + 1).map((name, index) => renderStep(name, index))}
         {generating && (

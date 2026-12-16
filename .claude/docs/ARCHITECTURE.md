@@ -93,7 +93,7 @@ O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentation
 
 ## Conversa de criação em `/upload` (Parte IA-1)
 
-`UploadPage` continua dono do estado (config, anexos, escolha de visual, roteamento Inteligente/Padrão, chamadas a `createPresentation`); `ConversationFlow` só decide COMO cada parâmetro é perguntado, um por vez, com a resposta sugerida já marcada. As sugestões (`utils/conversationFlow.ts`) são heurísticas locais, sem chamada a modelo. A conversa se persiste em `localStorage` (`rainha-ia:conversa:v1`) e os anexos em IndexedDB (`rainha-ia-conversa`), apagados quando a geração começa. Quando o Kit de Marca está desligado no servidor o passo do visual some e o seletor Inteligente/Padrão aparece em "Mais ajustes". Regra de produto: nenhum preço em nenhuma tela desta fluxo.
+`UploadPage` continua dono do estado (config, anexos, escolha de visual, roteamento Inteligente/Padrão, chamadas a `createPresentation`); `ConversationFlow` só decide COMO cada parâmetro é perguntado, um por vez, com a resposta sugerida já marcada. As sugestões (`utils/conversationFlow.ts`) são heurísticas locais, sem chamada a modelo. A conversa se persiste em `localStorage` (`rainha-ia:conversa:v1`) e os anexos em IndexedDB (`rainha-ia-conversa`), apagados quando a geração começa. Quando o Kit de Marca está desligado no servidor o passo do visual some e o seletor Inteligente/Padrão aparece em "Mais ajustes". Regra de produto: nenhum preço em nenhuma tela desta fluxo. A página usa a mesma moldura do painel (barra lateral de `(dashboard)/Components/SidebarSwitch`, importada direto em `upload/page.tsx` porque `/upload` fica fora do grupo `(dashboard)`), sem rodapé e com o logo só na barra.
 
 ## Kit de marca e importação (Parte IA-1B)
 
