@@ -34,6 +34,7 @@ from models.create_presentation_from_json import CreatePresentationFromJsonReque
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
 from utils.closing_slide import build_smart_closing_slide, smart_last_is_closing
+from utils.text_contrast import ensure_text_contrast
 from utils.brand_identity import BrandIdentity
 from utils.text_fit import slide_text_fit_validator
 from utils.ordered_slide_contents import (
@@ -2598,7 +2599,7 @@ async def stream_smart_presentation(
         async def emit_slide(index: int, slide: dict[str, str]) -> None:
             if index < 0 or index >= slide_count:
                 return
-            slide = {**slide, "html": ensure_brand_body_font(slide["html"], presentation.theme)}
+            slide = {**slide, "html": ensure_text_contrast(ensure_brand_body_font(slide["html"], presentation.theme))}
             streamed_slide = streamed_slides.get(index)
             if streamed_slide is None:
                 streamed_slide = SlideModel(
@@ -2765,7 +2766,7 @@ async def stream_smart_presentation(
         for index, slide in enumerate(deck["slides"]):
             if index in slides_by_index:
                 continue
-            slide = {**slide, "html": ensure_brand_body_font(slide["html"], final_presentation.theme)}
+            slide = {**slide, "html": ensure_text_contrast(ensure_brand_body_font(slide["html"], final_presentation.theme))}
             recovered_slide = SlideModel(
                 presentation=presentation_id,
                 layout_group="smart-html",

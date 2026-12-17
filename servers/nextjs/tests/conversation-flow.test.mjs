@@ -214,7 +214,8 @@ test("B4: /upload usa a moldura do painel, sem logo no cabeçalho e sem rodapé"
   assert.match(page, /data-testid="upload-panel"[\s\S]*Transforme ideias em[\s\S]*<UploadPage/);
   assert.doesNotMatch(page, /<footer/);
   // Medidas do print da Ana (tela a 125%): painel de 688 px na cor do fundo do app, título de 36 px, centralizado na altura.
-  assert.match(page, /max-w-\[688px\][^"]*bg-\[#FBFCFD\]/);
+  assert.match(page, /max-w-\[688px\][^"]*bg-white/);
+  assert.doesNotMatch(page, /FBFCFD/, "o cartão de /upload não tem fundo cinza (IA-1E, item 2)");
   assert.match(page, /sm:text-\[36px\]/);
   assert.match(page, /<main className="[^"]*justify-center/);
 });

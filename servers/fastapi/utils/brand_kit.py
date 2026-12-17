@@ -757,7 +757,9 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
     options = brand_slide_options(theme)
     colors = _theme_colors(theme)
     primary = str(colors.get("primary") or "#000000")
-    text_color = str(colors.get("primary_text") or _best_text_on(primary))
+    from utils.text_contrast import readable_text_on
+
+    text_color = readable_text_on(primary)  # IA-1E, item 4: texto claro quando o branco passa de 4,5:1
     family = _theme_font_name(theme)
     elements: list[dict[str, Any]] = [
         {
@@ -915,11 +917,48 @@ def sanitize_svg(data: bytes) -> bytes:
     if _local_name(root.tag) != "svg":
         raise LogoValidationError("not an svg document")
 
+    _inline_class_styles(root)
     _clean_children(root)
     _clean_attributes(root)
     ET.register_namespace("", "http://www.w3.org/2000/svg")
     ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     return ET.tostring(root, encoding="utf-8")
+
+
+_CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+_CLASS_SELECTOR = re.compile(r"^\.([A-Za-z_][\w-]*)$")
+
+
+def _inline_class_styles(root: ET.Element) -> None:
+    """Copia para o ``style`` de cada elemento as regras ``.classe{...}`` do ``<style>`` do SVG.
+
+    Muitos logos (exportados do Illustrator, por exemplo) pintam com classes (``.cls-1{fill:#d3423d}``).
+    Como ``<style>`` é descartado na limpeza, sem esta etapa as formas perderiam a cor e o logo
+    ficaria todo preto. Só seletores simples de classe entram; o resto é ignorado.
+    """
+    rules: dict[str, str] = {}
+    for element in root.iter():
+        if _local_name(element.tag) != "style" or not element.text:
+            continue
+        css = re.sub(r"/\*.*?\*/", "", element.text, flags=re.S)
+        for selectors, body in _CSS_RULE.findall(css):
+            if _UNSAFE_STYLE.search(body):
+                continue
+            for selector in selectors.split(","):
+                match = _CLASS_SELECTOR.match(selector.strip())
+                if match:
+                    declarations = body.strip().strip(";")
+                    if declarations:
+                        previous = rules.get(match.group(1))
+                        rules[match.group(1)] = f"{previous};{declarations}" if previous else declarations
+    if not rules:
+        return
+    for element in root.iter():
+        classes = (element.attrib.get("class") or "").split()
+        inherited = ";".join(rules[name] for name in classes if name in rules)
+        if inherited:
+            own = element.attrib.get("style", "").strip().strip(";")
+            element.set("style", f"{inherited};{own}" if own else inherited)
 
 
 def _local_name(tag: Any) -> str:

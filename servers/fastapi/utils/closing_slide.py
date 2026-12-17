@@ -105,11 +105,13 @@ def build_smart_closing_slide(theme: Any, language: Optional[str]) -> dict[str, 
     Usa a cor principal do tema quando existe e escolhe o texto pelo contraste; o logo do kit
     entra quando há um que contraste com o fundo. Acabamento visual fica para a etapa 2.
     """
-    from utils.brand_kit import _best_text_on, _theme_colors, _theme_font_name, pick_logo_variant
+    from utils.brand_kit import _theme_colors, _theme_font_name, pick_logo_variant
+
+    from utils.text_contrast import readable_text_on
 
     colors = _theme_colors(theme)
     background = str(colors.get("primary") or "#0F172A")
-    foreground = str(colors.get("primary_text") or _best_text_on(background))
+    foreground = readable_text_on(background)  # IA-1E, item 4: branco quando passa de 4,5:1
     family = _theme_font_name(theme, "heading") or _theme_font_name(theme) or "inherit"
     thanks, next_step = closing_message(language)
 
