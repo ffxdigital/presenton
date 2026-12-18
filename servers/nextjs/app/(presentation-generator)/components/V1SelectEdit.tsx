@@ -12,6 +12,7 @@ import { PresentationGenerationApi } from "../services/api/presentation-generati
 import { toast } from "sonner";
 import { Edit, Loader2, Sparkles } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 type HtmlSelectionEditorProps = {
   containerRef: RefObject<HTMLDivElement | null>;
   slide: any;
@@ -760,14 +761,13 @@ const HtmlSelectionEditor = ({
               >
                 Cancelar
               </button>
-              <button
+              <Button size="sm"
                 onClick={handleSubmitEdit}
                 style={{ cursor: "pointer" }}
                 disabled={updatingSelection}
-                className="px-4 py-1 rounded-md bg-[#0064B0] text-white hover:bg-[#0064B0] disabled:opacity-50 "
               >
                 {updatingSelection ? "Atualizando..." : "Aplicar"}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

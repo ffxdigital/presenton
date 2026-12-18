@@ -116,13 +116,9 @@ export default function AnthropicConfig({
 
             {/* Check for available models button - show when no models checked or no models found */}
             {(!modelsChecked || (modelsChecked && availableModels.length === 0)) && (
-              <button
+              <Button variant="outline" size="sm" className="mt-7"
                 onClick={fetchAvailableModels}
                 disabled={modelsLoading || !anthropicApiKey}
-                className={` mt-7 py-2.5 bg-[#F7F6F9] px-3.5 rounded-[48px] text-xs font-semibold text-[#101323] transition-all duration-200 border ${modelsLoading || !anthropicApiKey
-                  ? " border-gray-300 cursor-not-allowed text-gray-500"
-                  : " border-[#EDEEEF] text-blue-600 hover:bg-[#E8F0FF]/90 focus:ring-2 focus:ring-blue-500/20"
-                  }`}
               >
                 {modelsLoading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -132,7 +128,7 @@ export default function AnthropicConfig({
                 ) : (
                   "Verificar modelos disponíveis"
                 )}
-              </button>
+              </Button>
             )}
           </div>
           <div className="w-[295px]">

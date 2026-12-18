@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { Button } from "@/components/ui/button";
 type DeleteTemplateDialogProps = {
   isDeleting: boolean;
   open: boolean;
@@ -55,16 +56,14 @@ export function DeleteTemplateDialog({
         </div>
 
         <DialogFooter className="mt-8 gap-3 border-t border-[#F2F4F7] bg-[#FCFCFD] px-6 py-4 sm:flex-row sm:justify-end sm:space-x-0">
-          <button
-            className="inline-flex h-10 items-center justify-center rounded-[8px] border border-[#D0D5DD] bg-white px-4 text-[14px] font-medium text-[#344054] shadow-sm transition-colors hover:bg-[#F9FAFB] disabled:pointer-events-none disabled:opacity-60"
+          <Button variant="outline"
             disabled={isDeleting}
             onClick={() => onOpenChange(false)}
             type="button"
           >
             Cancelar
-          </button>
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-[8px] border border-[#D92D20] bg-[#D92D20] px-4 text-[14px] font-medium text-white shadow-sm transition-colors hover:bg-[#B42318] disabled:pointer-events-none disabled:opacity-70"
+          </Button>
+          <Button variant="destructive"
             disabled={isDeleting}
             onClick={onConfirm}
             type="button"
@@ -75,7 +74,7 @@ export function DeleteTemplateDialog({
               <Trash2 className="h-4 w-4" />
             )}
             {isDeleting ? "Excluindo" : "Excluir template"}
-          </button>
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

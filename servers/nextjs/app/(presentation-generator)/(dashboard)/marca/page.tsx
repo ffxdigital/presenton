@@ -173,13 +173,12 @@ function ColorField({
             />
             Mais cores
           </label>
-          <button
+          <Button variant="link" className="min-h-11"
             type="button"
             onClick={() => setTyping((current) => !current)}
-            className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
           >
             Digitar código
-          </button>
+          </Button>
           {typing ? (
             <Input
               aria-label={`Código da cor: ${label}`}
@@ -561,9 +560,9 @@ function LogoDropzone({
         </Button>
         <span className="text-xs text-[#6B6B6B]">PNG, JPG ou SVG</span>
         {url ? (
-          <button type="button" className="ml-auto min-h-11 text-xs text-red-600" disabled={disabled} onClick={onRemove}>
+          <Button variant="ghost" size="sm" className="ml-auto min-h-11 text-destructive hover:text-destructive" type="button" disabled={disabled} onClick={onRemove}>
             Remover
-          </button>
+          </Button>
         ) : null}
       </div>
     </div>
@@ -987,15 +986,14 @@ export default function MarcaPage() {
           </Card>
 
           {!importExpanded ? (
-            <button
+            <Button variant="outline" className="min-h-11 w-full justify-start border-dashed border-primary/40 bg-primary/5 text-primary"
               type="button"
               data-testid="brand-import-collapsed"
               onClick={() => setImportOpen(true)}
-              className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-dashed border-[#0064B0]/40 bg-[#F5F9FD] px-4 py-3 text-left font-manrope text-sm font-semibold text-[#0064B0] hover:bg-[#EBF3FB]"
             >
               <Globe className="h-4 w-4" aria-hidden="true" />
               Atualizar a partir de um site ou apresentação
-            </button>
+            </Button>
           ) : (
             <>
               <Card data-testid="brand-import-site" className="bg-[#F5F9FD] space-y-3 p-5">
@@ -1116,14 +1114,13 @@ export default function MarcaPage() {
                 onRemove={() => void removeLogo("dark")}
               />
             ) : (
-              <button
+              <Button variant="link" className="min-h-11"
                 type="button"
                 data-testid="brand-logo-dark-link"
                 onClick={() => setShowDarkLogo(true)}
-                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
               >
                 Tenho uma versão para fundo escuro
-              </button>
+              </Button>
             )}
           </Card>
 
@@ -1313,14 +1310,13 @@ export default function MarcaPage() {
               })}
             </div>
             {!showOwnVoice ? (
-              <button
+              <Button variant="link" className="min-h-11"
                 type="button"
                 data-testid="brand-voice-own"
                 onClick={() => setWriteOwnVoice(true)}
-                className="min-h-11 text-sm text-[#0064B0] underline underline-offset-2"
               >
                 Escrever o meu
-              </button>
+              </Button>
             ) : (
               <div className="space-y-2">
                 <label htmlFor="brand-voice" className="text-sm font-semibold text-[#1F1D2A]">

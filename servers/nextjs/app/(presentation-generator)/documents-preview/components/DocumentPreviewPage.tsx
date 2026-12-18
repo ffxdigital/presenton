@@ -295,7 +295,8 @@ const DocumentsPreviewPage: React.FC = () => {
         <div className="fixed bottom-5 right-5">
           <Button
             onClick={handleCreatePresentation}
-            className="motion-press group flex items-center gap-2 px-8 py-6 rounded-sm text-md bg-[#0064B0] hover:bg-[#0064B0]/90"
+            size="lg"
+            className="motion-press group"
           >
             <span className="text-white font-semibold">Avançar</span>
             <ChevronRight className="motion-arrow" />

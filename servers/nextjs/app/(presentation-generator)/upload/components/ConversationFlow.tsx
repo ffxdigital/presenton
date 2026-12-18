@@ -45,6 +45,7 @@ import {
 import SupportingDoc from "./SupportingDoc";
 import { StyleGrid, type BrandVisualData } from "./PresentationVisualPicker";
 
+import { Button } from "@/components/ui/button";
 const AVATAR_SRC = "/ana-freire-avatar.webp";
 /** Kit de marca em tela cheia; ao salvar, a página volta para /upload?visual=empresa. */
 export const COMPANY_VISUAL_URL = "/marca?retorno=upload";
@@ -159,13 +160,6 @@ function UserBubble({ children, onEdit, label }: { children: ReactNode; onEdit: 
     </div>
   );
 }
-
-const primaryButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0078D4] px-6 text-[15px] font-semibold text-white shadow-sm hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#E3E6EB] bg-white px-5 text-[15px] font-semibold text-[#0E1116] hover:border-[#0078D4] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]";
-const linkButton =
-  "inline-flex min-h-[44px] items-center text-sm font-medium text-[#0064B0] underline underline-offset-2 hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]";
 
 export type ConversationFlowProps = {
   config: PresentationConfig;
@@ -465,9 +459,9 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                   </div>
                 )}
                 <div className="sm:ml-[52px]">
-                  <button type="button" className={primaryButton} onClick={confirmContent} data-testid="flow-continue">
+                  <Button size="lg" type="button" onClick={confirmContent} data-testid="flow-continue">
                     Continuar
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
@@ -489,12 +483,11 @@ export default function ConversationFlow(props: ConversationFlowProps) {
               <div className="space-y-3 sm:ml-[52px]">
                 <SupportingDoc files={files} onFilesChange={onFilesChange} />
                 <div className="flex flex-col gap-1">
-                  <button type="button" className={`${primaryButton} self-start`} onClick={advance} data-testid="flow-attachments-continue">
+                  <Button size="lg" className="self-start" type="button" onClick={advance} data-testid="flow-attachments-continue">
                     Continuar
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="link" className="self-start"
                     type="button"
-                    className={`${linkButton} self-start`}
                     data-testid="flow-no-attachment"
                     onClick={() => {
                       if (files.length > 0) onFilesChange([]);
@@ -502,7 +495,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     }}
                   >
                     Não tenho, seguir sem anexo
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -552,28 +545,25 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                         ))}
                       </select>
                     </label>
-                    <button
+                    <Button size="lg"
                       type="button"
-                      className={primaryButton}
                       disabled={!Number(draftSlides)}
                       onClick={() => confirmSize(Number(draftSlides), draftLanguage)}
                     >
                       Confirmar
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <button
+                    <Button size="lg"
                       type="button"
-                      className={primaryButton}
                       data-testid="flow-size-ok"
                       onClick={() => confirmSize(suggestedSlides, suggestedLanguage)}
                     >
                       Pode ser
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="outline" size="lg"
                       type="button"
-                      className={secondaryButton}
                       data-testid="flow-size-adjust-open"
                       onClick={() => {
                         setDraftSlides(String(sizeConfirmed ? slidesNow : suggestedSlides));
@@ -582,7 +572,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                       }}
                     >
                       Ajustar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -634,9 +624,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     );
                   })}
                 </div>
-                <button
+                <Button size="lg"
                   type="button"
-                  className={primaryButton}
                   data-testid="flow-tone-suggested"
                   onClick={() => {
                     const tone = toneConfirmed ? config.tone : suggestedTone;
@@ -646,7 +635,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                   }}
                 >
                   Sugerido, continuar
-                </button>
+                </Button>
               </div>
             ) : (
               <UserBubble onEdit={edit} label="tom">
@@ -697,9 +686,9 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                       )}
                     </button>
                     {kit && (
-                      <button type="button" className={linkButton} onClick={openBrandKit}>
+                      <Button variant="link" type="button" onClick={openBrandKit}>
                         Editar o kit
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <button
@@ -765,9 +754,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                         <p className="break-words text-[15px] text-[#0E1116]">{row.value}</p>
                       </div>
                       {row.step ? (
-                        <button
+                        <Button variant="link"
                           type="button"
-                          className={linkButton}
                           data-testid={`flow-edit-${row.step}`}
                           onClick={() => {
                             returnToSummary.current = false;
@@ -775,7 +763,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                           }}
                         >
                           Editar
-                        </button>
+                        </Button>
                       ) : null}
                     </li>
                   ))}
@@ -785,15 +773,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     <AnaBubble testId="ana-bubble-block">{reason}</AnaBubble>
                   </div>
                 )}
-                <button
+                <Button size="lg" className="w-full min-h-14"
                   type="button"
-                  className={`${primaryButton} w-full min-h-[56px] text-lg`}
                   disabled={generating || Boolean(reason) || !hasBrief}
                   onClick={onGenerate}
                   data-testid="flow-create"
                 >
                   Criar minha apresentação
-                </button>
+                </Button>
               </div>
             )}
           </div>

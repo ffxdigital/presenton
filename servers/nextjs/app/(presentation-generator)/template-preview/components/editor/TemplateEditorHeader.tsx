@@ -12,27 +12,15 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const SAVE_BUTTON_GRADIENT =
-  "linear-gradient(270deg, rgb(202, 230, 252) 2.4038%, rgb(210, 224, 235) 27.885%, rgb(244, 220, 211) 69.231%, rgb(253, 228, 194) 100%)";
-
+import { Button } from "@/components/ui/button";
 function GradientActionButton({
   children,
-  className,
-  style,
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: React.ComponentProps<typeof Button>) {
   return (
-    <button
-      className={cn(
-        "inline-flex h-[37px] items-center justify-center gap-[6px] rounded-[52.8px] px-[18px] py-[10px] text-[14px] font-medium tracking-[-0.14px] text-[#191919] transition-opacity hover:opacity-90 disabled:pointer-events-none disabled:opacity-60",
-        className,
-      )}
-      style={{ backgroundImage: SAVE_BUTTON_GRADIENT, ...style }}
-      type="button"
-      {...props}
-    >
+    <Button type="button" size="sm" {...props}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -144,15 +132,14 @@ export function TemplateEditorHeader({
       </div>
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-end gap-[11px] px-4 sm:px-[24px]">
-        <button
-          className="hidden h-[33px] items-center gap-[6px] rounded-[48px] bg-white px-[10px] py-[8px] text-[14px] font-medium text-[#101323] transition-colors hover:bg-[#F7F6F9] sm:flex"
+        <Button variant="ghost" size="sm" className="hidden sm:flex"
           onClick={onCopy}
           title={activeLayoutToken}
           type="button"
         >
           Copiar ID
           <Copy className="h-4 w-4" />
-        </button>
+        </Button>
         <div className="hidden h-[16.5px] w-px bg-[#EDEEEF] sm:block" />
         {canEdit ? (
           <>
@@ -181,15 +168,14 @@ export function TemplateEditorHeader({
         ) : null}
         {canDelete ? (
           <>
-            <button
-              className="hidden h-[33px] items-center gap-[6px] rounded-[48px] px-[10px] py-[8px] text-[14px] font-medium text-red-600 transition-colors hover:bg-red-50 md:flex"
+            <Button variant="ghost" size="sm" className="hidden md:flex text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onDelete}
               title="Excluir template"
               type="button"
             >
               <Trash2 className="h-4 w-4" />
               <span className="hidden xl:inline">Excluir template</span>
-            </button>
+            </Button>
             <div className="hidden h-[16.5px] w-px bg-[#EDEEEF] md:block" />
           </>
         ) : null}

@@ -17,6 +17,7 @@ import {
 } from "@/app/(presentation-generator)/components/TemplateListUi";
 import type { TemplateListItem } from "@/app/(presentation-generator)/services/api/template";
 
+import { Button } from "@/components/ui/button";
 type BlankPresentationDialogProps = {
   open: boolean;
   isCreating: boolean;
@@ -91,13 +92,12 @@ function TemplatePicker({
         <p role="alert" className="text-sm text-red-600">
           {error}
         </p>
-        <button
+        <Button variant="outline" size="sm"
           type="button"
           onClick={onRetry}
-          className="rounded-lg border border-[#E5E7EB] px-4 py-2 text-sm font-medium text-[#0078D4] hover:bg-[#EDF7FF]"
         >
           Tentar novamente
-        </button>
+        </Button>
       </div>
     );
   }

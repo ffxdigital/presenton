@@ -34,7 +34,9 @@ test("editor wires the pager on phones and uses the solid export button", async 
   assert.match(page, /getMobileSlidePagerState\(activeSlideIndex, totalSlides\)/);
   assert.match(page, /data-testid="mobile-slide-pager"[\s\S]*?md:hidden/);
   const header = await readFile(`${dir}/components/PresentationHeader.tsx`, "utf8");
-  assert.match(header, /bg-\[#0078D4\] px-\[18px\]/);
+  // O botão Exportar usa o <Button> padrão (primário sólido), sem gradiente próprio.
+  assert.match(header, /<Button[^>]*disabled=\{isExporting[\s\S]*?"Exportar"/);
+  assert.doesNotMatch(header, /linear-gradient/);
   assert.doesNotMatch(header, /font-syne text-lg w-\[450px\]/);
 });
 

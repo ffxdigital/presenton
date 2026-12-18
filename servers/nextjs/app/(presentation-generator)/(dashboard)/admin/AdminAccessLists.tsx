@@ -19,6 +19,7 @@ import {
 import type { AdminUser, ApiKey } from "./admin-types";
 import styles from "./AdminAccessLists.module.css";
 
+import { Button } from "@/components/ui/button";
 type ListStateProps = {
   total: number;
   loading: boolean;
@@ -65,7 +66,7 @@ function LoadError({ error, onRetry }: { error: string; onRetry: () => void }) {
     <div className={styles.loadError} role="alert">
       <AlertCircle aria-hidden="true" size={16} />
       <p>{error}</p>
-      <button type="button" onClick={onRetry}>Tentar novamente</button>
+      <Button variant="outline" size="sm" type="button" onClick={onRetry}>Tentar novamente</Button>
     </div>
   );
 }
@@ -97,7 +98,7 @@ function EmptyList({
             ? "Adicione um usuário para dar a ele seu próprio espaço de trabalho privado na Rainha do PPT."
             : "Gere uma chave para conectar uma API REST ou um cliente MCP ao espaço de trabalho de um usuário."}
       </p>
-      {filtered && <button type="button" onClick={onClearFilters}>Limpar filtros</button>}
+      {filtered && <Button variant="outline" size="sm" type="button" onClick={onClearFilters}>Limpar filtros</Button>}
     </div>
   );
 }
@@ -164,9 +165,9 @@ export function UsersList({
                   {user.role === "user" ? (
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
-                        <button type="button" className={styles.iconButton} data-admin-action-user={user.id} aria-label={`Ações para ${user.username}`} disabled={busy}>
+                        <Button variant="outline" size="icon" type="button" data-admin-action-user={user.id} aria-label={`Ações para ${user.username}`} disabled={busy}>
                           <MoreHorizontal size={18} aria-hidden="true" />
-                        </button>
+                        </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className={styles.menu}>
                         <DropdownMenuItem className={styles.menuItem} onSelect={() => onResetPassword(user)}>
@@ -252,17 +253,17 @@ export function APIKeysList({
                 <td role="cell" className={`${styles.secondaryCell} ${styles.date}`}>{lastUsed}</td>
                 <td role="cell" className={styles.actionsCell}>
                   <div className={styles.keyActions}>
-                    <button type="button" className={styles.iconButton} aria-label={`${visible ? "Ocultar" : "Mostrar"} chave de API ${apiKey.label}`} title={`${visible ? "Ocultar" : "Mostrar"} chave de API`} onClick={() => onReveal(apiKey.id)} disabled={busy !== null}>
+                    <Button variant="outline" size="icon" type="button" aria-label={`${visible ? "Ocultar" : "Mostrar"} chave de API ${apiKey.label}`} title={`${visible ? "Ocultar" : "Mostrar"} chave de API`} onClick={() => onReveal(apiKey.id)} disabled={busy !== null}>
                       {revealing ? <Loader2 size={16} className={styles.spinner} aria-hidden="true" /> : visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                    </button>
-                    <button type="button" className={styles.iconButton} aria-label={`Copiar chave de API ${apiKey.label}`} title="Copiar chave de API" onClick={() => onCopy(apiKey.id)} disabled={busy !== null}>
+                    </Button>
+                    <Button variant="outline" size="icon" type="button" aria-label={`Copiar chave de API ${apiKey.label}`} title="Copiar chave de API" onClick={() => onCopy(apiKey.id)} disabled={busy !== null}>
                       <Copy size={16} aria-hidden="true" />
-                    </button>
+                    </Button>
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
-                        <button type="button" className={styles.iconButton} data-admin-action-key={apiKey.id} aria-label={`Ações da chave de API ${apiKey.label}`} disabled={busy !== null}>
+                        <Button variant="outline" size="icon" type="button" data-admin-action-key={apiKey.id} aria-label={`Ações da chave de API ${apiKey.label}`} disabled={busy !== null}>
                           <MoreHorizontal size={18} aria-hidden="true" />
-                        </button>
+                        </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className={styles.menu}>
                         <DropdownMenuItem className={`${styles.menuItem} ${styles.destructiveMenuItem}`} onSelect={() => onRevoke(apiKey)}>

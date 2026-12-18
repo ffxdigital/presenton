@@ -36,6 +36,7 @@ import AdminSelectPopover from "./AdminSelectPopover";
 import type { AdminUser, ApiKey } from "./admin-types";
 import styles from "./AdminPanel.module.css";
 
+import { Button } from "@/components/ui/button";
 type ApiKeyCreated = ApiKey & { token: string };
 
 type AdminDialog =
@@ -55,9 +56,6 @@ async function errorDetail(response: Response): Promise<string> {
     ? `Falha na requisição (${response.status})`
     : formatFastApiDetail(payload.detail);
 }
-
-const primaryButtonClass =
-  `${styles.primaryButton} motion-press`;
 
 const inputClass =
   styles.input;
@@ -546,10 +544,9 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
             <p className={styles.description}>Gerencie quem pode entrar e quais clientes podem se conectar à Rainha do PPT.</p>
           </div>
           {activeTab !== "billing" && (
-          <button
+          <Button variant={formOpen ? "outline" : "default"}
             ref={createAction}
             type="button"
-            className={formOpen ? styles.secondaryButton : primaryButtonClass}
             disabled={busy !== null}
             aria-expanded={activeTab === "users" ? showUserForm : showKeyForm}
             aria-controls={activeTab === "users" ? "admin-create-user" : "admin-create-key"}
@@ -557,7 +554,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
           >
             {formOpen ? <X size={16} aria-hidden="true" /> : activeTab === "users" ? <UserPlus size={16} aria-hidden="true" /> : <KeyRound size={16} aria-hidden="true" />}
             {formOpen ? "Cancelar" : activeTab === "users" ? "Adicionar usuário" : "Gerar chave de API"}
-          </button>
+          </Button>
           )}
         </header>
 
@@ -582,7 +579,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                     <h3 id="admin-create-user-title">Adicionar usuário</h3>
                     <p>Crie credenciais de acesso para um espaço de trabalho privado.</p>
                   </div>
-                  <button type="button" className={styles.iconButton} aria-label="Fechar formulário de novo usuário" disabled={busy === "add"} onClick={() => { setShowUserForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
+                  <Button variant="outline" size="icon" type="button" aria-label="Fechar formulário de novo usuário" disabled={busy === "add"} onClick={() => { setShowUserForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></Button>
                 </div>
                 <form onSubmit={addUser} className={styles.userForm}>
                   <div className={styles.field}>
@@ -596,10 +593,10 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                       <button type="button" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShowPassword((show) => !show)}>{showPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}</button>
                     </div>
                   </div>
-                  <button type="submit" className={primaryButtonClass} disabled={busy === "add"}>
+                  <Button type="submit" disabled={busy === "add"}>
                     {busy === "add" && <Loader2 className={styles.spinner} size={16} aria-hidden="true" />}
                     {busy === "add" ? "Criando…" : "Criar usuário"}
-                  </button>
+                  </Button>
                 </form>
                 <p className={styles.formHint}>Novas contas são criadas como usuários. Os nomes de usuário não podem conter espaços.</p>
               </section>
@@ -621,9 +618,9 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   ]}
                 />
               </div>
-              <button type="button" className={styles.iconButton} aria-label="Atualizar contas" title="Atualizar contas" disabled={usersLoading || busy !== null} onClick={() => void loadUsers("manual")}>
+              <Button variant="outline" size="icon" type="button" aria-label="Atualizar contas" title="Atualizar contas" disabled={usersLoading || busy !== null} onClick={() => void loadUsers("manual")}>
                 <RefreshCw size={16} aria-hidden="true" className={usersLoading ? styles.spinner : styles.refreshIcon} />
-              </button>
+              </Button>
             </div>
             <UsersList users={filteredUsers} total={users.length} loading={usersLoading} error={usersError} busy={busy !== null} onRetry={() => void loadUsers("manual")} onResetPassword={openResetPassword} onDeleteUser={(user) => openAdminDialog({ kind: "delete-user", user })} onClearFilters={clearUserFilters} />
           </TabsContent>
@@ -636,7 +633,7 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                     <h3 id="admin-create-key-title">Gerar chave de API</h3>
                     <p>Conecte clientes de API REST e MCP ao espaço de trabalho do usuário selecionado.</p>
                   </div>
-                  <button type="button" className={styles.iconButton} aria-label="Fechar formulário de chave de API" disabled={busy === "create-api-key"} onClick={() => { setShowKeyForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></button>
+                  <Button variant="outline" size="icon" type="button" aria-label="Fechar formulário de chave de API" disabled={busy === "create-api-key"} onClick={() => { setShowKeyForm(false); createAction.current?.focus(); }}><X size={16} aria-hidden="true" /></Button>
                 </div>
                 <form onSubmit={createApiKey} className={styles.keyForm}>
                   <div className={styles.field}>
@@ -673,10 +670,10 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                       disabled={busy === "create-api-key"}
                     />
                   </div>
-                  <button type="submit" className={primaryButtonClass} disabled={busy === "create-api-key" || usersLoading || !apiKeyUserId || !apiKeyLabel.trim()}>
+                  <Button type="submit" disabled={busy === "create-api-key" || usersLoading || !apiKeyUserId || !apiKeyLabel.trim()}>
                     {busy === "create-api-key" && <Loader2 className={styles.spinner} size={16} aria-hidden="true" />}
                     {busy === "create-api-key" ? "Gerando…" : "Gerar chave"}
-                  </button>
+                  </Button>
                 </form>
                 <p className={styles.formHint}>{users.length === 0 ? "Adicione um usuário antes de gerar uma chave." : "Você pode revelar ou copiar a chave novamente depois. Revogá-la desconecta seus clientes imediatamente."}</p>
               </section>
@@ -700,9 +697,9 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                   ]}
                 />
               </div>
-              <button type="button" className={styles.iconButton} aria-label="Atualizar chaves de API" title="Atualizar chaves de API" disabled={keysLoading || busy !== null} onClick={() => void loadApiKeys()}>
+              <Button variant="outline" size="icon" type="button" aria-label="Atualizar chaves de API" title="Atualizar chaves de API" disabled={keysLoading || busy !== null} onClick={() => void loadApiKeys()}>
                 <RefreshCw size={16} aria-hidden="true" className={keysLoading ? styles.spinner : styles.refreshIcon} />
-              </button>
+              </Button>
             </div>
             <APIKeysList apiKeys={filteredKeys} users={users} total={apiKeys.length} loading={keysLoading} error={keysError} busy={busy} tokens={apiKeyTokens} visibleKeys={visibleApiKeys} onRetry={() => void loadApiKeys()} onReveal={(id) => void toggleApiKeyVisibility(id)} onCopy={(id) => void copyApiKey(id)} onRevoke={(apiKey) => openAdminDialog({ kind: "revoke-key", apiKey })} onClearFilters={clearKeyFilters} />
           </TabsContent>
@@ -757,18 +754,17 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                 />
               </DialogHeader>
               <DialogFooter className="flex-row gap-3 border-t border-[#EAECF0] p-5 sm:justify-end sm:space-x-0">
-                <button
+                <Button variant="outline"
                   type="button"
-                  className={styles.secondaryButton}
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
                   Cancelar
-                </button>
-                <button type="submit" className={primaryButtonClass} disabled={dialogBusy}>
+                </Button>
+                <Button type="submit" disabled={dialogBusy}>
                   {dialogBusy && <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" />}
                   Redefinir senha
-                </button>
+                </Button>
               </DialogFooter>
             </form>
           )}
@@ -786,23 +782,21 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-row gap-3 border-t border-[#EAECF0] p-5 sm:justify-end sm:space-x-0">
-                <button
+                <Button variant="outline"
                   type="button"
-                  className={styles.secondaryButton}
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
                   Cancelar
-                </button>
-                <button
+                </Button>
+                <Button variant="destructive"
                   type="button"
-                  className={`${styles.primaryButton} ${styles.dangerButton}`}
                   onClick={() => void deleteUser()}
                   disabled={dialogBusy}
                 >
                   {dialogBusy ? <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" /> : <Trash2 className="h-4 w-4" />}
                   Excluir usuário
-                </button>
+                </Button>
               </DialogFooter>
             </>
           )}
@@ -820,23 +814,21 @@ export default function AdminPanel({ embedded = false, onBackToSettings }: Admin
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter className="flex-row gap-3 border-t border-[#EAECF0] p-5 sm:justify-end sm:space-x-0">
-                <button
+                <Button variant="outline"
                   type="button"
-                  className={styles.secondaryButton}
                   onClick={() => setDialog(null)}
                   disabled={dialogBusy}
                 >
                   Cancelar
-                </button>
-                <button
+                </Button>
+                <Button variant="destructive"
                   type="button"
-                  className={`${styles.primaryButton} ${styles.dangerButton}`}
                   onClick={() => void revokeApiKey()}
                   disabled={dialogBusy}
                 >
                   {dialogBusy ? <Loader2 className={`${styles.spinner} h-4 w-4`} aria-hidden="true" /> : <Trash2 className="h-4 w-4" />}
                   Revogar chave
-                </button>
+                </Button>
               </DialogFooter>
             </>
           )}

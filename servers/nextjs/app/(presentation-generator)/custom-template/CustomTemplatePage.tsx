@@ -23,6 +23,7 @@ import {
 import { useSelector } from "react-redux";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Command,
   CommandEmpty,
@@ -76,7 +77,6 @@ import {
 
 type StudioStep = 1 | 2 | 3;
 
-const pillGradient = "#0078D4";
 
 const FONT_FALLBACK_OPTION_HEIGHT = 40;
 const FONT_FALLBACK_MAX_VISIBLE_ROWS = 7;
@@ -126,18 +126,19 @@ function GradientPillButton({
   const isMuted = mutedWhenDisabled && disabled;
 
   return (
-    <button
+    <Button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex ${fullWidth ? "w-full" : ""} h-10 items-center justify-center gap-2 rounded-[12px] px-5 text-base font-medium text-white shadow-none transition disabled:cursor-not-allowed ${isMuted
-        ? "bg-[#ECECF1] text-[#5C5E68] disabled:opacity-100"
-        : "disabled:opacity-60"
-        } ${className}`}
-      style={isMuted ? undefined : { background: pillGradient }}
+      variant={isMuted ? "secondary" : "default"}
+      className={cn(
+        fullWidth && "w-full",
+        isMuted && "text-muted-foreground disabled:opacity-100",
+        className,
+      )}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -547,14 +548,9 @@ function AnalyzePanel({
                     A fonte {resolvingFontName} está ausente.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setResolvingFont(null)}
-                  className="h-9 rounded-full px-5 text-sm font-medium text-white"
-                  style={{ background: pillGradient }}
-                >
+                <Button type="button" size="sm" onClick={() => setResolvingFont(null)}>
                   Salvar
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-4 px-5 py-4">
@@ -1147,15 +1143,16 @@ function SaveTemplateModal({
             <h2 className="text-[16px] 2xl:text-lg font-medium text-black">{title}</h2>
             <p className="mt-1 text-[11px] 2xl:text-[13px] text-[#7E818C]">{subtitle}</p>
           </div>
-          <button
+          <Button
             type="button"
+            size="sm"
             onClick={handleSubmit}
             disabled={isSaving || !name.trim()}
-            className="inline-flex h-8 2xl:h-9 min-w-[78px] 2xl:min-w-[88px] items-center justify-center rounded-[58px] px-5 2xl:px-6 text-[13px] 2xl:text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ background: pillGradient }}
+            loading={isSaving}
+            className="min-w-[88px]"
           >
-            {isSaving ? <Loader2 className="h-4 w-4 2xl:h-5 2xl:w-5 animate-spin" /> : submitLabel}
-          </button>
+            {isSaving ? null : submitLabel}
+          </Button>
         </div>
 
         <div className="space-y-4 2xl:space-y-5 px-[18px] 2xl:px-6 pb-[18px] 2xl:pb-6 pt-5 2xl:pt-6">

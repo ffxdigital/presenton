@@ -10,6 +10,7 @@ import {
 import { Switch } from '../ui/switch';
 import confetti from 'canvas-confetti';
 
+import { Button } from "@/components/ui/button";
 const CONFETTI_COLORS = ['#ff00c5', '#f3ff00', '#0064B0', '#00d2f2', '#00ea9b', '#ff7f36'];
 
 function fireRealisticConfetti() {
@@ -113,12 +114,12 @@ const FinalStep = () => {
                     </div>
                 )}
 
-                <button onClick={handleGoToUpload} className='bg-[#0078D4] px-[23px] mt-8 py-[15px]  rounded-[70px] text-white text-lg font-syne font-semibold'>Minha primeira apresentação 🚀</button>
+                <Button size="lg" className="mt-8" onClick={handleGoToUpload}>Minha primeira apresentação 🚀</Button>
                 <button onClick={fireRealisticConfetti} className='mt-3 flex items-center gap-1.5 text-sm text-[#0078D4] font-syne font-medium hover:underline'>
                     <PartyPopper className='w-4 h-4' /> Comemorar de novo!
                 </button>
             </div>
-            <button onClick={handleGoToDashboard} className='absolute uppercase bottom-20 text-[#0078D4] flex items-center gap-2 right-10  text-xs font-normal font-syne'>Ir para o painel <ArrowRight className='w-4 h-4 text-[#0078D4]' /></button>
+            <Button variant="link" size="sm" className="absolute bottom-20 right-10 uppercase" onClick={handleGoToDashboard}>Ir para o painel <ArrowRight className='w-4 h-4 text-[#0078D4]' /></Button>
         </div>
     )
 }

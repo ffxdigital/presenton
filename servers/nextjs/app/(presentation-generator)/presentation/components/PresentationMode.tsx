@@ -13,6 +13,7 @@ import SlideScale from "../../components/PresentationRender";
 import type { TemplateTheme } from "@/lib/template-theme";
 import { applyPresentationThemeToElement } from "../utils/applyPresentationThemeDom";
 
+import { Button } from "@/components/ui/button";
 interface PresentationModeProps {
   slides: Slide[];
   currentSlide: number;
@@ -409,16 +410,15 @@ const PresentationMode: React.FC<PresentationModeProps> = ({
 
       {showSlideGrid ? (
         <div className="absolute inset-0 overflow-hidden bg-black">
-          <button
+          <Button variant="outline" size="sm" className="presentation-controls absolute right-5 top-5 z-50 border-[#4C4C4C] bg-transparent text-white hover:bg-white/10 hover:text-white"
             type="button"
-            className="presentation-controls absolute right-5 top-5 z-50 rounded-[48px] border border-[#4C4C4C] px-5 py-2.5 text-[14px] font-semibold leading-none tracking-[-0.14px] text-white transition-colors hover:border-[#E6E6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
             onClick={(event) => {
               event.stopPropagation();
               setShowSlideGrid(false);
             }}
           >
             Voltar
-          </button>
+          </Button>
           <div className="absolute inset-0 overflow-y-auto px-5 pb-14 pt-[88px] sm:px-[49px] sm:pt-[96px]">
             <div
               className="grid gap-x-5 gap-y-5"
@@ -566,16 +566,15 @@ const PresentationMode: React.FC<PresentationModeProps> = ({
 
           {notesPanelOpen ? (
             <aside className="presentation-controls absolute bottom-0 right-0 top-0 z-50 w-full border-l border-[#333333] bg-black md:w-[302px]">
-              <button
+              <Button variant="outline" size="sm" className="absolute right-5 top-5 border-[#4C4C4C] bg-transparent text-white hover:bg-white/10 hover:text-white"
                 type="button"
-                className="absolute right-5 top-5 rounded-[48px] border border-[#4C4C4C] px-5 py-2.5 text-[14px] font-semibold leading-none tracking-[-0.14px] text-white transition-colors hover:border-[#E6E6E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
                 onClick={(event) => {
                   event.stopPropagation();
                   setShowSpeakerNotes(false);
                 }}
               >
                 Ocultar
-              </button>
+              </Button>
               <div className="mx-auto mt-[105px] flex w-[262px] max-w-[calc(100%-40px)] flex-col items-start gap-6">
                 <div className="flex items-center gap-2">
                   <SpeakerNoteIcon className="size-5 text-white" />

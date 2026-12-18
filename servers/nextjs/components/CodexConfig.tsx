@@ -21,6 +21,7 @@ import {
   requestChatGptReauth,
 } from "@/utils/chatgptAuth";
 
+import { Button } from "@/components/ui/button";
 interface CodexConfigProps {
   codexModel: string;
   onInputChange: (value: string | boolean, field: string) => void;
@@ -358,18 +359,17 @@ export default function CodexConfig({
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
             />
-            <button
+            <Button variant="outline" className="shrink-0 min-w-[88px]"
               type="button"
               onClick={handleManualExchange}
               disabled={isExchanging || !manualCode.trim()}
-              className="shrink-0 px-4 py-2.5 bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 disabled:hover:bg-[#EDEEEF] rounded-[8px] text-sm font-medium text-[#191919] transition-colors flex items-center justify-center min-w-[88px]"
             >
               {isExchanging ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 "Enviar"
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

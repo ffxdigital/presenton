@@ -118,3 +118,7 @@ O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentation
 - Logo importado do site: `sanitize_svg` (`utils/brand_kit.py`) inlina as regras de classe simples do `<style>` antes de limpar o SVG, para que logos exportados com `.cls-N{fill:…}` não percam a cor; `logo_candidates` (`utils/brand_import.py`) dá preferência ao logo dentro de `header`/`nav` e só usa rodapé quando não há logo no cabeçalho.
 - Cor do texto: `utils/text_contrast.py` roda sobre o HTML dos slides do modo Inteligente (`ensure_text_contrast`) e sobre os encerramentos (`readable_text_on`): branco quando passa de 4,5:1 sobre o bloco, senão escuro.
 - `utils/text_fit.py`: caixa de texto mais baixa que uma linha da fonte não gera erro de altura (moldura degenerada de template).
+
+## Botões do frontend
+
+`servers/nextjs/components/ui/button.tsx` concentra o visual de todos os botões de ação (variantes, tamanhos, foco, desabilitado e `loading`); cores vêm dos tokens `--primary`, `--secondary`, `--destructive` de `app/globals.css`. Não crie constantes de classe de botão por tela nem `<Button className="bg-…">`: use uma variante, ou `buttonVariants` quando o elemento for `<Link>`/`<a>`. `<button>` cru só existe nas exceções congeladas em `servers/nextjs/tests/fixtures/raw-button-baseline.json` (barras de ferramentas do editor, tiles, abas/chips, itens de menu, controles sobre o canvas); `tests/button-consistency.test.mjs` impede o baseline de crescer.

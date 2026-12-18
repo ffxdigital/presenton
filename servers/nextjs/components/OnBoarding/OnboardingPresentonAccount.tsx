@@ -15,6 +15,7 @@ import { notify } from "@/components/ui/sonner";
 import { getApiUrl } from "@/utils/api";
 import { MixpanelEvent, trackEvent } from "@/utils/mixpanel";
 
+import { Button } from "@/components/ui/button";
 export type PresentonStatus = {
   enabled: boolean;
   linked: boolean;
@@ -397,32 +398,30 @@ export default function OnboardingPresentonAccount({
           {status.linked && variant === "onboarding" ? (
             <div className="flex items-center justify-between gap-3 border-t border-[#EDEEEF] px-[15px] py-3">
               {onContinue ? (
-                <button
+                <Button size="sm"
                   type="button"
                   onClick={() => void onContinue()}
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-4 text-[11px] font-semibold text-white transition hover:bg-[#0064B0]"
                 >
                   Continuar com a Rainha do PPT
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               ) : (
                 <span />
               )}
               {status.canManage ? (
-                <button
+                <Button variant="outline" size="icon"
                   type="button"
                   onClick={() => void signOut()}
                   disabled={isLoggingOut}
                   title="Desconectar o Presenton Cloud"
                   aria-label="Desconectar o Presenton Cloud"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EDEEEF] text-[#4C4C4C] transition hover:bg-[#F7F6F9] disabled:opacity-50"
                 >
                   {isLoggingOut ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <Trash2 className="h-3.5 w-3.5" />
                   )}
-                </button>
+                </Button>
               ) : null}
             </div>
           ) : null}

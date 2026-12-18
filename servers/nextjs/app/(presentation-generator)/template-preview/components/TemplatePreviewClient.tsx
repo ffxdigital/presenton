@@ -87,6 +87,7 @@ import {
 } from "./editor/templatePreviewAnalytics";
 import { TemplateV2PromptOverlay } from "../../_shared/TemplateV2PromptOverlay";
 
+import { Button } from "@/components/ui/button";
 type GroupLayoutPreviewProps = {
   useKonvaTemplateV2Preview?: boolean;
 };
@@ -1298,13 +1299,12 @@ const GroupLayoutPreview = ({
             <div className="flex flex-1 flex-col items-center justify-center gap-4 text-sm text-[#696969]">
               <p>Nenhum layout disponível para este template.</p>
               {canEditTemplate ? (
-                <button
-                  className="rounded-[8px] border border-[#D6EDFE] bg-white px-4 py-2 text-[13px] font-medium text-[#0078D4] transition-colors hover:bg-[#F6FBFF]"
+                <Button variant="outline" size="sm"
                   onClick={createBlankLayout}
                   type="button"
                 >
                   Criar layout em branco
-                </button>
+                </Button>
               ) : null}
             </div>
           ) : (

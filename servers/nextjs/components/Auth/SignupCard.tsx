@@ -7,10 +7,9 @@ import { notify } from "@/components/ui/sonner";
 import AuthLayout, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
-  AUTH_LINK_CLASS,
-  AUTH_PRIMARY_BUTTON_CLASS,
 } from "./AuthLayout";
 
+import { Button } from "@/components/ui/button";
 declare global {
   interface Window {
     turnstile?: {
@@ -112,9 +111,9 @@ export default function SignupCard({
             <strong className="text-[#0C1421]">{sentTo}</strong>. Ao confirmar,
             sua conta é ativada e você recebe os créditos de boas-vindas.
           </p>
-          <button type="button" onClick={onBack} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="button" onClick={onBack}>
             Voltar para o login
-          </button>
+          </Button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -146,14 +145,14 @@ export default function SignupCard({
               minLength={8} maxLength={128} required className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
           </div>
           {turnstileSiteKey ? <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} /> : null}
-          <button type="submit" disabled={isSubmitting} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Criando conta…" : "Criar conta"}
-          </button>
+          </Button>
           <p className="pt-6 text-center text-base text-[#313957]">
             Já tem conta?{" "}
-            <button type="button" onClick={onBack} className={AUTH_LINK_CLASS}>
+            <Button variant="link" type="button" onClick={onBack}>
               Entrar
-            </button>
+            </Button>
           </p>
         </form>
       )}

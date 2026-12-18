@@ -35,12 +35,12 @@ export default function NotFound() {
 
         <div className="mb-8 flex flex-col justify-center gap-3 sm:flex-row sm:space-x-4">
           <Link href="/dashboard" className="inline-flex sm:flex-1 sm:justify-center">
-            <Button className="w-full rounded-md bg-sky-600 px-6 py-2 text-white hover:bg-sky-700 sm:w-auto">
+            <Button className="w-full sm:w-auto">
               Ir para o início
             </Button>
           </Link>
           <Link href="/" className="inline-flex sm:flex-1 sm:justify-center">
-            <Button className="w-full rounded-md bg-gray-600 px-6 py-2 text-white hover:bg-gray-700 sm:w-auto">
+            <Button variant="secondary" className="w-full sm:w-auto">
               Voltar ao começo
             </Button>
           </Link>
