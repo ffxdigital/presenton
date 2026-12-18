@@ -7310,27 +7310,27 @@
                 "type": "timeline",
                 "items": [
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_11-94f6da36e5b5.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_11-94f6da36e5b5.svg",
                     "heading": "Research & Goal Setting",
                     "description": "Analyze the market, understand the target audience, and set clear marketing objectives."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_13-d2779715da8f.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_13-d2779715da8f.svg",
                     "heading": "Strategy Planning",
                     "description": "Create a marketing plan by selecting the right channels, content, and budget."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_33-4d72f6b688bb.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_33-4d72f6b688bb.svg",
                     "heading": "Content Creation & Execution",
                     "description": "Develop engaging content and launch campaigns across digital platforms."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_14-0130e2407a85.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_14-0130e2407a85.svg",
                     "heading": "Performance Monitoring",
                     "description": "Track campaign performance using metrics such as traffic, engagement, and conversions."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_15-0fb640d1e942.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_15-0fb640d1e942.svg",
                     "heading": "Optimization & Growth",
                     "description": "Improve campaigns based on data insights to achieve better results."
                   }
@@ -23377,27 +23377,27 @@
                 "type": "timeline",
                 "items": [
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_11-94f6da36e5b5.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_11-94f6da36e5b5.svg",
                     "heading": "Research & Goal Setting",
                     "description": "Analyze the market, understand the target audience, and set clear marketing objectives."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_13-d2779715da8f.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_13-d2779715da8f.svg",
                     "heading": "Strategy Planning",
                     "description": "Create a marketing plan by selecting the right channels, content, and budget."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_33-4d72f6b688bb.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_33-4d72f6b688bb.svg",
                     "heading": "Content Creation & Execution",
                     "description": "Develop engaging content and launch campaigns across digital platforms."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_14-0130e2407a85.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_14-0130e2407a85.svg",
                     "heading": "Performance Monitoring",
                     "description": "Track campaign performance using metrics such as traffic, engagement, and conversions."
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/ffe8abbf-a044-41f8-81dd-985891542a73/images/Freeform_15-0fb640d1e942.svg",
+                    "icon": "/static/icons/templates/signal/Freeform_15-0fb640d1e942.svg",
                     "heading": "Optimization & Growth",
                     "description": "Improve campaigns based on data insights to achieve better results."
                   }
