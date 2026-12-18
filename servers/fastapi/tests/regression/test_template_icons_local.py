@@ -1,16 +1,19 @@
-"""Regressão: ícones do template "signal" quebrados no preview.
+"""Regressão: ícones dos templates "signal" e "landmark" quebrados no preview.
 
 Em 2026-12-18, a validação de /templates mostrou 5 ícones SVG da linha do
 tempo do "signal" sem carregar. Eles apontavam para o S3 público do Presenton
 e o /api/update-svg só lê SVG de /static/icons (responde 400 para URL externa).
-Os SVGs agora vivem em servers/fastapi/static/icons/templates/signal.
+Os SVGs agora vivem em servers/fastapi/static/icons/templates/<template>.
+O "landmark" tinha o mesmo defeito latente (10 usos do Freeform_41).
 """
 
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[4]
-TEMPLATE = ROOT / "templates" / "signal" / "template.json"
+TEMPLATES = ["signal", "landmark"]
 FASTAPI_ROOT = ROOT / "servers" / "fastapi"
 
 
@@ -26,15 +29,22 @@ def _icon_urls(node):
             yield from _icon_urls(item)
 
 
-def test_signal_icons_are_local_static_icons():
-    urls = list(_icon_urls(json.loads(TEMPLATE.read_text(encoding="utf-8"))))
-    assert urls, "o template signal deveria ter ícones"
+def _load(name):
+    path = ROOT / "templates" / name / "template.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", TEMPLATES)
+def test_template_icons_are_local_static_icons(name):
+    urls = list(_icon_urls(_load(name)))
+    assert urls, f"o template {name} deveria ter ícones"
     external = [u for u in urls if not u.startswith("/static/icons/")]
     assert external == []
 
 
-def test_signal_icon_files_exist_and_are_plain_svg():
-    urls = set(_icon_urls(json.loads(TEMPLATE.read_text(encoding="utf-8"))))
+@pytest.mark.parametrize("name", TEMPLATES)
+def test_template_icon_files_exist_and_are_plain_svg(name):
+    urls = set(_icon_urls(_load(name)))
     for url in urls:
         file = FASTAPI_ROOT / url.lstrip("/")
         assert file.is_file(), f"SVG ausente: {url}"
