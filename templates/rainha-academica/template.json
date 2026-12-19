@@ -2,7 +2,7 @@
  "id": "rainha-academica",
  "name": "Rainha do PPT - Acadêmica",
  "description": "Acadêmico, tom claro. Indicado para: Aula, seminário, defesa de trabalho, apresentação de pesquisa.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v2.png",
  "merged_components": [
   {
    "id": "background_canvas",
