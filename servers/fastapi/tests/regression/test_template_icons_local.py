@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[4]
-TEMPLATES = ["signal", "landmark"]
+TEMPLATES = ["signal", "landmark", "pulse"]
 FASTAPI_ROOT = ROOT / "servers" / "fastapi"
 
 
@@ -22,6 +22,8 @@ def _icon_urls(node):
         for key, value in node.items():
             if key == "icon" and isinstance(value, str):
                 yield value
+            elif key == "icon" and isinstance(value, dict) and isinstance(value.get("url"), str):
+                yield value["url"]
             else:
                 yield from _icon_urls(value)
     elif isinstance(node, list):
