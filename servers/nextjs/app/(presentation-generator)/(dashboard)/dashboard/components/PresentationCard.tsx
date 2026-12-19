@@ -29,6 +29,7 @@ import {
 import MarkdownRenderer from "@/components/MarkDownRender";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 
+import { Button } from "@/components/ui/button";
 export const PresentationCard = ({
   id,
   title,
@@ -262,19 +263,17 @@ export const PresentationCard = ({
           </DialogHeader>
 
           <DialogFooter className="grid grid-cols-2 gap-3 px-6 pb-6 sm:grid sm:space-x-0">
-            <button
+            <Button variant="outline"
               type="button"
               onClick={() => setShowDeleteDialog(false)}
               disabled={isDeleting}
-              className="h-10 rounded-lg border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
               onClick={() => void handleDelete()}
               disabled={isDeleting}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isDeleting ? (
                 <>
@@ -284,7 +283,7 @@ export const PresentationCard = ({
               ) : (
                 "Excluir"
               )}
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

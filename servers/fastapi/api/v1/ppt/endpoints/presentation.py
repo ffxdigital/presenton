@@ -33,6 +33,8 @@ from models.presentation_and_path import PresentationPathAndEditPath
 from models.create_presentation_from_json import CreatePresentationFromJsonRequest
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
+from utils.closing_slide import build_smart_closing_slide, smart_last_is_closing
+from utils.text_contrast import ensure_text_contrast
 from utils.brand_identity import BrandIdentity
 from utils.text_fit import slide_text_fit_validator
 from utils.ordered_slide_contents import (
@@ -51,6 +53,7 @@ from services.brand_kit_service import (
     brand_font_from_theme,
     brand_prompt_block,
     merge_brand_voice,
+    merge_generation_rules,
     resolve_brand_kit_application,
 )
 from models.presentation_from_template import EditPresentationRequest
@@ -1942,7 +1945,7 @@ async def create_presentation(
         file_paths=validated_file_paths,
         tone=tone.value,
         verbosity=verbosity.value,
-        instructions=merge_brand_voice(instructions, brand_kit),
+        instructions=merge_generation_rules(merge_brand_voice(instructions, brand_kit), brand_kit),
         theme=brand_kit.theme if brand_kit else None,
         include_table_of_contents=include_table_of_contents,
         include_title_slide=include_title_slide,
@@ -2596,7 +2599,7 @@ async def stream_smart_presentation(
         async def emit_slide(index: int, slide: dict[str, str]) -> None:
             if index < 0 or index >= slide_count:
                 return
-            slide = {**slide, "html": ensure_brand_body_font(slide["html"], presentation.theme)}
+            slide = {**slide, "html": ensure_text_contrast(ensure_brand_body_font(slide["html"], presentation.theme))}
             streamed_slide = streamed_slides.get(index)
             if streamed_slide is None:
                 streamed_slide = SlideModel(
@@ -2736,6 +2739,14 @@ async def stream_smart_presentation(
 
         final_title = deck["title"]
         final_fonts = dict(presentation.fonts or {})
+        # IA-1D, item 8: o encerramento é obrigatório. Se a IA não o fez, o app acrescenta um no fim
+        # (um slide a mais é melhor que perder conteúdo).
+        if len(deck["slides"]) >= 2 and not smart_last_is_closing(deck["slides"]):
+            deck["slides"] = [
+                *deck["slides"],
+                build_smart_closing_slide(presentation.theme, presentation.language),
+            ]
+            slide_count = len(deck["slides"])
 
         # Start a fresh transaction so this session sees slides committed by
         # the checkpoint sessions. Do not delete/reinsert them: the editor may
@@ -2755,7 +2766,7 @@ async def stream_smart_presentation(
         for index, slide in enumerate(deck["slides"]):
             if index in slides_by_index:
                 continue
-            slide = {**slide, "html": ensure_brand_body_font(slide["html"], final_presentation.theme)}
+            slide = {**slide, "html": ensure_text_contrast(ensure_brand_body_font(slide["html"], final_presentation.theme))}
             recovered_slide = SlideModel(
                 presentation=presentation_id,
                 layout_group="smart-html",
@@ -3291,12 +3302,13 @@ async def generate_presentation_handler(
         brand_kit = await resolve_brand_kit_application(
             sql_session, request.use_brand_kit
         )
-        if brand_prompt_block(brand_kit) is not None:
-            request = request.model_copy(
-                update={
-                    "instructions": merge_brand_voice(request.instructions, brand_kit)
-                }
-            )
+        request = request.model_copy(
+            update={
+                "instructions": merge_generation_rules(
+                    merge_brand_voice(request.instructions, brand_kit), brand_kit
+                )
+            }
+        )
         using_slides_markdown = False
         language_to_use = (request.language or "").strip() or None
         additional_context = ""

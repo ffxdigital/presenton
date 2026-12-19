@@ -415,6 +415,7 @@ SUGGESTION = {
     "stylesheets_read": 1,
     "site_summary": "Empresa: Acme\nConsultoria em logística.",
     "graph": [],
+    "accents": [],
     "font_substitutions": [],
     "footer_text": None,
     "closing_contact": None,
@@ -490,3 +491,56 @@ def test_import_is_limited_per_account(env, monkeypatch):
     assert statuses == [200, 200, 429]
     assert downloaded == 2  # a 3ª não baixou o site
     assert other_owner.status_code == 200  # o limite é por conta
+
+
+# --- IA-1C, C5: campo único de logo; o app gera a versão do outro fundo ---------
+
+
+def test_single_logo_field_generates_the_other_background_version(env):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    brand_dir = root / "images" / "users" / str(OWNER_A) / "brand"
+
+    sent = client.post(
+        "/brand-kit/logo?variant=auto",
+        files={"file": ("l.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    body = sent.json()
+    assert sent.status_code == 200
+    # Logo vermelho (colorido): vai no lado do fundo claro e o do fundo escuro sai gerado, sobre base.
+    assert body["logo_light_url"] and not body["logo_light_auto"]
+    assert body["logo_dark_url"] and body["logo_dark_auto"]
+    assert any("-auto-" in item.name for item in brand_dir.iterdir()) and len(list(brand_dir.iterdir())) == 2
+
+    # Trocar o logo substitui os dois arquivos, sem deixar sobra.
+    client.post(
+        "/brand-kit/logo?variant=auto",
+        files={"file": ("l2.png", _png(side=16), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    assert len(list(brand_dir.iterdir())) == 2
+
+    # Remover o logo da pessoa leva junto a versão gerada.
+    removed = client.delete("/brand-kit/logo?variant=light", headers=as_(OWNER_A)).json()
+    assert removed["logo_light_url"] is None and removed["logo_dark_url"] is None
+    assert list(brand_dir.iterdir()) == []
+
+
+def test_explicit_dark_logo_is_never_replaced_by_the_generated_one(env):
+    client, root = env
+    client.put("/brand-kit", json=KIT, headers=as_(OWNER_A))
+    client.post(
+        "/brand-kit/logo?variant=dark",
+        files={"file": ("d.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    )
+    response = client.post(
+        "/brand-kit/logo?variant=auto",
+        files={"file": ("l.png", _png(), "image/png")},
+        headers=as_(OWNER_A),
+    ).json()
+    assert response["logo_light_url"] and not response["logo_light_auto"]
+    assert response["logo_dark_url"] and not response["logo_dark_auto"]
+    brand_dir = root / "images" / "users" / str(OWNER_A) / "brand"
+    assert not any("-auto-" in item.name for item in brand_dir.iterdir())

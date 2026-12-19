@@ -4,14 +4,42 @@ import React, { useEffect, useState, useRef } from 'react';
 interface ProgressBarProps {
     duration: number;
     onComplete?: () => void;
+    /** Com chave, o início da barra fica guardado na sessão: ao trocar de tela a barra continua de onde
+     *  estava e nunca volta para trás (IA-1C, B3). */
+    progressKey?: string;
 }
 
-export const ProgressBar = ({ duration, onComplete }: ProgressBarProps) => {
+const STALE_AFTER_MS = 10 * 60 * 1000;
+
+export const progressStorageName = (key: string) => `rainha-ia:progresso:${key}`;
+
+export const clearProgress = (key: string) => {
+    try {
+        sessionStorage.removeItem(progressStorageName(key));
+    } catch {
+        /* sem sessionStorage a barra apenas recomeça */
+    }
+};
+
+const resolveStart = (key?: string): number => {
+    const now = Date.now();
+    if (!key) return now;
+    try {
+        const saved = Number(sessionStorage.getItem(progressStorageName(key)));
+        if (saved && now - saved < STALE_AFTER_MS && saved <= now) return saved;
+        sessionStorage.setItem(progressStorageName(key), String(now));
+    } catch {
+        /* sem sessionStorage a barra apenas recomeça */
+    }
+    return now;
+};
+
+export const ProgressBar = ({ duration, onComplete, progressKey }: ProgressBarProps) => {
     const [progress, setProgress] = useState(0);
     const progressInterval = useRef<NodeJS.Timeout | null>(null);
-    const startTime = useRef<number>(Date.now());
-
+    const startTime = useRef<number>(0);
     useEffect(() => {
+        if (startTime.current === 0) startTime.current = resolveStart(progressKey);
         const updateProgress = () => {
             const currentTime = Date.now();
             const elapsedTime = currentTime - startTime.current;

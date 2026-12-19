@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { Button } from "@/components/ui/button";
 const LEGACY_RELEASE_URL =
   "https://presenton.ai/download";
 
@@ -87,20 +88,19 @@ export function LegacyPresentationsTable({
           Apresentações legadas
         </h2>
         <div className="flex items-center gap-2.5">
-          <button
+          <Button variant="outline" size="icon"
             type="button"
             onClick={() => setShowDeleteDialog(true)}
             disabled={isDeleting}
             aria-label="Excluir todas as apresentações legadas"
             title="Excluir todas as apresentações legadas"
-            className="flex h-[35px] min-w-[51px] items-center justify-center rounded-full border border-[#EDEEEF] bg-white px-3 text-[#191919] transition-colors hover:bg-[#F6F6F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isDeleting ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
               <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -182,19 +182,17 @@ export function LegacyPresentationsTable({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="grid grid-cols-2 gap-3 px-6 pb-6 sm:grid sm:space-x-0">
-            <button
+            <Button variant="outline"
               type="button"
               onClick={() => setShowDeleteDialog(false)}
               disabled={isDeleting}
-              className="h-10 rounded-lg border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button variant="destructive"
               type="button"
               onClick={() => void deleteLegacyPresentations()}
               disabled={isDeleting}
-              className="flex h-10 items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isDeleting ? (
                 <>
@@ -207,7 +205,7 @@ export function LegacyPresentationsTable({
               ) : (
                 "Excluir"
               )}
-            </button>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

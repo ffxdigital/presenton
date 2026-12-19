@@ -63,3 +63,7 @@ O nginx do contêiner comprime JSON da API (ver ARCHITECTURE). Risco do tipo BRE
 - **Importar de uma apresentação** (`POST /brand-kit/import-pptx`, multipart, mesmo limite de 20 por hora por conta e mesmo recurso `brand_kit` do import por site): lê só o ZIP enviado, sem rede. Limites: arquivo de até 40 MB, cada XML lido com até 4 MB, imagem de logo com até 2 MB; o XML é interpretado com lxml sem resolver entidades nem DTD (teste com entidade externa em `test_brand_import_pptx.py`); só o tema, `docProps/core.xml` e as imagens do slide mestre e dos 6 primeiros layouts são abertos, e o logo passa pela mesma validação e sanitização do envio manual. Nada é gravado: o cliente salva depois da revisão. Lacuna: não há limite de descompressão além do tamanho de cada parte lida.
 
 `POST /api/v1/ppt/export/pptx-fonts` só lê: aceita apenas `.pptx` dentro de `<app_data>/exports` (raiz ou pasta do próprio usuário; admin vê todas), com a mesma validação `_resolve_export_path` do pós-processamento. O link de instalação devolvido é só `https://fonts.google.com/...` (o Next descarta qualquer outro prefixo).
+
+## Logo gerado (IA-1C)
+
+`brand_logo_plate` recompõe o logo enviado (Pillow para PNG/JPG; para SVG, um `<svg>` aninhado) e o SVG resultante passa por `sanitize_svg` de novo; entrada ilegível devolve `None` e o kit segue só com o logo original. Nenhum dado novo sai do servidor.

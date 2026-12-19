@@ -36,6 +36,7 @@ import { getApiErrorMessage, getApiUrl } from "@/utils/api";
 import { useCodexModels } from "@/components/CodexModelCatalog";
 import { getCodexReasoningEfforts, isCodexProvider } from "@/utils/codexModels";
 
+import { Button } from "@/components/ui/button";
 type ConfigValue = string | boolean | number | string[];
 
 interface ProviderOption {
@@ -380,14 +381,13 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
 
       <div className="mt-4 space-y-4">
         <div className="flex justify-end">
-          <button
+          <Button variant="outline" size="sm"
             type="button"
             onClick={resetToDefaults}
-            className="inline-flex items-center gap-2 rounded-[48px] border border-[#EDEEEF] bg-white px-4 py-2.5 text-xs font-semibold text-[#0064B0] transition hover:bg-[#F3FAFF]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Redefinir para o padrão
-          </button>
+          </Button>
         </div>
         <section className="space-y-6 rounded-[12px] border border-[#EDEEEF] bg-white p-6">
           <div>
@@ -505,18 +505,17 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   Deixe a ordem vazia para o OpenRouter rotear automaticamente.
                 </p>
               </div>
-              <button
+              <Button variant="soft" size="sm" className="min-w-[112px]"
                 type="button"
                 onClick={loadProviders}
                 disabled={providersLoading}
-                className="inline-flex min-w-[112px] items-center justify-center rounded-[48px] border border-[#EDEEEF] bg-[#F3FAFF] px-4 py-2.5 text-xs font-semibold text-[#0064B0] transition hover:bg-[#EAF6FF] disabled:opacity-50"
               >
                 {providersLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   "Carregar provedores"
                 )}
-              </button>
+              </Button>
             </div>
 
             <div className="flex gap-2">
@@ -587,9 +586,8 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                   </Command>
                 </PopoverContent>
               </Popover>
-              <button
+              <Button
                 type="button"
-                className="rounded-lg bg-[#0078D4] px-5 text-sm font-medium text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:bg-[#D0D2D8]"
                 disabled={!providerToAdd}
                 onClick={() => {
                   if (providerToAdd) {
@@ -602,7 +600,7 @@ export default function AdvancedTextProviderSettings({ config, onChange }: Props
                 }}
               >
                 Adicionar
-              </button>
+              </Button>
             </div>
 
             {order.length > 0 && (

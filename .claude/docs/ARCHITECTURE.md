@@ -98,3 +98,27 @@ O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentation
 ## Kit de marca e importação (Parte IA-1B)
 
 `utils/brand_import.py` descobre a marca de um site em quatro passos: escolhe as folhas de estilo (as do domínio e do tema antes das de plugins), resolve as variáveis CSS ignorando tema escuro e `--bs-*`, pontua as cores de marca e completa a paleta com `complete_colors` (a mesma lógica existe em TypeScript, `deriveBrandPalette` em `lib/brand-kit.ts`; mudar uma exige mudar a outra). Fontes passam por `clean_family` e viram uma entrada do catálogo do app; se a família não existe lá, `closest_catalog_font` escolhe a mais parecida por classificação e o cliente mostra a troca. Fontes do Office são escolhidas só pelo nome (`url` vazia) e não vão embutidas. O slide de encerramento é sempre gerado para temas do kit (`closing_slide` ficou só por compatibilidade com kits salvos) e a capa sempre leva o logo.
+
+## Rodada IA-1C: importação combinada e logo único
+
+- Importação do Kit: o front chama `/brand-kit/import` (site) e `/brand-kit/import-pptx` e junta as respostas em `mergeBrandImports`; o servidor não combina. As duas respostas trazem `accents` (cores de marca reais além da principal). Tema padrão do Office no `.pptx` (accent1 em `OFFICE_DEFAULT_ACCENT1`) é ignorado em favor das cores dos slides (`slide_colors`); sem cor de marca ali, `colors` vem vazio.
+- Logo: `variant=auto` no upload; o outro fundo é gerado por `utils/brand_logo_plate.py` (logo sobre base arredondada de contraste, PNG ou SVG) e marcado pelo `-auto-` no nome do arquivo; `logo_light_auto`/`logo_dark_auto` na resposta. Enviar uma versão explícita (`light`/`dark`) nunca é sobrescrito pela gerada.
+- Espera da geração: `CREATING_MESSAGE`/`CREATING_EXTRA`/`CREATING_PROGRESS_KEY` em `utils/conversationFlow.ts`; a barra guarda o início em `sessionStorage` e é limpa quando o carregador fecha.
+- Regras para a IA geradora: bloco "GENERATION RULES" concatenado às instruções na criação e no `/generate`; desde a IA-1D diz que a contagem de slides inclui capa e encerramento, com ou sem kit.
+
+## Rodada IA-1D: recomeço, dois blocos de importação e encerramento garantido
+
+- Conversa: `ConversationFlow` só restaura o rascunho (`localStorage` e IndexedDB) quando `shouldResumeConversation` vê `?retomar=1` ou `?visual=empresa`; sem isso apaga ambos (`clearConversationState`). O Kit guardado no servidor nunca entra nessa limpeza. O parâmetro sai do endereço depois de usado.
+- Resumo: sem "Opções avançadas". Os valores de tom detalhado, nível de detalhe, sumário e instruções extras seguem os padrões do estado de `UploadPage`; "Meus templates como referência" (`TemplateReferencePicker`) é renderizado dentro do passo Visual por meio da prop `templateReferences`.
+- Kit: `applyImports` em `marca/page.tsx` soma `siteImport` e `deckImport` (refs) com `mergeBrandImports`; cada bloco tem o seu estado (`siteStatus`, `deckStatus`). A importação deixa uma fonte só (`singleFontAfterImport`); a outra é achada por `foundHeadingFont` ao ligar o interruptor de duas fontes.
+- Encerramento: `utils/closing_slide.py`. Modo Padrão: `ensure_closing_outline` roda em `outlines.py` depois de cortar o esboço; com encerramento do kit a caminho (`brand_closing_slide_ui` não nulo) ele tira o da IA, senão acrescenta um. Modo Inteligente: depois da geração, `smart_last_is_closing` confere e `build_smart_closing_slide` acrescenta o slide em HTML (cor principal do tema, texto pelo contraste, logo do kit quando contrasta, sem contatos). O caminho `/generate` da API não passa por `ensure_closing_outline`.
+
+## Rodada IA-1E: logo do cabeçalho, cor do texto pelo bloco e validador de encaixe
+
+- Logo importado do site: `sanitize_svg` (`utils/brand_kit.py`) inlina as regras de classe simples do `<style>` antes de limpar o SVG, para que logos exportados com `.cls-N{fill:…}` não percam a cor; `logo_candidates` (`utils/brand_import.py`) dá preferência ao logo dentro de `header`/`nav` e só usa rodapé quando não há logo no cabeçalho.
+- Cor do texto: `utils/text_contrast.py` roda sobre o HTML dos slides do modo Inteligente (`ensure_text_contrast`) e sobre os encerramentos (`readable_text_on`): branco quando passa de 4,5:1 sobre o bloco, senão escuro.
+- `utils/text_fit.py`: caixa de texto mais baixa que uma linha da fonte não gera erro de altura (moldura degenerada de template).
+
+## Botões do frontend
+
+`servers/nextjs/components/ui/button.tsx` concentra o visual de todos os botões de ação (variantes, tamanhos, foco, desabilitado e `loading`); cores vêm dos tokens `--primary`, `--secondary`, `--destructive` de `app/globals.css`. Não crie constantes de classe de botão por tela nem `<Button className="bg-…">`: use uma variante, ou `buttonVariants` quando o elemento for `<Link>`/`<a>`. `<button>` cru só existe nas exceções congeladas em `servers/nextjs/tests/fixtures/raw-button-baseline.json` (barras de ferramentas do editor, tiles, abas/chips, itens de menu, controles sobre o canvas); `tests/button-consistency.test.mjs` impede o baseline de crescer.

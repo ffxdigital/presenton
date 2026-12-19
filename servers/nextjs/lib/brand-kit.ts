@@ -708,6 +708,8 @@ export type BrandImportSuggestion = {
   colors: { primary?: string; background?: string; text?: string; card?: string; stroke?: string };
   /** 4 a 6 cores de gráficos, a primeira é a principal. */
   graph?: string[];
+  /** Cores de marca realmente encontradas além da principal, da mais à menos usada (IA-1C, C4). */
+  accents?: string[];
   heading_font: BrandFont | null;
   body_font: BrandFont | null;
   unmatched_fonts: string[];
@@ -747,27 +749,183 @@ export function describeBrandImport(suggestion: BrandImportSuggestion): string[]
   return found;
 }
 
-/** Aplica o que a sugestão encontrou e completa o resto da paleta; o restante do formulário continua. */
-export function applyBrandImport(form: BrandKitForm, suggestion: BrandImportSuggestion): BrandKitForm {
+const GENERIC_FONTS = new Set(
+  ["Calibri", "Calibri Light", "Aptos", "Aptos Display", "Arial", "Times New Roman", "Segoe UI", "Cambria", "Verdana", "Tahoma", "Georgia"].map(
+    (name) => name.toLowerCase(),
+  ),
+);
+
+/** Nome da fonte como a empresa a usa (antes de o app trocar pela mais parecida do catálogo). */
+function detectedFontName(suggestion: BrandImportSuggestion, font: BrandFont): string {
+  return suggestion.font_substitutions?.find((item) => item.used === font.name)?.detected ?? font.name;
+}
+
+export function isGenericBrandFont(suggestion: BrandImportSuggestion, font: BrandFont | null): boolean {
+  return Boolean(font) && GENERIC_FONTS.has(detectedFontName(suggestion, font!).toLowerCase());
+}
+
+type FontPick = { font: BrandFont | null; from: BrandImportSuggestion | null };
+
+/** Fonte própria da marca ganha de genérica; entre duas próprias diferentes, vale a da apresentação. */
+function pickFont(
+  siteFont: BrandFont | null,
+  site: BrandImportSuggestion,
+  deckFont: BrandFont | null,
+  deck: BrandImportSuggestion,
+): FontPick {
+  if (!siteFont) return { font: deckFont, from: deckFont ? deck : null };
+  if (!deckFont) return { font: siteFont, from: site };
+  const siteGeneric = isGenericBrandFont(site, siteFont);
+  const deckGeneric = isGenericBrandFont(deck, deckFont);
+  if (siteGeneric && !deckGeneric) return { font: deckFont, from: deck };
+  if (deckGeneric && !siteGeneric) return { font: siteFont, from: site };
+  return { font: deckFont, from: deck };
+}
+
+/**
+ * Junta a leitura do site com a da apresentação (IA-1C, C1). O que decide cada item:
+ * 1. nome: o que a pessoa digitou (tratado em `applyBrandImport`); vazio, o do site e, sem ele, o da apresentação;
+ * 2. logo: o do site; sem ele, o da apresentação;
+ * 3. cores: a apresentação é a base (principal, fundo, texto, cartão, borda e destaques). Sem cor de marca nela
+ *    (tema padrão do Office sem cor nos slides), vale o site. Cores do site fora da apresentação entram como
+ *    candidatas a destaque, depois dos destaques dela;
+ * 4. fontes: própria da marca ganha de genérica; duas próprias e diferentes, vale a da apresentação;
+ * 5. rodapé: nunca vem da importação.
+ */
+export function mergeBrandImports(
+  site: BrandImportSuggestion | null,
+  deck: BrandImportSuggestion | null,
+): BrandImportSuggestion | null {
+  if (!site || !deck) return site ?? deck;
+  const deckHasColors = Boolean(deck.colors.primary);
+  const base = deckHasColors ? deck : site;
+  const known = new Set<string>();
+  const accents: string[] = [];
+  const addAccent = (color: string | undefined) => {
+    const hex = normalizeHexInput(color ?? "");
+    if (!hex || known.has(hex)) return;
+    known.add(hex);
+    accents.push(hex);
+  };
+  addAccent(base.colors.primary);
+  for (const color of base.accents ?? []) addAccent(color);
+  if (deckHasColors) {
+    addAccent(site.colors.primary);
+    for (const color of site.accents ?? []) addAccent(color);
+  }
+  const primary = normalizeHexInput(base.colors.primary ?? "");
+  const heading = pickFont(site.heading_font, site, deck.heading_font, deck);
+  const body = pickFont(site.body_font, site, deck.body_font, deck);
+  const usedFonts = [heading.font?.name, body.font?.name];
+  const substitutions = [...(site.font_substitutions ?? []), ...(deck.font_substitutions ?? [])].filter(
+    (item, index, all) => usedFonts.includes(item.used) && all.findIndex((other) => other.detected === item.detected) === index,
+  );
+  return {
+    source_url: site.source_url,
+    name: site.name ?? deck.name,
+    colors: { ...base.colors },
+    graph: base.graph,
+    accents: accents.filter((color) => color !== primary),
+    heading_font: heading.font,
+    body_font: body.font,
+    unmatched_fonts: Array.from(new Set([...site.unmatched_fonts, ...deck.unmatched_fonts])),
+    font_substitutions: substitutions,
+    logo: site.logo ?? deck.logo,
+    stylesheets_read: site.stylesheets_read,
+    site_summary: site.site_summary,
+    // O rodapé e o contato nunca vêm da importação (IA-1C, C7).
+  };
+}
+
+/** De onde vieram as fontes encontradas: dá o título do grupo no topo da lista de fontes. */
+export type BrandImportSource = "site" | "pptx" | "both";
+
+export function foundFontsGroupLabel(source: BrandImportSource): string {
+  if (source === "site") return "Fontes encontradas no seu site";
+  if (source === "pptx") return "Fontes encontradas na sua apresentação";
+  return "Fontes encontradas na sua empresa";
+}
+
+function neutralTone(text: string, lightness: number): string {
+  const [hue, , saturation] = rgbToHls(...hexToRgb(text));
+  return hlsToHex(hue, lightness, Math.min(saturation, 0.1));
+}
+
+/**
+ * As seis cores dos elementos (gráficos, tabelas, detalhes), na ordem em que a IA as usa (IA-1C, C4):
+ * Cor 1 = principal; Cor 2 a 4 = os destaques da marca; faltando destaque, um tom mais escuro e um mais claro
+ * da principal; Cor 5 e 6 = cinza claro e cinza escuro derivados da cor do texto.
+ */
+export function brandElementColors(primaryInput: string, accents: string[] = [], textInput = ""): string[] {
+  const primary = normalizeHexInput(primaryInput) ?? "#0078D4";
+  const colors = [primary];
+  for (const accent of accents) {
+    const hex = normalizeHexInput(accent);
+    if (hex && !colors.includes(hex) && colors.length < 4) colors.push(hex);
+  }
+  const [hue, lightness, saturation] = rgbToHls(...hexToRgb(primary));
+  const tones = [
+    hlsToHex(hue, Math.max(0.12, lightness - 0.15), saturation),
+    hlsToHex(hue, Math.min(0.9, lightness + 0.2), saturation),
+    hlsToHex(hue, Math.max(0.08, lightness - 0.28), saturation),
+    hlsToHex(hue, Math.min(0.94, lightness + 0.32), saturation),
+  ];
+  for (const tone of tones) {
+    if (colors.length < 4 && !colors.includes(tone)) colors.push(tone);
+  }
+  const text = normalizeHexInput(textInput) ?? "#111827";
+  colors.push(neutralTone(text, 0.82), neutralTone(text, 0.35));
+  return colors.slice(0, 6);
+}
+
+/** Campos do formulário que a pessoa já mexeu à mão: a importação não os sobrescreve. */
+export type BrandProtectedFields = ReadonlySet<keyof BrandKitForm>;
+
+/**
+ * Aplica o que a sugestão encontrou e completa o resto da paleta (IA-1C, A5): sem pedir confirmação.
+ * O nome digitado nunca é trocado; campos editados à mão (`protect`) ficam como estão.
+ * Rodapé e contato não vêm da importação.
+ */
+export function applyBrandImport(
+  form: BrandKitForm,
+  suggestion: BrandImportSuggestion,
+  protect: BrandProtectedFields = new Set(),
+): BrandKitForm {
   const next: BrandKitForm = { ...form };
-  if (suggestion.name) next.name = suggestion.name.slice(0, 80);
+  const free = (key: keyof BrandKitForm) => !protect.has(key);
+  if (suggestion.name && !form.name.trim()) next.name = suggestion.name.slice(0, 80);
   for (const key of ["primary", "background", "text", "card", "stroke"] as const) {
     const color = normalizeHexInput(suggestion.colors[key] ?? "");
-    if (color) next[key] = color;
+    if (color && free(key)) next[key] = color;
   }
-  const graph = (suggestion.graph ?? [])
-    .map((color) => normalizeHexInput(color))
-    .filter((color): color is string => Boolean(color));
-  if (graph.length) next.graph = graph.slice(0, BRAND_MAX_GRAPH_COLORS);
-  if (suggestion.heading_font) next.headingFont = { ...suggestion.heading_font };
-  if (suggestion.body_font) next.bodyFont = { ...suggestion.body_font };
-  const footer = suggestion.footer_text?.trim();
-  if (footer && !next.footerText.trim()) next.footerText = footer.slice(0, BRAND_FOOTER_MAX_LENGTH);
-  const contact = suggestion.closing_contact?.trim();
-  if (contact && !next.closingContact.trim()) {
-    next.closingContact = contactLines(contact).slice(0, BRAND_CLOSING_CONTACT_MAX_LINES).join("\n");
+  if (free("graph") && (suggestion.colors.primary || (suggestion.graph ?? []).length)) {
+    const accents = suggestion.accents ?? (suggestion.graph ?? []).slice(1);
+    const settled = withDerivedPalette({ ...next, graph: [] });
+    next.graph = brandElementColors(next.primary, accents, settled.text);
   }
+  if (suggestion.heading_font && free("headingFont")) next.headingFont = { ...suggestion.heading_font };
+  if (suggestion.body_font && free("bodyFont")) next.bodyFont = { ...suggestion.body_font };
   return withDerivedPalette(next);
+}
+
+/** Depois de importar, o kit fica com UMA fonte (IA-1D, item 5): a do texto, ou a única achada.
+ *  A fonte dos títulos só entra quando a pessoa liga "Fontes diferentes para título e texto". */
+export function singleFontAfterImport(
+  applied: BrandKitForm,
+  suggestion: Pick<BrandImportSuggestion, "heading_font" | "body_font">,
+  protect: BrandProtectedFields = new Set(),
+): BrandKitForm {
+  const next: BrandKitForm = { ...applied };
+  if (!protect.has("headingFont")) next.headingFont = null;
+  if (!protect.has("bodyFont") && !suggestion.body_font && suggestion.heading_font) {
+    next.bodyFont = { ...suggestion.heading_font };
+  }
+  return next;
+}
+
+/** A outra fonte encontrada (diferente da do texto), para os títulos ao ligar o interruptor. */
+export function foundHeadingFont(found: readonly BrandFont[], body: BrandFont | null): BrandFont | null {
+  return found.find((font) => font.name !== body?.name) ?? null;
 }
 
 /** "Sua fonte é X. Usei Y, a mais parecida. Se você tiver o arquivo, envie." */
@@ -952,43 +1110,34 @@ export function rederivePaletteForPrimary(form: BrandKitForm, nextPrimary: strin
 
 export type BrandVoiceOption = { id: string; label: string; example: string; text: string };
 
-/** Seis tons bem diferentes entre si; o escolhido preenche "Tom de voz e regras de redação". */
+/**
+ * Os mesmos quatro tons do passo 4 da conversa (IA-1C, C8), com as mesmas descrições. O `id` é o valor do
+ * tom do app, então a escolha vira o tom sugerido na conversa. O escolhido preenche "Escrever o meu".
+ */
 export const BRAND_VOICE_OPTIONS: BrandVoiceOption[] = [
   {
-    id: "direto",
-    label: "Direto e objetivo",
-    example: "Vendas cresceram 20%. Próximo passo: ampliar o time.",
-    text: "Tom direto e objetivo. Frases curtas, vá direto ao ponto, sem rodeios e sem adjetivos desnecessários.",
+    id: "professional",
+    label: "Profissional",
+    example: "Sério e confiável, para clientes, diretoria e reuniões.",
+    text: "Tom profissional. Sério e confiável, para clientes, diretoria e reuniões.",
   },
   {
-    id: "tecnico",
-    label: "Técnico e preciso",
-    example: "A margem operacional subiu 3,2 p.p. no trimestre.",
-    text: "Tom técnico e preciso. Use dados, termos exatos e linguagem de especialista, sem exageros.",
+    id: "educational",
+    label: "Educacional",
+    example: "Explica passo a passo, para aulas, treinamentos e tutoriais.",
+    text: "Tom educacional. Explica passo a passo, para aulas, treinamentos e tutoriais.",
   },
   {
-    id: "proximo",
-    label: "Próximo e humano",
-    example: "A gente notou que os clientes queriam algo mais simples.",
-    text: "Tom próximo e humano. Linguagem simples, de igual para igual, sem jargão e sem formalidade excessiva.",
+    id: "sales_pitch",
+    label: "Venda",
+    example: "Persuasivo, destaca benefícios e chama para a ação, para propostas e pitch.",
+    text: "Tom de venda. Persuasivo, destaca benefícios e chama para a ação, para propostas e pitch.",
   },
   {
-    id: "inspirador",
-    label: "Inspirador e ousado",
-    example: "Imagine uma empresa em que toda ideia sai do papel.",
-    text: "Tom inspirador e ousado. Ideias fortes, verbos de ação e visão de futuro, sem exagero de promessas.",
-  },
-  {
-    id: "formal",
-    label: "Formal e institucional",
-    example: "A companhia informa o resultado do exercício de 2026.",
-    text: "Tom formal e institucional. Linguagem sóbria e corporativa, em terceira pessoa, sem gírias.",
-  },
-  {
-    id: "leve",
-    label: "Leve e criativo",
-    example: "Spoiler: o cliente adorou.",
-    text: "Tom leve e criativo. Bom humor na medida, metáforas simples e frases que prendem a atenção.",
+    id: "funny",
+    label: "Divertido",
+    example: "Leve e bem-humorado, para eventos, redes sociais e equipes.",
+    text: "Tom divertido. Leve e bem-humorado, para eventos, redes sociais e equipes.",
   },
 ];
 

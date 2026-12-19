@@ -1,34 +1,5 @@
-import type { BrandKitForm } from "@/lib/brand-kit";
-
-export type BrandSectionId = "identidade" | "tipografia" | "slides" | "conteudo";
-
-export const BRAND_SECTIONS: { id: BrandSectionId; label: string }[] = [
-  { id: "identidade", label: "Identidade" },
-  { id: "tipografia", label: "Tipografia" },
-  { id: "slides", label: "Slides" },
-  { id: "conteudo", label: "Conteúdo" },
-];
-
-type ProgressInput = Pick<
-  BrandKitForm,
-  "name" | "primary" | "headingFont" | "bodyFont" | "footerText" | "closingMessage" | "closingContact" | "voice" | "company"
->;
-
-/** Quais seções já têm o essencial preenchido, para o menu marcar com check. */
-export function brandSectionProgress(form: ProgressInput, hasLogo: boolean): Record<BrandSectionId, boolean> {
-  return {
-    identidade: Boolean(form.name.trim() && form.primary.trim() && hasLogo),
-    tipografia: Boolean(form.headingFont || form.bodyFont),
-    // O encerramento é sempre incluído: a seção só conta como pronta com rodapé ou dados de fechamento.
-    slides: Boolean(form.footerText.trim() || form.closingMessage.trim() || form.closingContact.trim()),
-    conteudo: Boolean(form.voice.trim() || form.company.trim()),
-  };
-}
-
-export function brandProgressLabel(progress: Record<BrandSectionId, boolean>): string {
-  const done = Object.values(progress).filter(Boolean).length;
-  return `${done} de ${BRAND_SECTIONS.length} seções prontas`;
-}
+// IA-1C, A3: o menu de atalhos e o contador de seções prontas saíram; as quatro seções seguem uma abaixo da outra.
+export type BrandSectionId = "identidade" | "tipografia" | "rodape" | "conteudo";
 
 /** Seção de cada campo com erro: uma seção recolhida com erro abre sozinha. */
 const ISSUE_SECTION: Record<string, BrandSectionId> = {
@@ -39,9 +10,7 @@ const ISSUE_SECTION: Record<string, BrandSectionId> = {
   card: "identidade",
   stroke: "identidade",
   graph: "identidade",
-  footerText: "slides",
-  closingMessage: "slides",
-  closingContact: "slides",
+  footerText: "rodape",
   voice: "conteudo",
   company: "conteudo",
   tagline: "conteudo",

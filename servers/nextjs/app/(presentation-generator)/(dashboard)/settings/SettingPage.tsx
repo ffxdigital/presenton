@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import React, { useState, useEffect, useCallback } from "react";
 import { Loader2, ChevronRight } from "lucide-react";
 import { notify } from "@/components/ui/sonner";
@@ -489,18 +490,11 @@ const SettingsPage = () => {
       {/* Fixed Bottom Button — hidden on Sign out; nothing to save there */}
       {!["session", "admin"].includes(selectedProvider) ? (
         <div className="fixed bottom-20 right-5 z-50 mx-auto">
-          <button
+          <Button
             onClick={handleSaveConfig}
             disabled={buttonState.isDisabled}
-            style={{
-              background:
-                "linear-gradient(270deg, #CAE6FC 2.4%, #D2E0EB 27.88%, #F4DCD3 69.23%, #FDE4C2 100%)",
-              color: "#101323",
-            }}
-            className={`motion-press group w-full font-syne font-semibold flex items-center justify-center gap-2 py-3 px-5 rounded-[58px] ${buttonState.isDisabled
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-700 hover:to-sky-700 focus:ring-4 focus:ring-blue-200"
-              } text-white`}
+            size="lg"
+            className="motion-press group w-full"
           >
             {buttonState.isLoading ? (
               <div className="flex items-center justify-center gap-2">
@@ -511,7 +505,7 @@ const SettingsPage = () => {
               buttonState.text
             )}
             <ChevronRight className="motion-arrow w-4 h-4" />
-          </button>
+          </Button>
         </div>
       ) : null}
 

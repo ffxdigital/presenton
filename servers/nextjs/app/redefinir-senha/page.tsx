@@ -17,6 +17,7 @@ import {
   resetTokenFromSearch,
 } from "@/lib/password-reset";
 
+import { Button } from "@/components/ui/button";
 type State =
   | { kind: "loading" }
   | { kind: "form" }
@@ -131,13 +132,12 @@ export default function RedefinirSenhaPage() {
         {error ? (
           <p role="alert" className="text-sm text-red-700">{error}</p>
         ) : null}
-        <button
+        <Button size="lg" className="w-full"
           type="submit"
           disabled={isSubmitting || state.kind === "loading"}
-          className={AUTH_PRIMARY_BUTTON_CLASS}
         >
           {isSubmitting ? "Salvando…" : "Salvar senha nova"}
-        </button>
+        </Button>
       </form>
     </AuthLayout>
   );

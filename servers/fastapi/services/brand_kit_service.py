@@ -209,6 +209,40 @@ def merge_brand_voice(
     return f"{base}\n\n{block}" if base else block
 
 
+GENERATION_RULES_HEADING = "GENERATION RULES (authoritative)"
+
+
+def generation_rules_block(application: Optional[BrandKitApplication]) -> str:
+    """Regras curtas para a IA geradora (IA-1C, D1 a D6). Valem com ou sem Kit de marca."""
+    lines = [
+        GENERATION_RULES_HEADING,
+        "- Every presentation has a cover slide and a closing slide. Never ask the user about them. "
+        "The requested number of slides includes both: the first is the cover and the last is the closing slide.",
+        "- Table of contents: follow the Include Table Of Contents setting; do not mention or ask about it.",
+        "- Logo: when a brand logo is provided it must appear on the cover and on the closing slide; "
+        "elsewhere place it as each layout suggests. Everything stays editable.",
+        "- Footer: never write a footer, page number or credit line into slides. The app adds a footer "
+        "message, identical on every slide, only when the user wrote one.",
+        "- Closing slide content is yours to decide for the case: a call to action to send a message when the "
+        "situation asks for action; the contacts when they deserve it; a question or a punchy closing line "
+        "when it fits. Always editable. Never invent contact details: use only what the user wrote, "
+        "attached or the website provided.",
+        "- Element colors (charts, tables and other details): use the brand element colors in the order "
+        "Color 1 to Color 6 when they are provided.",
+    ]
+    return "\n".join(lines)
+
+
+def merge_generation_rules(
+    instructions: Optional[str], application: Optional[BrandKitApplication]
+) -> Optional[str]:
+    block = generation_rules_block(application)
+    base = (instructions or "").strip()
+    if GENERATION_RULES_HEADING in base:
+        return instructions
+    return f"{base}\n\n{block}" if base else block
+
+
 BRAND_IDENTITY_HEADING = "MANDATORY BRAND IDENTITY (authoritative)"
 _THEME_COLOR_ROLES = (
     ("primary", "Primary (accents, key shapes, headline emphasis)"),

@@ -21,6 +21,7 @@ import {
 } from "./TemplatePreviewComponents";
 import { TemplateTab } from "../hooks/useTemplateSummaries";
 
+import { Button } from "@/components/ui/button";
 export function TemplateThumbnailPreview({
   thumbnail,
   templateName,
@@ -315,11 +316,10 @@ export const ProcessingTemplateListCard = memo(
             </p>
           </div>
           {failed && onRetry && (
-            <button
+            <Button size="sm" className="shrink-0"
               type="button"
               disabled={retrying}
               onClick={onRetry}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#0064B0] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {retrying ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -327,7 +327,7 @@ export const ProcessingTemplateListCard = memo(
                 <RotateCcw className="h-3.5 w-3.5" />
               )}
               Tentar novamente
-            </button>
+            </Button>
           )}
         </div>
       </Card>

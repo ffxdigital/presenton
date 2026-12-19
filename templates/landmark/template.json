@@ -10453,31 +10453,31 @@
                 "type": "timeline",
                 "items": [
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Land Acquisition",
                     "description": "Secure the development site and complete the necessary acquisition and ownership documentation.",
                     "focus": "01"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Concept Design & Feasibility",
                     "description": "Develop the initial architectural concept, assess project feasibility, and establish the development strategy.",
                     "focus": "02"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Planning Approvals",
                     "description": "Obtain required planning, zoning, environmental, and development approvals from relevant authorities.",
                     "focus": "03"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Construction Mobilization",
                     "description": "Prepare the site, appoint contractors, organize resources, and begin initial construction activities.",
                     "focus": "04"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Handover",
                     "description": "Complete final approvals and hand over finished residences to owners and residents.",
                     "focus": "05"
@@ -40264,31 +40264,31 @@
                 "type": "timeline",
                 "items": [
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Land Acquisition",
                     "description": "Secure the development site and complete the necessary acquisition and ownership documentation.",
                     "focus": "01"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Concept Design & Feasibility",
                     "description": "Develop the initial architectural concept, assess project feasibility, and establish the development strategy.",
                     "focus": "02"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Planning Approvals",
                     "description": "Obtain required planning, zoning, environmental, and development approvals from relevant authorities.",
                     "focus": "03"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Construction Mobilization",
                     "description": "Prepare the site, appoint contractors, organize resources, and begin initial construction activities.",
                     "focus": "04"
                   },
                   {
-                    "icon": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/4edd6e52-ecc8-463d-9238-757828e8247c/images/Freeform_41-ff4836cea453.svg",
+                    "icon": "/static/icons/templates/landmark/Freeform_41-ff4836cea453.svg",
                     "heading": "Handover",
                     "description": "Complete final approvals and hand over finished residences to owners and residents.",
                     "focus": "05"

@@ -7,11 +7,10 @@ import { notify } from "@/components/ui/sonner";
 import AuthLayout, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
-  AUTH_LINK_CLASS,
-  AUTH_PRIMARY_BUTTON_CLASS,
 } from "./AuthLayout";
 import { TurnstileWidget } from "./SignupCard";
 
+import { Button } from "@/components/ui/button";
 /** Pede o e-mail e envia o link de redefinição de senha. */
 export default function ForgotPasswordCard({
   turnstileSiteKey,
@@ -69,9 +68,9 @@ export default function ForgotPasswordCard({
             Se existir uma conta com <strong className="text-[#0C1421]">{sentTo}</strong>, você
             vai receber um link para redefinir a senha. Ele vale por 1 hora.
           </p>
-          <button type="button" onClick={onBack} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="button" onClick={onBack}>
             Voltar para o login
-          </button>
+          </Button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -93,14 +92,14 @@ export default function ForgotPasswordCard({
           {turnstileSiteKey ? (
             <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} />
           ) : null}
-          <button type="submit" disabled={isSubmitting} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Enviando…" : "Enviar link"}
-          </button>
+          </Button>
           <p className="pt-6 text-center text-base text-[#313957]">
             Lembrou a senha?{" "}
-            <button type="button" onClick={onBack} className={AUTH_LINK_CLASS}>
+            <Button variant="link" type="button" onClick={onBack}>
               Entrar
-            </button>
+            </Button>
           </p>
         </form>
       )}

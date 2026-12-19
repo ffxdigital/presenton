@@ -1,5 +1,7 @@
 import { ReactNode } from "react";
 
+import { buttonVariants } from "@/components/ui/button";
+
 // Imagem do painel das telas de login e cadastro. Fica em public/; enquanto o
 // arquivo não existir, o painel mostra o fundo escuro de reserva.
 export const AUTH_COVER_IMAGE = "/auth-cover.jpg";
@@ -9,11 +11,9 @@ export const AUTH_INPUT_CLASS =
 
 export const AUTH_LABEL_CLASS = "block text-sm text-[#0C1421]";
 
-export const AUTH_PRIMARY_BUTTON_CLASS =
-  "h-12 w-full rounded-xl bg-[#162D3A] px-5 text-base text-white transition hover:bg-[#0F212B] disabled:cursor-not-allowed disabled:opacity-60";
+export const AUTH_PRIMARY_BUTTON_CLASS = buttonVariants({ size: "lg", className: "w-full" });
 
-export const AUTH_LINK_CLASS =
-  "text-[#1E4AE9] hover:underline disabled:opacity-60";
+export const AUTH_LINK_CLASS = buttonVariants({ variant: "link" });
 
 export default function AuthLayout({
   title,

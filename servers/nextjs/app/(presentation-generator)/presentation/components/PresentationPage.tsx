@@ -1,4 +1,5 @@
 "use client";
+import { CREATING_EXTRA, CREATING_MESSAGE, CREATING_PROGRESS_KEY } from "@/utils/conversationFlow";
 import React, {
   useCallback,
   useEffect,
@@ -127,10 +128,10 @@ const DEFAULT_LOADING_STATE: LoadingState = {
 
 const STREAM_LOADING_STATE: LoadingState = {
   isLoading: true,
-  message: "Criando sua apresentação",
+  message: CREATING_MESSAGE,
   showProgress: true,
   duration: 90,
-  extra_info: "Isso pode levar alguns minutos, dependendo da quantidade de slides.",
+  extra_info: CREATING_EXTRA,
 };
 
 const IDLE_LOADING_STATE: LoadingState = {
@@ -862,6 +863,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
         showProgress={loadingState.showProgress}
         duration={loadingState.duration}
         extra_info={loadingState.extra_info}
+        progressKey={CREATING_PROGRESS_KEY}
       />
       <div
         style={{

@@ -1491,7 +1491,7 @@ const PresentonMode = ({
 
                         {!isManualModelProvider && llmConfig.LLM !== 'chatgpt' && llmConfig.LLM !== 'codex' && llmConfig.LLM !== 'ollama' && !modelsChecked && (
 
-                            <button
+                            <Button variant="outline" size="sm" className="mt-4 w-full"
                                 onClick={fetchAvailableModels}
                                 disabled={
                                     modelsLoading ||
@@ -1506,10 +1506,6 @@ const PresentonMode = ({
                                     (llmConfig.LLM === 'custom' && !llmConfig.CUSTOM_LLM_URL) ||
                                     (llmConfig.LLM === 'litellm' && !currentLitellmUrl)
                                 }
-                                className={`mt-4 py-2.5 bg-[#EDEEEF] disabled:opacity-50 disabled:cursor-not-allowed px-3.5 w-full  rounded-[48px] text-xs font-semibold text-[#101323] transition-all duration-200 border ${modelsLoading
-                                    ? " border-gray-300 cursor-not-allowed text-gray-500"
-                                    : " border-[#EDEEEF] text-[#101323] hover:bg-[#EDEEEF]/90 focus:ring-2 focus:ring-blue-500/20"
-                                    }`}
                             >
                                 {modelsLoading ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -1519,7 +1515,7 @@ const PresentonMode = ({
                                 ) : (
                                     "Validar e carregar modelos"
                                 )}
-                            </button>
+                            </Button>
                         )}
                     </div>
 

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 type CountComparison = "any" | "exact" | "gt" | "lt";
 
 type FilterDraft = {
@@ -277,13 +278,12 @@ export default function CommunityPresentationFilters({
             >
               Limpar filtros
             </button>
-            <button
+            <Button size="sm"
               type="button"
               onClick={applyFilters}
-              className="h-9 rounded-full bg-[#0078D4] px-5 text-xs font-medium text-white transition hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/30"
             >
               Aplicar
-            </button>
+            </Button>
           </div>
         </PopoverContent>
       </Popover>

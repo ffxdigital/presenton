@@ -18,6 +18,7 @@ import { Building2, Palette } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import {
   BRIEF_PLACEHOLDERS,
+  RESUME_PARAM,
   EMPTY_BRIEF_MESSAGE,
   FLOW_STORAGE_KEY,
   FLOW_TONE_OPTIONS,
@@ -25,6 +26,7 @@ import {
   defaultIncludeIndex,
   detectLanguage,
   parseFlowSnapshot,
+  shouldResumeConversation,
   stepsFor,
   suggestSlideCount,
   suggestTone,
@@ -43,6 +45,7 @@ import {
 import SupportingDoc from "./SupportingDoc";
 import { StyleGrid, type BrandVisualData } from "./PresentationVisualPicker";
 
+import { Button } from "@/components/ui/button";
 const AVATAR_SRC = "/ana-freire-avatar.webp";
 /** Kit de marca em tela cheia; ao salvar, a página volta para /upload?visual=empresa. */
 export const COMPANY_VISUAL_URL = "/marca?retorno=upload";
@@ -158,13 +161,6 @@ function UserBubble({ children, onEdit, label }: { children: ReactNode; onEdit: 
   );
 }
 
-const primaryButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0078D4] px-6 text-[15px] font-semibold text-white shadow-sm hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
-const secondaryButton =
-  "inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#E3E6EB] bg-white px-5 text-[15px] font-semibold text-[#0E1116] hover:border-[#0078D4] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]";
-const linkButton =
-  "inline-flex min-h-[44px] items-center text-sm font-medium text-[#0064B0] underline underline-offset-2 hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]";
-
 export type ConversationFlowProps = {
   config: PresentationConfig;
   onConfigChange: (key: keyof PresentationConfig, value: unknown) => void;
@@ -181,9 +177,8 @@ export type ConversationFlowProps = {
   hasDesignReference: boolean;
   generating: boolean;
   onGenerate: () => void;
-  /** Tudo o que saiu da frente: modo, referências de design, ajustes avançados.
-   *  Aparece só no resumo final, atrás do link "Opções avançadas". */
-  moreAdjustments: ReactNode;
+  /** IA-1D, item 7: "Meus templates como referência" aparece na tela do Visual (só quem tem template salvo vê algo). */
+  templateReferences?: ReactNode;
 };
 
 export default function ConversationFlow(props: ConversationFlowProps) {
@@ -201,7 +196,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     hasDesignReference,
     generating,
     onGenerate,
-    moreAdjustments,
+    templateReferences,
   } = props;
 
   const router = useRouter();
@@ -210,12 +205,10 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const [reached, setReached] = useState(0);
   const [sizeConfirmed, setSizeConfirmed] = useState(false);
   const [toneConfirmed, setToneConfirmed] = useState(false);
-  const [structureConfirmed, setStructureConfirmed] = useState(false);
   const [adjustingSize, setAdjustingSize] = useState(false);
   const [draftSlides, setDraftSlides] = useState("");
   const [draftLanguage, setDraftLanguage] = useState<string>(LanguageType.Portuguese);
   const [briefError, setBriefError] = useState("");
-  const [showMore, setShowMore] = useState(false);
   const [showStyles, setShowStyles] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [restored, setRestored] = useState(false);
@@ -225,14 +218,15 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const returnToSummary = useRef(false);
   const [returnTick, setReturnTick] = useState(0);
 
-  const stepName: FlowStep = steps[Math.min(active, steps.length - 1)];
-
   const suggestedSlides = useMemo(
     () => suggestSlideCount(config.prompt, files),
     [config.prompt, files],
   );
   const suggestedLanguage = useMemo(() => detectLanguage(config.prompt), [config.prompt]);
-  const suggestedTone = useMemo(() => suggestTone(config.prompt), [config.prompt]);
+  const suggestedTone = useMemo(
+    () => suggestTone(config.prompt, visualData.kit?.voice),
+    [config.prompt, visualData.kit?.voice],
+  );
 
   const slidesNow = config.slides ? Number(config.slides) : suggestedSlides;
   const languageNow = config.language ?? LanguageType.Portuguese;
@@ -240,7 +234,12 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   // Restaura a conversa guardada no navegador (recarregar ou trocar de aba não perde nada).
   useEffect(() => {
     let cancelled = false;
+    // IA-1D, item 1: a conversa sempre começa do zero. Só continua de onde parou quando a pessoa
+    // volta do Kit de marca (link "Voltar para a conversa" ou kit salvo).
+    const params = new URLSearchParams(window.location.search);
+    const resume = shouldResumeConversation(params);
     const snapshot = (() => {
+      if (!resume) return null;
       try {
         return parseFlowSnapshot(localStorage.getItem(FLOW_STORAGE_KEY));
       } catch {
@@ -248,15 +247,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       }
     })();
     (async () => {
+      if (!resume) await clearConversationState();
       if (snapshot) {
         onConfigChange("prompt", snapshot.prompt);
         if (snapshot.slides) onConfigChange("slides", snapshot.slides);
         if (snapshot.language) onConfigChange("language", snapshot.language);
         onConfigChange("tone", snapshot.tone as ToneType);
-        onConfigChange("includeTableOfContents", snapshot.includeTableOfContents);
         setSizeConfirmed(snapshot.sizeConfirmed);
         setToneConfirmed(snapshot.toneConfirmed);
-        setStructureConfirmed(snapshot.structureConfirmed);
         setActive(snapshot.stepIndex);
         setReached(snapshot.stepIndex);
         if (snapshot.visual) onVisualChange(snapshot.visual);
@@ -264,12 +262,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         if (!cancelled && saved.length > 0) onFilesChange(saved);
       }
       // Volta do Kit de marca (/marca salvou o kit): o visual da empresa já fica escolhido.
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("visual") === "empresa") {
-        onVisualChange({ kind: "company" });
-        returnToSummary.current = true;
-        setReturnTick((tick) => tick + 1);
+      if (resume) {
+        if (params.get("visual") === "empresa") {
+          onVisualChange({ kind: "company" });
+          returnToSummary.current = true;
+          setReturnTick((tick) => tick + 1);
+        }
         params.delete("visual");
+        params.delete(RESUME_PARAM);
         const query = params.toString();
         window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
       }
@@ -290,7 +290,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     setReached(target);
   }, [steps, returnTick]);
 
-  // Capa e encerramento são obrigatórios: a capa nunca fica desligada.
+  // A capa é obrigatória e nunca fica desligada; o encerramento também entra sempre, sem perguntar.
   useEffect(() => {
     if (!config.includeTitleSlide) onConfigChange("includeTitleSlide", true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,7 +309,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       includeTableOfContents: config.includeTableOfContents,
       sizeConfirmed,
       toneConfirmed,
-      structureConfirmed,
       visual: visualChoice,
     };
     try {
@@ -327,7 +326,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     config.includeTableOfContents,
     sizeConfirmed,
     toneConfirmed,
-    structureConfirmed,
     visualChoice,
   ]);
 
@@ -384,9 +382,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     onConfigChange("slides", String(slides));
     onConfigChange("language", language);
     onConfigChange("includeTitleSlide", true);
-    if (!structureConfirmed) {
-      onConfigChange("includeTableOfContents", defaultIncludeIndex(slides));
-    }
+    // IA-1C, A2/D2: o índice não é mais uma pergunta; segue a regra provisória (mais de 12 slides).
+    onConfigChange("includeTableOfContents", defaultIncludeIndex(slides));
     setSizeConfirmed(true);
     setAdjustingSize(false);
     advance();
@@ -462,9 +459,9 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                   </div>
                 )}
                 <div className="sm:ml-[52px]">
-                  <button type="button" className={primaryButton} onClick={confirmContent} data-testid="flow-continue">
+                  <Button size="lg" type="button" onClick={confirmContent} data-testid="flow-continue">
                     Continuar
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
@@ -486,12 +483,11 @@ export default function ConversationFlow(props: ConversationFlowProps) {
               <div className="space-y-3 sm:ml-[52px]">
                 <SupportingDoc files={files} onFilesChange={onFilesChange} />
                 <div className="flex flex-col gap-1">
-                  <button type="button" className={`${primaryButton} self-start`} onClick={advance} data-testid="flow-attachments-continue">
+                  <Button size="lg" className="self-start" type="button" onClick={advance} data-testid="flow-attachments-continue">
                     Continuar
-                  </button>
-                  <button
+                  </Button>
+                  <Button variant="link" className="self-start"
                     type="button"
-                    className={`${linkButton} self-start`}
                     data-testid="flow-no-attachment"
                     onClick={() => {
                       if (files.length > 0) onFilesChange([]);
@@ -499,7 +495,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     }}
                   >
                     Não tenho, seguir sem anexo
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -549,28 +545,25 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                         ))}
                       </select>
                     </label>
-                    <button
+                    <Button size="lg"
                       type="button"
-                      className={primaryButton}
                       disabled={!Number(draftSlides)}
                       onClick={() => confirmSize(Number(draftSlides), draftLanguage)}
                     >
                       Confirmar
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    <button
+                    <Button size="lg"
                       type="button"
-                      className={primaryButton}
                       data-testid="flow-size-ok"
                       onClick={() => confirmSize(suggestedSlides, suggestedLanguage)}
                     >
                       Pode ser
-                    </button>
-                    <button
+                    </Button>
+                    <Button variant="outline" size="lg"
                       type="button"
-                      className={secondaryButton}
                       data-testid="flow-size-adjust-open"
                       onClick={() => {
                         setDraftSlides(String(sizeConfirmed ? slidesNow : suggestedSlides));
@@ -579,7 +572,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                       }}
                     >
                       Ajustar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -598,7 +591,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
             <AnaBubble>Que tom combina mais com essa apresentação?</AnaBubble>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Tom da apresentação">
+                <div className="grid gap-2" role="group" aria-label="Tom da apresentação">
                   {FLOW_TONE_OPTIONS.map((option) => {
                     const current = toneConfirmed ? config.tone : suggestedTone;
                     return (
@@ -612,25 +605,27 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                           setToneConfirmed(true);
                           advance();
                         }}
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
+                        className={`flex min-h-[44px] flex-col items-start rounded-2xl border px-4 py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
                           current === option.tone
                             ? "border-[#0078D4] bg-[#E5F1FB] text-[#0064B0]"
                             : "border-[#E3E6EB] bg-white text-[#0E1116] hover:border-[#0078D4]"
                         }`}
                       >
-                        {option.label}
-                        {suggestedTone === option.tone && (
-                          <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
-                            Sugerido
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold">
+                          {option.label}
+                          {suggestedTone === option.tone && (
+                            <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
+                              Sugerido
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-[13px] font-normal text-[#0E1116]/70">{option.description}</span>
                       </button>
                     );
                   })}
                 </div>
-                <button
+                <Button size="lg"
                   type="button"
-                  className={primaryButton}
                   data-testid="flow-tone-suggested"
                   onClick={() => {
                     const tone = toneConfirmed ? config.tone : suggestedTone;
@@ -640,7 +635,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                   }}
                 >
                   Sugerido, continuar
-                </button>
+                </Button>
               </div>
             ) : (
               <UserBubble onEdit={edit} label="tom">
@@ -649,53 +644,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
             )}
           </div>
         );
-
-      case "structure": {
-        const suggestedIndex = defaultIncludeIndex(slidesNow);
-        const index_ = structureConfirmed ? config.includeTableOfContents : suggestedIndex;
-        const choose = (value: boolean) => {
-          onConfigChange("includeTitleSlide", true);
-          onConfigChange("includeTableOfContents", value);
-          setStructureConfirmed(true);
-          advance();
-        };
-        return (
-          <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>
-              Quer um índice? A capa e o encerramento entram sempre.
-            </AnaBubble>
-            {isActive ? (
-              <div className="flex flex-wrap gap-2 sm:ml-[52px]" role="group" aria-label="Índice">
-                {([true, false] as const).map((value) => (
-                  <button
-                    key={String(value)}
-                    type="button"
-                    aria-pressed={index_ === value}
-                    data-testid={value ? "flow-toc-yes" : "flow-toc-no"}
-                    onClick={() => choose(value)}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0] ${
-                      index_ === value
-                        ? "border-[#0078D4] bg-[#E5F1FB] text-[#0064B0]"
-                        : "border-[#E3E6EB] bg-white text-[#0E1116] hover:border-[#0078D4]"
-                    }`}
-                  >
-                    {value ? "Sim" : "Não"}
-                    {suggestedIndex === value && (
-                      <span className="rounded-full bg-[#0078D4] px-2 py-0.5 text-[11px] font-semibold text-white">
-                        Sugerido
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <UserBubble onEdit={edit} label="índice">
-                {config.includeTableOfContents ? "Com índice" : "Sem índice"}
-              </UserBubble>
-            )}
-          </div>
-        );
-      }
 
       case "visual": {
         const kit = visualData.kit;
@@ -738,9 +686,9 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                       )}
                     </button>
                     {kit && (
-                      <button type="button" className={linkButton} onClick={openBrandKit}>
+                      <Button variant="link" type="button" onClick={openBrandKit}>
                         Editar o kit
-                      </button>
+                      </Button>
                     )}
                   </div>
                   <button
@@ -771,6 +719,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     }}
                   />
                 )}
+                {templateReferences}
               </div>
             ) : (
               <UserBubble onEdit={edit} label="visual">
@@ -787,8 +736,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
           { label: "Anexos", value: attachmentsText, step: "attachments" },
           { label: "Slides e idioma", value: slidesText, step: "size" },
           { label: "Tom", value: toneLabel(config.tone), step: "tone" },
-          { label: "Índice", value: config.includeTableOfContents ? "Com índice" : "Sem índice", step: "structure" },
-          { label: "Capa e encerramento", value: "incluídos" },
           ...(visualEnabled
             ? [{ label: "Visual", value: visualLabel, step: "visual" as FlowStep }]
             : []),
@@ -807,9 +754,8 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                         <p className="break-words text-[15px] text-[#0E1116]">{row.value}</p>
                       </div>
                       {row.step ? (
-                        <button
+                        <Button variant="link"
                           type="button"
-                          className={linkButton}
                           data-testid={`flow-edit-${row.step}`}
                           onClick={() => {
                             returnToSummary.current = false;
@@ -817,7 +763,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                           }}
                         >
                           Editar
-                        </button>
+                        </Button>
                       ) : null}
                     </li>
                   ))}
@@ -827,27 +773,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                     <AnaBubble testId="ana-bubble-block">{reason}</AnaBubble>
                   </div>
                 )}
-                <button
+                <Button size="lg" className="w-full min-h-14"
                   type="button"
-                  className={`${primaryButton} w-full min-h-[56px] text-lg`}
                   disabled={generating || Boolean(reason) || !hasBrief}
                   onClick={onGenerate}
                   data-testid="flow-create"
                 >
                   Criar minha apresentação
-                </button>
-                <div data-testid="flow-more">
-                  <button
-                    type="button"
-                    aria-expanded={showMore}
-                    onClick={() => setShowMore((value) => !value)}
-                    className="inline-flex min-h-[44px] items-center text-[13px] text-[#6B7280] underline underline-offset-2 hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0064B0]"
-                    data-testid="flow-more-toggle"
-                  >
-                    Opções avançadas
-                  </button>
-                  {showMore && <div className="mt-2 space-y-6 pb-4">{moreAdjustments}</div>}
-                </div>
+                </Button>
               </div>
             )}
           </div>
@@ -860,9 +793,6 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     <div className="relative mx-auto w-full max-w-[600px] px-4 font-manrope" data-testid="conversation-flow">
       <div role="log" aria-live="polite" className="space-y-6">
         {steps.slice(0, reached + 1).map((name, index) => renderStep(name, index))}
-        {generating && (
-          <AnaBubble testId="ana-bubble-creating">Estou criando. Leva alguns instantes.</AnaBubble>
-        )}
       </div>
 
       <div className="mt-6 flex justify-center gap-1.5" aria-hidden="true">

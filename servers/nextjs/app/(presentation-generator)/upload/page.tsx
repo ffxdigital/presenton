@@ -62,7 +62,7 @@ const page = () => {
         <main className="flex flex-1 flex-col justify-center px-4 py-6 sm:pb-[106px] sm:pt-10">
           <section
             data-testid="upload-panel"
-            className="mx-auto w-full max-w-[688px] rounded-2xl bg-[#FBFCFD] pb-8 pt-6 sm:rounded-none sm:pt-2"
+            className="mx-auto w-full max-w-[688px] rounded-2xl bg-white pb-8 pt-6 sm:rounded-none sm:pt-2"
           >
             <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
               <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[36px]">

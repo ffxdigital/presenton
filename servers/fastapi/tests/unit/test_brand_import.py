@@ -313,3 +313,46 @@ def test_composite_site_name_keeps_only_the_brand_segment():
     assert suggest_name(page, "https://rainhadoppt.com.br/") == "Rainha do PPT"
     plain = parse_page('<meta property="og:site_name" content="Acme S.A.">', BASE)
     assert suggest_name(plain, "https://acme.com.br/") == "Acme S.A."
+
+
+# --- IA-1E, item 3: logo principal do cabeçalho, com as cores originais ---------
+
+RAINHA_PAGE = """<html><head>
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<header><a href="/"><img class="d-none d-lg-block" src="/img/logo/logo.svg" alt="Rainha do PPT Logo">
+<img class="d-lg-none" src="/img/logo/logo-sm.svg" alt="Rainha do PPT"></a>
+<img src="/img/logo/logo-white.svg" alt="logo branco"></header>
+<footer><img src="/img/logo/logo-footer-preto.svg" alt="Logo rodapé"></footer>
+</body></html>"""
+
+CLASS_SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10"><defs><style>.cls-1{fill:#d3423d;}'
+    b".cls-2{fill:#fdbe4a;}</style></defs><path d=\"M0 0h5v5H0z\"/>"
+    b'<path class="cls-1" d="M6 0h5v5H6z"/><path class="cls-2" d="M12 0h5v5h-5z"/></svg>'
+)
+
+
+def test_logo_candidates_prefer_color_header_logo_over_footer_icons_and_mono():
+    page = parse_page(RAINHA_PAGE, "https://www.rainha.com.br/")
+    found = logo_candidates(page, limit=5)
+    assert found[0] == "https://www.rainha.com.br/img/logo/logo.svg"
+    assert not any("footer" in url for url in found)  # logo de rodapé fora quando há logo de cabeçalho
+    assert found[:3] == [  # icones só atrás dos logos do cabeçalho
+        "https://www.rainha.com.br/img/logo/logo.svg",
+        "https://www.rainha.com.br/img/logo/logo-sm.svg",
+        "https://www.rainha.com.br/img/logo/logo-white.svg",
+    ]
+    assert found.index("https://www.rainha.com.br/img/logo/logo-white.svg") > found.index(
+        "https://www.rainha.com.br/img/logo/logo-sm.svg"
+    )
+
+
+def test_svg_with_css_classes_keeps_original_colors():
+    kind, content = validated_logo(CLASS_SVG)
+    text = content.decode()
+    assert kind == "svg"
+    assert "<style" not in text
+    assert "#d3423d" in text.lower() and "#fdbe4a" in text.lower()
+    assert logo_variant(content, kind) == "light"

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import re
 from io import BytesIO
 from typing import Any, Optional
 
@@ -144,6 +145,7 @@ async def import_brand_from_url(
         "site_summary": summarize_page(page, name),
         "colors": colors,
         "graph": colors.pop("graph", []) if colors else [],
+        "accents": list(found.get("accents") or []),
         "heading_font": fonts["heading"],
         "body_font": fonts["body"],
         "unmatched_fonts": fonts["unmatched"],
@@ -208,9 +210,12 @@ def _theme_part(archive: Any) -> Any:
 
 def _master_logo(archive: Any) -> Optional[dict[str, str]]:
     """Primeira imagem utilizável do slide mestre ou dos layouts (logo da empresa)."""
-    sources = ["ppt/slideMasters/_rels/slideMaster1.xml.rels"] + sorted(
-        n for n in archive.namelist() if n.startswith("ppt/slideLayouts/_rels/") and n.endswith(".rels")
-    )[:6]
+    # Mestre, layouts e, por último, a capa (slide 1): o logo às vezes só está nela.
+    sources = (
+        ["ppt/slideMasters/_rels/slideMaster1.xml.rels"]
+        + sorted(n for n in archive.namelist() if n.startswith("ppt/slideLayouts/_rels/") and n.endswith(".rels"))[:6]
+        + ["ppt/slides/_rels/slide1.xml.rels"]
+    )
     seen: set[str] = set()
     for source in sources:
         rels = _xml(archive, source)
@@ -241,6 +246,41 @@ def _master_logo(archive: Any) -> Optional[dict[str, str]]:
     return None
 
 
+# Temas padrão do Office: a cor de destaque 1 não diz nada sobre a marca (IA-1C, C1).
+OFFICE_DEFAULT_ACCENT1 = frozenset({"#4472C4", "#5B9BD5", "#156082", "#4F81BD", "#0F6FC6"})
+_MAX_SLIDES_SCANNED = 40
+_SRGB_RE = re.compile(rb'<a:srgbClr\s+val="([0-9A-Fa-f]{6})"')
+
+
+def slide_colors(archive: Any) -> list[str]:
+    """Cores de marca mais usadas nas formas e nos textos dos slides, da mais à menos usada.
+
+    Ignora branco, preto e cinzas (``is_brand_like``); serve de base quando o tema da
+    apresentação é o padrão do Office.
+    """
+    from collections import Counter
+
+    from utils.brand_import import is_brand_like
+
+    counts: Counter[str] = Counter()
+    names = sorted(
+        (n for n in archive.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+        key=lambda n: int(re.findall(r"\d+", n)[-1]),
+    )[:_MAX_SLIDES_SCANNED]
+    for name in names:
+        try:
+            if archive.getinfo(name).file_size > _MAX_XML_BYTES:
+                continue
+            raw = archive.read(name)
+        except KeyError:
+            continue
+        for match in _SRGB_RE.findall(raw):
+            color = to_hex("#" + match.decode("ascii"))
+            if color and is_brand_like(color):
+                counts[color] += 1
+    return [color for color, _n in counts.most_common()]
+
+
 def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]:
     """Sugestão de kit a partir do tema de uma apresentação. Não grava nada.
 
@@ -264,16 +304,26 @@ def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]
         scheme = theme.find(f".//{_A_NS}clrScheme") if theme is not None else None
         accents = [c for c in (_scheme_color(scheme, f"accent{i}") for i in range(1, 7)) if c]
         found: dict[str, Any] = {}
+        if accents and accents[0] in OFFICE_DEFAULT_ACCENT1:
+            # Tema padrão do Office: vale o que os slides realmente usam; sem cor de marca ali,
+            # a apresentação não opina sobre as cores (o site, se houver, decide).
+            used = slide_colors(archive)
+            accents = used[:6]
+            scheme_is_brand = bool(used)
+        else:
+            scheme_is_brand = bool(accents)
         if accents:
             found["primary"] = accents[0]
             found["accents"] = accents[1:]
+        if not scheme_is_brand:
+            found = {}
         for key, slot in (("background", "lt1"), ("text", "dk1")):
             value = _scheme_color(scheme, slot)
-            if value:
+            if value and scheme_is_brand:
                 found[key] = value
         # dk2/lt2 viram cartão e borda quando existirem
         card_color = _scheme_color(scheme, "lt2")
-        if card_color and card_color != found.get("background"):
+        if card_color and scheme_is_brand and card_color != found.get("background"):
             found["card"] = card_color
         colors: dict[str, Any] = complete_colors(found) if found.get("primary") else {}
 
@@ -315,6 +365,7 @@ def import_brand_from_pptx(content: bytes, filename: str = "") -> dict[str, Any]
             "name": name[:80] if name else None,
             "colors": colors,
             "graph": colors.pop("graph", []) if colors else [],
+            "accents": list(found.get("accents") or []),
             "heading_font": heading,
             "body_font": body,
             "unmatched_fonts": unmatched,

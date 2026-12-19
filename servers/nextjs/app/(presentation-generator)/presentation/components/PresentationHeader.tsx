@@ -766,8 +766,7 @@ const PresentationHeader = ({
 
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-              <button
-                className="flex items-center gap-[7px] rounded-[53px] bg-[#0078D4] px-[18px] py-[11px] text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,120,212,0.3)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#7FB8E6] disabled:shadow-none"
+              <Button
                 disabled={isExporting || isStreaming === true}
               >
                 {isExporting ? (
@@ -776,7 +775,7 @@ const PresentationHeader = ({
                   "Exportar"
                 )}{" "}
                 <ArrowRightFromLine className="w-3.5 h-3.5" />
-              </button>
+              </Button>
             </PopoverTrigger>
             <PopoverContent
               align="end"

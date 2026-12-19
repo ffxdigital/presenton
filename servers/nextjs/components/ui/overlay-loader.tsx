@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ProgressBar } from "./progress-bar";
+import { ProgressBar, clearProgress } from "./progress-bar";
 import { useEffect, useState } from "react";
 
 interface OverlayLoaderProps {
@@ -10,6 +10,8 @@ interface OverlayLoaderProps {
   duration?: number;
   extra_info?: string;
   onProgressComplete?: () => void;
+  /** Mantém a barra contínua entre telas; apaga o início quando o carregamento termina. */
+  progressKey?: string;
 }
 
 export const OverlayLoader = ({
@@ -20,6 +22,7 @@ export const OverlayLoader = ({
   duration = 10,
   onProgressComplete,
   extra_info,
+  progressKey,
 }: OverlayLoaderProps) => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -29,7 +32,8 @@ export const OverlayLoader = ({
     } else {
       setIsVisible(false);
     }
-  }, [show]);
+    if (!show && progressKey) clearProgress(progressKey);
+  }, [show, progressKey]);
 
   if (!show) return null;
 
@@ -58,7 +62,7 @@ export const OverlayLoader = ({
         />
         {showProgress ? (
           <div className="w-full space-y-6 pt-4">
-            <ProgressBar duration={duration} onComplete={onProgressComplete} />
+            <ProgressBar duration={duration} onComplete={onProgressComplete} progressKey={progressKey} />
             {text && (
               <div className="space-y-1">
                 <p className="text-[#191919] text-base text-center font-medium font-manrope">

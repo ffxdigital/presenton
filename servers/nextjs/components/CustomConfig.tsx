@@ -133,13 +133,9 @@ export default function CustomConfig({
       {/* Check for available models button - show when no models checked or no models found */}
       {(!customModelsChecked || (customModelsChecked && customModels.length === 0)) && (
         <div className="mb-4">
-          <button
+          <Button variant="outline" className="w-full"
             onClick={fetchCustomModels}
             disabled={customModelsLoading || !customLlmUrl}
-            className={`w-full py-2.5 px-4 rounded-lg transition-all duration-200 border-2 ${customModelsLoading || !customLlmUrl
-              ? "bg-gray-100 border-gray-300 cursor-not-allowed text-gray-500"
-              : "bg-white border-blue-600 text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-500/20"
-              }`}
           >
             {customModelsLoading ? (
               <div className="flex items-center justify-center gap-2">
@@ -149,7 +145,7 @@ export default function CustomConfig({
             ) : (
               "Verificar modelos disponíveis"
             )}
-          </button>
+          </Button>
         </div>
       )}
 
