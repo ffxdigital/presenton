@@ -312,13 +312,24 @@ async def import_brand_kit_from_pptx(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+_LOGO_SIDES = {"light": "light", "dark": "dark", "auto": "auto"}
+
+
 def _write_logo(variant: str, kind: str, content: bytes, *, auto: bool) -> str:
-    directory = os.path.join(get_images_directory(), "brand")
+    # O nome do arquivo só usa constantes (nunca o texto recebido) e o caminho final
+    # precisa ficar dentro da pasta de logos.
+    side = _LOGO_SIDES.get(variant)
+    extension = _LOGO_EXTENSIONS.get(kind)
+    if side is None or extension is None:
+        raise ValueError("Variante ou formato de logo inválido")
+    directory = os.path.realpath(os.path.join(get_images_directory(), "brand"))
     os.makedirs(directory, exist_ok=True)
     mark = "auto-" if auto else ""
-    path = os.path.join(
-        directory, f"logo-{variant}-{mark}{uuid.uuid4().hex[:12]}{_LOGO_EXTENSIONS[kind]}"
+    path = os.path.realpath(
+        os.path.join(directory, f"logo-{side}-{mark}{uuid.uuid4().hex[:12]}{extension}")
     )
+    if os.path.commonpath([directory, path]) != directory:
+        raise ValueError("Caminho do logo fora da pasta permitida")
     with open(path, "wb") as handle:
         handle.write(content)
     return path
