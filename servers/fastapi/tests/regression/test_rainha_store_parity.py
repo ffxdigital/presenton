@@ -46,3 +46,46 @@ def test_gantt_thumbnail_is_versioned_chart_slide_image(name):
     assert data["thumbnail"] == "static/thumbnail-v2.png"
     assert (TEMPLATES / name / data["thumbnail"]).is_file()
     assert not (TEMPLATES / name / "static" / "thumbnail.png").exists()
+
+
+def test_comparativa_and_institucional_01_start_with_their_cover_slide():
+    for name in ("rainha-comparativa", "rainha-institucional-01"):
+        assert _load(name)["layouts"][0]["id"] == "title_or_section_divider_slide_01", name
+
+
+def test_comparativa_cover_is_navy_and_teal_with_two_tone_title():
+    cover = _load("rainha-comparativa")["layouts"][0]
+    background = next(c for c in cover["components"] if c["id"] == "background_canvas")
+    fills = {e["fill"]["color"] for e in background["elements"]}
+    assert {"#002F51", "#00B0A5"} <= fills
+    content = next(c for c in cover["components"] if c["id"] == "slide_content")
+    titles = [e for e in content["elements"] if e["type"] == "text"]
+    assert [t["name"] for t in titles] == ["title", "heading"]
+    assert all({r["font"]["color"] for r in t["runs"]} == {"#00B0A5", "#002F51"} for t in titles)
+
+
+def test_institucional_01_cover_has_photo_overlay_and_centered_logo():
+    cover = _load("rainha-institucional-01")["layouts"][0]
+    content = next(c for c in cover["components"] if c["id"] == "slide_content")
+    elements = content["elements"]
+    assert elements[0]["name"] == "main_visual"
+    assert elements[1]["fill"] == {"color": "#FFFFFF", "opacity": 0.7}
+    logo = next(e for e in elements if e.get("name") == "logo")
+    assert logo["position"] == {"x": 412.8, "y": 301.4}
+    assert not any(e["type"] == "text" for e in elements)
+
+
+def test_gantt_preto_e_branco_cover_has_photo_panel_on_the_right():
+    cover = _load("rainha-cronograma-de-projeto-gantt-preto-e-branco")["layouts"][0]
+    content = next(c for c in cover["components"] if c["id"] == "slide_content")
+    first = content["elements"][0]
+    assert first["name"] == "main_visual"
+    assert first["position"] == {"x": 691.2, "y": 0.0}
+    assert first["size"] == {"width": 588.8, "height": 720.0}
+
+
+def test_comparativa_thumbnail_is_versioned_cover_image():
+    data = _load("rainha-comparativa")
+    assert data["thumbnail"] == "static/thumbnail-v2.png"
+    assert (TEMPLATES / "rainha-comparativa" / data["thumbnail"]).is_file()
+    assert not (TEMPLATES / "rainha-comparativa" / "static" / "thumbnail.png").exists()
