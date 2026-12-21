@@ -2,7 +2,7 @@
  "id": "rainha-midia-kit-02",
  "name": "Rainha do PPT - Mídia Kit 02",
  "description": "Marketing, tom claro. Indicado para: Mídia kit de criador, influenciador ou marca, audiência e parcerias.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v2.png",
  "merged_components": [
   {
    "id": "background_canvas",
@@ -195,7 +195,608 @@
        ],
        "closed": true,
        "fill": {
-        "color": "#FFB9A3",
+        "color": "#FF6AA0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 72.98,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 660.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF6DA0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 145.95,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 600.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF70A0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 218.93,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 540.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF74A0",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 291.91,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 480.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF77A1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 364.89,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 420.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF7BA1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 465.82,
+         "y": 720.0
+        },
+        {
+         "x": 437.87,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 360.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF7EA1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 480.17,
+         "y": 694.79
+        },
+        {
+         "x": 0.0,
+         "y": 300.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF81A1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 503.44,
+         "y": 653.92
+        },
+        {
+         "x": 0.0,
+         "y": 240.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF85A1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 526.71,
+         "y": 613.05
+        },
+        {
+         "x": 0.0,
+         "y": 180.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF88A1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 549.98,
+         "y": 572.18
+        },
+        {
+         "x": 0.0,
+         "y": 120.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF8BA1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 573.25,
+         "y": 531.31
+        },
+        {
+         "x": 0.0,
+         "y": 60.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF8FA1",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 596.51,
+         "y": 490.44
+        },
+        {
+         "x": 0.0,
+         "y": 0.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF92A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 72.98,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 619.78,
+         "y": 449.57
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF96A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 145.96,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 643.05,
+         "y": 408.7
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF99A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 218.93,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 666.32,
+         "y": 367.83
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FF9CA2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 291.91,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 689.59,
+         "y": 326.96
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFA0A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 364.89,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 712.85,
+         "y": 286.09
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFA3A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 437.87,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 736.12,
+         "y": 245.22
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFA6A2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 510.84,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 759.39,
+         "y": 204.35
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFAAA2",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 583.82,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 782.66,
+         "y": 163.48
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFADA3",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 656.8,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 805.93,
+         "y": 122.61
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFB1A3",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 729.77,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 829.19,
+         "y": 81.74
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFB4A3",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 802.75,
+         "y": 0.0
+        },
+        {
+         "x": 875.73,
+         "y": 0.0
+        },
+        {
+         "x": 852.46,
+         "y": 40.87
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFB7A3",
         "opacity": 1.0
        }
       },

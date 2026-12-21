@@ -89,3 +89,36 @@ def test_comparativa_thumbnail_is_versioned_cover_image():
     assert data["thumbnail"] == "static/thumbnail-v2.png"
     assert (TEMPLATES / "rainha-comparativa" / data["thumbnail"]).is_file()
     assert not (TEMPLATES / "rainha-comparativa" / "static" / "thumbnail.png").exists()
+
+
+def _cover_content(name):
+    cover = _load(name)["layouts"][0]
+    return next(c for c in cover["components"] if c["id"] == "slide_content")["elements"]
+
+
+def test_midia_kit_02_cover_band_is_a_pink_to_salmon_gradient():
+    strips = [
+        e for e in _cover_content("rainha-midia-kit-02")
+        if e["type"] == "vector" and e.get("fill") and e["fill"]["color"] not in ("#FF68A0",)
+        and e["fill"]["color"].startswith("#FF") and len(e["points"]) >= 3
+    ]
+    colors = [e["fill"]["color"] for e in strips]
+    assert len(set(colors)) >= 12
+    assert colors[0] == "#FF6AA0" and colors[-1] == "#FFB7A3"
+    assert "#FFB9A3" not in colors[:20]
+
+
+def test_institucional_02_cover_has_white_mosaic_gaps_over_the_photo():
+    elements = _cover_content("rainha-institucional-02")
+    assert elements[0]["name"] == "main_visual"
+    gaps = [e for e in elements[1:] if e["type"] == "vector" and e["fill"]["color"] == "#FFFFFF"]
+    assert len(gaps) == 8
+    assert elements[-1].get("name") == "icon"
+
+
+def test_midia_kit_02_and_institucional_02_thumbnails_are_versioned():
+    for name in ("rainha-midia-kit-02", "rainha-institucional-02"):
+        data = _load(name)
+        assert data["thumbnail"] == "static/thumbnail-v2.png", name
+        assert (TEMPLATES / name / data["thumbnail"]).is_file()
+        assert not (TEMPLATES / name / "static" / "thumbnail.png").exists()

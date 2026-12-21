@@ -2,7 +2,7 @@
  "id": "rainha-institucional-02",
  "name": "Rainha do PPT - Institucional 02",
  "description": "Institucional, tom claro. Indicado para: Apresentação institucional da empresa, quem somos, serviços.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v2.png",
  "merged_components": [
   {
    "id": "background_canvas",
@@ -114,6 +114,222 @@
        "decorative": false,
        "name": "main_visual",
        "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 50.82,
+         "y": 251.58
+        },
+        {
+         "x": 1230.92,
+         "y": 251.58
+        },
+        {
+         "x": 1230.92,
+         "y": 261.01
+        },
+        {
+         "x": 50.82,
+         "y": 261.01
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 50.82,
+         "y": 461.44
+        },
+        {
+         "x": 1230.92,
+         "y": 461.44
+        },
+        {
+         "x": 1230.92,
+         "y": 468.06
+        },
+        {
+         "x": 50.82,
+         "y": 468.06
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 240.72,
+         "y": 51.15
+        },
+        {
+         "x": 248.9,
+         "y": 51.15
+        },
+        {
+         "x": 248.9,
+         "y": 668.49
+        },
+        {
+         "x": 240.72,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 438.76,
+         "y": 51.15
+        },
+        {
+         "x": 446.9,
+         "y": 51.15
+        },
+        {
+         "x": 446.9,
+         "y": 668.49
+        },
+        {
+         "x": 438.76,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 636.8,
+         "y": 51.15
+        },
+        {
+         "x": 644.9,
+         "y": 51.15
+        },
+        {
+         "x": 644.9,
+         "y": 668.49
+        },
+        {
+         "x": 636.8,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 834.84,
+         "y": 51.15
+        },
+        {
+         "x": 843.0,
+         "y": 51.15
+        },
+        {
+         "x": 843.0,
+         "y": 668.49
+        },
+        {
+         "x": 834.84,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1032.88,
+         "y": 51.15
+        },
+        {
+         "x": 1041.0,
+         "y": 51.15
+        },
+        {
+         "x": 1041.0,
+         "y": 668.49
+        },
+        {
+         "x": 1032.88,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 843.0,
+         "y": 468.06
+        },
+        {
+         "x": 1230.92,
+         "y": 468.06
+        },
+        {
+         "x": 1230.92,
+         "y": 668.49
+        },
+        {
+         "x": 843.0,
+         "y": 668.49
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
       },
       {
        "type": "image",
