@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 
@@ -50,6 +51,18 @@ export default function AuthLayout({
         </div>
         <p className="mt-6 text-center text-xs uppercase tracking-wide text-[#959CB6] lg:mt-0">
           © {new Date().getFullYear()} Rainha do PPT. Todos os direitos reservados
+        </p>
+        <p
+          data-testid="auth-legal-links"
+          className="mt-2 text-center text-xs text-[#959CB6] lg:mt-2"
+        >
+          <Link href="/termos" className="underline hover:text-[#313957]">
+            Termos de Uso
+          </Link>
+          {" · "}
+          <Link href="/privacidade" className="underline hover:text-[#313957]">
+            Política de Privacidade
+          </Link>
         </p>
       </div>
     </main>

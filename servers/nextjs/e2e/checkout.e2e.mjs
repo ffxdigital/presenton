@@ -14,7 +14,7 @@ import { chromium } from "playwright-core";
 const BASE = process.env.E2E_BASE_URL ?? "http://127.0.0.1:5001";
 const CONTAINER = process.env.PRESENTOR_DEV_CONTAINER ?? "presentor-development-1";
 const SUFFIX = Date.now().toString(36);
-const USER = { username: `e2e_${SUFFIX}`, email: `e2e_${SUFFIX}@example.com`, password: `E2e-${SUFFIX}-Pass1` };
+const USER = { username: `e2e_${SUFFIX}`, email: `e2e_${SUFFIX}@example.com`, password: `E2e-${SUFFIX}-Pass1`, accept_terms: true };
 
 function chromiumLaunchOptions() {
   const override = process.env.PLAYWRIGHT_CHROMIUM_PATH;

@@ -23,6 +23,8 @@ from api.v1.auth.users import (
 )
 from models.sql.user import User
 from services.database import get_async_session
+from services.legal import TERMS_VERSION
+from utils.datetime_utils import get_current_utc_datetime
 import os
 
 from services.signup import mailer, ratelimit, turnstile
@@ -267,6 +269,11 @@ async def register(
     session: AsyncSession = Depends(get_async_session),
 ):
     _require_signup()
+    if not body.accept_terms:
+        raise HTTPException(
+            status_code=400,
+            detail="Aceite os Termos de Uso e a Política de Privacidade para criar a conta.",
+        )
     ip = _client_ip(request)
     if not ratelimit.allow(f"register:{ip}", limit=5, window_seconds=3600):
         raise HTTPException(status_code=429, detail="Muitas tentativas. Tente mais tarde.")
@@ -290,6 +297,8 @@ async def register(
         is_verified=False,
         is_superuser=False,
         auth_version=1,
+        terms_accepted_at=get_current_utc_datetime(),
+        terms_version=TERMS_VERSION,
     )
     session.add(user)
     try:

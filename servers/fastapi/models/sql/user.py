@@ -47,3 +47,10 @@ class User(UserBase):
     auth_version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=1, server_default=text("1")
     )
+    # Aceite dos Termos de Uso e da Política de Privacidade no cadastro público
+    # (data e versão do texto aceito). Nulos nas contas anteriores ao aceite e
+    # nas criadas pelo admin.
+    terms_accepted_at: Mapped[Optional[datetime.datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    terms_version: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)

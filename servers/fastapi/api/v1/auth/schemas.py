@@ -88,6 +88,8 @@ class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=128, pattern=USERNAME_PATTERN)
     email: str = Field(max_length=255, pattern=EMAIL_PATTERN)
     password: str = Field(min_length=8, max_length=128)
+    # Obrigatório: sem o campo a requisição é inválida (422); com `false`, 400.
+    accept_terms: bool
     turnstile_token: str | None = Field(default=None, max_length=2048)
 
 

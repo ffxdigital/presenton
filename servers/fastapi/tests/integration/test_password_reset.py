@@ -23,7 +23,7 @@ from services.signup.tokens import (
     read_verification_token,
 )
 
-ANA = {"username": "ana", "email": "ana@example.com", "password": "secret123"}
+ANA = {"username": "ana", "email": "ana@example.com", "password": "secret123", "accept_terms": True}
 FORGOT = "/api/v1/auth/forgot-password"
 RESET = "/api/v1/auth/reset-password"
 

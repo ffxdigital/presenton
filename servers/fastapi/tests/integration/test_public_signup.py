@@ -16,7 +16,7 @@ from services.database import get_async_session
 from services.signup import mailer, ratelimit
 from services.signup.tokens import create_verification_token, read_verification_token
 
-GOOD = {"username": "ana", "email": "Ana@Example.com", "password": "secret123"}
+GOOD = {"username": "ana", "email": "Ana@Example.com", "password": "secret123", "accept_terms": True}
 
 
 @pytest.fixture
@@ -123,7 +123,7 @@ def test_invalid_input_and_rate_limit(client):
     statuses = [
         client.post(
             "/api/v1/auth/register",
-            json={"username": f"user{i}", "email": f"u{i}@example.com", "password": "secret123"},
+            json={"username": f"user{i}", "email": f"u{i}@example.com", "password": "secret123", "accept_terms": True},
         ).status_code
         for i in range(7)
     ]
@@ -155,3 +155,44 @@ def test_tampered_or_expired_tokens_are_rejected(client):
     old = create_verification_token(user_id, "a@b.com", now=time.time() - 3 * 86400)
     assert read_verification_token(old) is None
     assert client.post("/api/v1/auth/verify-email", json={"token": "lixo-lixo-lixo"}).status_code == 400
+
+
+def test_register_requires_terms_acceptance(client):
+    without_field = {key: value for key, value in GOOD.items() if key != "accept_terms"}
+    assert client.post("/api/v1/auth/register", json=without_field).status_code == 422
+    refused = client.post("/api/v1/auth/register", json={**GOOD, "accept_terms": False})
+    assert refused.status_code == 400
+    assert "Termos de Uso" in refused.json()["detail"]
+    assert client.sent == []
+
+    async def count():
+        async with client.maker() as session:
+            return len((await session.scalars(select(User).where(User.username == "ana"))).all())
+
+    assert asyncio.run(count()) == 0
+
+
+def test_register_records_terms_version_and_date(client):
+    from services.legal import TERMS_VERSION
+
+    assert client.post("/api/v1/auth/register", json=GOOD).status_code == 202
+
+    async def row():
+        async with client.maker() as session:
+            user = await session.scalar(select(User).where(User.username == "ana"))
+            return user.terms_version, user.terms_accepted_at
+
+    version, accepted_at = asyncio.run(row())
+    assert version == TERMS_VERSION
+    assert accepted_at is not None
+
+
+def test_terms_version_matches_the_frontend_text():
+    from pathlib import Path
+
+    from services.legal import TERMS_VERSION
+
+    source = (
+        Path(__file__).resolve().parents[3] / "nextjs" / "lib" / "legal.ts"
+    ).read_text(encoding="utf-8")
+    assert f'LEGAL_VERSION = "{TERMS_VERSION}"' in source
