@@ -357,7 +357,7 @@ export default function PerfilPage() {
               <Button
                 onClick={submitDelete}
                 disabled={busy || !current}
-                className="rounded-full bg-red-600 text-white hover:bg-red-700"
+                variant="destructive"
               >
                 Excluir definitivamente
               </Button>

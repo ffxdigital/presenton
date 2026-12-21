@@ -2,15 +2,15 @@
 // sem chamar modelo: as sugestões de slides, idioma e tom têm custo zero por apresentação.
 import { LanguageType, ToneType } from "@/app/(presentation-generator)/upload/type";
 import { MAX_NUMBER_OF_SLIDES } from "@/utils/presentationLimits";
+import { BRAND_VOICE_OPTIONS } from "@/lib/brand-kit";
 
-export type FlowStep = "content" | "attachments" | "size" | "tone" | "structure" | "visual" | "summary";
+export type FlowStep = "content" | "attachments" | "size" | "tone" | "visual" | "summary";
 
 export const FLOW_STEPS: readonly FlowStep[] = [
   "content",
   "attachments",
   "size",
   "tone",
-  "structure",
   "visual",
   "summary",
 ];
@@ -38,9 +38,11 @@ export function suggestSlideCount(prompt: string, files: ReadonlyArray<{ size: n
   return Math.max(MIN_SLIDES, Math.min(MAX_SUGGESTED_SLIDES, Math.round(raw)));
 }
 
-/** Índice só aparece por padrão em apresentações com mais de 10 slides. */
+/** Índice (IA-1C, D2): a conversa não pergunta mais. Regra provisória, no lugar da decisão da IA
+ *  no esboço: índice quando a apresentação tem mais de 12 slides. A regra das 4 seções fica no servidor. */
+export const INDEX_MIN_SLIDES_EXCLUSIVE = 12;
 export function defaultIncludeIndex(slides: number): boolean {
-  return slides > 10;
+  return slides > INDEX_MIN_SLIDES_EXCLUSIVE;
 }
 
 const STOPWORDS: Array<{ language: LanguageType; words: string[] }> = [
@@ -86,31 +88,44 @@ export function detectLanguage(text: string): LanguageType {
 }
 
 const TONE_HINTS: Array<{ tone: ToneType; pattern: RegExp }> = [
-  { tone: ToneType.Sales_Pitch, pattern: /\b(pitch|investidor|investidores|vendas?|venda|proposta comercial|cliente novo|captação|rodada)\b/i },
+  // IA-1D, item 9: serviços, produtos e clientes são briefing de venda.
+  { tone: ToneType.Sales_Pitch, pattern: /\b(pitch|investidor|investidores|vendas?|venda|vender|proposta|propostas|orçamento|orçamentos|clientes?|possível cliente|serviços?|produtos?|captação|rodada)\b/i },
   { tone: ToneType.Educational, pattern: /\b(aula|curso|treinamento|workshop|tutorial|ensinar|alunos?|palestra|educacional)\b/i },
-  { tone: ToneType.Casual, pattern: /\b(equipe|time|amigos?|comemora\w*|confraterniza\w*|boas-vindas|integração)\b/i },
+  { tone: ToneType.Funny, pattern: /\b(divertid\w*|descontra\w*|brincadeira|comemora\w*|confraterniza\w*|evento|festa|redes sociais)\b/i },
 ];
 
-/** Tom sugerido pelo briefing; sem sinal, Profissional. */
-export function suggestTone(text: string): ToneType {
+/** Tom do Kit de marca (IA-1C, C8): o texto salvo é o de uma das quatro opções, ou texto livre (sem tom). */
+export function toneFromBrandVoice(voice: string | null | undefined): ToneType | null {
+  const option = BRAND_VOICE_OPTIONS.find((item) => item.text === (voice ?? "").trim());
+  return option ? (option.id as ToneType) : null;
+}
+
+/** Tom sugerido: pelas palavras do briefing; sem sinal, o tom de voz do Kit de marca; sem ele, Profissional. */
+export function suggestTone(text: string, brandVoice?: string | null): ToneType {
   for (const hint of TONE_HINTS) {
     if (hint.pattern.test(text)) return hint.tone;
   }
-  return ToneType.Professional;
+  return toneFromBrandVoice(brandVoice) ?? ToneType.Professional;
 }
 
-/** Rótulo do tom na conversa. "Direto" é o tom padrão do app (antes "Padrão"). */
-export const FLOW_TONE_OPTIONS: ReadonlyArray<{ tone: ToneType; label: string }> = [
-  { tone: ToneType.Professional, label: "Profissional" },
-  { tone: ToneType.Default, label: "Direto" },
-  { tone: ToneType.Casual, label: "Amigável" },
-  { tone: ToneType.Educational, label: "Educacional" },
-  { tone: ToneType.Sales_Pitch, label: "Venda" },
-  { tone: ToneType.Funny, label: "Divertido" },
+/** Tons da conversa (IA-1C, B1): quatro, bem diferentes entre si, cada um com uma linha de descrição.
+ *  Padrão ("default") e Casual continuam existindo no app, em Opções avançadas. */
+export const FLOW_TONE_OPTIONS: ReadonlyArray<{ tone: ToneType; label: string; description: string }> = [
+  { tone: ToneType.Professional, label: "Profissional", description: "Sério e confiável, para clientes, diretoria e reuniões." },
+  { tone: ToneType.Educational, label: "Educacional", description: "Explica passo a passo, para aulas, treinamentos e tutoriais." },
+  { tone: ToneType.Sales_Pitch, label: "Venda", description: "Persuasivo, destaca benefícios e chama para a ação, para propostas e pitch." },
+  { tone: ToneType.Funny, label: "Divertido", description: "Leve e bem-humorado, para eventos, redes sociais e equipes." },
 ];
 
+const EXTRA_TONE_LABELS: Partial<Record<ToneType, string>> = {
+  [ToneType.Default]: "Padrão",
+  [ToneType.Casual]: "Casual",
+};
+
 export function toneLabel(tone: ToneType): string {
-  return FLOW_TONE_OPTIONS.find((option) => option.tone === tone)?.label ?? "Profissional";
+  return (
+    FLOW_TONE_OPTIONS.find((option) => option.tone === tone)?.label ?? EXTRA_TONE_LABELS[tone] ?? "Profissional"
+  );
 }
 
 export const BRIEF_PLACEHOLDERS: readonly string[] = [
@@ -136,12 +151,13 @@ export type FlowSnapshot = {
   attachmentsConfirmed?: boolean;
   sizeConfirmed: boolean;
   toneConfirmed: boolean;
-  structureConfirmed: boolean;
+  /** Saiu na IA-1C (o passo do índice não existe mais); só aparece em conversas guardadas antes. */
+  structureConfirmed?: boolean;
   visual: { kind: "company" } | { kind: "style"; styleId: string | null } | null;
 };
 
-// v2: a conversa ganhou o passo de anexos, então os índices salvos na v1 não valem mais.
-export const FLOW_STORAGE_KEY = "rainha-ia:conversa:v2";
+// v3: o passo do índice saiu (IA-1C), então os índices salvos na v2 não valem mais.
+export const FLOW_STORAGE_KEY = "rainha-ia:conversa:v3";
 
 export function parseFlowSnapshot(raw: string | null): FlowSnapshot | null {
   if (!raw) return null;
@@ -152,4 +168,17 @@ export function parseFlowSnapshot(raw: string | null): FlowSnapshot | null {
   } catch {
     return null;
   }
+}
+
+/** Espera da geração (IA-1C, B3): uma mensagem e uma barra só, do /upload até o editor. */
+export const CREATING_MESSAGE = "Estou criando a sua apresentação.";
+export const CREATING_EXTRA = "Pode levar alguns minutos, dependendo da quantidade de slides.";
+export const CREATING_PROGRESS_KEY = "geracao";
+
+/** IA-1D, item 1: parâmetro que o Kit de marca usa para pedir "continue de onde parou". */
+export const RESUME_PARAM = "retomar";
+
+/** A conversa só continua quando a pessoa volta do Kit de marca; em qualquer outro caminho recomeça. */
+export function shouldResumeConversation(params: URLSearchParams): boolean {
+  return params.get(RESUME_PARAM) === "1" || params.get("visual") === "empresa";
 }

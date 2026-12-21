@@ -59,6 +59,7 @@ class PageData:
     inline_styles: list[str] = field(default_factory=list)
     icons: list[tuple[str, str, str]] = field(default_factory=list)  # (rel, href, type/sizes)
     images: list[tuple[str, str, bool]] = field(default_factory=list)  # (src, texto, no topo)
+    footer_images: list[str] = field(default_factory=list)  # imagens dentro de <footer>
     headings: list[str] = field(default_factory=list)  # h1 a h3, na ordem da página
     paragraphs: list[str] = field(default_factory=list)  # p e li com texto corrido
     contacts: list[str] = field(default_factory=list)  # e-mails e telefones de mailto:/tel:
@@ -72,6 +73,7 @@ class _PageParser(HTMLParser):
         self._in_title = False
         self._in_style = False
         self._top = 0  # dentro de header/nav
+        self._footer = 0  # dentro de footer
         self._skip = 0  # dentro de script/noscript/nav/footer: texto que não descreve a empresa
         self._text_tag: Optional[str] = None
         self._text_buf: list[str] = []
@@ -100,6 +102,8 @@ class _PageParser(HTMLParser):
                 self.data.icons.append((rel, href, f"{attr.get('type', '')} {attr.get('sizes', '')}".strip()))
         elif tag in ("header", "nav"):
             self._top += 1
+        elif tag == "footer":
+            self._footer += 1
         elif tag == "a" and attr.get("href", "").lower().startswith(("mailto:", "tel:")):
             href = attr["href"].split("?", 1)[0]
             contact = href.split(":", 1)[1].strip()
@@ -109,7 +113,10 @@ class _PageParser(HTMLParser):
             src = attr.get("src") or attr.get("data-src") or ""
             if src and not src.startswith("data:"):
                 text = " ".join(attr.get(key, "") for key in ("alt", "class", "id", "src")).lower()
-                self.data.images.append((urljoin(self.base_url, src), text, self._top > 0))
+                full = urljoin(self.base_url, src)
+                self.data.images.append((full, text, self._top > 0))
+                if self._footer:
+                    self.data.footer_images.append(full)
         if tag in _SKIP_TEXT_TAGS:
             self._skip += 1
         elif tag in _TEXT_TAGS and not self._skip and self._text_tag is None:
@@ -125,6 +132,8 @@ class _PageParser(HTMLParser):
             self._in_style = False
         elif tag in ("header", "nav") and self._top:
             self._top -= 1
+        elif tag == "footer" and self._footer:
+            self._footer -= 1
         if tag in _SKIP_TEXT_TAGS and self._skip:
             self._skip -= 1
         if tag == self._text_tag:
@@ -683,14 +692,32 @@ def suggest_name(page: PageData, url: str) -> Optional[str]:
     return label.replace("-", " ").title()[:MAX_NAME_LENGTH] or None
 
 
+_MONO_LOGO_HINT = re.compile(r"(white|branc|black|preto|negative|mono|dark|light|inverse|reverse)", re.I)
+_SMALL_LOGO_HINT = re.compile(r"(-sm\b|[-_]small|mobile|icon|favicon|symbol)", re.I)
+
+
 def logo_candidates(page: PageData, limit: int = 3) -> list[str]:
-    """Endereços prováveis do logo, do mais ao menos provável."""
+    """Endereços prováveis do logo, do mais ao menos provável.
+
+    O logo do cabeçalho vale mais que tudo (IA-1E, item 3): com ele na página, logo de rodapé
+    e imagens soltas não entram e favicon/ícones só ficam como reserva, atrás dele (usados se o
+    logo do cabeçalho não puder ser baixado). Entre logos do cabeçalho, a versão colorida vence as de nome
+    "white", "preto", "mono" etc., e a versão completa vence a reduzida ("-sm").
+    """
+    footer = set(page.footer_images)
+    header_logos = {src for src, text, at_top in page.images if at_top and "logo" in text and src not in footer}
     scored: list[tuple[int, int, str]] = []
     order = 0
     for src, text, at_top in page.images:
         order += 1
+        name = urlsplit(src).path.rsplit("/", 1)[-1]
+        penalty = (6 if _MONO_LOGO_HINT.search(name) else 0) + (2 if _SMALL_LOGO_HINT.search(name) else 0)
+        if header_logos:
+            if src in header_logos:
+                scored.append((28 - penalty, -order, src))
+            continue
         if "logo" in text:
-            scored.append((20 + (8 if at_top else 0), -order, src))
+            scored.append((20 + (8 if at_top else 0) - penalty - (4 if src in footer else 0), -order, src))
         elif at_top and order <= 3:
             scored.append((4, -order, src))
     for rel, href, details in page.icons:

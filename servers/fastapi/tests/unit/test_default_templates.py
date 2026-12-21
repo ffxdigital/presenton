@@ -409,7 +409,10 @@ def test_every_bundled_template_passes_template_v2_validation():
     for template_dir in template_dirs:
         template = default_templates._load_default_template(template_dir)
         assert template.layouts["layouts"], template_dir.name
-        assert template.assets["thumbnail"].endswith("/static/thumbnail.png")
+        # O nome pode ser versionado (thumbnail-v2.png) para furar o cache de 1 ano.
+        thumbnail = template.assets["thumbnail"]
+        assert thumbnail.startswith(f"/app_data/templates/{template_dir.name}/static/thumbnail")
+        assert thumbnail.endswith(".png")
 
 
 TEMPLATES_ROOT = Path(__file__).resolve().parents[4] / "templates"
@@ -437,7 +440,7 @@ def test_rainha_templates_use_bundled_template_conventions(template_name):
     template = default_templates._load_default_template(template_dir)
     assert template.id == template_name
     assert template.name.startswith("Rainha do PPT - ")
-    assert (template_dir / "static" / "thumbnail.png").is_file()
+    assert (template_dir / raw["thumbnail"]).is_file()
     layouts = template.layouts["layouts"]
     assert len(layouts) >= 8
     for layout in layouts:

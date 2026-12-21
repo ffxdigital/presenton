@@ -51,13 +51,13 @@ test("the local font catalog points to checked-in vendor assets", async () => {
   );
   const source = await readFile(catalogPath, "utf8");
   const entries = source.match(/^\s+(?:font|staticFont)\("/gm) ?? [];
-  assert.equal(entries.length, 99); // 98 do upstream + Sora (IA-1B)
+  assert.equal(entries.length, 100); // 98 do upstream + Sora (IA-1B) + Albert Sans
   assert.doesNotMatch(source, /fonts\.googleapis|fonts\.gstatic/i);
 
   const fontFiles = await listFiles(
     path.join(projectDirectory, "public/vendor/fonts"),
   );
-  assert.equal(fontFiles.length, 328); // + Sora e a licença dela
+  assert.equal(fontFiles.length, 331); // + Sora e Albert Sans (com as licenças)
 
   await Promise.all(
     [

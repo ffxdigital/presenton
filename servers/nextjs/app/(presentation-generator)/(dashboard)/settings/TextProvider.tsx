@@ -810,7 +810,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                 selectedProvider !== "codex" &&
                 selectedProvider !== "ollama" &&
                 !modelsChecked && (
-                  <button
+                  <Button variant="outline" size="sm" className="mt-4"
                     onClick={fetchAvailableModels}
                     disabled={
                       modelsLoading ||
@@ -825,11 +825,6 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                       (selectedProvider === "custom" && !currentCustomUrl) ||
                       (selectedProvider === "litellm" && !currentLitellmUrl)
                     }
-                    className={`mt-4 py-2.5 bg-[#EDEEEF] px-3.5 w-fit  rounded-[48px] text-xs font-semibold text-[#101323] transition-all duration-200 border ${
-                      modelsLoading
-                        ? " border-gray-300 cursor-not-allowed text-gray-500"
-                        : " border-[#EDEEEF] text-[#101323] hover:bg-[#E8F0FF]/90 focus:ring-2 focus:ring-blue-500/20"
-                    }`}
                   >
                     {modelsLoading ? (
                       <span className="flex items-center justify-center gap-2">
@@ -839,7 +834,7 @@ const TextProvider = ({ onInputChange, llmConfig }: OpenAIConfigProps) => {
                     ) : (
                       "Verificar modelos"
                     )}
-                  </button>
+                  </Button>
                 )}
             </div>
           </div>

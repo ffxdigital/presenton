@@ -24,6 +24,7 @@ import {
     requestChatGptReauth,
 } from "@/utils/chatgptAuth";
 
+import { Button } from "@/components/ui/button";
 interface CodexConfigProps {
     codexModel: string;
     onInputChange: (value: string | boolean, field: string) => void;
@@ -363,17 +364,16 @@ export default function CodexConfig({
                             value={manualCode}
                             onChange={(e) => setManualCode(e.target.value)}
                         />
-                        <button
+                        <Button variant="outline" size="sm"
                             onClick={handleManualExchange}
                             disabled={isExchanging || !manualCheck.ok}
-                            className="px-3 py-2 bg-[#EDEEEF] hover:bg-[#E4E5E6] disabled:opacity-40 rounded-lg text-xs font-medium text-[#101323] transition-colors"
                         >
                             {isExchanging ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                             ) : (
                                 "Enviar"
                             )}
-                        </button>
+                        </Button>
                     </div>
                     {manualError && (
                         <p role="alert" className="text-xs text-red-600">{manualError}</p>
@@ -442,11 +442,10 @@ export default function CodexConfig({
     }
 
     return (
-        <button
+        <Button variant="outline" size="sm" className="mt-8"
             onClick={handleSignIn}
-            className="mt-8 py-2.5 px-3.5 bg-[#EDEEEF] hover:bg-[#E4E5E6] rounded-[48px] text-xs font-semibold text-[#101323] transition-colors"
         >
             Entrar com o ChatGPT
-        </button>
+        </Button>
     );
 }

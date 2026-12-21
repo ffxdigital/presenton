@@ -27,7 +27,6 @@ import { applyPresentationThemeToElement } from "../../presentation/utils/applyP
 export const PREVIEW_SLIDES: Array<{ kind: PreviewSlideKind; label: string }> = [
   { kind: "cover", label: "Capa" },
   { kind: "content", label: "Slide interno" },
-  { kind: "closing", label: "Encerramento" },
 ];
 
 type SlideProps = {
@@ -372,7 +371,7 @@ export default function BrandPreview({
         </ScaledSlide>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {PREVIEW_SLIDES.map((slide) => (
           <button
             key={slide.kind}

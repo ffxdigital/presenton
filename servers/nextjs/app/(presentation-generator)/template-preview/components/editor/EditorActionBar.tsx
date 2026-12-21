@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+import { Button } from "@/components/ui/button";
 const slideMenuItemClass =
   "flex h-9 cursor-pointer select-none items-center gap-2.5 px-4 text-[14px] font-normal leading-none text-[#191919] outline-none transition-colors focus:bg-[#F7F6F9] data-[disabled]:pointer-events-none data-[disabled]:cursor-not-allowed data-[disabled]:text-[#9B9B9B]";
 
@@ -49,8 +50,7 @@ export function EditorActionBar({
 }: EditorActionBarProps) {
   return (
     <div className="mx-auto flex h-[45px] w-fit shrink-0 items-center gap-[12px] rounded-[10px] border border-[#EDEEEF] bg-white p-[6px]">
-      <button
-        className="flex h-[33px] w-[133px] shrink-0 items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] px-[10px] py-[8px] text-[14px] font-medium text-[#101323] transition-colors hover:bg-[#F7F6F9] disabled:pointer-events-none disabled:opacity-60"
+      <Button variant="ghost" size="sm" className="w-[133px] shrink-0"
         disabled={isReconstructing}
         onClick={onReconstruct}
         type="button"
@@ -62,26 +62,24 @@ export function EditorActionBar({
             isReconstructing && "animate-spin text-[#0078D4]",
           )}
         />
-      </button>
+      </Button>
       <div className="h-[20px] w-0 shrink-0 border-l border-[#EDEEEF]" />
-      <button
-        className="flex h-[33px] shrink-0 items-center justify-center gap-[7px] whitespace-nowrap rounded-[48px] px-[10px] py-[8px] text-[14px] font-medium text-[#101323] transition-colors hover:bg-[#F7F6F9]"
+      <Button variant="ghost" size="sm" className="shrink-0"
         onClick={onAddBlank}
         title="Adicionar slide em branco"
         type="button"
       >
         <span>Em branco</span>
         <Plus className="h-4 w-4 shrink-0" />
-      </button>
+      </Button>
       <div className="h-[20px] w-0 shrink-0 border-l border-[#EDEEEF]" />
-      <button
-        className="flex h-[33px] w-[97px] shrink-0 items-center justify-center gap-[8px] whitespace-nowrap rounded-[48px] px-[10px] py-[8px] text-[14px] font-medium text-[#101323] transition-colors hover:bg-[#F7F6F9]"
+      <Button variant="ghost" size="sm" className="w-[97px] shrink-0"
         onClick={onCopy}
         type="button"
       >
         <span className="whitespace-nowrap">Copiar ID</span>
         <Copy className="h-4 w-4 shrink-0" />
-      </button>
+      </Button>
       <div className="h-[20px] w-0 shrink-0 border-l border-[#EDEEEF]" />
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>

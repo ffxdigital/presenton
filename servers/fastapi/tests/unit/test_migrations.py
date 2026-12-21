@@ -985,7 +985,7 @@ def test_upgrade_adds_reference_template_ids_and_downgrade_removes_it(tmp_path):
             row = connection.execute(
                 text("SELECT content, reference_template_ids FROM presentations")
             ).one()
-        assert version == migrations.REVISION_HEAD == migrations.REVISION_REFERENCE_TEMPLATE_IDS
+        assert version == migrations.REVISION_HEAD
         assert "reference_template_ids" in columns
         assert tuple(row) == ("antiga", None)
 
@@ -998,5 +998,50 @@ def test_upgrade_adds_reference_template_ids_and_downgrade_removes_it(tmp_path):
                 for row in connection.execute(text("PRAGMA table_info(presentations)"))
             }
         assert "reference_template_ids" not in columns
+    finally:
+        engine.dispose()
+
+
+def test_upgrade_adds_terms_acceptance_to_user_and_downgrade_removes_it(tmp_path):
+    database_url = f"sqlite:///{tmp_path / 'terms.db'}"
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text('CREATE TABLE "user" (id VARCHAR PRIMARY KEY, username VARCHAR)')
+            )
+            connection.execute(text("INSERT INTO \"user\" (id, username) VALUES ('u1', 'ana')"))
+            connection.execute(
+                text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)")
+            )
+            connection.execute(
+                text("INSERT INTO alembic_version (version_num) VALUES (:revision)"),
+                {"revision": migrations.REVISION_REFERENCE_TEMPLATE_IDS},
+            )
+
+        command.upgrade(_alembic_config(database_url), "head")
+
+        with engine.connect() as connection:
+            version = connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+            columns = {
+                row[1] for row in connection.execute(text('PRAGMA table_info("user")'))
+            }
+            row = connection.execute(
+                text('SELECT username, terms_accepted_at, terms_version FROM "user"')
+            ).one()
+        assert version == migrations.REVISION_HEAD == migrations.REVISION_USER_TERMS_ACCEPTANCE
+        assert {"terms_accepted_at", "terms_version"} <= columns
+        assert tuple(row) == ("ana", None, None)
+
+        command.downgrade(
+            _alembic_config(database_url), migrations.REVISION_REFERENCE_TEMPLATE_IDS
+        )
+        with engine.connect() as connection:
+            columns = {
+                row[1] for row in connection.execute(text('PRAGMA table_info("user")'))
+            }
+        assert not {"terms_accepted_at", "terms_version"} & columns
     finally:
         engine.dispose()

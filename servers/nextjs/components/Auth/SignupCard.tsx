@@ -1,16 +1,16 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { getApiUrl } from "@/utils/api";
 import { formatFastApiDetail } from "@/utils/authErrors";
 import { notify } from "@/components/ui/sonner";
 import AuthLayout, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
-  AUTH_LINK_CLASS,
-  AUTH_PRIMARY_BUTTON_CLASS,
 } from "./AuthLayout";
 
+import { Button } from "@/components/ui/button";
 declare global {
   interface Window {
     turnstile?: {
@@ -53,6 +53,7 @@ export default function SignupCard({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -61,6 +62,10 @@ export default function SignupCard({
     event.preventDefault();
     if (password !== confirmPassword) {
       notify.warning("As senhas não coincidem", "Confira os dois campos de senha.");
+      return;
+    }
+    if (!acceptTerms) {
+      notify.warning("Aceite pendente", "Aceite os Termos de Uso e a Política de Privacidade para continuar.");
       return;
     }
     if (turnstileSiteKey && !turnstileToken) {
@@ -77,6 +82,7 @@ export default function SignupCard({
           username: username.trim(),
           email: email.trim(),
           password,
+          accept_terms: acceptTerms,
           turnstile_token: turnstileToken,
         }),
       });
@@ -112,9 +118,9 @@ export default function SignupCard({
             <strong className="text-[#0C1421]">{sentTo}</strong>. Ao confirmar,
             sua conta é ativada e você recebe os créditos de boas-vindas.
           </p>
-          <button type="button" onClick={onBack} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="button" onClick={onBack}>
             Voltar para o login
-          </button>
+          </Button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -145,15 +151,37 @@ export default function SignupCard({
               onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Digite a senha novamente"
               minLength={8} maxLength={128} required className={AUTH_INPUT_CLASS} disabled={isSubmitting} />
           </div>
+          <label className="flex items-start gap-3 text-sm leading-snug text-[#313957]">
+            <input
+              type="checkbox"
+              data-testid="signup-accept-terms"
+              checked={acceptTerms}
+              onChange={(e) => setAcceptTerms(e.target.checked)}
+              disabled={isSubmitting}
+              required
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#162D3A]"
+            />
+            <span>
+              Li e aceito os{" "}
+              <Link href="/termos" target="_blank" className="font-semibold text-[#162D3A] underline">
+                Termos de Uso
+              </Link>{" "}
+              e a{" "}
+              <Link href="/privacidade" target="_blank" className="font-semibold text-[#162D3A] underline">
+                Política de Privacidade
+              </Link>
+              .
+            </span>
+          </label>
           {turnstileSiteKey ? <TurnstileWidget siteKey={turnstileSiteKey} onToken={setTurnstileToken} /> : null}
-          <button type="submit" disabled={isSubmitting} className={AUTH_PRIMARY_BUTTON_CLASS}>
+          <Button size="lg" className="w-full" type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Criando conta…" : "Criar conta"}
-          </button>
+          </Button>
           <p className="pt-6 text-center text-base text-[#313957]">
             Já tem conta?{" "}
-            <button type="button" onClick={onBack} className={AUTH_LINK_CLASS}>
+            <Button variant="link" type="button" onClick={onBack}>
               Entrar
-            </button>
+            </Button>
           </p>
         </form>
       )}

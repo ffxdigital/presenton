@@ -413,6 +413,587 @@
  ],
  "layouts": [
   {
+   "id": "title_or_section_divider_slide_01",
+   "description": "Institutional cover with a faded full-bleed photo, a large centered logo and bold geometric chevrons on both sides, with no editable text.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "image",
+       "position": {
+        "x": 0.0,
+        "y": 0.0
+       },
+       "size": {
+        "width": 1280.0,
+        "height": 720.0
+       },
+       "rotation": 0,
+       "data": "/static/images/replaceable_template_image.png",
+       "fit": "cover",
+       "decorative": false,
+       "name": "main_visual",
+       "is_icon": false
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 0.7
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1279.61,
+         "y": 183.26
+        },
+        {
+         "x": 1279.61,
+         "y": 551.22
+        },
+        {
+         "x": 1154.41,
+         "y": 370.19
+        },
+        {
+         "x": 1151.22,
+         "y": 364.7
+        },
+        {
+         "x": 1149.06,
+         "y": 359.01
+        },
+        {
+         "x": 1147.92,
+         "y": 353.22
+        },
+        {
+         "x": 1147.79,
+         "y": 347.38
+        },
+        {
+         "x": 1148.66,
+         "y": 341.58
+        },
+        {
+         "x": 1150.54,
+         "y": 335.89
+        },
+        {
+         "x": 1153.41,
+         "y": 330.4
+        },
+        {
+         "x": 1157.27,
+         "y": 325.17
+        },
+        {
+         "x": 1279.61,
+         "y": 183.26
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -0.0,
+         "y": 720.0
+        },
+        {
+         "x": 231.31,
+         "y": 454.49
+        },
+        {
+         "x": 68.25,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#91705D",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -0.16,
+         "y": 22.9
+        },
+        {
+         "x": -0.16,
+         "y": 22.9
+        },
+        {
+         "x": -0.16,
+         "y": 22.9
+        },
+        {
+         "x": 0.27,
+         "y": 23.51
+        },
+        {
+         "x": 224.15,
+         "y": 347.43
+        },
+        {
+         "x": 229.85,
+         "y": 357.25
+        },
+        {
+         "x": 233.73,
+         "y": 367.41
+        },
+        {
+         "x": 235.79,
+         "y": 377.78
+        },
+        {
+         "x": 236.04,
+         "y": 388.21
+        },
+        {
+         "x": 234.48,
+         "y": 398.58
+        },
+        {
+         "x": 231.13,
+         "y": 408.75
+        },
+        {
+         "x": 225.98,
+         "y": 418.57
+        },
+        {
+         "x": 219.06,
+         "y": 427.92
+        },
+        {
+         "x": -0.16,
+         "y": 682.46
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#051419",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -0.16,
+         "y": 168.78
+        },
+        {
+         "x": -0.16,
+         "y": 536.74
+        },
+        {
+         "x": 122.18,
+         "y": 394.83
+        },
+        {
+         "x": 126.04,
+         "y": 389.6
+        },
+        {
+         "x": 128.91,
+         "y": 384.11
+        },
+        {
+         "x": 130.79,
+         "y": 378.42
+        },
+        {
+         "x": 131.66,
+         "y": 372.62
+        },
+        {
+         "x": 131.53,
+         "y": 366.79
+        },
+        {
+         "x": 130.39,
+         "y": 360.99
+        },
+        {
+         "x": 128.22,
+         "y": 355.3
+        },
+        {
+         "x": 125.04,
+         "y": 349.81
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": -0.16,
+         "y": 464.51
+        },
+        {
+         "x": -0.16,
+         "y": 240.84
+        },
+        {
+         "x": 75.88,
+         "y": 350.93
+        },
+        {
+         "x": 77.84,
+         "y": 354.28
+        },
+        {
+         "x": 79.17,
+         "y": 357.73
+        },
+        {
+         "x": 79.87,
+         "y": 361.25
+        },
+        {
+         "x": 79.96,
+         "y": 364.79
+        },
+        {
+         "x": 79.43,
+         "y": 368.3
+        },
+        {
+         "x": 78.28,
+         "y": 371.75
+        },
+        {
+         "x": 76.51,
+         "y": 375.1
+        },
+        {
+         "x": 74.13,
+         "y": 378.29
+        },
+        {
+         "x": -0.16,
+         "y": 464.51
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#91705D",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1279.45,
+         "y": -0.82
+        },
+        {
+         "x": 1048.14,
+         "y": 264.69
+        },
+        {
+         "x": 1211.2,
+         "y": -0.82
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#91705D",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1279.61,
+         "y": 36.72
+        },
+        {
+         "x": 1279.61,
+         "y": 696.28
+        },
+        {
+         "x": 1279.61,
+         "y": 696.28
+        },
+        {
+         "x": 1279.61,
+         "y": 696.28
+        },
+        {
+         "x": 1279.18,
+         "y": 695.67
+        },
+        {
+         "x": 1055.3,
+         "y": 371.75
+        },
+        {
+         "x": 1049.59,
+         "y": 361.93
+        },
+        {
+         "x": 1045.72,
+         "y": 351.77
+        },
+        {
+         "x": 1043.66,
+         "y": 341.4
+        },
+        {
+         "x": 1043.41,
+         "y": 330.97
+        },
+        {
+         "x": 1044.97,
+         "y": 320.6
+        },
+        {
+         "x": 1048.32,
+         "y": 310.43
+        },
+        {
+         "x": 1053.46,
+         "y": 300.61
+        },
+        {
+         "x": 1060.39,
+         "y": 291.26
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#051419",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1279.61,
+         "y": 182.45
+        },
+        {
+         "x": 1157.27,
+         "y": 324.35
+        },
+        {
+         "x": 1153.41,
+         "y": 329.58
+        },
+        {
+         "x": 1150.54,
+         "y": 335.07
+        },
+        {
+         "x": 1148.66,
+         "y": 340.76
+        },
+        {
+         "x": 1147.79,
+         "y": 346.56
+        },
+        {
+         "x": 1147.92,
+         "y": 352.4
+        },
+        {
+         "x": 1149.06,
+         "y": 358.19
+        },
+        {
+         "x": 1151.22,
+         "y": 363.88
+        },
+        {
+         "x": 1154.41,
+         "y": 369.37
+        },
+        {
+         "x": 1279.61,
+         "y": 550.4
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1279.61,
+         "y": 254.67
+        },
+        {
+         "x": 1279.61,
+         "y": 478.34
+        },
+        {
+         "x": 1203.56,
+         "y": 368.25
+        },
+        {
+         "x": 1201.61,
+         "y": 364.91
+        },
+        {
+         "x": 1200.28,
+         "y": 361.45
+        },
+        {
+         "x": 1199.57,
+         "y": 357.93
+        },
+        {
+         "x": 1199.49,
+         "y": 354.39
+        },
+        {
+         "x": 1200.02,
+         "y": 350.88
+        },
+        {
+         "x": 1201.17,
+         "y": 347.43
+        },
+        {
+         "x": 1202.94,
+         "y": 344.08
+        },
+        {
+         "x": 1205.31,
+         "y": 340.89
+        },
+        {
+         "x": 1279.61,
+         "y": 254.67
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#91705D",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "image",
+       "position": {
+        "x": 412.8,
+        "y": 301.4
+       },
+       "size": {
+        "width": 454.3,
+        "height": 117.1
+       },
+       "rotation": 0,
+       "data": "static/icon-eb6e3b5a9f.svg",
+       "fit": "fill",
+       "decorative": true,
+       "name": "logo",
+       "is_icon": true
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "title_or_section_divider_slide_02",
    "description": "Section divider with a large title and a short subtitle beside bold geometric shapes.",
    "components": [

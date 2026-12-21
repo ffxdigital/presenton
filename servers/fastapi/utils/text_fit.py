@@ -249,6 +249,16 @@ def _element_errors(element: dict[str, Any], measurer: FontMeasurer) -> list[str
     height = _number((element.get("size") or {}).get("height"))
     if height is None:
         return problems
+    # Caixa mais baixa que uma linha da própria fonte não é limite de altura: o template traz uma
+    # moldura degenerada (visto no "intro_headline" do Executive: fonte de 56 px em 8 px) e nenhum
+    # texto cabe nela. Pedir ao modelo "no máximo 2 caracteres" não tem solução e só gasta as
+    # correções do laço (IA-1E, item 1). O editor desenha o texto sem cortar, então não reprova.
+    smallest_font = min(
+        (_number({**base_font, **(run.get("font") or {})}.get("size")) or 0.0 for run in runs),
+        default=0.0,
+    )
+    if smallest_font and height < smallest_font:
+        return problems
     needed, line_count = _wrapped_height(element, runs, width, measurer)
     if line_count > 1 and needed > height * HEIGHT_TOLERANCE_RATIO + HEIGHT_TOLERANCE_PX:
         chars = sum(len(_run_text(run)) for run in runs)

@@ -418,7 +418,7 @@ export default function OllamaConfig({
                 variant="outline"
                 role="combobox"
                 aria-expanded={openModelSelect}
-                className="h-auto min-h-14 w-full justify-between rounded-xl border-[#E8E8E9] bg-white px-4 py-3 text-left hover:bg-[#FAFBFC]"
+                className="h-auto min-h-14 w-full justify-between rounded-xl px-4 py-3 text-left"
               >
                 <div className="min-w-0">
                   <span

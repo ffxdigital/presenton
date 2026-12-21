@@ -7,6 +7,7 @@ import { File, X } from "lucide-react";
 
 import { notify } from "@/components/ui/sonner";
 
+import { Button } from "@/components/ui/button";
 interface SupportingDocProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
@@ -127,16 +128,15 @@ export default function SupportingDoc({
 
         {onSubmit && (
           <span title={submitDisabledReason} className="inline-flex">
-            <button
+            <Button className="motion-press group"
               type="button"
               onClick={onSubmit}
               disabled={disabled || Boolean(submitDisabledReason)}
               aria-label="Gerar apresentação"
-              className="motion-press group flex h-10 items-center justify-center gap-2 rounded-full bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-sm hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Gerar
               <Image src="/generate/submit-arrow.svg" alt="" width={16} height={16} className="motion-arrow" />
-            </button>
+            </Button>
           </span>
         )}
       </div>

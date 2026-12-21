@@ -483,17 +483,19 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
     assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
   }
   assert.match(page, /Fonte dos títulos/);
-  // Importar de um site: sugestão revisada antes de aplicar; logo vai junto ao salvar.
+  // IA-1C: importação única (site, apresentação ou os dois), aplicada sem confirmação; logo vai junto ao salvar.
+  // IA-1D, item 3: dois blocos, cada um funciona sozinho e os resultados se somam.
   assert.match(page, /Pelo site da empresa/);
-  assert.match(page, /BrandKitApi\.importFromSite\(importUrl\.trim\(\)\)/);
-  assert.match(page, /applyBrandImport\(current, result\)/);
-  assert.match(page, /Usar no meu kit/);
-  assert.match(page, /BrandKitApi\.uploadLogo\(pendingLogo\.variant, pendingLogo\.file\)/);
-  // Aplicação nos slides: canto, tamanho e escopo do logo, rodapé e encerramento.
-  assert.match(page, /Aplicação nos slides/);
-  for (const field of ["footerText", "closingMessage", "closingContact"]) {
-    assert.match(page, new RegExp(`update\\(\\{ ${field} \\}\\)`), field);
-  }
+  assert.match(page, /Por uma apresentação da empresa/);
+  assert.match(page, /BrandKitApi\.importFromSite\(url\)/);
+  assert.match(page, /BrandKitApi\.importFromPptx\(file\)/);
+  assert.match(page, /mergeBrandImports\(site, deck\)/);
+  assert.match(page, /applyBrandImport\(current, result, touched\.current\)/);
+  assert.doesNotMatch(page, /Usar no meu kit|Descartar/);
+  assert.match(page, /BrandKitApi\.uploadLogo\("auto", pendingLogos\.main\.file\)/);
+  // Rodapé: um campo opcional; o encerramento saiu da tela.
+  assert.match(page, /update\(\{ footerText \}\)/);
+  assert.doesNotMatch(page, /Aplicação nos slides|Slide de encerramento|brand-closing-message|brand-closing-contact/);
   // IA-1B: logo e encerramento deixam de ser escolha.
   for (const gone of ["Canto do logo", "Tamanho do logo", "Onde aparece o logo", "Acrescentar slide de encerramento"]) {
     assert.doesNotMatch(page, new RegExp(gone), gone);
@@ -503,7 +505,11 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(page, /lg:grid-cols-\[minmax\(0,6fr\)_minmax\(0,5fr\)\]/);
   assert.match(page, /lg:sticky/);
   const preview = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/BrandPreview.tsx"), "utf8");
-  for (const label of ["Capa", "Slide interno", "Encerramento"]) assert.match(preview, new RegExp(`label: "${label}"`));
+  // IA-1D, item 6: só duas abas e duas miniaturas (Capa e Slide interno); a legenda sobe para baixo do título.
+  for (const label of ["Capa", "Slide interno"]) assert.match(preview, new RegExp(`label: "${label}"`));
+  assert.doesNotMatch(preview, /label: "Encerramento"/);
+  assert.match(preview, /grid-cols-2/);
+  assert.ok(page.indexOf("brand-preview-caption") < page.indexOf("<BrandPreview form"), "legenda acima da prévia");
   assert.match(preview, /role="tablist"/);
   assert.match(preview, /previewLogoBox\(form\.logoPosition, form\.logoSize\)/);
   assert.match(preview, /previewFooterBox\(form\.logoPosition, form\.logoSize, form\.logoScope\)/);
@@ -731,7 +737,7 @@ test("sample deck prompt carries the company name and the site text, and forbids
   assert.match(lib.brandSampleDeckPrompt({ ...base, name: null }), /acme\.com\.br/);
 });
 
-test("brand kit page follows the IA-1B order: name, two import cards, found card, colors", async () => {
+test("brand kit page follows the IA-1D order: name, two import blocks with their own status line, colors", async () => {
   const { readFile } = await import("node:fs/promises");
   const page = await readFile(path.resolve("app/(presentation-generator)/(dashboard)/marca/page.tsx"), "utf8");
   const at = (text) => {
@@ -744,28 +750,58 @@ test("brand kit page follows the IA-1B order: name, two import cards, found card
   assert.match(page, /placeholder="Minha Empresa"/);
   assert.ok(at("Nome da marca") < at("Pelo site da empresa"));
   assert.ok(at("Pelo site da empresa") < at("Por uma apresentação da empresa"));
-  assert.ok(at("Por uma apresentação da empresa") < at("Ou preencher à mão"));
-  assert.ok(at("Ou preencher à mão") < at("Encontrei isto na sua empresa"));
-  assert.ok(at("Encontrei isto na sua empresa") < at('id="cores"'));
-  assert.match(page, /Usar no meu kit/);
-  assert.match(page, /Descartar/);
+  assert.ok(at("Por uma apresentação da empresa") < at('id="cores"'));
+  // IA-1D, item 3: o site tem botão Importar; o .pptx lê sozinho ao anexar (sem botão Importar).
+  assert.match(page, /Anexar \.pptx/);
+  assert.equal((page.match(/data-testid="brand-import-submit"/g) ?? []).length, 1);
+  assert.match(page, /void importFromDeck\(file\)/);
+  assert.doesNotMatch(page, /Importar da sua empresa|Você revisa antes de usar|Lemos só as cores/);
+  // Cada bloco com a sua linha de status.
+  assert.match(page, /brand-import-site-status/);
+  assert.match(page, /brand-import-deck-status/);
+  // A4/A5: sem "Ou preencher à mão", sem cartão "Encontrei isto" e com a linha de status.
+  assert.doesNotMatch(page, /Ou preencher à mão|Encontrei isto na sua empresa/);
+  for (const text of [
+    "Estou lendo o site da sua empresa…",
+    "Estou lendo a sua apresentação…",
+    "Pronto! Preenchi o seu kit com o que encontrei. Confira e edite o que quiser.",
+    "Não consegui ler esse site. Tente outro endereço ou preencha abaixo.",
+  ]) assert.ok(page.includes(text), text);
+  assert.match(page, /scrollIntoView\(\{ behavior: "smooth"/);
   // A apresentação de exemplo saiu: a prévia ao lado já mostra o resultado.
   assert.doesNotMatch(page, /brand-import-sample-deck|Aplicar e gerar apresentação de exemplo|generation_mode: "smart"/);
-  // Bolinhas com seletor; o código fica atrás de "Digitar código".
+  // Bolinhas com seletor; o código fica atrás de "Digitar código". C2/C3: textos novos.
   assert.match(page, /Digitar código/);
-  for (const label of ["Cor principal", "Fundo", "Texto", "Cartões", "Bordas", "Cores dos gráficos"]) {
-    assert.match(page, new RegExp(label), label);
+  assert.match(page, /Caso queira alterar as cores, toque na bolinha para editar\./);
+  assert.doesNotMatch(page, /Toque na bolinha para escolher/);
+  for (const label of ["Cor principal", "Fundo", "Texto", "Cartões", "Bordas", "Cores dos elementos", "Usadas em gráficos, tabelas e outros detalhes dos slides."]) {
+    assert.ok(page.includes(label), label);
   }
+  assert.match(page, /label=\{`Cor \$\{index \+ 1\}`\}/);
+  assert.doesNotMatch(page, /Cores dos gráficos|Gráfico \$\{|Adicionar cor de gráfico|Remover a cor/);
   assert.doesNotMatch(page, /Automático/);
-  // Uma fonte só, com a opção de separar.
+  // C6: um quadro "Fonte da apresentação", com interruptor para duas fontes e envio com o título novo.
   assert.match(page, /Fonte da apresentação/);
-  assert.match(page, /Usar fontes diferentes para título e texto/);
-  assert.match(page, /Enviar arquivo da fonte \(\.ttf, \.otf, \.woff, \.woff2\)/);
+  // IA-1D, item 5: sem a frase de apoio; o interruptor começa desligado e vem depois do envio de fontes.
+  assert.doesNotMatch(page, /Vale para títulos e texto dos slides\./);
+  assert.ok(page.indexOf("<FontUploadButton disabled={busy} onFile={(file) => uploadFont(file, \"body\")} />") < page.indexOf('id="brand-split-fonts"'));
+  assert.match(page, /foundHeadingFont\(foundFonts\?\.fonts \?\? \[\], form\.bodyFont\)/);
+  assert.match(page, /setSplitFontsChoice\(false\);\n\s+setImported\(true\)/);
+  assert.match(page, /Fontes diferentes para título e texto/);
+  assert.match(page, /Enviar as fontes da minha empresa/);
+  assert.match(page, /Deixar a IA escolher/);
+  assert.doesNotMatch(page, /Padrão do template|Sem escolha, ficam as do template|fontes disponíveis\. As do Google Fonts|Usar fontes diferentes para título e texto/);
+  assert.match(page, /Essa fonte precisa estar instalada no computador de quem abrir o PowerPoint\./);
   // A lista de fontes não pode alargar a página no celular (375 px virava 429 px).
   assert.match(page, /role="listbox"[\s\S]{0,200}\[contain:inline-size\]/);
+  // C5: um campo de logo, clicável, com botão visível; sem a frase de "salve o kit primeiro".
+  assert.match(page, /Logo da empresa/);
+  assert.match(page, /Enviar logo/);
+  assert.match(page, /Tenho uma versão para fundo escuro/);
+  assert.doesNotMatch(page, /Salve o kit primeiro|Logo para fundo claro/);
   // O texto do logo não promete o que a IA ainda não faz (posição por slide).
   assert.doesNotMatch(page, /A IA escolhe onde/);
-  // Tom de voz em opções, com o campo livre atrás de "Escrever o meu".
+  // C8: tom de voz em quatro opções, com o campo livre atrás de "Escrever o meu".
   assert.match(page, /BRAND_VOICE_OPTIONS\.map/);
   assert.match(page, /Escrever o meu/);
   // Só o nome é obrigatório.
@@ -808,12 +844,13 @@ test("changing only the primary color re-derives what was derived and keeps what
   assert.ok(lib.contrastRatio(next.text, next.background) >= lib.MIN_TEXT_CONTRAST);
 });
 
-test("applyBrandImport applies the full palette, footer and contact, and keeps typed footer", () => {
+test("applyBrandImport (IA-1C): paleta completa, cores dos elementos da marca, sem rodapé nem contato", () => {
   const suggestion = {
     source_url: "https://acme.com.br/",
     name: "Acme",
     colors: { primary: "#0078D4", background: "#FBFCFD", text: "#0E1116", card: "#FFFFFF", stroke: "#E3E6EB" },
     graph: ["#0078D4", "#0064B0", "#D3423D", "#FDBE4A"],
+    accents: ["#0064B0", "#D3423D", "#FDBE4A"],
     heading_font: { name: "Sora", url: "/vendor/fonts/sans_serif/sora/Sora[wght].ttf" },
     body_font: { name: "Manrope", url: "/m.ttf" },
     unmatched_fonts: [],
@@ -825,30 +862,108 @@ test("applyBrandImport applies the full palette, footer and contact, and keeps t
   };
   const applied = lib.applyBrandImport(form(), suggestion);
   assert.deepEqual([applied.background, applied.text, applied.card, applied.stroke], ["#fbfcfd", "#0e1116", "#ffffff", "#e3e6eb"]);
-  assert.deepEqual(applied.graph, ["#0078d4", "#0064b0", "#d3423d", "#fdbe4a"]);
-  assert.equal(applied.footerText, "acme.com.br");
-  assert.equal(applied.closingContact, "oi@acme.com.br");
-  assert.equal(lib.applyBrandImport(form({ footerText: "meu rodapé" }), suggestion).footerText, "meu rodapé");
+  // C4: Cor 1 principal, Cor 2 a 4 os destaques, Cor 5 e 6 cinzas (claro e escuro).
+  assert.equal(applied.graph.length, 6);
+  assert.deepEqual(applied.graph.slice(0, 4), ["#0078d4", "#0064b0", "#d3423d", "#fdbe4a"]);
+  const lightness = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return (Math.max(r, g, b) + Math.min(r, g, b)) / 510;
+  };
+  const [gray1, gray2] = applied.graph.slice(4);
+  assert.ok(lightness(gray1) > 0.7 && lightness(gray2) < 0.45, "cinza claro e cinza escuro");
+  // C7: o rodapé e o contato nunca vêm da importação.
+  assert.equal(applied.footerText, "");
+  assert.equal(applied.closingContact, "");
   assert.deepEqual(lib.fontSubstitutionNotice(suggestion), [
     "Sua fonte é Futura. Usei Outfit, a mais parecida. Se você tiver o arquivo, envie.",
   ]);
+  // A5: o que a pessoa mexeu à mão antes de importar não é sobrescrito; o nome digitado também não.
+  const protectedApply = lib.applyBrandImport(form({ name: "Minha marca", primary: "#111111" }), suggestion, new Set(["primary", "graph"]));
+  assert.equal(protectedApply.name, "Minha marca");
+  assert.equal(protectedApply.primary, "#111111");
+  assert.notDeepEqual(protectedApply.graph.slice(0, 2), ["#0078d4", "#0064b0"]);
   // Nunca fica cor vazia, mesmo se o servidor mandar só a principal.
-  const onlyPrimary = lib.applyBrandImport(form(), { ...suggestion, colors: { primary: "#00aa55" }, graph: [] });
+  const onlyPrimary = lib.applyBrandImport(form(), { ...suggestion, colors: { primary: "#00aa55" }, graph: [], accents: [] });
   for (const key of ["background", "text", "card", "stroke"]) assert.ok(onlyPrimary[key], key);
-  assert.ok(onlyPrimary.graph.length >= 4);
+  assert.equal(onlyPrimary.graph.length, 6);
+  assert.equal(onlyPrimary.graph[0], "#00aa55");
 });
 
-test("voice options write the agreed text and the free field stays for custom text", () => {
-  assert.equal(lib.BRAND_VOICE_OPTIONS.length, 6);
-  const direct = lib.BRAND_VOICE_OPTIONS[0];
-  assert.equal(direct.label, "Direto e objetivo");
-  assert.equal(
-    direct.text,
-    "Tom direto e objetivo. Frases curtas, vá direto ao ponto, sem rodeios e sem adjetivos desnecessários.",
-  );
+test("cores dos elementos: poucos destaques completam com tons da principal antes dos cinzas", () => {
+  const colors = lib.brandElementColors("#0078D4", ["#D3423D"], "#0E1116");
+  assert.equal(colors.length, 6);
+  assert.deepEqual(colors.slice(0, 2), ["#0078d4", "#d3423d"]);
+  assert.equal(new Set(colors).size, 6);
+});
+
+test("mergeBrandImports (IA-1C, C1): nome, logo, cores, fontes e rodapé quando há site e apresentação", () => {
+  const site = {
+    source_url: "https://acme.com.br/",
+    name: "Acme",
+    colors: { primary: "#0078D4", background: "#FBFCFD", text: "#0E1116" },
+    graph: ["#0078D4", "#0064B0", "#D3423D", "#FDBE4A"],
+    accents: ["#0064B0", "#D3423D", "#FDBE4A"],
+    heading_font: { name: "Sora", url: "/s.ttf" },
+    body_font: { name: "Manrope", url: "/m.ttf" },
+    unmatched_fonts: [],
+    font_substitutions: [],
+    footer_text: "acme.com.br",
+    logo: { format: "png", data_base64: "AA==", variant: "light", source_url: "site" },
+    stylesheets_read: 2,
+  };
+  const deck = {
+    source_url: "marca.pptx",
+    name: "marca",
+    colors: { primary: "#6A1B9A", background: "#FFFFFF", text: "#111111" },
+    graph: ["#6A1B9A", "#FF6B00"],
+    accents: ["#FF6B00"],
+    heading_font: { name: "Carlito", url: "/c.ttf" },
+    body_font: { name: "Carlito", url: "/c.ttf" },
+    unmatched_fonts: ["Calibri"],
+    font_substitutions: [{ detected: "Calibri", used: "Carlito" }],
+    logo: { format: "png", data_base64: "BB==", variant: "light", source_url: "pptx" },
+    stylesheets_read: 0,
+  };
+  const merged = lib.mergeBrandImports(site, deck);
+  // 1. nome do site (a pessoa que digitou vence em applyBrandImport); 2. logo do site.
+  assert.equal(merged.name, "Acme");
+  assert.equal(merged.logo.source_url, "site");
+  // 3. a apresentação é a base das cores; as do site entram depois como candidatas a destaque.
+  assert.equal(merged.colors.primary, "#6A1B9A");
+  assert.deepEqual(merged.accents.slice(0, 2), ["#ff6b00", "#0078d4"]);
+  // 4. fonte própria ganha da genérica (Calibri); 5. o rodapé nunca vem da importação.
+  assert.equal(merged.heading_font.name, "Sora");
+  assert.equal(merged.body_font.name, "Manrope");
+  assert.equal(merged.footer_text, undefined);
+  // Sem logo no site, vale o da apresentação.
+  assert.equal(lib.mergeBrandImports({ ...site, logo: null }, deck).logo.source_url, "pptx");
+  // Duas fontes próprias e diferentes: vale a da apresentação.
+  const ownDeck = { ...deck, heading_font: { name: "Montserrat", url: "/mo.ttf" }, font_substitutions: [] };
+  assert.equal(lib.mergeBrandImports(site, ownDeck).heading_font.name, "Montserrat");
+  // Apresentação sem cor de marca (tema padrão do Office): as cores vêm do site.
+  const officeDeck = { ...deck, colors: {}, graph: [], accents: [] };
+  assert.equal(lib.mergeBrandImports(site, officeDeck).colors.primary, "#0078D4");
+  // Só um lado: devolve ele mesmo.
+  assert.equal(lib.mergeBrandImports(site, null), site);
+  assert.equal(lib.mergeBrandImports(null, deck), deck);
+});
+
+test("fontes encontradas: o grupo do topo diz de onde elas vieram", () => {
+  assert.equal(lib.foundFontsGroupLabel("site"), "Fontes encontradas no seu site");
+  assert.equal(lib.foundFontsGroupLabel("pptx"), "Fontes encontradas na sua apresentação");
+  assert.equal(lib.foundFontsGroupLabel("both"), "Fontes encontradas na sua empresa");
+});
+
+test("voice options (IA-1C, C8): os mesmos quatro tons da conversa, e o campo livre fica para texto próprio", () => {
+  assert.equal(lib.BRAND_VOICE_OPTIONS.length, 4);
+  assert.deepEqual(lib.BRAND_VOICE_OPTIONS.map((option) => option.label), ["Profissional", "Educacional", "Venda", "Divertido"]);
+  assert.deepEqual(lib.BRAND_VOICE_OPTIONS.map((option) => option.id), ["professional", "educational", "sales_pitch", "funny"]);
+  const first = lib.BRAND_VOICE_OPTIONS[0];
+  assert.equal(first.example, "Sério e confiável, para clientes, diretoria e reuniões.");
   assert.ok(lib.BRAND_VOICE_OPTIONS.every((option) => option.text.length < lib.BRAND_VOICE_MAX_LENGTH && option.example));
-  assert.equal(lib.brandVoiceOptionFor(direct.text).id, "direto");
+  assert.equal(lib.brandVoiceOptionFor(first.text).id, "professional");
   assert.equal(lib.brandVoiceOptionFor("Escrevi o meu."), null);
+  assert.equal(lib.BRAND_VOICE_MAX_LENGTH, 2000);
 });
 
 test("Office fonts are listed by name without a file and flagged as local", () => {
@@ -866,4 +981,54 @@ test("Office fonts are listed by name without a file and flagged as local", () =
 test("the closing slide is always on and logo position stays out of the form UI", () => {
   assert.equal(lib.slideOptionsFromForm(form({ closingSlide: false })).closing_slide, true);
   assert.equal(lib.EMPTY_BRAND_FORM.closingSlide, true);
+});
+
+test("IA-1D item 3: site e apresentação juntos nunca passam de 6 cores dos elementos", () => {
+  const suggestion = (primary, accents) => ({
+    name: null,
+    source_url: null,
+    colors: { primary },
+    graph: [primary, ...accents],
+    accents,
+    heading_font: null,
+    body_font: null,
+    unmatched_fonts: [],
+    font_substitutions: [],
+    logo: null,
+    stylesheets_read: 0,
+    site_summary: null,
+  });
+  const site = suggestion("#0078D4", ["#0064B0", "#D3423D", "#FDBE4A", "#112233", "#445566", "#778899"]);
+  const deck = suggestion("#5146E5", ["#111111", "#222222", "#333333", "#444444", "#555555", "#666666"]);
+  const merged = lib.mergeBrandImports(site, deck);
+  assert.ok(merged.accents.length > 5, "o caso do PR 5: o tema e o site somam mais de 6 cores");
+  const applied = lib.applyBrandImport(lib.withDerivedPalette(lib.EMPTY_BRAND_FORM), merged);
+  assert.equal(applied.graph.length, 6);
+  assert.equal(applied.graph[0], "#5146E5".toUpperCase().replace("#5146E5", applied.primary));
+  assert.equal(new Set(applied.graph).size, 6);
+});
+
+test("IA-1D item 5: a importação deixa uma fonte só; a outra vai para os títulos ao ligar o interruptor", () => {
+  const sora = { name: "Sora", url: "/s.woff2" };
+  const manrope = { name: "Manrope", url: "/m.woff2" };
+  const base = lib.withDerivedPalette(lib.EMPTY_BRAND_FORM);
+  const applied = lib.applyBrandImport(base, {
+    name: null, source_url: null, colors: { primary: "#0078D4" }, graph: [], accents: [],
+    heading_font: sora, body_font: manrope, unmatched_fonts: [], font_substitutions: [], logo: null,
+    stylesheets_read: 0, site_summary: null,
+  });
+  const single = lib.singleFontAfterImport(applied, { heading_font: sora, body_font: manrope });
+  assert.equal(single.bodyFont.name, "Manrope");
+  assert.equal(single.headingFont, null, "interruptor começa desligado: sem fonte de títulos");
+  assert.equal(lib.foundHeadingFont([sora, manrope], single.bodyFont).name, "Sora");
+  // Só uma fonte achada: ela vale como fonte única.
+  const only = lib.singleFontAfterImport(
+    { ...applied, bodyFont: null },
+    { heading_font: sora, body_font: null },
+  );
+  assert.equal(only.bodyFont.name, "Sora");
+  assert.equal(lib.foundHeadingFont([manrope], manrope), null);
+  // Fonte editada à mão fica como está.
+  const protectedBody = lib.singleFontAfterImport(applied, { heading_font: sora, body_font: manrope }, new Set(["bodyFont", "headingFont"]));
+  assert.equal(protectedBody.headingFont?.name, applied.headingFont?.name);
 });

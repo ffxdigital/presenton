@@ -17396,7 +17396,7 @@
     }
   ],
   "fonts": {
-    "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,700;1,400&display=swap"
+    "Poppins": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf"
   },
   "theme": {
     "colors": {
@@ -17420,7 +17420,7 @@
     "fonts": {
       "textFont": {
         "name": "Poppins",
-        "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@100..900&display=swap"
+        "url": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf"
       }
     }
   }

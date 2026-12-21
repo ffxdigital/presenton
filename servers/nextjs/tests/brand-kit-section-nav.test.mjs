@@ -9,7 +9,6 @@ import { build } from "esbuild";
 const dir = "app/(presentation-generator)/(dashboard)/marca";
 let mod;
 let temporaryDirectory;
-const empty = { name: "", primary: "#0078D4", headingFont: null, bodyFont: null, footerText: "", closingMessage: "", closingContact: "", voice: "", company: "" };
 
 test.before(async () => {
   temporaryDirectory = await mkdtemp(path.join(tmpdir(), "presenton-brand-nav-"));
@@ -22,20 +21,23 @@ test.after(async () => {
   await rm(temporaryDirectory, { recursive: true, force: true });
 });
 
-test("section progress marks only filled sections", () => {
-  assert.deepEqual(mod.brandSectionProgress(empty, false), { identidade: false, tipografia: false, slides: false, conteudo: false });
-  assert.equal(mod.brandSectionProgress({ ...empty, name: "Acme" }, false).identidade, false);
-  const full = mod.brandSectionProgress({ ...empty, name: "Acme", headingFont: { name: "Inter" }, closingContact: "oi@acme.com", voice: "direto" }, true);
-  assert.deepEqual(full, { identidade: true, tipografia: true, slides: true, conteudo: true });
-  assert.equal(mod.brandProgressLabel(full), "4 de 4 seções prontas");
+test("IA-1C A3: sem atalhos no topo nem contador de seções prontas", async () => {
+  const page = await readFile(`${dir}/page.tsx`, "utf8");
+  const progress = await readFile(`${dir}/sectionProgress.ts`, "utf8");
+  assert.doesNotMatch(page, /brand-section-nav/);
+  assert.doesNotMatch(page, /seções prontas|brandProgressLabel|brandSectionProgress/);
+  assert.doesNotMatch(progress, /brandSectionProgress|brandProgressLabel|BRAND_SECTIONS/);
+  for (const label of ["Identidade", "Tipografia", "Rodapé", "Conteúdo"]) assert.ok(page.includes(label), label);
 });
 
-test("page links each section from a sticky nav", async () => {
+test("as quatro seções ficam uma abaixo da outra, e dentro de Identidade a ordem é nome, importação, cores, logo, interruptor", async () => {
   const page = await readFile(`${dir}/page.tsx`, "utf8");
-  assert.match(page, /data-testid="brand-section-nav"/);
-  for (const id of ["identidade", "tipografia", "slides", "conteudo"]) {
+  for (const id of ["identidade", "tipografia", "rodape", "conteudo"]) {
     assert.match(page, new RegExp(`<section id="${id}"`));
   }
+  const order = ['id="brand-name"', 'data-testid="brand-import-site"', 'data-testid="brand-import-deck"', '<Card id="cores"', 'testId="brand-logo-main"', "Usar nas novas apresentações"].map((marker) => page.indexOf(marker));
+  assert.ok(order.every((index) => index > 0), "falta um bloco");
+  assert.deepEqual([...order].sort((a, b) => a - b), order, "ordem dos blocos de Identidade");
 });
 
 test("mobile preview starts collapsed behind a toggle", async () => {
@@ -62,7 +64,7 @@ test("brand kit page header follows the templates page title pattern", async () 
 
 test("a closed section opens by itself when one of its fields has an error", () => {
   assert.deepEqual([...mod.sectionsWithIssues({})], []);
-  assert.deepEqual([...mod.sectionsWithIssues({ primary: "x", tagline: "y", footerText: "z", textContrast: "aviso" })].sort(), ["conteudo", "identidade", "slides"]);
+  assert.deepEqual([...mod.sectionsWithIssues({ primary: "x", tagline: "y", footerText: "z", textContrast: "aviso" })].sort(), ["conteudo", "identidade", "rodape"]);
   assert.deepEqual([...mod.sectionsWithIssues({ primary: undefined })], []);
   assert.deepEqual(mod.DEFAULT_OPEN_SECTIONS, ["identidade"]);
 });
@@ -75,28 +77,26 @@ test("form is dirty only when it differs from the saved kit or a logo is waiting
 
 test("page has collapsible sections, an unsaved-changes notice and a compact import card", async () => {
   const page = await readFile(`${dir}/page.tsx`, "utf8");
-  for (const id of ["identidade", "tipografia", "slides", "conteudo"]) {
+  for (const id of ["identidade", "tipografia", "rodape", "conteudo"]) {
     assert.match(page, new RegExp(`aria-controls="${id}-body"`));
     assert.match(page, new RegExp(`id="${id}-body" hidden=\\{!sectionOpen\\("${id}"\\)\\}`));
   }
-  assert.match(page, /onClick=\{\(\) => openSection\(section\.id\)\}/);
   assert.match(page, /addEventListener\("beforeunload"/);
   assert.match(page, /data-testid="brand-save-state"/);
   assert.match(page, /Alterações não salvas/);
   assert.match(page, /data-testid="brand-import-collapsed"/);
-  assert.match(page, /importOpen \?\? \(!kit \|\| Boolean\(suggestion\)\)/);
+  assert.match(page, /importOpen \?\? \(!kit \|\| importStatus !== "idle"\)/);
   assert.match(page, /max-w-\[1480px\]/);
 });
 
 test("sections scroll clear of the sticky title bar and section menu", async () => {
   const page = await readFile(`${dir}/page.tsx`, "utf8");
-  for (const id of ["identidade", "tipografia", "slides", "conteudo"]) {
+  for (const id of ["identidade", "tipografia", "rodape", "conteudo"]) {
     assert.match(page, new RegExp(`<section id="${id}" className="scroll-mt-40 `));
   }
 });
 
-test("section menu and slide preview stick below the sticky title bar, not under it", async () => {
+test("a prévia dos slides fica presa abaixo da barra do título, não por baixo dela", async () => {
   const page = await readFile(`${dir}/page.tsx`, "utf8");
-  assert.match(page, /data-testid="brand-section-nav"\s+className="sticky top-\[117px\] z-20 [^"]*sm:top-\[97px\]/);
   assert.match(page, /lg:sticky lg:top-\[9\.5rem\]/);
 });

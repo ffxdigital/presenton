@@ -390,3 +390,51 @@ def test_risk_matrix_header_label_fits_probabilidade():
         assert element["size"]["width"] >= 111
         center = element["position"]["x"] + element["size"]["width"] / 2
         assert abs(center - (717.31 + 91.39 / 2)) < 0.05
+
+
+def test_box_shorter_than_one_line_is_not_a_height_limit():
+    """IA-1E, item 1: o "intro_headline" do template Executive tem fonte de 56 px numa caixa de 8 px.
+
+    Nenhum texto cabe ali; reprovar fazia o laço pedir "no máximo 2 caracteres" e gastar as três
+    correções do modelo em cada geração com esse layout.
+    """
+    headline = {
+        "type": "text",
+        "name": "intro_headline",
+        "decorative": False,
+        "size": {"width": 583.26, "height": 8},
+        "font": {"size": 55.99, "family": "Montserrat", "bold": False},
+        "runs": [{"text": "Rede de escolas conectada por dados e IA"}],
+    }
+    assert text_fit_errors({"elements": [headline]}, _measurer()) == []
+
+    normal = {**headline, "name": "title", "size": {"width": 583.26, "height": 60}}
+    assert any("overflow the box" in error for error in text_fit_errors({"elements": [normal]}, _measurer()))
+
+
+def _template_text_boxes(template: str):
+    data = json.loads((TEMPLATE_DIR.parent / template / "template.json").read_text())
+    for layout in data["layouts"]:
+        for element in _text_elements(layout):
+            if element.get("decorative") is False and element.get("name"):
+                yield layout.get("id"), element
+
+
+def test_no_text_box_of_executive_and_editorial_asks_for_the_impossible():
+    """Em dois templates prontos, nenhuma caixa de texto reprova por altura sem solução.
+
+    Para toda caixa mais baixa que uma linha da fonte, um texto de qualquer tamanho não pode
+    gerar erro de altura (IA-1E, item 1: o Executive travava a geração no "intro_headline").
+    """
+    checked = 0
+    for template in ("executive", "editorial"):
+        for layout_id, element in _template_text_boxes(template):
+            size = (element.get("font") or {}).get("size")
+            height = (element.get("size") or {}).get("height")
+            if not (isinstance(size, (int, float)) and isinstance(height, (int, float)) and height < size):
+                continue
+            checked += 1
+            long_text = {**element, "runs": [{"text": "palavra " * 30}]}
+            errors = text_fit_errors({"elements": [long_text]}, FontMeasurer({}))
+            assert not any("overflow the box" in error for error in errors), (template, layout_id, errors)
+    assert checked > 0

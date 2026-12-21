@@ -426,3 +426,30 @@ def test_prepare_template_theme_is_none_when_the_template_is_gone():
     assert asyncio.run(
         presentation_endpoint._prepare_template_theme("template:x", _FakeSession(None))
     ) is None
+
+
+# --- IA-1C, D: regras curtas para a IA geradora ---------------------------------
+
+
+def test_generation_rules_cover_d1_to_d6_with_and_without_kit():
+    from services.brand_kit_service import GENERATION_RULES_HEADING, generation_rules_block, merge_generation_rules
+
+    without_kit = generation_rules_block(None)
+    for expected in (
+        "cover slide and a closing slide",  # D1
+        "Table Of Contents",  # D2
+        "cover and on the closing slide",  # D3
+        "never write a footer",  # D4 (comparação em minúsculas abaixo)
+        "Never invent contact details",  # D5
+        "Color 1 to Color 6",  # D6
+    ):
+        assert expected.lower() in without_kit.lower(), expected
+    # IA-1D, item 8: o número de slides inclui capa e encerramento, com ou sem kit.
+    assert "includes both" in without_kit
+    assert "includes both" in generation_rules_block(APPLICATION)
+    assert "appends the brand closing slide" not in generation_rules_block(APPLICATION)
+    merged = merge_generation_rules("Foque em dados.", None)
+    assert merged.startswith("Foque em dados.") and GENERATION_RULES_HEADING in merged
+    # Não duplica quando o bloco já está nas instruções.
+    assert merge_generation_rules(merged, None) == merged
+    assert merge_generation_rules(None, None).startswith(GENERATION_RULES_HEADING)

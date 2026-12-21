@@ -18415,7 +18415,7 @@
     }
   ],
   "fonts": {
-    "Albert Sans": "https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400&display=swap"
+    "Albert Sans": "/vendor/fonts/sans_serif/albertsans/AlbertSans[wght].ttf"
   },
   "theme": {
     "colors": {
@@ -18439,7 +18439,7 @@
     "fonts": {
       "textFont": {
         "name": "Inter",
-        "url": "https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+        "url": "/vendor/fonts/sans_serif/inter/Inter[opsz,wght].ttf"
       }
     }
   }

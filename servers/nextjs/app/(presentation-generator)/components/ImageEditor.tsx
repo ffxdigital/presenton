@@ -415,7 +415,8 @@ const ImageEditor = ({
 
                   <Button
                     onClick={handleGenerateImage}
-                    className="w-full rounded-[38.4px] bg-[#EDEEEF] px-[12.8px] py-2 text-[#191919] shadow-none hover:bg-[#E1E1E5] disabled:bg-[#EDEEEF] disabled:text-[#999]"
+                    variant="secondary"
+                    className="w-full"
                     disabled={!prompt.trim() || isGenerating || isSearchingStock}
                   >
                     {stockImageProvider ? (
@@ -692,15 +693,14 @@ const ImageEditor = ({
                           <p className="text-sm font-medium pointer-events-none">
                             Clique em qualquer lugar para definir o ponto de foco
                           </p>
-                          <button
-                            className="mt-2 px-3 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
+                          <Button size="sm" className="mt-2"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleFocusPointMode();
                             }}
                           >
                             Concluído
-                          </button>
+                          </Button>
                         </div>
 
                         <div

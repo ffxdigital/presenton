@@ -17,10 +17,9 @@ import ForgotPasswordCard from "./ForgotPasswordCard";
 import AuthLayout, {
   AUTH_INPUT_CLASS,
   AUTH_LABEL_CLASS,
-  AUTH_LINK_CLASS,
-  AUTH_PRIMARY_BUTTON_CLASS,
 } from "./AuthLayout";
 
+import { Button } from "@/components/ui/button";
 type AuthStatus = {
   configured: boolean;
   authenticated: boolean;
@@ -438,14 +437,13 @@ export default function AuthGate() {
           />
           {!isSetupMode && status.configured && status.signup_enabled ? (
             <div className="text-right">
-              <button
+              <Button variant="link"
                 type="button"
                 onClick={() => setShowForgot(true)}
                 disabled={isSubmitting}
-                className={`${AUTH_LINK_CLASS} text-sm`}
               >
                 Esqueceu a senha?
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
@@ -477,10 +475,9 @@ export default function AuthGate() {
           </p>
         ) : null}
 
-        <button
+        <Button size="lg" className="w-full"
           type="submit"
           disabled={isSubmitting}
-          className={AUTH_PRIMARY_BUTTON_CLASS}
         >
           {isSubmitting
             ? isSetupMode
@@ -489,19 +486,18 @@ export default function AuthGate() {
             : isSetupMode
               ? "Criar conta"
               : "Entrar"}
-        </button>
+        </Button>
 
         {!isSetupMode && status.configured && status.signup_enabled ? (
           <p className="pt-6 text-center text-base text-[#313957]">
             Ainda não tem conta?{" "}
-            <button
+            <Button variant="link"
               type="button"
               onClick={() => setShowSignup(true)}
               disabled={isSubmitting}
-              className={AUTH_LINK_CLASS}
             >
               Criar conta
-            </button>
+            </Button>
           </p>
         ) : null}
       </form>

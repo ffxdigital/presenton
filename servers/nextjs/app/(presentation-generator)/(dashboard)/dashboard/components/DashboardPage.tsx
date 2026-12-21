@@ -29,6 +29,7 @@ import { IMAGE_PROVIDERS, LLM_PROVIDERS } from "@/utils/providerConstants";
 import { BlankPresentationDialog } from "./BlankPresentationDialog";
 import { useIsAdmin } from "@/hooks/useIsAdmin";
 
+import { Button } from "@/components/ui/button";
 const APP_UPDATE_URL = "https://presenton.ai/download";
 
 const dashboardHeaderPill =
@@ -373,17 +374,16 @@ const DashboardPage: React.FC = () => {
             />
           </label>
           <div className="flex items-center gap-3">
-            <button
+            <Button variant="outline"
               type="button"
               data-testid="blank-presentation-button"
               onClick={() => setIsBlankPresentationDialogOpen(true)}
               disabled={isCreatingBlankPresentation}
               aria-busy={isCreatingBlankPresentation}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#E6E6EB] bg-white px-3 font-manrope text-sm font-medium text-[#191919] transition-colors hover:border-[#B8DAF5] hover:bg-[#F5FAFE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/30 disabled:opacity-60"
             >
               {isCreatingBlankPresentation ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <FilePlus2 aria-hidden="true" className="h-4 w-4 text-[#0078D4]" />}
               {isCreatingBlankPresentation ? "Criando..." : "Em branco"}
-            </button>
+            </Button>
             <div className="flex items-center rounded-[4px] border border-[#EDEEEF] p-1">
               <button
                 type="button"
@@ -409,7 +409,7 @@ const DashboardPage: React.FC = () => {
         {normalizedSearch && filteredPresentations.length === 0 && !isLoading ? (
           <p role="status" className="rounded-lg border border-dashed border-[#E6E6EB] px-4 py-10 text-center font-manrope text-sm text-[#667085]">
             Nenhuma apresentação com “{searchQuery.trim()}”.{" "}
-            <button type="button" onClick={() => setSearchQuery("")} className="font-semibold text-[#0078D4] hover:underline">Limpar busca</button>
+            <Button variant="link" className="font-semibold" type="button" onClick={() => setSearchQuery("")}>Limpar busca</Button>
           </p>
         ) : (
         <PresentationGrid

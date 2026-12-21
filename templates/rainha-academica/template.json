@@ -2,7 +2,7 @@
  "id": "rainha-academica",
  "name": "Rainha do PPT - Acadêmica",
  "description": "Acadêmico, tom claro. Indicado para: Aula, seminário, defesa de trabalho, apresentação de pesquisa.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v3.png",
  "merged_components": [
   {
    "id": "background_canvas",
@@ -335,6 +335,187 @@
   }
  ],
  "layouts": [
+  {
+   "id": "title_or_section_divider_slide_01",
+   "description": "Cover with a green background, a full-width thin white line, a white title box and a spaced subtitle below it.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#00C971",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 348.0
+        },
+        {
+         "x": 1280.0,
+         "y": 348.0
+        }
+       ],
+       "closed": false,
+       "stroke": {
+        "color": "#FFFFFF",
+        "width": 1.33
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 204.8,
+         "y": 305.3
+        },
+        {
+         "x": 1075.2,
+         "y": 305.3
+        },
+        {
+         "x": 1075.2,
+         "y": 390.7
+        },
+        {
+         "x": 204.8,
+         "y": 390.7
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 204.8,
+        "y": 305.3
+       },
+       "size": {
+        "width": 870.4,
+        "height": 85.4
+       },
+       "font": {
+        "size": 48.0,
+        "family": "Lora",
+        "color": "#00C971",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "Título da apresentação",
+         "font": {
+          "size": 48.0,
+          "family": "Lora",
+          "color": "#00C971",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 28,
+       "min_length": 10
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 206.9,
+        "y": 390.7
+       },
+       "size": {
+        "width": 866.0,
+        "height": 62.9
+       },
+       "font": {
+        "size": 21.3,
+        "family": "Heebo",
+        "color": "#FFFFFF",
+        "bold": false,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": 4.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "subtítulo da apresentação",
+         "font": {
+          "size": 21.3,
+          "family": "Heebo",
+          "color": "#FFFFFF",
+          "bold": false,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": 4.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 45,
+       "min_length": 12
+      }
+     ]
+    }
+   ]
+  },
   {
    "id": "title_or_section_divider_slide_02",
    "description": "Agenda or index entry slide with a title and a short text.",

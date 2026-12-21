@@ -2,7 +2,7 @@
  "id": "rainha-comparativa",
  "name": "Rainha do PPT - Comparativa",
  "description": "Análise, tom claro. Indicado para: Comparar produtos, planos, preços, antes e depois.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v2.png",
  "merged_components": [
   {
    "id": "background_canvas",
@@ -49,6 +49,221 @@
   }
  ],
  "layouts": [
+  {
+   "id": "title_or_section_divider_slide_01",
+   "description": "Comparison deck cover: a navy and teal diagonal split with a two-line two-tone title in the middle.",
+   "components": [
+    {
+     "id": "background_canvas",
+     "description": "Slide background and fixed decorative shapes inherited from the slide layout.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "fill": {
+        "color": "#FFFFFF",
+        "opacity": 1
+       },
+       "points": [
+        {
+         "x": 0,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 0
+        },
+        {
+         "x": 1280,
+         "y": 720
+        },
+        {
+         "x": 0,
+         "y": 720
+        }
+       ],
+       "closed": true
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 0.0,
+         "y": 0.0
+        },
+        {
+         "x": 745.3,
+         "y": 0.0
+        },
+        {
+         "x": 534.7,
+         "y": 720.0
+        },
+        {
+         "x": 0.0,
+         "y": 720.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#002F51",
+        "opacity": 1.0
+       }
+      },
+      {
+       "type": "vector",
+       "shape": "polygon",
+       "points": [
+        {
+         "x": 1280.0,
+         "y": 720.0
+        },
+        {
+         "x": 534.7,
+         "y": 720.0
+        },
+        {
+         "x": 745.4,
+         "y": 0.0
+        },
+        {
+         "x": 1280.0,
+         "y": 0.0
+        }
+       ],
+       "closed": true,
+       "fill": {
+        "color": "#00B0A5",
+        "opacity": 1.0
+       }
+      }
+     ]
+    },
+    {
+     "id": "slide_content",
+     "description": "Main editable content of the slide.",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "elements": [
+      {
+       "type": "text",
+       "position": {
+        "x": 230.4,
+        "y": 227.5
+       },
+       "size": {
+        "width": 834.1,
+        "height": 168.0
+       },
+       "font": {
+        "size": 96.0,
+        "family": "Heebo",
+        "color": "#00B0A5",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -4.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "aprese",
+         "font": {
+          "size": 96.0,
+          "family": "Heebo",
+          "color": "#00B0A5",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        },
+        {
+         "text": "ntação",
+         "font": {
+          "size": 96.0,
+          "family": "Heebo",
+          "color": "#002F51",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "title",
+       "max_length": 16,
+       "min_length": 8
+      },
+      {
+       "type": "text",
+       "position": {
+        "x": 230.4,
+        "y": 324.5
+       },
+       "size": {
+        "width": 834.1,
+        "height": 168.0
+       },
+       "font": {
+        "size": 96.0,
+        "family": "Heebo",
+        "color": "#00B0A5",
+        "bold": true,
+        "italic": false,
+        "line_height": 1.0,
+        "letter_spacing": -4.0
+       },
+       "alignment": {
+        "horizontal": "center",
+        "vertical": "middle"
+       },
+       "runs": [
+        {
+         "text": "comp",
+         "font": {
+          "size": 96.0,
+          "family": "Heebo",
+          "color": "#00B0A5",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        },
+        {
+         "text": "arativa",
+         "font": {
+          "size": 96.0,
+          "family": "Heebo",
+          "color": "#002F51",
+          "bold": true,
+          "italic": false,
+          "line_height": 1.0,
+          "letter_spacing": -4.0
+         }
+        }
+       ],
+       "decorative": false,
+       "name": "heading",
+       "max_length": 16,
+       "min_length": 8
+      }
+     ]
+    }
+   ]
+  },
   {
    "id": "key_metrics_slide_02",
    "description": "Comparison slide with several items or types, each with a name, a description and a price value.",

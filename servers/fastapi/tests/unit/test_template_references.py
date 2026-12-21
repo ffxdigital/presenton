@@ -69,7 +69,7 @@ def test_relative_font_paths_are_not_exposed_as_fetchable_fonts(editorial_layout
     fonts = refs.template_reference_fonts(_template(editorial_layouts))
 
     assert fonts == {
-        "Playfair Display": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+        "Playfair Display": "/vendor/fonts/serif/playfairdisplay/PlayfairDisplay[wght].ttf"
     }
 
 

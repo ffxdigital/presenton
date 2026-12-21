@@ -10,6 +10,7 @@
  */
 
 "use client";
+import { CREATING_EXTRA, CREATING_MESSAGE, CREATING_PROGRESS_KEY } from "@/utils/conversationFlow";
 import { isGPTImage25Provider } from "@/utils/providerConstants";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -23,12 +24,10 @@ import Wrapper from "@/components/Wrapper";
 import { setPptGenUploadState } from "@/store/slices/presentationGenUpload";
 import { trackEvent, MixpanelEvent } from "@/utils/mixpanel";
 import { sanitizeAnalyticsError } from "@/utils/analytics";
-import AdvanceSettings from "./AdvanceSettings";
 import ConversationFlow, { clearConversationState } from "./ConversationFlow";
 import { RootState } from "@/store/store";
 import { ImagesApi } from "../../services/api/images";
 import GenerationModeDialog from "./GenerationModeDialog";
-import GenerateUserGuide from "./GenerateUserGuide";
 import Image from "next/image";
 import { LLMConfig } from "@/types/llm_config";
 import {
@@ -164,6 +163,14 @@ const getDocumentPaths = (files: unknown): string[] => {
 type UploadPageProps = {
   communityEnabled: boolean;
   presentationGenerationMode: PresentationGenerationMode;
+};
+
+const CREATING_LOADING: LoadingState = {
+  isLoading: true,
+  message: CREATING_MESSAGE,
+  showProgress: true,
+  duration: 90,
+  extra_info: CREATING_EXTRA,
 };
 
 const UploadPage = ({
@@ -514,13 +521,7 @@ const UploadPage = ({
    * Handles document processing
    */
   const handleDocumentProcessing = async () => {
-    setLoadingState({
-      isLoading: true,
-      message: "Processando documentos...",
-      showProgress: true,
-      duration: 90,
-      extra_info: files.length > 0 ? "Documentos grandes podem levar alguns minutos." : "",
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     let documents = [];
 
@@ -544,16 +545,7 @@ const UploadPage = ({
     const responses = await Promise.all(promises);
     const documentPaths = getDocumentPaths(responses);
 
-    setLoadingState({
-      isLoading: true,
-      message:
-        generationMode === "smart"
-          ? "Iniciando apresentação Inteligente..."
-          : "Gerando a estrutura da apresentação...",
-      showProgress: true,
-      duration: 40,
-      extra_info: "",
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     const createResponse = await PresentationGenerationApi.createPresentation({
       content: config?.prompt ?? "",
@@ -612,15 +604,7 @@ const UploadPage = ({
    * Handles direct presentation generation without documents
    */
   const handleDirectPresentationGeneration = async () => {
-    setLoadingState({
-      isLoading: true,
-      message:
-        generationMode === "smart"
-          ? "Iniciando apresentação Inteligente..."
-          : "Preparando a geração da estrutura...",
-      showProgress: true,
-      duration: 30,
-    });
+    setLoadingState({ ...CREATING_LOADING });
 
     const selectedLanguage = config?.language ?? "";
 
@@ -692,80 +676,32 @@ const UploadPage = ({
     );
   };
 
-  const moreAdjustments = (
-    <>
-      {!visualEnabled && (
-        <div className="flex flex-col gap-2">
-          <button type="button" onClick={() => setModeDialogOpen(true)} className="inline-flex min-h-[44px] items-center gap-1.5 self-start text-[13px] leading-[18px] text-[#4C4C4C] hover:text-[#0078D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]">
-            <Image src="/generate/mode-info.svg" alt="" width={16} height={16} />
-            Modo de apresentação
-            <Image src="/generate/mode-arrow.svg" alt="" width={14} height={14} />
-          </button>
-          <div role="group" aria-label="Modo de apresentação" data-selection={generationMode === "standard" ? "1" : "0"} className="motion-segments inline-flex h-11 w-[220px] items-center rounded-xl border border-[#E3E6EB] bg-white p-1 text-[13px] font-medium text-[#0E1116] [--motion-segment-inset:4px]">
-            <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#E5F1FB]" />
-            {(["smart", "standard"] as const).map((mode) => (
-              <button key={mode} type="button" aria-pressed={generationMode === mode} disabled={!isGenerationModeAvailable(presentationGenerationMode, mode)} onClick={() => handleGenerationModeChange(mode)} className={`h-9 flex-1 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] disabled:cursor-not-allowed disabled:opacity-40 ${generationMode === mode ? "font-semibold text-[#0064B0]" : "hover:bg-[#FAFBFC]"}`}>
-                {mode === "smart" ? "Inteligente" : "Padrão"}
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite" className="max-w-[320px] text-xs leading-[16px] text-[#6B6B6B]">
-            {generationMode === "smart" ? "A IA cria o layout de cada slide a partir do seu conteúdo." : "Seu conteúdo é aplicado no template que você escolher."}
-          </p>
-        </div>
-      )}
-
-      <div data-generate-guide="setup" className="flex flex-col gap-2">
-        <p className="text-sm text-[#0E1116]/70">
-          Tom detalhado, nível de detalhe, sumário e instruções extras.
-        </p>
-        <div className="self-start">
-          <AdvanceSettings config={config} onConfigChange={handleConfigChange} label="Ajustes detalhados" />
-        </div>
-      </div>
-
-      {generationMode === "smart" && (
-        <TemplateReferencePicker
-          selectedIds={templateReferenceIds}
-          maxReached={
-            templateReferenceIds.length + (communityReference ? 1 : 0) >=
-            MAX_DESIGN_REFERENCES
-          }
-          onToggle={(templateId) =>
-            setTemplateReferenceIds((current) =>
-              toggleTemplateReference(
-                current,
-                templateId,
-                communityReference ? 1 : 0,
-              ),
-            )
-          }
-        />
-      )}
-
-      {communityEnabled && generationMode === "smart" && (
-        <div data-generate-guide="designs">
-          <CommunityReferencePicker
-            selectedId={communityReference?.id ?? null}
-            onUsePrompt={(prompt) => handleConfigChange("prompt", prompt)}
-            onSelect={(presentation) =>
-              handleCommunityReferenceChange(presentation, "community_picker")
-            }
-          />
-        </div>
-      )}
-    </>
-  );
+  // IA-1D, item 7: sem "Opções avançadas". Tom detalhado, nível de detalhe, sumário e instruções
+  // extras seguem com os valores padrão do estado; só os templates de referência continuam, no Visual.
+  const templateReferences =
+    generationMode === "smart" ? (
+      <TemplateReferencePicker
+        selectedIds={templateReferenceIds}
+        maxReached={
+          templateReferenceIds.length + (communityReference ? 1 : 0) >= MAX_DESIGN_REFERENCES
+        }
+        onToggle={(templateId) =>
+          setTemplateReferenceIds((current) =>
+            toggleTemplateReference(current, templateId, communityReference ? 1 : 0),
+          )
+        }
+      />
+    ) : null;
 
   return (
     <Wrapper className="w-full pb-10">
-      <GenerateUserGuide mode={generationMode} communityEnabled={communityEnabled} />
       <OverlayLoader
         show={loadingState.isLoading}
         text={loadingState.message}
         showProgress={loadingState.showProgress}
         duration={loadingState.duration}
         extra_info={loadingState.extra_info}
+        progressKey={CREATING_PROGRESS_KEY}
       />
       {!visualEnabled && <GenerationModeDialog
         open={modeDialogOpen}
@@ -790,7 +726,7 @@ const UploadPage = ({
         }
         generating={loadingState.isLoading}
         onGenerate={handleGeneratePresentation}
-        moreAdjustments={moreAdjustments}
+        templateReferences={templateReferences}
       />
     </Wrapper>
   );

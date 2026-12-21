@@ -29713,7 +29713,7 @@
                 "items": [
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_52-7ff6b0173467.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_52-7ff6b0173467.svg",
                       "color": "#18324A"
                     },
                     "heading": "Clinical Services",
@@ -29722,7 +29722,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_50-8990abaf9c79.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_50-8990abaf9c79.svg",
                       "color": "#18324A"
                     },
                     "heading": "Diagnostic Services",
@@ -29731,7 +29731,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_52-7ff6b0173467.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_52-7ff6b0173467.svg",
                       "color": "#18324A"
                     },
                     "heading": "Support Services",
@@ -29740,7 +29740,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_50-8990abaf9c79.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_50-8990abaf9c79.svg",
                       "color": "#18324A"
                     },
                     "heading": "Administrative Services",
@@ -29749,7 +29749,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_51-d02eed507159.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_51-d02eed507159.svg",
                       "color": "#18324A"
                     },
                     "heading": "Infrastructure",
@@ -57039,7 +57039,7 @@
                 "items": [
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_52-7ff6b0173467.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_52-7ff6b0173467.svg",
                       "color": "#18324A"
                     },
                     "heading": "Clinical Services",
@@ -57048,7 +57048,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_50-8990abaf9c79.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_50-8990abaf9c79.svg",
                       "color": "#18324A"
                     },
                     "heading": "Diagnostic Services",
@@ -57057,7 +57057,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_52-7ff6b0173467.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_52-7ff6b0173467.svg",
                       "color": "#18324A"
                     },
                     "heading": "Support Services",
@@ -57066,7 +57066,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_50-8990abaf9c79.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_50-8990abaf9c79.svg",
                       "color": "#18324A"
                     },
                     "heading": "Administrative Services",
@@ -57075,7 +57075,7 @@
                   },
                   {
                     "icon": {
-                      "url": "https://presenton-public-eu.s3.eu-central-1.amazonaws.com/users/1d5ec2f2-3119-4132-b483-df5c3c6b05c4/pptx-to-json/a0ed4e16-2ae1-4f32-95c0-bd81a76844d8/images/Freeform_51-d02eed507159.svg",
+                      "url": "/static/icons/templates/pulse/Freeform_51-d02eed507159.svg",
                       "color": "#18324A"
                     },
                     "heading": "Infrastructure",
