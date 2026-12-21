@@ -241,7 +241,7 @@ def test_legacy_six_character_password_can_still_log_in(monkeypatch, tmp_path):
     asyncio.run(engine.dispose())
 
 
-def test_repeated_failed_logins_are_not_rate_limited(monkeypatch, tmp_path):
+def test_repeated_failed_logins_are_rate_limited(monkeypatch, tmp_path):
     monkeypatch.setenv("USER_CONFIG_PATH", str(tmp_path / "userConfig.json"))
     monkeypatch.delenv("DISABLE_AUTH", raising=False)
     client, engine = _build_client(tmp_path)
@@ -249,12 +249,15 @@ def test_repeated_failed_logins_are_not_rate_limited(monkeypatch, tmp_path):
         "/api/v1/auth/setup",
         json={"username": "rate-admin", "password": "secret123"},
     )
-    for _ in range(10):
-        response = client.post(
+    statuses = [
+        client.post(
             "/api/v1/auth/login",
             json={"username": "rate-admin", "password": "wrong-password"},
-        )
-        assert response.status_code == 401
+        ).status_code
+        for _ in range(7)
+    ]
+    # Cinco falhas passam como 401; a partir da sexta a conta fica travada.
+    assert statuses == [401] * 5 + [429] * 2
     asyncio.run(engine.dispose())
 
 

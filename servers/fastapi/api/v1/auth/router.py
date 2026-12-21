@@ -182,6 +182,21 @@ async def setup_credentials(
     }
 
 
+LOGIN_WINDOW_SECONDS = 15 * 60
+LOGIN_LIMIT_PER_ACCOUNT_AND_IP = 5
+LOGIN_LIMIT_PER_IP = 20
+LOGIN_LIMIT_PER_ACCOUNT = 30
+
+
+def _login_keys(ip: str, username: str) -> list[tuple[str, int]]:
+    account = username.casefold()
+    return [
+        (f"login:{ip}:{account}", LOGIN_LIMIT_PER_ACCOUNT_AND_IP),
+        (f"login-ip:{ip}", LOGIN_LIMIT_PER_IP),
+        (f"login-account:{account}", LOGIN_LIMIT_PER_ACCOUNT),
+    ]
+
+
 @API_V1_AUTH_ROUTER.post("/login")
 async def login(
     body: LoginCredentialsRequest,
@@ -191,18 +206,34 @@ async def login(
     if not await _account_count(session):
         raise HTTPException(status_code=428, detail="Login setup is required")
     username = normalize_username(body.username)
+    login_keys = _login_keys(_client_ip(request), username)
+    # Só falhas contam: quem acerta a senha nunca é barrado pelo próprio histórico.
+    if any(
+        ratelimit.is_blocked(key, limit=limit, window_seconds=LOGIN_WINDOW_SECONDS)
+        for key, limit in login_keys
+    ):
+        raise HTTPException(
+            status_code=429,
+            detail="Muitas tentativas de login. Aguarde 15 minutos e tente de novo.",
+            headers={"Retry-After": str(LOGIN_WINDOW_SECONDS)},
+        )
     user = await session.scalar(
         select(User).where(func.lower(User.username) == username.casefold())
     )
     if user is None or not user.is_active:
         PASSWORD_HELPER.hash(body.password)
+        for key, _ in login_keys:
+            ratelimit.record(key)
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     verified, replacement_hash = PASSWORD_HELPER.verify_and_update(
         body.password, user.hashed_password
     )
     if not verified:
+        for key, _ in login_keys:
+            ratelimit.record(key)
         raise HTTPException(status_code=401, detail="Unauthorized")
+    ratelimit.clear(login_keys[0][0])
     if replacement_hash:
         user.hashed_password = replacement_hash
         await session.commit()

@@ -79,3 +79,13 @@ def _billing_off_by_default(monkeypatch):
         "STRIPE_PUBLISHABLE_KEY",
     ):
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _reset_ratelimit():
+    """O limitador é global ao processo: sem isto, falhas de login vazam entre testes."""
+    from services.signup import ratelimit
+
+    ratelimit.reset()
+    yield
+    ratelimit.reset()
