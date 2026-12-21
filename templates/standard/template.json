@@ -15617,7 +15617,7 @@
     }
   ],
   "fonts": {
-    "Playfair Display": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap"
+    "Playfair Display": "/vendor/fonts/serif/playfairdisplay/PlayfairDisplay[wght].ttf"
   },
   "theme": {
     "colors": {
@@ -15641,7 +15641,7 @@
     "fonts": {
       "textFont": {
         "name": "Playfair Display",
-        "url": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400..900&display=swap"
+        "url": "/vendor/fonts/serif/playfairdisplay/PlayfairDisplay[wght].ttf"
       }
     }
   }

@@ -26,16 +26,16 @@
     "fonts": {
       "textFont": {
         "name": "DM Sans",
-        "url": "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap"
+        "url": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf"
       }
     }
   },
   "fonts": {
-    "DM Sans": "https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap",
+    "DM Sans": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf",
     "Tinos": "static/Tinos.ttf",
     "Tinos Bold": "static/Tinos Bold.ttf",
     "DM Sans Bold": "static/DM Sans Bold.ttf",
-    "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:wght@400&display=swap"
+    "Poppins": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf"
   },
   "merged_components": [
     {

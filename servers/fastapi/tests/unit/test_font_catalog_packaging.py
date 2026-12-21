@@ -79,3 +79,16 @@ def test_albert_sans_is_bundled_locally_and_swift_does_not_use_google_fonts():
     swift = json.loads((root / "templates" / "swift" / "template.json").read_text(encoding="utf-8"))
     assert swift["fonts"]["Albert Sans"] == url
     assert "googleapis" not in json.dumps(swift["fonts"])
+
+
+def test_no_template_font_map_points_to_google_fonts_and_local_files_exist():
+    root = Path(__file__).resolve().parents[4]
+    checked = 0
+    for path in sorted((root / "templates").glob("*/template.json")):
+        fonts = json.loads(path.read_text(encoding="utf-8")).get("fonts") or {}
+        for name, url in fonts.items():
+            assert "googleapis" not in url and "gstatic" not in url, (path.parent.name, name)
+            if url.startswith("/vendor/fonts/"):
+                checked += 1
+                assert (root / "servers" / "nextjs" / "public" / url.lstrip("/")).is_file(), (path.parent.name, name)
+    assert checked >= 9

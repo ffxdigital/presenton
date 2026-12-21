@@ -126,10 +126,12 @@ def _palette_lines(theme: Any) -> list[str]:
 
 
 def template_reference_fonts(template: TemplateV2) -> dict[str, str]:
-    """Nome -> URL só para fontes alcançáveis (http/https).
+    """Nome -> URL só para fontes alcançáveis (http/https ou catálogo local).
 
-    Caminhos relativos (``static/...``) pertencem ao template e não servem para
-    o HTML do modo inteligente; esses nomes aparecem apenas no texto.
+    Caminhos do catálogo embutido (``/vendor/fonts/...``) valem: o frontend os
+    resolve pela família. Caminhos relativos (``static/...``) pertencem ao
+    template e não servem para o HTML do modo inteligente; esses nomes aparecem
+    apenas no texto.
     """
     fonts: dict[str, str] = {}
     candidates: list[tuple[Any, Any]] = []
@@ -149,7 +151,7 @@ def template_reference_fonts(template: TemplateV2) -> dict[str, str]:
         if (
             isinstance(name, str)
             and isinstance(url, str)
-            and url.startswith(("http://", "https://"))
+            and url.startswith(("http://", "https://", "/vendor/fonts/"))
         ):
             fonts.setdefault(name, url)
     return fonts

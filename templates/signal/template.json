@@ -10,7 +10,7 @@
     "Inter 1 Ultra-Bold": "static/Inter 1 ExtraBold.ttf",
     "Inter 1 Heavy": "static/Inter 1 Black.ttf",
     "Inter 1 Bold": "static/Inter 1 Bold.ttf",
-    "Poppins": "https://fonts.googleapis.com/css2?family=Poppins:wght@100..900&display=swap"
+    "Poppins": "/vendor/fonts/sans_serif/poppins/Poppins-Regular.ttf"
   },
   "merged_components": [
     {
