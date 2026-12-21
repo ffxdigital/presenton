@@ -111,6 +111,7 @@ export const LOCAL_FONT_OPTIONS: LocalFontOption[] = [
   staticFont("Space Mono", "monospace", "spacemono", ["SpaceMono-Regular.ttf", "SpaceMono-Italic.ttf", "SpaceMono-Bold.ttf", "SpaceMono-BoldItalic.ttf"]),
   staticFont("Ubuntu Mono", "monospace", "ubuntumono", ["UbuntuMono-Regular.ttf", "UbuntuMono-Italic.ttf", "UbuntuMono-Bold.ttf", "UbuntuMono-BoldItalic.ttf"]),
 
+  font("Albert Sans", "sans_serif", "albertsans", "AlbertSans[wght].ttf", "AlbertSans-Italic[wght].ttf"),
   font("DM Sans", "sans_serif", "dmsans", "DMSans[opsz,wght].ttf", "DMSans-Italic[opsz,wght].ttf"),
   font("Geist", "sans_serif", "geist", "Geist[wght].ttf"),
   font("Heebo", "sans_serif", "heebo", "Heebo[wght].ttf"),

@@ -67,3 +67,15 @@ print(json.dumps(pptx_font_utils.get_static_font_catalog()))
         "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf"
     )
     assert "not a real font" not in catalog
+
+
+def test_albert_sans_is_bundled_locally_and_swift_does_not_use_google_fonts():
+    root = Path(__file__).resolve().parents[4]
+    pptx_font_utils.get_static_font_catalog.cache_clear()
+    url = pptx_font_utils.get_static_font_url("Albert Sans")
+    assert url == "/vendor/fonts/sans_serif/albertsans/AlbertSans[wght].ttf"
+    assert (root / "servers" / "nextjs" / "public" / url.lstrip("/")).is_file()
+
+    swift = json.loads((root / "templates" / "swift" / "template.json").read_text(encoding="utf-8"))
+    assert swift["fonts"]["Albert Sans"] == url
+    assert "googleapis" not in json.dumps(swift["fonts"])

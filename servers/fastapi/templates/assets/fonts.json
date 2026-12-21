@@ -160,6 +160,10 @@
         "font_url": "/vendor/fonts/monospace/ubuntumono/UbuntuMono-Regular.ttf"
     },
     {
+        "font_name": "Albert Sans",
+        "font_url": "/vendor/fonts/sans_serif/albertsans/AlbertSans[wght].ttf"
+    },
+    {
         "font_name": "DM Sans",
         "font_url": "/vendor/fonts/sans_serif/dmsans/DMSans[opsz,wght].ttf"
     },
