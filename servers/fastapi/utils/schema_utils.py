@@ -25,6 +25,84 @@ supported_string_formats = [
 ]
 
 
+# Os nomes de propriedade vêm dos nomes dos elementos do template, que podem ter
+# espaço ou acento ("Group 6"). A Anthropic só aceita este padrão e responde 400.
+# A troca vale só na ida ao provedor: o conteúdo volta com os nomes originais.
+_PROPERTY_NAME_REJECTED_RE = re.compile(r"[^a-zA-Z0-9_.-]+")
+_PROPERTY_NAME_MAX_LENGTH = 64
+
+
+def _safe_property_names(names: List[str]) -> dict[str, str]:
+    """Mapa nome original -> nome aceito, sem colisão dentro do mesmo objeto."""
+
+    safe = {
+        name: _PROPERTY_NAME_REJECTED_RE.sub("_", name)[:_PROPERTY_NAME_MAX_LENGTH] or "_"
+        for name in names
+    }
+    taken = {name for name, renamed in safe.items() if name == renamed}
+    for name, renamed in safe.items():
+        if name == renamed:
+            continue
+        candidate, position = renamed, 1
+        while candidate in taken:
+            position += 1
+            suffix = f"_{position}"
+            candidate = renamed[: _PROPERTY_NAME_MAX_LENGTH - len(suffix)] + suffix
+        safe[name] = candidate
+        taken.add(candidate)
+    return safe
+
+
+def to_provider_safe_schema(schema: Any) -> Any:
+    """Cópia do esquema com nomes de propriedade aceitos pelos provedores."""
+
+    if isinstance(schema, list):
+        return [to_provider_safe_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+
+    result = {key: to_provider_safe_schema(value) for key, value in schema.items() if key != "properties"}
+    properties = schema.get("properties")
+    if isinstance(properties, dict):
+        names = _safe_property_names(list(properties))
+        result["properties"] = {
+            names[name]: to_provider_safe_schema(value) for name, value in properties.items()
+        }
+        if isinstance(schema.get("required"), list):
+            result["required"] = [names.get(name, name) for name in schema["required"]]
+    return result
+
+
+def restore_property_names(content: Any, schema: Any, root: Any = None) -> Any:
+    """Desfaz no conteúdo gerado a troca feita por to_provider_safe_schema."""
+
+    if not isinstance(schema, dict):
+        return content
+    root = schema if root is None else root
+
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.startswith("#/$defs/"):
+        content = restore_property_names(content, root.get("$defs", {}).get(ref[8:]), root)
+    for keyword in ("anyOf", "oneOf", "allOf"):
+        for option in schema.get(keyword) or []:
+            content = restore_property_names(content, option, root)
+
+    if isinstance(content, list):
+        return [restore_property_names(item, schema.get("items"), root) for item in content]
+
+    properties = schema.get("properties")
+    if not isinstance(content, dict) or not isinstance(properties, dict):
+        return content
+
+    names = _safe_property_names(list(properties))
+    originals = {renamed: name for name, renamed in names.items()}
+    restored = {}
+    for key, value in content.items():
+        name = originals.get(key, key)
+        restored[name] = restore_property_names(value, properties.get(name), root)
+    return restored
+
+
 def remove_fields_from_schema(schema: dict, fields_to_remove: List[str]):
     schema = deepcopy(schema)
     properties_paths = get_dict_paths_with_key(schema, "properties")
