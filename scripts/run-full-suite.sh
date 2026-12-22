@@ -12,19 +12,56 @@ if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null || true)
   exit 1
 fi
 
-in_container() { docker exec "$CONTAINER" sh -c "$1"; }
+# A suíte testa a pasta de onde o script foi chamado, não sempre a principal. O
+# container monta a pasta principal em /app; um git worktree dentro dela aparece
+# em /app/<caminho relativo>. Fora dela o container não enxerga o código.
+root="$(cd "$(dirname "$0")/.." && pwd -P)"
+mounted="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app"}}{{.Source}}{{end}}{{end}}' "$CONTAINER")"
+[ -n "$mounted" ] && mounted="$(cd "$mounted" 2>/dev/null && pwd -P || printf '%s' "$mounted")"
+
+case "$root" in
+  "$mounted") app=/app ;;
+  "$mounted"/*) app="/app/${root#"$mounted"/}" ;;
+  *)
+    echo "O container $CONTAINER monta '$mounted' em /app e não enxerga '$root'." >&2
+    echo "Crie o worktree dentro da pasta principal (ex.: .claude/worktrees/<nome>)." >&2
+    exit 1
+    ;;
+esac
+
+# Um worktree não tem node_modules no frontend: empresta o da pasta principal por
+# um link válido só dentro do container, removido ao final.
+link=""
+if [ "$app" != /app ]; then
+  if ! cmp -s "$root/servers/nextjs/package-lock.json" "$mounted/servers/nextjs/package-lock.json"; then
+    echo "O package-lock.json do frontend difere do da pasta principal, e as dependências do container são as dela." >&2
+    echo "Rode a suíte pela pasta principal, com as dependências instaladas de dentro do container." >&2
+    exit 1
+  fi
+  modules="$root/servers/nextjs/node_modules"
+  if [ -L "$modules" ] || [ ! -e "$modules" ]; then
+    link="$modules"
+    ln -sfn /app/servers/nextjs/node_modules "$link"
+    trap 'rm -f -- "$link"' EXIT
+    trap 'exit 130' INT TERM
+  fi
+fi
+
+in_container() { docker exec "$CONTAINER" sh -c "cd '$app$1' && $2"; }
+
+echo "==> código testado: $app (no container)"
 
 echo "==> pytest (backend)"
-in_container 'python -c "import pytest, pytest_asyncio" 2>/dev/null || pip install -q pytest pytest-asyncio'
-in_container 'cd /app/servers/fastapi && python -m pytest tests -q -p no:cacheprovider --ignore=tests/stripe_live'
+in_container '' 'python -c "import pytest, pytest_asyncio" 2>/dev/null || pip install -q pytest pytest-asyncio'
+in_container /servers/fastapi 'python -m pytest tests -q -p no:cacheprovider --ignore=tests/stripe_live'
 
 echo "==> node --test (frontend)"
-in_container 'cd /app/servers/nextjs && node --test'
+in_container /servers/nextjs 'node --test'
 
 echo "==> tsc (frontend)"
-in_container 'cd /app/servers/nextjs && npx tsc --noEmit --incremental false -p .'
+in_container /servers/nextjs 'npx tsc --noEmit --incremental false -p .'
 
 echo "==> npm test (scripts da raiz)"
-in_container 'cd /app && npm test'
+in_container '' 'npm test'
 
 echo "Suíte completa: OK"
