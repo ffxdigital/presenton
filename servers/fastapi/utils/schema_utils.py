@@ -589,3 +589,54 @@ def generate_constraint_sentences(schema: dict) -> str:
     extract_constraints_recursive(schema)
 
     return "\n".join(constraints)
+
+
+# Campos de número em destaque (cartões de métrica). Visto com o template
+# Executive: sem dados no roteiro e com 3 caracteres de limite, o modelo
+# abreviou palavras ("RÁP", "TOP", "++") no lugar do número.
+_METRIC_VALUE_KEY_RE = re.compile(r"(^|_)(metric_value|large_value|gauge_value)(_\d+)?$")
+# Dígito, porcentagem ou moeda: cobre também os rótulos de unidade ("%", "R$ mi").
+_METRIC_VALUE_OK_RE = re.compile(r"[\d%$€£¥]")
+
+
+def _walk_metric_values(node: Any, path: List[Any]):
+    """Percorre o conteúdo e devolve (dono, chave, caminho) de cada métrica."""
+
+    if isinstance(node, dict):
+        for key, item in node.items():
+            if isinstance(item, str) and _METRIC_VALUE_KEY_RE.search(str(key)):
+                yield node, key, [*path, key]
+            else:
+                yield from _walk_metric_values(item, [*path, key])
+    elif isinstance(node, list):
+        for index, item in enumerate(node):
+            yield from _walk_metric_values(item, [*path, index])
+
+
+def _is_meaningless_metric(value: str) -> bool:
+    return bool(value.strip()) and _METRIC_VALUE_OK_RE.search(value) is None
+
+
+def get_non_numeric_metric_errors(instance: Any) -> List[str]:
+    """Aponta métrica sem número, para o modelo reescrever no laço de correção."""
+
+    return [
+        f'{format_json_path(path)}: "{owner[key]}" is not a figure; write a number '
+        "taken from the slide content, never an abbreviated word or bare symbol. "
+        "If the content has no figure, use the item's sequence number (01, 02, 03)"
+        for owner, key, path in _walk_metric_values(instance, [])
+        if _is_meaningless_metric(owner[key])
+    ]
+
+
+def number_non_numeric_metrics(instance: Any) -> Any:
+    """Último recurso: troca métrica sem número pela posição (01, 02...).
+
+    O laço de correção devolve a última resposta mesmo inválida; isto garante
+    que o slide nunca saia com "RÁP" ou "++" no lugar do número.
+    """
+
+    for position, (owner, key, _) in enumerate(_walk_metric_values(instance, []), 1):
+        if _is_meaningless_metric(owner[key]):
+            owner[key] = f"{position:02d}"
+    return instance

@@ -11,7 +11,9 @@ from utils.llm_client_error_handler import handle_llm_client_exceptions
 from services.configured_llm import resolve_configured_llm
 from utils.llm_utils import DisconnectChecker, generate_structured_with_schema_retries
 from utils.schema_utils import (
+    get_non_numeric_metric_errors,
     get_placeholder_text_errors,
+    number_non_numeric_metrics,
     add_field_in_schema,
     ensure_array_schemas_have_items,
     remove_fields_from_schema,
@@ -39,6 +41,9 @@ You need to generate structured content json based on the schema.
   the slide content lacks the figure a field asks for, use another concrete fact from the
   slide content (a number, date, name or short statement) or rephrase the field so it
   does not depend on the missing data.
+- Metric and stat value fields take figures only. Never abbreviate a word to fill one
+  and never invent a statistic; with no figure in the slide content, number the items
+  (01, 02, 03).
 - Do not use emojis or $schema fields.
 - Follow the intended outcome of user instructions when they do not conflict with Slide
   Language; do not generalize or expand their scope.
@@ -237,6 +242,7 @@ def _with_placeholder_check(
 
     def validate(content: dict) -> list[str]:
         errors = get_placeholder_text_errors(content)
+        errors += get_non_numeric_metric_errors(content)
         if content_validator is not None:
             errors += content_validator(content)
         return errors
@@ -279,7 +285,7 @@ async def get_slide_content_from_type_and_outline(
             slide_number=slide_number,
         )
 
-        return await generate_structured_with_schema_retries(
+        content = await generate_structured_with_schema_retries(
             client,
             model,
             messages=messages,
@@ -290,6 +296,7 @@ async def get_slide_content_from_type_and_outline(
             disconnect_checker=disconnect_checker,
             content_validator=_with_placeholder_check(content_validator),
         )
+        return number_non_numeric_metrics(content)
 
     except Exception as e:
         raise handle_llm_client_exceptions(e)
