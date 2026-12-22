@@ -1,4 +1,5 @@
 import os
+from contextlib import suppress
 from typing import Optional, Union
 
 from fastapi import HTTPException
@@ -170,19 +171,23 @@ class TempFileService:
         dir_path = self.resolve_temp_path(dir_path, must_exist=True)
         for root, dirs, files in os.walk(dir_path, topdown=False):
             for name in files:
-                os.remove(os.path.join(root, name))
+                with suppress(FileNotFoundError):
+                    os.remove(os.path.join(root, name))
             for name in dirs:
-                os.rmdir(os.path.join(root, name))
+                with suppress(FileNotFoundError):
+                    os.rmdir(os.path.join(root, name))
 
     def cleanup_temp_dir(self, dir_path: str):
         try:
             dir_path = self.resolve_temp_path(dir_path, must_exist=True)
+            self._delete_dir_files(dir_path)
         except HTTPException as exc:
             if exc.status_code == 404:
                 return
             raise
-        self._delete_dir_files(dir_path)
-        os.rmdir(dir_path)
+        # Outro processo pode ter apagado a mesma pasta neste intervalo.
+        with suppress(FileNotFoundError):
+            os.rmdir(dir_path)
 
     def cleanup_base_dir(self):
         self.cleanup_temp_dir(self.base_dir)

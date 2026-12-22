@@ -53,7 +53,10 @@ echo "==> código testado: $app (no container)"
 
 echo "==> pytest (backend)"
 in_container '' 'python -c "import pytest, pytest_asyncio" 2>/dev/null || pip install -q pytest pytest-asyncio'
-in_container /servers/fastapi 'python -m pytest tests -q -p no:cacheprovider --ignore=tests/stripe_live'
+# Importar o backend apaga a pasta de TEMP_DIRECTORY, que no container é a do servidor
+# de desenvolvimento e das outras suítes: cada execução usa a sua. Criada e removida
+# dentro do container, some mesmo que o script seja interrompido aqui fora.
+in_container /servers/fastapi 'd="$(mktemp -d /tmp/presenton-suite-XXXXXX)" && trap '\''rm -rf -- "$d"'\'' EXIT && TEMP_DIRECTORY="$d" python -m pytest tests -q -p no:cacheprovider --ignore=tests/stripe_live'
 
 echo "==> node --test (frontend)"
 in_container /servers/nextjs 'node --test'
