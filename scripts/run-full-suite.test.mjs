@@ -56,7 +56,10 @@ test("a pasta principal é testada em /app", (t) => {
   assert.doesNotMatch(result.calls, /LINK/);
 });
 
-test("um worktree é testado no próprio caminho, com as dependências emprestadas só durante a suíte", (t) => {
+// O `ln -s` do Git Bash não cria link para um destino que só existe dentro do container.
+const symlinkSkip = process.platform === "win32" ? "link para caminho do container não existe no Windows" : false;
+
+test("um worktree é testado no próprio caminho, com as dependências emprestadas só durante a suíte", { skip: symlinkSkip }, (t) => {
   const s = setup(t);
   const tree = s.checkout(path.join(s.main, ".claude", "worktrees", "x"));
   const result = s.run(tree);
