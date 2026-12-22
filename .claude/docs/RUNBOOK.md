@@ -39,6 +39,14 @@ gh workflow run docker-fork-image.yml -R ffxdigital/presenton --ref main
 8. Se a versão traz migração Alembic, confira no banco real, não pela CLI: `sudo docker exec presenton-presenton-1 python -c "import sqlite3;print(sqlite3.connect('/app_data/fastapi.db').execute('select * from alembic_version').fetchall())"` deve mostrar o head novo, e o log do container traz `Running upgrade <antigo> -> <novo>`.
 9. Limpe: mantenha só a imagem em produção e a anterior (`sudo docker images`, depois `sudo docker rmi <tag mais antiga>`) e rode `sudo docker image prune -f` para as camadas soltas. Não há cache de build na VPS para limpar.
 
+**Rollback com migração nova, para imagem sem a correção de 2026-12-22 (inclui a `pt-br-20261214-41d7890`):** trocar só a tag faz a versão antiga falhar com `table api_keys already exists` e deixa o banco marcado como `e4c7a9b2d6f1`, sem subir nem na nova. Antes de trocar, pare o contêiner (`sudo docker compose stop presenton`) e grave a revisão que a imagem antiga conhece; para voltar da `f6b2d4a8c1e3` para a `41d7890`:
+
+```bash
+sudo python3 -c "import sqlite3;c=sqlite3.connect('/opt/presenton/app_data/fastapi.db');c.execute(\"update alembic_version set version_num='e5a1c3d7b9f2' where version_num='f6b2d4a8c1e3'\");c.commit();print(c.execute('select * from alembic_version').fetchall())"
+```
+
+As colunas novas ficam e a imagem antiga as ignora. Se o banco já estiver em `e4c7a9b2d6f1`, grave `e5a1c3d7b9f2` sem o `where` ou restaure o backup. Testado em 2026-12-22 em banco temporário criado do zero, não em cópia do banco de produção nem na VPS. Imagens com a correção sobem sobre um banco mais novo sem passo manual, desde que a versão nova só tenha acrescentado tabelas ou colunas.
+
 **Rollback:** volte `PRESENTON_IMAGE` para a tag anterior e repita o passo 6. Se ela já foi apagada da VPS, o passo 4 a baixa de novo do GHCR (as tags imutáveis ficam no registro). Exceção: as imagens construídas na VPS (`pt-br-20261207d` a `pt-br-20261209e`) **nunca foram enviadas ao GHCR**; apagadas da VPS, não há como baixá-las. Enquanto uma delas for o rollback, não a apague da VPS. Os dados ficam em `app_data`; o backup do passo 5 cobre o caso de migração de banco.
 
 **Build na VPS (só emergência, por exemplo GitHub Actions fora do ar).** Foi o procedimento de 2026-12-07 a 2026-12-09. Ocupa o disco: depois dele, rode `sudo docker builder prune -af` (sem build em andamento) e apague `/opt/presenton-src`.
