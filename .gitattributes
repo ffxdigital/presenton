@@ -1,0 +1,8 @@
+# Arquivos que shell, Docker, Actions ou os testes de scripts leem linha a linha.
+# Com CRLF (padrão do Git no Windows) os testes falham e o guard de documentação
+# aprova tudo, porque os padrões de .claude/*.txt passam a terminar em \r.
+*.sh text eol=lf
+.githooks/* text eol=lf
+.claude/*.txt text eol=lf
+.github/workflows/*.yml text eol=lf
+Dockerfile* text eol=lf
