@@ -84,3 +84,23 @@ def test_resolve_temp_path_requires_existing_path(managed_temp_dir):
         TEMP_FILE_SERVICE.resolve_temp_path(str(missing_file), must_exist=True)
 
     assert exc.value.status_code == 404
+
+
+@pytest.mark.parametrize("operation", ["remove", "rmdir"])
+def test_cleanup_temp_dir_tolerates_concurrent_removal(
+    managed_temp_dir, monkeypatch, operation
+):
+    """Outro processo pode apagar a mesma pasta entre a listagem e a remoção."""
+    (managed_temp_dir / "sub").mkdir()
+    (managed_temp_dir / "sub" / "file.txt").write_text("x", encoding="utf-8")
+    original = getattr(os, operation)
+
+    def removed_by_someone_else(path, *args, **kwargs):
+        original(path, *args, **kwargs)
+        raise FileNotFoundError(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, operation, removed_by_someone_else)
+        TEMP_FILE_SERVICE.cleanup_temp_dir(str(managed_temp_dir))
+
+    assert not managed_temp_dir.exists()
