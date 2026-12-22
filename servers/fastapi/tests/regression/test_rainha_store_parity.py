@@ -167,8 +167,12 @@ def test_relatorio_redes_sociais_cover_has_logo_and_red_glyph_icons():
 
 
 def test_institucional_01_odontologia_relatorio_thumbnails_are_versioned():
-    for name in ("rainha-institucional-01", "rainha-odontologia", "rainha-relatorio-redes-sociais"):
+    for name, thumbnail in (
+        ("rainha-institucional-01", "thumbnail-v2.png"),
+        ("rainha-odontologia", "thumbnail-v3.png"),
+        ("rainha-relatorio-redes-sociais", "thumbnail-v3.png"),
+    ):
         data = _load(name)
-        assert data["thumbnail"] == "static/thumbnail-v2.png", name
+        assert data["thumbnail"] == f"static/{thumbnail}", name
         assert (TEMPLATES / name / data["thumbnail"]).is_file()
         assert not (TEMPLATES / name / "static" / "thumbnail.png").exists()
