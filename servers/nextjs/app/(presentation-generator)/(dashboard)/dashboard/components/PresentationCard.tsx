@@ -134,10 +134,10 @@ export const PresentationCard = ({
         onClick={handlePreview}
         aria-disabled={isUnsupported}
         title={isUnsupported ? "Não compatível com esta versão da Rainha do PPT" : undefined}
-        className={`bg-[#F8FBFB] font-syne relative shadow-none sm:shadow-none presentation-card rounded-[12px] p-0 group slide-theme overflow-hidden flex flex-col ${
+        className={`bg-[#F8FBFB] font-syne relative shadow-none sm:shadow-none presentation-card rounded-[16px] p-0 group slide-theme overflow-hidden flex flex-col ${
           isUnsupported
             ? "cursor-not-allowed border-[#EDEEEF]"
-            : "motion-card cursor-pointer hover:shadow-md"
+            : "motion-card cursor-pointer hover:border-[#CCD1D9] hover:shadow-[0_12px_32px_-8px_rgba(16,24,40,0.16)]"
         }`}
       >
      

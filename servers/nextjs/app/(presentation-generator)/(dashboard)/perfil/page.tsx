@@ -166,12 +166,12 @@ export default function PerfilPage() {
     router.refresh();
   };
 
-  const outline = "rounded-full border-[#E1E1E5] bg-white text-[#2C2B37] hover:bg-[#F3F3F6]";
+  const outline = "bg-white";
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-6 py-8 font-syne">
       <header className="flex flex-wrap items-center gap-4">
-        <h1 className="text-3xl font-bold text-[#1F1D2A]">Perfil</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#0E1116]">Perfil</h1>
         {balance !== null ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E1E1E5] bg-white px-3 py-1 text-xs font-semibold text-[#2C2B37]">
             <Sparkles className="h-3.5 w-3.5 text-brand-blue" aria-hidden="true" />
@@ -203,22 +203,23 @@ export default function PerfilPage() {
           </span>
         </div>
         <div className="flex flex-wrap items-end gap-4 px-6 pb-6">
-          <span className="-mt-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-brand-blue text-3xl font-bold text-white">
+          <span className="relative -mt-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-brand-blue text-3xl font-bold text-white">
             {(profile.username[0] ?? "?").toUpperCase()}
           </span>
-          <div className="min-w-0 flex-1 space-y-1 pt-3">
+          <div className="w-full min-w-0 space-y-1 sm:w-auto sm:flex-1 sm:pt-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-xl font-semibold text-[#1F1D2A]">{profile.username}</h2>
+              <h2 className="font-display min-w-0 truncate text-xl font-bold tracking-[-0.02em] text-[#0E1116]">{profile.username}</h2>
               <span className="rounded-full bg-[#F3F3F6] px-2.5 py-0.5 text-xs font-medium text-[#2C2B37]">
                 {profile.role === "admin" ? "Administrador" : planName ?? "Usuário"}
               </span>
             </div>
             {profile.email ? (
               <p className="flex items-center gap-1.5 text-sm text-[#6B6B6B]">
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {profile.email}
+                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-all">{profile.email}</span>
               </p>
             ) : null}
-            <p className="flex items-center gap-1.5 text-xs text-[#6B6B6B]">
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-[#6B6B6B]">
               ID do usuário: <span className="font-mono">{profile.id.slice(0, 8)}…</span>
               <button
                 type="button"
@@ -231,7 +232,7 @@ export default function PerfilPage() {
             </p>
           </div>
           {hasBilling ? (
-            <Button asChild className="rounded-full bg-brand-blue text-white hover:bg-brand-blue/90">
+            <Button asChild>
               <Link href="/plano">Ver planos</Link>
             </Button>
           ) : null}
@@ -239,7 +240,7 @@ export default function PerfilPage() {
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#1F1D2A]">Informações</h2>
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#0E1116]">Informações</h2>
         <Card className="space-y-4 p-5">
           <div className="flex items-center gap-3">
             <UserRound className="h-5 w-5 text-[#9A9AA5]" aria-hidden="true" />
@@ -263,7 +264,6 @@ export default function PerfilPage() {
               <Button
                 onClick={saveEmail}
                 disabled={busy || !emailChanged}
-                className="rounded-full bg-brand-blue text-white hover:bg-brand-blue/90"
               >
                 Salvar e-mail
               </Button>
@@ -275,7 +275,7 @@ export default function PerfilPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#1F1D2A]">Conta</h2>
+        <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[#0E1116]">Conta</h2>
         <Card className="divide-y divide-[#EDEEEF] p-0">
           <Row
             icon={LogOut}
@@ -308,7 +308,7 @@ export default function PerfilPage() {
                 <Button
                   variant="outline"
                   onClick={() => setDialog("delete")}
-                  className="rounded-full border-red-200 bg-white text-red-600 hover:bg-red-50"
+                  className="border-red-200 bg-white text-red-600 hover:bg-red-50"
                 >
                   Excluir
                 </Button>
@@ -365,7 +365,6 @@ export default function PerfilPage() {
               <Button
                 onClick={submitPassword}
                 disabled={busy || !current || next.length < 8}
-                className="rounded-full bg-brand-blue text-white hover:bg-brand-blue/90"
               >
                 Alterar senha
               </Button>

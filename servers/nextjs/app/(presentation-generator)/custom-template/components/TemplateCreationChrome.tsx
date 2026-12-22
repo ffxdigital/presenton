@@ -10,7 +10,7 @@ const asset = (name: string) => `/custom-template/${name}`;
 export function TemplateCreationTitle({ activeStep }: { activeStep: 1 | 2 | 3 }) {
   return (
     <div className="px-4 pt-12 text-center font-syne sm:pt-[66px]">
-      <h1 className="text-[34px] font-medium leading-[1.2] tracking-[-0.58px] text-[#101323] sm:text-[48px] lg:text-[58px]"><AccentTitle accent="template" color="blue">Criar um novo</AccentTitle></h1>
+      <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-[#0E1116] sm:text-[44px] lg:text-[52px]"><AccentTitle accent="template" color="blue">Criar um novo</AccentTitle></h1>
       <p className="mx-auto mt-1.5 max-w-[635px] text-base leading-[1.4] tracking-[0.2px] text-[#101323CC] sm:text-xl">Transforme seu PowerPoint em um template de apresentação reutilizável com IA.</p>
       <nav aria-label="Progresso da criação do template" className="mt-7 flex items-center justify-center gap-[5px]">
         {["Enviar", "Analisar", "Pré-visualização"].map((label, index) => (

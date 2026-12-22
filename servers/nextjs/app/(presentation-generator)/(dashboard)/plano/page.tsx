@@ -83,7 +83,7 @@ export default function PlanoPage() {
     <main className="mx-auto max-w-6xl space-y-10 px-6 py-8 font-syne">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-3xl font-bold text-[#1F1D2A]">Planos</h1>
+          <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#0E1116]">Planos</h1>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
               state === "empty"
@@ -138,7 +138,10 @@ export default function PlanoPage() {
               onClick={() => setAnnual(true)}
               className={`rounded-lg px-5 py-2 font-medium ${annual ? "bg-brand-blue/10 text-brand-blue" : "text-[#2C2B37]"}`}
             >
-              Anual <span className="ml-1 text-xs font-semibold text-brand-green">· economize 30%</span>
+              Anual{" "}
+              <span className="block whitespace-nowrap text-xs font-semibold text-brand-green sm:ml-1 sm:inline">
+                <span className="hidden sm:inline">· </span>economize 30%
+              </span>
             </button>
           </div>
         </div>
@@ -162,7 +165,7 @@ export default function PlanoPage() {
                   Popular
                 </span>
               ) : null}
-              <h2 className="text-2xl font-semibold text-[#1F1D2A]">{group.name}</h2>
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">{group.name}</h2>
               {plan.description ? <p className="mt-1 text-sm text-[#6B6B6B]">{plan.description}</p> : null}
 
               <p className="mt-6 flex flex-wrap items-baseline gap-x-1 text-[#1F1D2A]">

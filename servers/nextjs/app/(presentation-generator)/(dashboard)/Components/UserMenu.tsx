@@ -43,8 +43,8 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
           aria-label="Menu da conta"
           className={
             compact
-              ? "flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
-              : "flex h-[52px] w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+              ? "flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-[#F1F3F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+              : "flex h-[52px] w-full items-center gap-2.5 rounded-xl px-2 text-left transition-colors hover:bg-[#F1F3F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
           }
         >
           <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-brand-blue text-sm font-bold text-white">
@@ -53,10 +53,10 @@ export default function UserMenu({ compact = false }: { compact?: boolean }) {
           {!compact ? (
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-semibold text-[#101323]">{username || "Conta"}</span>
-              <span className="truncate text-xs text-[#5B5B6B]">Conta e configurações</span>
+              <span className="truncate text-xs text-[#56606E]">Conta e configurações</span>
             </span>
           ) : null}
-          {!compact ? <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#5B5B6B]" aria-hidden="true" /> : null}
+          {!compact ? <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#56606E]" aria-hidden="true" /> : null}
         </button>
         </TooltipTrigger>
       </PopoverTrigger>

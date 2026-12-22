@@ -39,7 +39,7 @@ const GenerateButton: React.FC<GenerateButtonProps> = ({
       onClick={() => {
         onSubmit();
       }}
-      className="motion-press group flex h-[48px] w-fit items-center gap-1 rounded-[58px] bg-[#0078D4] px-6 py-3 font-syne text-base font-semibold tracking-[-0.16px] text-white shadow-[0_8px_24px_rgba(0,120,212,0.35)] hover:bg-[#0064B0] focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#7FB8E6] disabled:opacity-100 disabled:shadow-none"
+      className="motion-press group flex h-[48px] w-fit items-center gap-1 rounded-[8px] bg-[#0078D4] px-6 py-3 font-syne text-base font-semibold tracking-[-0.16px] text-white shadow-[0_12px_32px_rgba(0,120,212,0.3)] hover:bg-[#0064B0] focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#7FB8E6] disabled:opacity-100 disabled:shadow-none"
     >
       {buttonText}
       <ChevronRight

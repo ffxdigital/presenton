@@ -115,7 +115,7 @@ const LayoutPreview = () => {
       <div className="sticky top-0 right-0 z-50 border-b border-[#EDEEEF] bg-white/80 px-4 py-5 backdrop-blur sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 data-testid="templates-title" className="font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
+            <h1 data-testid="templates-title" className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">
               Templates
             </h1>
             <p className="mt-1 font-manrope text-sm text-[#667085]">
@@ -126,7 +126,7 @@ const LayoutPreview = () => {
             href="/custom-template"
             data-testid="new-template-cta"
             onClick={() => trackEvent(MixpanelEvent.Templates_New_Template_Clicked)}
-            className="motion-press inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-[#0078D4] px-4 font-manrope text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/40 focus-visible:ring-offset-2"
+            className="motion-press inline-flex h-10 shrink-0 items-center gap-2 rounded-[8px] bg-[#0078D4] px-4 font-manrope text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,120,212,0.45)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/40 focus-visible:ring-offset-2"
             aria-label="Criar novo template"
           >
             <CirclePlus aria-hidden="true" className="h-4 w-4" strokeWidth={2} />

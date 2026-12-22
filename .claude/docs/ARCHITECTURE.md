@@ -123,3 +123,14 @@ O usuário escolhe a aparência, não o modo. `servers/nextjs/utils/presentation
 ## Botões do frontend
 
 `servers/nextjs/components/ui/button.tsx` concentra o visual de todos os botões de ação (variantes, tamanhos, foco, desabilitado e `loading`); cores vêm dos tokens `--primary`, `--secondary`, `--destructive` de `app/globals.css`. Não crie constantes de classe de botão por tela nem `<Button className="bg-…">`: use uma variante, ou `buttonVariants` quando o elemento for `<Link>`/`<a>`. `<button>` cru só existe nas exceções congeladas em `servers/nextjs/tests/fixtures/raw-button-baseline.json` (barras de ferramentas do editor, tiles, abas/chips, itens de menu, controles sobre o canvas); `tests/button-consistency.test.mjs` impede o baseline de crescer.
+
+## Identidade visual da interface
+
+A interface segue rainhadoppt.com.br (valores medidos no site em 2026-12-22):
+
+- **Fontes**: Sora 700 com espaçamento de -0,02em nos títulos (classe `font-display`), Manrope no restante (`font-manrope` e `font-syne` apontam para ela). As duas são servidas de `public/vendor/fonts`.
+- **Cores**: azul `#0078D4` (hover `#0064B0`), vermelho `#D3423D`, amarelo `#FDBE4A`, tinta `#0E1116`, texto secundário `#56606E`, borda `#E3E6EB`, item ativo `#E6F3FB`. Os tokens ficam em `app/globals.css`.
+- **Formas**: 8px em botões e campos, 20px em cartões e diálogos (16px nos cartões do painel). Pílula só em selos.
+- **Destaque de título**: `AccentTitle` em vermelho usa `.brand-accent-text` (degradê do site, com cor sólida de reserva).
+
+Não aplique `font-display` em `h1`/`h2` globais nem troque a cor do `body` pelos tokens: os slides em HTML e a exportação herdam esse CSS, e a interface não pode mudar o conteúdo do usuário. `tests/brand-visual-identity.test.mjs` cobre essas regras.

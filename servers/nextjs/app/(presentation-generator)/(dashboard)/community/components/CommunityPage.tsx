@@ -242,7 +242,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen font-manrope">
       <header className="sticky right-0 top-0 z-40 ml-7 mr-[9px] flex min-h-[105px] items-center justify-between border-b border-[#EDEEEF] bg-white px-1">
-        <h1 className="font-syne text-[22px] font-medium tracking-[-0.66px] text-[#101323]">
+        <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">
           Comunidade
         </h1>
         <Link

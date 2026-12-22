@@ -109,18 +109,19 @@ const DashboardSidebar = ({
             data-testid="dashboard-sidebar"
             data-compact={compact ? "true" : "false"}
             className={cn(
-                "sticky top-0 flex h-screen shrink-0 flex-col gap-5 border-r border-[#E6E6EB] bg-[#F6F6F9] py-5 font-syne transition-[width] duration-200",
+                "sticky top-0 flex h-screen shrink-0 flex-col gap-5 border-r border-[#E3E6EB] bg-white py-5 font-syne transition-[width] duration-200",
                 compact ? "w-[72px] items-center px-3" : "w-[248px] px-3.5",
             )}
             aria-label="Barra lateral do painel"
         >
             <div className={cn("flex items-center gap-2.5", compact ? "justify-center" : "px-1.5")}>
                 <Link href="/dashboard" aria-label="Ir para o painel" className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#0078D4]">
-                        <img src="/logo-with-bg.png" alt="" className="h-9 w-9 object-contain" />
-                    </span>
-                    {!compact && (
-                        <span className="truncate text-[15px] font-bold text-[#101323]">Rainha do PPT</span>
+                    {compact ? (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#0078D4]">
+                            <img src="/logo-with-bg.png" alt="" className="h-9 w-9 object-contain" />
+                        </span>
+                    ) : (
+                        <img src="/Logo.png" alt="" className="h-auto w-[148px] object-contain" />
                     )}
                 </Link>
                 {!compact && canToggle && (
@@ -128,7 +129,7 @@ const DashboardSidebar = ({
                         type="button"
                         onClick={toggle}
                         aria-label="Recolher menu"
-                        className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#5B5B6B] transition-colors hover:bg-white hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                        className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#56606E] transition-colors hover:bg-[#F1F3F6] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
                     >
                         <PanelLeft className="h-[18px] w-[18px]" aria-hidden="true" />
                     </button>
@@ -147,11 +148,11 @@ const DashboardSidebar = ({
                             aria-current={active ? "page" : undefined}
                             title={compact ? undefined : link.title}
                             className={cn(
-                                "flex h-10 items-center rounded-[10px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]",
+                                "flex h-10 items-center rounded-[8px] text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]",
                                 compact ? "w-11 justify-center" : "gap-3 px-3",
                                 active
-                                    ? "bg-white font-semibold text-[#0064B0] shadow-[0_1px_3px_rgba(16,19,35,0.08)]"
-                                    : "font-medium text-[#3D3D4A] hover:bg-white/70 hover:text-[#0064B0]",
+                                    ? "bg-[#E6F3FB] font-semibold text-[#0064B0]"
+                                    : "font-medium text-[#353B46] hover:bg-[#F1F3F6] hover:text-[#0064B0]",
                             )}
                         >
                             {link.icon(active)}
@@ -171,7 +172,7 @@ const DashboardSidebar = ({
                         type="button"
                         onClick={toggle}
                         aria-label="Expandir menu"
-                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#5B5B6B] transition-colors hover:bg-white hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
+                        className="flex h-9 w-9 items-center justify-center rounded-lg text-[#56606E] transition-colors hover:bg-[#F1F3F6] hover:text-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]"
                     >
                         <PanelLeft className="h-[18px] w-[18px] rotate-180" aria-hidden="true" />
                     </button>
