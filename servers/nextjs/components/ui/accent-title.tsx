@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const ACCENT_TEXT = {
   blue: "text-brand-blue",
-  red: "text-brand-red",
+  red: "brand-accent-text",
   yellow: "text-brand-yellow",
   green: "text-brand-green",
 } as const;

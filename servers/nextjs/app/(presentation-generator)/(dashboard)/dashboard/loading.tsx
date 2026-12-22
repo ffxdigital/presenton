@@ -39,7 +39,7 @@ const Loading = () => {
   return (
     <div className="min-h-screen w-full px-3 pb-10 sm:px-6">
       <div className="sticky top-0 right-0 z-50 py-[28px] backdrop-blur mb-2">
-        <h3 className="text-[28px] tracking-[-0.84px] font-syne font-normal text-[#101828]">
+        <h3 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">
           Slide Presentation
         </h3>
       </div>

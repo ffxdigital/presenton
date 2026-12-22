@@ -33,7 +33,7 @@ export default function CreditsBadge({ compact = false }: { compact?: boolean })
         <Link
           href="/creditos"
           aria-label={`Créditos: ${balance}`}
-          className="flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors hover:bg-white"
+          className="flex flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition-colors hover:bg-[#F1F3F6]"
         >
           <Coins className={`h-[18px] w-[18px] ${STATE_TEXT[state]}`} aria-hidden="true" />
           <span className={`text-[11px] font-semibold ${STATE_TEXT[state]}`}>{balance}</span>
@@ -44,7 +44,7 @@ export default function CreditsBadge({ compact = false }: { compact?: boolean })
 
   const remainingPercent = 100 - getUsedPercent(billing.balance, perPeriod);
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-[#E6E6EB] bg-white p-3.5">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-[#E3E6EB] bg-white p-3.5">
       <div className="flex items-center justify-between text-[13px]">
         <span className="font-semibold text-[#101323]">Créditos</span>
         <span className={STATE_TEXT[state]}>

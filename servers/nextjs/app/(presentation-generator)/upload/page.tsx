@@ -65,7 +65,7 @@ const page = () => {
             className="mx-auto w-full max-w-[688px] rounded-2xl bg-white pb-8 pt-6 sm:rounded-none sm:pt-2"
           >
             <div className="motion-enter mb-6 flex flex-col items-center justify-center px-4 text-center">
-              <h1 className="font-syne text-[28px] font-bold leading-tight tracking-[-0.3px] text-[#0E1116] sm:text-[36px]">
+              <h1 className="font-display text-[28px] font-bold leading-[1.1] tracking-[-0.02em] text-[#0E1116] sm:text-[36px]">
                 <AccentTitle accent="slides">Transforme ideias em</AccentTitle>
               </h1>
             </div>

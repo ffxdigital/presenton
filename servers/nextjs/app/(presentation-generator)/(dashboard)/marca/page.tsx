@@ -907,7 +907,7 @@ export default function MarcaPage() {
             Voltar para a conversa
           </Link>
         ) : null}
-        <h1 data-testid="brand-kit-title" className="font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
+        <h1 data-testid="brand-kit-title" className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">
           Kit de marca
         </h1>
         <p className="mt-1 font-manrope text-sm text-[#667085]">

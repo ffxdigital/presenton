@@ -97,7 +97,7 @@ const FinalStep = () => {
             <div className='flex flex-col items-center justify-center'>
 
                 <img src="/final_onboarding.png" alt="presenton" className='w-[118px] h-[98px]  object-contain' />
-                <h1 className='text-black text-[30px] font-normal font-syne py-2.5'>Bem-vindo a bordo!</h1>
+                <h1 className='text-black text-[30px] font-bold tracking-[-0.02em] font-display py-2.5'>Bem-vindo a bordo!</h1>
                 <p className='text-[#000000CC] text-xl font-normal font-syne'>Tudo pronto. Vamos criar sua primeira apresentação.</p>
 
                 {trackingEnabled !== null && (

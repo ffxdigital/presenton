@@ -41,16 +41,16 @@ export default function VerificarEmailPage() {
         {state.kind === "loading" ? <p className="text-sm text-[#6B7280]">Confirmando seu e-mail…</p> : null}
         {state.kind === "ok" ? (
           <>
-            <h1 className="text-xl text-black">E-mail confirmado</h1>
+            <h1 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">E-mail confirmado</h1>
             <p className="text-sm text-[#6B7280]">Sua conta está ativa. Entre para começar a criar.</p>
-            <Link href="/" className="inline-block rounded-[58px] bg-[#0078D4] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0064B0]">
+            <Link href="/" className="inline-block rounded-[8px] bg-[#0078D4] px-6 py-3 text-xs font-semibold text-white hover:bg-[#0064B0]">
               Entrar
             </Link>
           </>
         ) : null}
         {state.kind === "error" ? (
           <>
-            <h1 className="text-xl text-black">Não foi possível confirmar</h1>
+            <h1 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">Não foi possível confirmar</h1>
             <p className="text-sm text-[#6B7280]">{state.message}</p>
             <Link href="/" className="text-xs font-semibold text-[#0078D4] hover:underline">Voltar ao início</Link>
           </>

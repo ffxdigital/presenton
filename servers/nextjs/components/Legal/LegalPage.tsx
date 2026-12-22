@@ -21,7 +21,7 @@ export default function LegalPage({
         <Link href="/" className="text-sm font-semibold text-[#162D3A] hover:underline">
           ← Voltar para o Presentor
         </Link>
-        <h1 className="mt-6 text-3xl font-semibold tracking-[-0.01em] text-[#0C1421] sm:text-4xl">
+        <h1 className="mt-6 font-display text-3xl font-bold tracking-[-0.02em] text-[#0E1116] sm:text-4xl">
           {document.title}
         </h1>
         <p className="mt-2 text-sm text-[#8897AD]" data-testid="legal-version">
@@ -44,7 +44,7 @@ export default function LegalPage({
 
         {document.sections.map((section) => (
           <section key={section.id} id={section.id} className="mt-10 scroll-mt-6">
-            <h2 className="text-xl font-semibold text-[#0C1421]">{section.title}</h2>
+            <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">{section.title}</h2>
             {section.paragraphs?.map((text) => (
               <p key={text} className="mt-3 text-base leading-relaxed">
                 {text}
