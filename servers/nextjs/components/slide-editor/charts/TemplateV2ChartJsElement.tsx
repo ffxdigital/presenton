@@ -11,6 +11,7 @@ import {
 } from "@/lib/chart-browser";
 import {
   ellipsizeChartText,
+  isTransparentChartColor,
   markdownToPlainChartText,
   normalizeChartTypeName,
 } from "@/components/slide-editor/charts/chart-data";
@@ -385,7 +386,8 @@ function createChartJsConfig(
               dataLabelPosition ?? "top",
               textColor,
             ),
-          display: showValues,
+          display: (context: DataLabelsContext) =>
+            showValues && !isTransparentDataset(context),
           font: {
             family: CHART_FONT_FAMILY,
             size: valueFontSize,
@@ -410,6 +412,12 @@ function createChartJsConfig(
       }),
     } as Record<string, unknown>,
   };
+}
+
+function isTransparentDataset(context: DataLabelsContext) {
+  const color = (context.dataset as { backgroundColor?: unknown } | undefined)
+    ?.backgroundColor;
+  return isTransparentChartColor(Array.isArray(color) ? color[0] : color);
 }
 
 function chartLegendPosition(value: unknown): "left" | "right" | "top" | "bottom" {

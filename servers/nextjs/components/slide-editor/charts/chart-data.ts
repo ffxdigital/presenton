@@ -601,3 +601,12 @@ function normalizeSeriesValues(series: ChartSeries, length: number) {
 function escapeCsvCell(value: string) {
   return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
+
+/** Série invisível (ex.: o "Início" do Gantt empilhado): sem rótulo de valor. */
+export function isTransparentChartColor(color: unknown) {
+  if (typeof color !== "string") return false;
+  const match = color
+    .trim()
+    .match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/i);
+  return match ? Number(match[1]) === 0 : color.trim().toLowerCase() === "transparent";
+}

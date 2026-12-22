@@ -2,7 +2,7 @@
  "id": "rainha-institucional-01",
  "name": "Rainha do PPT - Institucional 01",
  "description": "Institucional, tom claro. Indicado para: Apresentação institucional da empresa, quem somos, serviços.",
- "thumbnail": "static/thumbnail.png",
+ "thumbnail": "static/thumbnail-v2.png",
  "merged_components": [
   {
    "id": "background_canvas",

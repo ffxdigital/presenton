@@ -2,7 +2,7 @@
  "id": "rainha-cronograma-de-projeto-gantt-preto-e-branco",
  "name": "Rainha do PPT - Cronograma de Projeto Gantt Preto e Branco",
  "description": "Projetos, tom claro. Indicado para: Gantt, cronograma detalhado, painel de andamento de projeto.",
- "thumbnail": "static/thumbnail-v2.png",
+ "thumbnail": "static/thumbnail-v3.png",
  "merged_components": [
   {
    "id": "background_canvas",
@@ -4852,6 +4852,7 @@
        },
        "chart_type": "horizontal_stacked_bar",
        "colors": [
+        "rgba(0, 0, 0, 0)",
         "#171B26"
        ],
        "categories": [
