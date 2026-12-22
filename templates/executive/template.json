@@ -10838,8 +10838,8 @@
                 "y": 0
               },
               "size": {
-                "width": 647.0000000000001,
-                "height": 101
+                "width": 632,
+                "height": 51
               },
               "font": {
                 "size": 48,
@@ -10854,35 +10854,7 @@
               },
               "runs": [
                 {
-                  "text": "The chart steady ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#000000",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                },
-                {
-                  "text": "increase in \nthe number of",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "5F4F9B",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                },
-                {
-                  "text": " tasks",
+                  "text": "Completed tasks keep",
                   "font": {
                     "size": 48,
                     "family": "Anton",
@@ -10898,8 +10870,8 @@
               ],
               "decorative": false,
               "name": "headline_leading_text",
-              "max_length": 19,
-              "min_length": 19
+              "max_length": 24,
+              "min_length": 8
             }
           ]
         }
@@ -10913,8 +10885,8 @@
           "id": "title_and_summary_part_2",
           "description": "Ungrouped component element",
           "position": {
-            "x": 435,
-            "y": 52
+            "x": 53,
+            "y": 113
           },
           "elements": [
             {
@@ -10924,7 +10896,7 @@
                 "y": 0
               },
               "size": {
-                "width": 260,
+                "width": 632,
                 "height": 51
               },
               "font": {
@@ -10940,7 +10912,7 @@
               },
               "runs": [
                 {
-                  "text": " ",
+                  "text": "rising every month",
                   "font": {
                     "size": 48,
                     "family": "Anton",
@@ -10952,121 +10924,8 @@
               ],
               "decorative": false,
               "name": "headline_emphasis_text",
-              "max_length": 11,
-              "min_length": 11
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "title_and_summary_part_3",
-      "description": "Ungrouped component element",
-      "variants": [
-        {
-          "id": "title_and_summary_part_3",
-          "description": "Ungrouped component element",
-          "position": {
-            "x": 53,
-            "y": 113
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 330,
-                "height": 112
-              },
-              "font": {
-                "size": 48,
-                "family": "Anton",
-                "color": "#5F4F9B",
-                "line_height": 1.05,
-                "letter_spacing": -0.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": " ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#5F4F9B",
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "headline_secondary_text",
-              "max_length": 15,
-              "min_length": 15
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "title_and_summary_part_4",
-      "description": "Ungrouped component element",
-      "variants": [
-        {
-          "id": "title_and_summary_part_4",
-          "description": "Ungrouped component element",
-          "position": {
-            "x": 375,
-            "y": 113
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 297.78,
-                "height": 112
-              },
-              "rotation": 0,
-              "font": {
-                "size": 48,
-                "family": "Anton",
-                "color": "#000000",
-                "line_height": 1.05,
-                "letter_spacing": -0.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": " ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#000000",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "headline_closing_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 24,
+              "min_length": 8
             }
           ]
         }
@@ -21365,8 +21224,8 @@
                 "y": 0
               },
               "size": {
-                "width": 647.0000000000001,
-                "height": 101
+                "width": 632,
+                "height": 51
               },
               "font": {
                 "size": 48,
@@ -21381,35 +21240,7 @@
               },
               "runs": [
                 {
-                  "text": "The chart steady ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#000000",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                },
-                {
-                  "text": "increase in \nthe number of",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "5F4F9B",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                },
-                {
-                  "text": " tasks",
+                  "text": "Completed tasks keep",
                   "font": {
                     "size": 48,
                     "family": "Anton",
@@ -21425,8 +21256,8 @@
               ],
               "decorative": false,
               "name": "headline_leading_text",
-              "max_length": 19,
-              "min_length": 19
+              "max_length": 24,
+              "min_length": 8
             }
           ]
         },
@@ -21434,8 +21265,8 @@
           "id": "title_and_summary_part_2",
           "description": "Ungrouped component element",
           "position": {
-            "x": 435,
-            "y": 52
+            "x": 53,
+            "y": 113
           },
           "elements": [
             {
@@ -21445,7 +21276,7 @@
                 "y": 0
               },
               "size": {
-                "width": 260,
+                "width": 632,
                 "height": 51
               },
               "font": {
@@ -21461,7 +21292,7 @@
               },
               "runs": [
                 {
-                  "text": " ",
+                  "text": "rising every month",
                   "font": {
                     "size": 48,
                     "family": "Anton",
@@ -21473,109 +21304,8 @@
               ],
               "decorative": false,
               "name": "headline_emphasis_text",
-              "max_length": 11,
-              "min_length": 11
-            }
-          ]
-        },
-        {
-          "id": "title_and_summary_part_3",
-          "description": "Ungrouped component element",
-          "position": {
-            "x": 53,
-            "y": 113
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 330,
-                "height": 112
-              },
-              "font": {
-                "size": 48,
-                "family": "Anton",
-                "color": "#5F4F9B",
-                "line_height": 1.05,
-                "letter_spacing": -0.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": " ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#5F4F9B",
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "headline_secondary_text",
-              "max_length": 15,
-              "min_length": 15
-            }
-          ]
-        },
-        {
-          "id": "title_and_summary_part_4",
-          "description": "Ungrouped component element",
-          "position": {
-            "x": 375,
-            "y": 113
-          },
-          "elements": [
-            {
-              "type": "text",
-              "position": {
-                "x": 0,
-                "y": 0
-              },
-              "size": {
-                "width": 297.78,
-                "height": 112
-              },
-              "rotation": 0,
-              "font": {
-                "size": 48,
-                "family": "Anton",
-                "color": "#000000",
-                "line_height": 1.05,
-                "letter_spacing": -0.4
-              },
-              "alignment": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "runs": [
-                {
-                  "text": " ",
-                  "font": {
-                    "size": 48,
-                    "family": "Anton",
-                    "color": "#000000",
-                    "bold": false,
-                    "italic": false,
-                    "underline": false,
-                    "line_height": 1.05,
-                    "letter_spacing": -0.4,
-                    "opacity": 1
-                  }
-                }
-              ],
-              "decorative": false,
-              "name": "headline_closing_text",
-              "max_length": 15,
-              "min_length": 15
+              "max_length": 24,
+              "min_length": 8
             }
           ]
         },
