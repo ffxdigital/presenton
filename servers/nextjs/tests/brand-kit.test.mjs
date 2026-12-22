@@ -485,8 +485,8 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(page, /Fonte dos títulos/);
   // IA-1C: importação única (site, apresentação ou os dois), aplicada sem confirmação; logo vai junto ao salvar.
   // IA-1D, item 3: dois blocos, cada um funciona sozinho e os resultados se somam.
-  assert.match(page, /Pelo site da empresa/);
-  assert.match(page, /Por uma apresentação da empresa/);
+  assert.match(page, /Colar o site da empresa/);
+  assert.match(page, /Anexar um \.pptx da empresa/);
   assert.match(page, /BrandKitApi\.importFromSite\(url\)/);
   assert.match(page, /BrandKitApi\.importFromPptx\(file\)/);
   assert.match(page, /mergeBrandImports\(site, deck\)/);
@@ -745,12 +745,12 @@ test("brand kit page follows the IA-1D order: name, two import blocks with their
     assert.ok(index > 0, text);
     return index;
   };
-  assert.ok(at("Coloque o que você tiver") < at("Nome da marca"));
-  assert.match(page, /Esse é o nome com o qual o seu visual fica salvo/);
-  assert.match(page, /placeholder="Minha Empresa"/);
-  assert.ok(at("Nome da marca") < at("Pelo site da empresa"));
-  assert.ok(at("Pelo site da empresa") < at("Por uma apresentação da empresa"));
-  assert.ok(at("Por uma apresentação da empresa") < at('id="cores"'));
+  // IA-1F, item 11: sem aviso azul nem parágrafo, três opções de uma linha.
+  assert.doesNotMatch(page, /Coloque o que você tiver|brand-return-note|brand-intro/);
+  assert.ok(at("Nome da marca") < at("Anexar um .pptx da empresa"));
+  assert.ok(at("Anexar um .pptx da empresa") < at("Colar o site da empresa"));
+  assert.ok(at("Colar o site da empresa") < at("Montar na mão"));
+  assert.ok(at("Montar na mão") < at('id="cores"'));
   // IA-1D, item 3: o site tem botão Importar; o .pptx lê sozinho ao anexar (sem botão Importar).
   assert.match(page, /Anexar \.pptx/);
   assert.equal((page.match(/data-testid="brand-import-submit"/g) ?? []).length, 1);

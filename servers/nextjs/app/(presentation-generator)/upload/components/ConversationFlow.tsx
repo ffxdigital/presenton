@@ -29,6 +29,8 @@ import {
   shouldResumeConversation,
   stepsFor,
   suggestSlideCount,
+  sizeQuestion,
+  AUTO_SLIDES_LABEL,
   suggestTone,
   toneLabel,
   type FlowSnapshot,
@@ -218,17 +220,14 @@ export default function ConversationFlow(props: ConversationFlowProps) {
   const returnToSummary = useRef(false);
   const [returnTick, setReturnTick] = useState(0);
 
-  const suggestedSlides = useMemo(
-    () => suggestSlideCount(config.prompt, files),
-    [config.prompt, files],
-  );
+  const suggestedSlides = useMemo(() => suggestSlideCount(config.prompt), [config.prompt]);
   const suggestedLanguage = useMemo(() => detectLanguage(config.prompt), [config.prompt]);
   const suggestedTone = useMemo(
     () => suggestTone(config.prompt, visualData.kit?.voice),
     [config.prompt, visualData.kit?.voice],
   );
 
-  const slidesNow = config.slides ? Number(config.slides) : suggestedSlides;
+  const slidesNow = config.slides ? Number(config.slides) : sizeConfirmed ? null : suggestedSlides;
   const languageNow = config.language ?? LanguageType.Portuguese;
 
   // Restaura a conversa guardada no navegador (recarregar ou trocar de aba não perde nada).
@@ -378,12 +377,12 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     advance();
   };
 
-  const confirmSize = (slides: number, language: string) => {
-    onConfigChange("slides", String(slides));
+  const confirmSize = (slides: number | null, language: string) => {
+    onConfigChange("slides", slides ? String(slides) : null);
     onConfigChange("language", language);
     onConfigChange("includeTitleSlide", true);
     // IA-1C, A2/D2: o índice não é mais uma pergunta; segue a regra provisória (mais de 12 slides).
-    onConfigChange("includeTableOfContents", defaultIncludeIndex(slides));
+    onConfigChange("includeTableOfContents", defaultIncludeIndex(slides ?? 0));
     setSizeConfirmed(true);
     setAdjustingSize(false);
     advance();
@@ -410,7 +409,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     return `Visual ${style?.name ?? "pronto"}`;
   })();
 
-  const slidesText = `${slidesNow} slides, em ${formatLanguageLabel(languageNow).toLowerCase()}`;
+  const slidesText = `${slidesNow ? `${slidesNow} slides` : AUTO_SLIDES_LABEL}, em ${formatLanguageLabel(languageNow).toLowerCase()}`;
   const briefPreview = config.prompt.trim()
     ? config.prompt.trim().length > 90
       ? `${config.prompt.trim().slice(0, 90)}…`
@@ -486,16 +485,15 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                   <Button size="lg" className="self-start" type="button" onClick={advance} data-testid="flow-attachments-continue">
                     Continuar
                   </Button>
+                  {files.length === 0 ? (
                   <Button variant="link" className="self-start"
                     type="button"
                     data-testid="flow-no-attachment"
-                    onClick={() => {
-                      if (files.length > 0) onFilesChange([]);
-                      advance();
-                    }}
+                    onClick={advance}
                   >
                     Não tenho, seguir sem anexo
                   </Button>
+                  ) : null}
                 </div>
               </div>
             ) : (
@@ -511,9 +509,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
             <AnaBubble>
-              Pelo que você contou, eu faria{" "}
-              {isActive || !sizeConfirmed ? `${suggestedSlides} slides, em ${formatLanguageLabel(suggestedLanguage).toLowerCase()}` : slidesText}
-              . Pode ser?
+              {sizeQuestion(config.prompt, formatLanguageLabel(isActive || !sizeConfirmed ? suggestedLanguage : languageNow).toLowerCase())}
             </AnaBubble>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
@@ -566,7 +562,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                       type="button"
                       data-testid="flow-size-adjust-open"
                       onClick={() => {
-                        setDraftSlides(String(sizeConfirmed ? slidesNow : suggestedSlides));
+                        setDraftSlides(String((sizeConfirmed ? slidesNow : suggestedSlides) ?? ""));
                         setDraftLanguage(sizeConfirmed ? languageNow : suggestedLanguage);
                         setAdjustingSize(true);
                       }}

@@ -1,3 +1,4 @@
+import { generationFailureMessage } from "@/lib/generation-error";
 import { useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import {
@@ -123,9 +124,11 @@ export const usePresentationStreaming = (
   options: {
     preloadPresentationData?: boolean;
     generationMode?: "standard" | "smart";
+    onFailureMessage?: (message: string) => void;
   } = {}
 ) => {
   const dispatch = useDispatch();
+  const { onFailureMessage } = options;
   const previousSlidesLength = useRef(0);
   const preloadPresentationData = Boolean(options.preloadPresentationData);
   const isSmartMode = options.generationMode === "smart";
@@ -165,7 +168,7 @@ export const usePresentationStreaming = (
 
     const finalizeFailure = (
       description: string,
-      options: { showToast?: boolean } = {}
+      options: { showToast?: boolean; message?: string } = {}
     ) => {
       if (isSmartMode && !smartGenerationOutcomeTracked) {
         smartGenerationOutcomeTracked = true;
@@ -191,8 +194,11 @@ export const usePresentationStreaming = (
       setLoading(false);
       dispatch(setStreaming(false));
       setError(true);
+      // O detalhe técnico fica na análise (acima); a pessoa lê só a frase em português.
+      const shown = options.message ?? generationFailureMessage();
+      onFailureMessage?.(shown);
       if (options.showToast !== false) {
-        notify.error("Falha na geração da apresentação", description);
+        notify.error("Falha na geração da apresentação", shown);
       }
     };
 
@@ -658,22 +664,15 @@ export const usePresentationStreaming = (
             const completedSlides = Number(data.completed_slides);
             const totalSlides = Number(data.total_slides);
             const detail = extractApiErrorMessage(data, "Não foi possível gerar a apresentação. Tente novamente.", data.status_code);
-            const detailWithProgress =
-              Number.isFinite(completedSlides) && completedSlides > 0
-                ? `${detail} ${completedSlides}${
-                    Number.isFinite(totalSlides) && totalSlides > 0
-                      ? ` de ${totalSlides}`
-                      : ""
-                  } slides foram salvos e serão reaproveitados.`
-                : detail;
+            const message = generationFailureMessage(completedSlides, totalSlides);
             if (data.retryable === false) {
-              finalizeFailure(detailWithProgress);
+              finalizeFailure(detail, { message });
               break;
             }
             if (
               !scheduleRetry(detail || "server returned stream error response")
             ) {
-              finalizeFailure(detailWithProgress);
+              finalizeFailure(detail, { message });
             }
             break;
         }

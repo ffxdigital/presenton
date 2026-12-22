@@ -2,6 +2,8 @@ export const CHART_BROWSER_SCRIPT_URL = "/vendor/chart-4.5.1.umd.min.js";
 export const CHART_DATALABELS_SCRIPT_URL =
   "/vendor/chartjs-plugin-datalabels-2.2.0.min.js";
 
+export const CHART_FORMAT_SCRIPT_URL = "/vendor/rainha-chart-format.js";
+
 export type ChartDatasetLike = {
   backgroundColor?: unknown;
   data?: unknown;
@@ -115,6 +117,12 @@ export function loadChartBrowserRuntime(): Promise<ChartBrowserRuntime> {
       CHART_DATALABELS_SCRIPT_URL,
       "datalabels",
       () => Boolean(window.ChartDataLabels),
+    );
+
+    await ensureLocalScript(
+      CHART_FORMAT_SCRIPT_URL,
+      "rainha-format",
+      () => "RainhaChartFormat" in window,
     );
 
     const Chart = window.Chart;

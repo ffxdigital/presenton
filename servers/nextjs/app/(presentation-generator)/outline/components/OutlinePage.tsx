@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AUTO_GENERATE_PARAM } from "@/utils/presentationVisual";
+import { CREATING_MESSAGE } from "@/utils/conversationFlow";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
@@ -135,10 +137,13 @@ const OutlinePage: React.FC = () => {
     (state: RootState) => state.pptGenUpload
   );
 
-  const [isTemplateStage, setIsTemplateStage] = useState(true);
+  // IA-1F, item 3: vindo de um visual pronto, o template já está escolhido e a geração segue sozinha.
+  const autoRequested = searchParams.get(AUTO_GENERATE_PARAM) === "1" && suggestedTemplate !== null;
+  const [isTemplateStage, setIsTemplateStage] = useState(!autoRequested);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
-    null
+    autoRequested ? suggestedTemplate : null
   );
+  const autoSubmitted = useRef(false);
   const [draftConfig, setDraftConfig] = useState<PresentationConfig>(
     savedConfig ? normalizeOutlineConfig(savedConfig) : DEFAULT_OUTLINE_CONFIG
   );
@@ -194,6 +199,14 @@ const OutlinePage: React.FC = () => {
     hasSelectedTemplate && hasOutlineStreamFinished && !outlineControlsBusy;
   const isOutlineAssistantVisible = !isTemplateStage && hasSelectedTemplate;
   const isRegenerateDisabled = !isOutlineReady;
+  const autoReady = autoRequested && isOutlineReady && outlines.length > 0;
+  useEffect(() => {
+    if (!autoReady || autoSubmitted.current) return;
+    autoSubmitted.current = true;
+    void handleSubmit();
+  }, [autoReady, handleSubmit]);
+  // Enquanto a estrutura é montada, a espera é a mesma da conversa. Se algo falhar, a tela aparece.
+  const autoWaiting = autoRequested && !autoSubmitted.current && (outlineControlsBusy || outlines.length === 0 && !hasOutlineStreamFinished);
   const outlineStreamFinished =
     !isTemplateStage &&
     !outlineControlsBusy &&
@@ -453,10 +466,10 @@ const OutlinePage: React.FC = () => {
       )}
     >
       <OverlayLoader
-        show={loadingState.isLoading}
-        text={loadingState.message}
-        showProgress={loadingState.showProgress}
-        duration={loadingState.duration}
+        show={loadingState.isLoading || autoWaiting}
+        text={autoWaiting ? CREATING_MESSAGE : loadingState.message}
+        showProgress={loadingState.showProgress || autoWaiting}
+        duration={loadingState.duration || 90}
       />
 
       <OutlineStandardHeader

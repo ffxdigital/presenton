@@ -20,22 +20,47 @@ export function stepsFor(visualEnabled: boolean): FlowStep[] {
   return FLOW_STEPS.filter((step) => visualEnabled || step !== "visual");
 }
 
-const DEFAULT_SLIDES = 10;
-const MIN_SLIDES = 6;
-const MAX_SUGGESTED_SLIDES = 20;
+const NUMBER_WORDS: Record<string, number> = {
+  um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9,
+  dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16,
+  dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20,
+};
+const COUNT = `(?:\\d{1,3}|${Object.keys(NUMBER_WORDS).join("|")})`;
+const REQUESTED_SLIDES = new RegExp(
+  `\\b(?:(${COUNT})\\s*(?:a|ate|-|–|ou|e|to)\\s*)?(${COUNT})\\s+(?:slides?|laminas?|telas?)\\b`,
+  "i",
+);
 
-const wordCount = (text: string) => (text.match(/\S+/g) ?? []).length;
+const countValue = (token: string) => NUMBER_WORDS[token.toLowerCase()] ?? Number(token);
 
 /**
- * Sugere a quantidade de slides pelo tamanho do briefing e dos anexos.
- * Sem briefing relevante e sem anexo não há como calcular: volta 10.
+ * Quantidade que a pessoa escreveu no briefing (IA-1F, item 1). Num intervalo ("8 a 10 slides")
+ * vale o maior, e a conversa diz o motivo. Sem pedido, null.
  */
-export function suggestSlideCount(prompt: string, files: ReadonlyArray<{ size: number }>): number {
-  const words = wordCount(prompt);
-  const attachedKb = files.reduce((total, file) => total + file.size, 0) / 1024;
-  if (words < 15 && files.length === 0) return DEFAULT_SLIDES;
-  const raw = 8 + words / 50 + attachedKb / 150;
-  return Math.max(MIN_SLIDES, Math.min(MAX_SUGGESTED_SLIDES, Math.round(raw)));
+export function requestedSlides(prompt: string): { count: number; from?: number } | null {
+  const plain = prompt.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+  const match = plain.match(REQUESTED_SLIDES);
+  if (!match) return null;
+  const count = Math.min(MAX_NUMBER_OF_SLIDES, countValue(match[2]));
+  if (!count) return null;
+  const from = match[1] ? countValue(match[1]) : 0;
+  return from && from < count ? { count, from } : { count };
+}
+
+/** O que a conversa propõe: o número pedido, ou nada (a quantidade sai do conteúdo, no servidor). */
+export function suggestSlideCount(prompt: string): number | null {
+  return requestedSlides(prompt)?.count ?? null;
+}
+
+export const AUTO_SLIDES_LABEL = "Quantidade pelo conteúdo";
+
+export function sizeQuestion(prompt: string, language: string): string {
+  const request = requestedSlides(prompt);
+  if (!request) {
+    return `Você não disse quantos slides quer, então vou decidir pelo tamanho do conteúdo, em ${language}. Pode ser?`;
+  }
+  const asked = request.from ? `de ${request.from} a ${request.count} slides` : `${request.count} slides`;
+  return `Você pediu ${asked}: vou fazer ${request.count}, em ${language}. Pode ser?`;
 }
 
 /** Índice (IA-1C, D2): a conversa não pergunta mais. Regra provisória, no lugar da decisão da IA

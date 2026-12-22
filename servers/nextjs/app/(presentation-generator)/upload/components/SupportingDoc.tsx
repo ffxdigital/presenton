@@ -114,7 +114,7 @@ export default function SupportingDoc({
       <div className="flex items-center justify-between gap-3">
         <label className={`relative inline-flex items-center justify-center gap-2 rounded-full border ${onSubmit ? "h-[34px] w-[42px]" : "min-h-[44px] px-5 text-[15px] font-semibold text-[#0E1116]"} border-[#EDEEEF] bg-white hover:bg-[#F6F6F9] focus-within:ring-2 focus-within:ring-[#0078D4] ${disabled ? "cursor-not-allowed opacity-50" : "motion-press cursor-pointer"}`}>
           <Image src="/generate/paperclip.svg" alt="" width={14} height={14} />
-          <span className={onSubmit ? "sr-only" : ""}>{files.length ? `Anexar mais (${files.length})` : "Anexar arquivos"}</span>
+          <span className={onSubmit ? "sr-only" : ""}>{files.length ? "Anexar outro arquivo" : "Anexar arquivos"}</span>
           <input
             type="file"
             className="absolute inset-0 w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
