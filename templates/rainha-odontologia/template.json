@@ -2,7 +2,7 @@
  "id": "rainha-odontologia",
  "name": "Rainha do PPT - Odontologia",
  "description": "Setores, tom claro. Indicado para: Clínica odontológica, tratamentos, equipe.",
- "thumbnail": "static/thumbnail-v2.png",
+ "thumbnail": "static/thumbnail-v3.png",
  "merged_components": [
   {
    "id": "background_canvas",
