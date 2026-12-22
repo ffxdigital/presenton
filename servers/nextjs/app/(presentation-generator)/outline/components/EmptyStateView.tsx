@@ -14,8 +14,8 @@ const EmptyStateView: React.FC = () => {
                     {/* Icon */}
                     <div className="flex justify-center">
                         <div className="relative">
-                            <div className="w-24 h-24 bg-gradient-to-br from-blue-50 to-sky-100 rounded-full flex items-center justify-center">
-                                <FileText className="w-12 h-12 text-sky-600" />
+                            <div className="w-24 h-24 bg-gradient-to-br from-[#E6F3FB] to-[#E6F3FB] rounded-full flex items-center justify-center">
+                                <FileText className="w-12 h-12 text-[#0078D4]" />
                             </div>
                             <div className="absolute -top-2 -right-2 w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
                                 <Plus className="w-4 h-4 text-red-600" />
@@ -25,10 +25,10 @@ const EmptyStateView: React.FC = () => {
 
                     {/* Content */}
                     <div className="space-y-4">
-                        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 font-manrope">
+                        <h1 className="font-display text-[28px] font-bold tracking-[-0.02em] text-[#0E1116] sm:text-[36px]">
                             Apresentação não encontrada
                         </h1>
-                        <p className="text-lg text-gray-600 max-w-md mx-auto leading-relaxed">
+                        <p className="text-lg text-[#56606E] max-w-md mx-auto leading-relaxed">
                             Parece que a apresentação que você procura não foi encontrada.
                             Vamos criar uma apresentação nova!
                         </p>
@@ -38,7 +38,8 @@ const EmptyStateView: React.FC = () => {
                     <div className="pt-4">
                         <Button
                             onClick={() => router.push("/upload")}
-                            className="group bg-gradient-to-r from-sky-600 to-sky-600 hover:from-sky-700 hover:to-sky-700 text-white px-8 py-4 rounded-xl text-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                            size="lg"
+                            className="group"
                         >
                             <Plus className="w-5 h-5 mr-2" />
                             Criar nova apresentação

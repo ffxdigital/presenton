@@ -29,7 +29,7 @@ const OutlineStandardHeader = ({
             className="h-[33px] w-[32px]"
           />
         </Link>
-        <h1 className="truncate text-base font-medium tracking-[0.16px] text-[#101323]">
+        <h1 className="font-display truncate text-base font-bold tracking-[-0.02em] text-[#0E1116]">
           {title}
         </h1>
       </div>

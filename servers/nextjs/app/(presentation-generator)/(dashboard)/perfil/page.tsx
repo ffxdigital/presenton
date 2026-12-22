@@ -64,13 +64,13 @@ function Row({
   action: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-4 p-5">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5 sm:flex-nowrap">
       <Icon className="h-5 w-5 shrink-0 text-[#9A9AA5]" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-[#1F1D2A]">{title}</p>
         <p className="text-xs text-[#6B6B6B]">{description}</p>
       </div>
-      {action}
+      <div className="w-full pl-9 sm:w-auto sm:pl-0">{action}</div>
     </div>
   );
 }

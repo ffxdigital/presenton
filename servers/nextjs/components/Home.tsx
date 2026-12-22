@@ -30,7 +30,8 @@ export default function Home() {
 
     <div className="flex min-h-screen relative">
       <OnBoardingSlidebar step={step} />
-      <main className="w-full pl-20 pr-8 max-w-[1440px] mx-auto relative z-10">
+      <main className="relative z-10 mx-auto w-full min-w-0 max-w-[1440px] px-5 lg:pl-20 lg:pr-8">
+        <img src="/Logo.png" alt="Logo da Rainha do PPT" className="mt-6 w-[128px] lg:hidden" />
 
         <OnBoardingHeader currentStep={step} providerStep={providerStep} setStep={setStep} setProviderStep={setProviderStep} />
         {step === 2 && <PresentonMode providerStep={providerStep} setStep={setStep} setProviderStep={setProviderStep} />}

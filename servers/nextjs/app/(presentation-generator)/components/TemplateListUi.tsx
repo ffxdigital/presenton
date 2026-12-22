@@ -378,7 +378,7 @@ export function TemplateTabSwitcher({
 }) {
   if (libraryPage) {
     return (
-      <div role="group" aria-label="Tipo de template" data-selection={tab === "custom" ? "1" : "0"} className="motion-segments flex h-9 w-[180px] shrink-0 items-center rounded-lg border border-[#EDEEEF] bg-white p-[3px] font-manrope">
+      <div role="group" aria-label="Tipo de template" data-selection={tab === "custom" ? "1" : "0"} className="motion-segments flex h-9 w-[220px] shrink-0 items-center rounded-lg border border-[#EDEEEF] bg-white p-[3px] font-manrope">
         <span aria-hidden="true" className="motion-segment-indicator rounded-lg bg-[#F6F6F9]" />
         {([{ value: "default", label: "Padrão" }, { value: "custom", label: "Personalizado" }] as const).map((item) => (
           <button key={item.value} type="button" aria-pressed={tab === item.value} onClick={() => onTabChange(item.value)} className={cn("flex h-7 flex-1 items-center justify-center rounded-lg text-[13px] font-medium leading-6 text-[#191919] outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4]/30", tab !== item.value && "hover:bg-[#F9FAFB]")}>{item.label}</button>
