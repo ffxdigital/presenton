@@ -14,12 +14,24 @@
   src: url("/vendor/fonts/sans_serif/syne/Syne[wght].ttf") format("truetype");
 }
 
+@font-face {
+  font-family: "Sora";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/vendor/fonts/sans_serif/sora/Sora[wght].ttf") format("truetype");
+}
+
 
 
 :root {
   /* Identidade Rainha do PPT: Manrope em toda a interface (inclui o que usa font-syne). */
   --font-syne: "Manrope", Arial, sans-serif;
   --font-manrope: "Manrope", Arial, sans-serif;
+  /* Títulos da interface, como em rainhadoppt.com.br. Use a classe font-display;
+     não aplique em h1/h2 globais, porque os slides também usam essas tags. */
+  --font-display: "Sora", "Manrope", Arial, sans-serif;
+  --brand-accent-gradient: linear-gradient(90deg, #b22f2a 0%, #db5d54 40%, #d3423d 60%, #b22f2a 100%);
 }
 
 @tailwind base;
@@ -39,19 +51,19 @@ body {
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 218 22% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 218 22% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 218 22% 7%;
     --primary: 206 100% 42%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --secondary: 216 22% 95%;
+    --secondary-foreground: 218 22% 7%;
+    --muted: 216 22% 95%;
+    --muted-foreground: 215 12% 38%;
+    --accent: 216 22% 95%;
+    --accent-foreground: 218 22% 7%;
     --destructive: 2 63% 52%;
     --destructive-foreground: 0 0% 100%;
     --brand-blue: 206 100% 42%;
@@ -59,8 +71,8 @@ body {
     --brand-yellow: 40 97% 64%;
     --brand-green: 147 77% 28%;
     --brand-dark: 30 2% 19%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 218 17% 91%;
+    --input: 217 15% 83%;
     --ring: 206 100% 42%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
@@ -105,7 +117,9 @@ body {
 
 @layer base {
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background;
+    /* Cor herdada pelos slides e pela exportação: fica fora dos tokens da interface. */
+    color: hsl(240 10% 3.9%);
   }
 }
 
@@ -114,7 +128,7 @@ strong {
 }
 
 ::selection {
-  background-color: hsl(var(--chart-1));
+  background-color: hsl(var(--brand-blue));
   color: white;
 }
 
@@ -720,12 +734,12 @@ thead {
   aspect-ratio: 2;
   --_g-left: no-repeat radial-gradient(
     circle closest-side,
-    rgb(122 90 248 / 20%) 90%,
+    #FDBE4A 90%,
     transparent
   );
   --_g-center: no-repeat radial-gradient(
     circle closest-side,
-    rgb(122 90 248 / 60%) 90%,
+    #D3423D 90%,
     transparent
   );
   --_g-right: no-repeat radial-gradient(
@@ -818,5 +832,26 @@ thead {
   .presenton-splash-wordmark-reveal {
     animation: none !important;
     clip-path: circle(71vmax at 50% 50%);
+  }
+}
+
+/* Trecho em destaque dos títulos, com o degradê vermelho do site. */
+.brand-accent-text {
+  color: hsl(var(--brand-red));
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .brand-accent-text {
+    background-image: var(--brand-accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .brand-accent-text {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
   }
 }

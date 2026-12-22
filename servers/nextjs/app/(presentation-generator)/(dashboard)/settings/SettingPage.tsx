@@ -428,7 +428,7 @@ const SettingsPage = () => {
         <div className={`custom_scrollbar min-h-0 min-w-0 w-full flex-1 overflow-y-auto pb-36 pr-5 ${selectedProvider === "admin" ? "max-md:pl-4 max-md:pr-4" : ""}`}>
           {selectedProvider !== "admin" && <div className="sticky right-0 top-0 z-40 mb-4 bg-white/90 py-[28px] backdrop-blur">
             <div className="flex  gap-3 items-center ">
-              <h3 className=" text-[28px] tracking-[-0.84px] font-syne font-normal text-black flex items-center gap-2">
+              <h3 className=" font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116] flex items-center gap-2">
                 Configurações
               </h3>
               <p className="text-[10px] px-2.5 py-0.5 rounded-[50px] text-[#0078D4] border border-[#EDEEEF]  font-medium ">
@@ -479,7 +479,7 @@ const SettingsPage = () => {
               </div>
               <LogoutButton
                 label="Sair"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-[58px] border border-[#EDEEEF] bg-[#0078D4] px-5 py-3 font-syne text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#0078D4] px-5 py-3 font-syne text-xs font-semibold text-white transition hover:bg-[#0064B0] disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           )}

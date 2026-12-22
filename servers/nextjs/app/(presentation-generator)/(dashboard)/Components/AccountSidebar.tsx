@@ -9,7 +9,7 @@ import { useBilling } from "@/hooks/useBilling";
 
 export const ACCOUNT_PATHS = ["/perfil", "/plano", "/creditos"];
 
-const itemClass = "flex flex-col items-center gap-1.5 text-[11px] font-medium transition-colors";
+const itemClass = "flex flex-col items-center gap-1.5 rounded-[8px] py-2.5 text-[11px] font-medium transition-colors";
 
 /** Menu lateral das páginas de conta (perfil, plano e créditos). */
 export default function AccountSidebar() {
@@ -25,17 +25,17 @@ export default function AccountSidebar() {
 
   return (
     <aside
-      className="sticky top-0 flex h-screen w-[104px] shrink-0 flex-col justify-between border-r border-[#E1E1E5] bg-[#F6F6F9] px-3 py-6 font-syne"
+      className="sticky top-0 flex h-screen w-[104px] shrink-0 flex-col justify-between border-r border-[#E3E6EB] bg-white px-3 py-6 font-syne"
       aria-label="Menu da conta"
     >
       <div>
         <Link
           href="/dashboard"
-          className="flex items-center justify-center gap-1 border-b border-[#E1E1E5] pb-5 text-sm font-medium text-[#1F1D2A] hover:text-brand-blue"
+          className="flex items-center justify-center gap-1 border-b border-[#E3E6EB] pb-5 text-sm font-medium text-[#1F1D2A] hover:text-brand-blue"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Voltar
         </Link>
-        <nav className="space-y-6 pt-6" aria-label="Seções da conta">
+        <nav className="space-y-2 pt-6" aria-label="Seções da conta">
           {items.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
@@ -44,9 +44,9 @@ export default function AccountSidebar() {
                 href={href}
                 prefetch={false}
                 aria-current={active ? "page" : undefined}
-                className={`${itemClass} ${active ? "text-brand-blue" : "text-slate-800 hover:text-brand-blue"}`}
+                className={`${itemClass} ${active ? "bg-[#E6F3FB] font-semibold text-[#0064B0]" : "text-[#353B46] hover:bg-[#F1F3F6] hover:text-[#0064B0]"}`}
               >
-                <Icon className={`h-5 w-5 ${active ? "text-brand-blue" : "text-slate-600"}`} aria-hidden="true" />
+                <Icon className={`h-5 w-5 ${active ? "text-[#0064B0]" : "text-[#56606E]"}`} aria-hidden="true" />
                 {label}
               </Link>
             );
@@ -54,20 +54,20 @@ export default function AccountSidebar() {
         </nav>
       </div>
 
-      <div className="space-y-6 border-t border-[#E1E1E5] pt-6">
+      <div className="space-y-3 border-t border-[#E3E6EB] pt-3">
         <a
           href="https://docs.presenton.ai/help"
           target="_blank"
           rel="noreferrer"
-          className={`${itemClass} text-slate-800 hover:text-brand-blue`}
+          className={`${itemClass} text-[#353B46] hover:bg-[#F1F3F6] hover:text-[#0064B0]`}
         >
-          <HelpCircle className="h-5 w-5 text-slate-600" aria-hidden="true" />
+          <HelpCircle className="h-5 w-5 text-[#56606E]" aria-hidden="true" />
           Ajuda
         </a>
-        <div className="border-t border-[#E1E1E5] pt-6">
+        <div className="border-t border-[#E3E6EB] pt-3">
           <LogoutButton
             label="Sair"
-            className={`${itemClass} w-full text-slate-800 hover:text-brand-blue`}
+            className={`${itemClass} w-full text-[#353B46] hover:bg-[#F1F3F6] hover:text-[#0064B0]`}
           />
         </div>
       </div>

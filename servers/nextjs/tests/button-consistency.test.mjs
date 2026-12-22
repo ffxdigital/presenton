@@ -57,8 +57,9 @@ test("o componente base define as variantes e os tamanhos do visual único", () 
   }
 });
 
-test("a base traz pílula, foco visível e estado desabilitado para toda variante", () => {
-  assert.match(buttonSource, /rounded-full/);
+test("a base traz canto de 8px, foco visível e estado desabilitado para toda variante", () => {
+  assert.match(buttonSource, /rounded-\[8px\]/);
+  assert.doesNotMatch(buttonSource, /rounded-full/);
   assert.match(buttonSource, /focus-visible:ring-2/);
   assert.match(buttonSource, /disabled:opacity-50/);
   assert.match(buttonSource, /font-semibold/);

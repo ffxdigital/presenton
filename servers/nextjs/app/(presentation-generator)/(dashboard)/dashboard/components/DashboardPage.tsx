@@ -115,7 +115,7 @@ function DashboardHeader({ count }: { count: number | null }) {
     <header className="sticky top-0 z-50 ml-7 mr-[9px] flex min-h-[88px] items-center justify-between gap-4 border-b border-[#EDEEEF] bg-white px-1 py-5 max-lg:flex-col max-lg:items-start">
       <div className="flex w-[504.392px] max-w-full shrink-0 items-center gap-3.5 max-xl:w-auto">
         <div>
-          <h1 data-testid="dashboard-title" className="whitespace-nowrap font-syne text-2xl font-semibold tracking-[-0.6px] text-[#101828]">
+          <h1 data-testid="dashboard-title" className="whitespace-nowrap font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">
             Painel
           </h1>
           <p className="mt-1 font-manrope text-sm text-[#667085]">{dashboardSubtitle(count)}</p>
@@ -213,7 +213,7 @@ function DashboardHeader({ count }: { count: number | null }) {
         href="/upload"
         prefetch={false}
         data-testid="dashboard-new-presentation"
-        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_rgba(0,120,212,0.28)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2"
+        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[8px] bg-[#0078D4] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,120,212,0.45)] transition-colors hover:bg-[#0064B0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0078D4] focus-visible:ring-offset-2"
       >
         <Plus aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.2} />
         Nova apresentação

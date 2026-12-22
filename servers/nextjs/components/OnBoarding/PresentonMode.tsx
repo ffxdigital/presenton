@@ -1094,7 +1094,7 @@ const PresentonMode = ({
             <p className='px-2.5 py-0.5 w-fit text-[#0078D4] rounded-[50px]  border border-[#EDEEEF] text-[10px] font-medium mb-5 font-syne'>PRESENTON</p>
             <div className=''>
 
-                <h2 className='mb-4 text-black text-[26px] font-normal font-syne '>
+                <h2 className='mb-4 text-black text-[26px] font-bold tracking-[-0.02em] font-display '>
                     {providerStep === 1 ? "Escolha como você quer criar" : providerStep === 2 ? "Escolha seu provedor de imagem" : "Configurar busca na web"}
                 </h2>
                 <p className='text-[#000000CC] text-xl font-normal font-syne'>
@@ -1732,7 +1732,7 @@ const PresentonMode = ({
 
                     disabled={savingConfig}
                     onClick={handleContinue}
-                    className='border font-syne border-[#EDEEEF] bg-[#0078D4]  rounded-[58px] px-5 py-2.5 text-white text-xs  font-semibold'>
+                    className='border font-syne border-[#EDEEEF] bg-[#0078D4]  rounded-[8px] px-5 py-2.5 text-white text-xs  font-semibold'>
                     {providerStep === 1
                         ? llmConfig.LLM === "presenton"
                             ? "Continuar com a Rainha do PPT"

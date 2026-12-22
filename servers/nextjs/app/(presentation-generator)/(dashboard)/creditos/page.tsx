@@ -81,7 +81,7 @@ export default function CreditosPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-10 px-6 py-8 font-syne">
       <header className="flex flex-wrap items-center gap-4">
-        <h1 className="text-3xl font-bold text-[#1F1D2A]">Créditos</h1>
+        <h1 className="font-display text-3xl font-bold tracking-[-0.02em] text-[#0E1116]">Créditos</h1>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E1E1E5] bg-white px-3 py-1 text-xs font-semibold text-[#2C2B37]">
           <Sparkles className="h-3.5 w-3.5 text-brand-blue" aria-hidden="true" />
           {formatCredits(balance)} créditos
@@ -95,7 +95,7 @@ export default function CreditosPage() {
         />
         <div className="relative space-y-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-2xl font-semibold text-[#1F1D2A]">Saldo de créditos</h2>
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#0E1116]">Saldo de créditos</h2>
             <span className="rounded-full bg-[#F3F3F6] px-3 py-1 text-xs font-medium text-[#2C2B37]">
               {billing.plan ? `Plano ${billing.plan.name}` : "Sem plano"}
             </span>
@@ -136,7 +136,7 @@ export default function CreditosPage() {
             <a href="#historico" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:underline">
               Ver histórico de créditos <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" asChild>
                 <Link href="/plano">Ver planos</Link>
               </Button>
@@ -149,7 +149,7 @@ export default function CreditosPage() {
       </Card>
 
       <section id="adicionar" aria-label="Adicionar créditos" className="scroll-mt-6 space-y-4">
-        <h2 className="text-xl font-semibold text-[#1F1D2A]">Créditos avulsos</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">Créditos avulsos</h2>
         <p className="text-sm text-[#6B6B6B]">
           Compre uma vez, sem assinatura. Os créditos avulsos valem por 12 meses e são usados depois dos que vencem antes.
         </p>
@@ -176,7 +176,7 @@ export default function CreditosPage() {
       </section>
 
       <section id="historico" aria-label="Histórico de créditos" className="scroll-mt-6 space-y-4">
-        <h2 className="text-xl font-semibold text-[#1F1D2A]">Histórico de créditos</h2>
+        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">Histórico de créditos</h2>
         <div className="overflow-x-auto rounded-xl border border-[#EDEEEF] bg-white">
           <table className="w-full text-left text-sm">
             <thead className="bg-[#F9F8F8] text-xs text-[#6B6B6B]">

@@ -30,7 +30,7 @@ const Loading = () => {
                 <div className="flex xl:flex-row flex-col gap-6 xl:gap-0 items-center justify-between">
                     <Skeleton className="h-[34px] w-[180px] rounded-lg" />
                     <div className="flex gap-2.5 max-sm:w-full max-md:justify-center max-sm:flex-wrap">
-                        <Skeleton className="h-[42px] w-[160px] rounded-[48px]" />
+                        <Skeleton className="h-[42px] w-[160px] rounded-[8px]" />
                     </div>
                 </div>
             </div>

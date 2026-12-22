@@ -90,6 +90,7 @@ const config: Config = {
       fontFamily: {
         syne: ["var(--font-syne)"],
         manrope: ["var(--font-manrope)"],
+        display: ["var(--font-display)"],
       },
     },
   },
