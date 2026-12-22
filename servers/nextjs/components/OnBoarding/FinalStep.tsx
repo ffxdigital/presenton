@@ -94,14 +94,14 @@ const FinalStep = () => {
     }
     return (
         <div className='fixed top-0 left-0 w-full h-full flex flex-col items-center justify-center'>
-            <div className='flex flex-col items-center justify-center'>
+            <div className='flex flex-col items-center justify-center px-5 text-center'>
 
                 <img src="/final_onboarding.png" alt="presenton" className='w-[118px] h-[98px]  object-contain' />
                 <h1 className='text-black text-[30px] font-bold tracking-[-0.02em] font-display py-2.5'>Bem-vindo a bordo!</h1>
                 <p className='text-[#000000CC] text-xl font-normal font-syne'>Tudo pronto. Vamos criar sua primeira apresentação.</p>
 
                 {trackingEnabled !== null && (
-                    <div className='flex items-center gap-3 mt-8 px-5 py-3.5 rounded-[10px] border border-[#EDEEEF] bg-white'>
+                    <div className='flex items-center gap-3 mt-8 px-5 py-3.5 rounded-[10px] border border-[#EDEEEF] bg-white text-left'>
                         <div>
                             <p className='text-sm font-medium text-[#191919] font-syne'>Análises de uso</p>
                             <p className='text-[11px] text-[#9CA3AF] font-syne leading-tight mt-0.5'>Ajude a melhorar a Rainha do PPT compartilhando dados de uso anônimos.</p>
@@ -119,7 +119,7 @@ const FinalStep = () => {
                     <PartyPopper className='w-4 h-4' /> Comemorar de novo!
                 </button>
             </div>
-            <Button variant="link" size="sm" className="absolute bottom-20 right-10 uppercase" onClick={handleGoToDashboard}>Ir para o painel <ArrowRight className='w-4 h-4 text-[#0078D4]' /></Button>
+            <Button variant="link" size="sm" className="absolute bottom-6 right-5 uppercase lg:bottom-20 lg:right-10" onClick={handleGoToDashboard}>Ir para o painel <ArrowRight className='w-4 h-4 text-[#0078D4]' /></Button>
         </div>
     )
 }

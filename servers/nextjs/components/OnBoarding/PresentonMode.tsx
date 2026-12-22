@@ -1090,7 +1090,7 @@ const PresentonMode = ({
 
     return (
         <CodexModelCatalogProvider>
-        <div className='w-full max-w-[660px] font-syne pb-10'>
+        <div className='w-full max-w-[660px] font-syne pb-28 lg:pb-10'>
             <p className='px-2.5 py-0.5 w-fit text-[#0078D4] rounded-[50px]  border border-[#EDEEEF] text-[10px] font-medium mb-5 font-syne'>PRESENTON</p>
             <div className=''>
 
@@ -1720,7 +1720,7 @@ const PresentonMode = ({
                 </div>
             )}
 
-            <div className='fixed bottom-16 mr-8  max-w-[1440px]  right-16 flex justify-end items-center gap-2.5 '>
+            <div className='fixed bottom-6 right-5 max-w-[1440px] lg:bottom-16 lg:right-16 lg:mr-8 flex justify-end items-center gap-2.5 '>
                 {providerStep > 1 && (
                     <button
                         onClick={handleBack}

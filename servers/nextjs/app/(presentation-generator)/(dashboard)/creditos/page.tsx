@@ -178,7 +178,7 @@ export default function CreditosPage() {
       <section id="historico" aria-label="Histórico de créditos" className="scroll-mt-6 space-y-4">
         <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-[#0E1116]">Histórico de créditos</h2>
         <div className="overflow-x-auto rounded-xl border border-[#EDEEEF] bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[520px] text-left text-sm">
             <thead className="bg-[#F9F8F8] text-xs text-[#6B6B6B]">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Data</th>
