@@ -1045,3 +1045,30 @@ def test_upgrade_adds_terms_acceptance_to_user_and_downgrade_removes_it(tmp_path
         assert not {"terms_accepted_at", "terms_version"} & columns
     finally:
         engine.dispose()
+
+
+def test_rollback_keeps_a_newer_database_untouched(tmp_path, monkeypatch):
+    # Rollback de imagem: o banco já passou por uma migração que este código não
+    # conhece. Ele precisa subir sem migrar e sem mexer na revisão gravada, para a
+    # versão nova continuar subindo depois.
+    database_url = f"sqlite:///{tmp_path / 'newer.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    migrations._run_migrations()
+
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE user ADD COLUMN from_the_future TEXT"))
+            connection.execute(
+                text("UPDATE alembic_version SET version_num = 'ffffffffffff'")
+            )
+
+        migrations._run_migrations()
+
+        with engine.connect() as connection:
+            version = connection.execute(
+                text("SELECT version_num FROM alembic_version")
+            ).scalar_one()
+        assert version == "ffffffffffff"
+    finally:
+        engine.dispose()
