@@ -16,6 +16,8 @@ function setup(t) {
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "presenton-suite-")));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const main = path.join(tmp, "main");
+  // No Windows, as barras invertidas do caminho seriam escapes na substituição do sed.
+  const mainPosix = main.replaceAll("\\", "/");
   const log = path.join(tmp, "docker.log");
   const bin = path.join(tmp, "bin");
   fs.mkdirSync(bin);
@@ -27,7 +29,7 @@ case "$*" in
   *Mounts*) echo "${main}" ;;
   *) [ -L "$FAKE_ROOT/servers/nextjs/node_modules" ] && echo LINK >> "${log}"; echo "$5" >> "${log}"
     case "$5" in
-      *"-m pytest tests"*) TEMP_DIRECTORY=/tmp/presenton sh -c "$(printf '%s' "$5" | sed "s#'/app#'${main}#")" ;;
+      *"-m pytest tests"*) TEMP_DIRECTORY=/tmp/presenton sh -c "$(printf '%s' "$5" | sed "s#'/app#'${mainPosix}#")" ;;
     esac ;;
 esac
 `,
