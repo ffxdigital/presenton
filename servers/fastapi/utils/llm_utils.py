@@ -25,6 +25,8 @@ from utils.schema_utils import (
     get_control_character_errors,
     get_schema_validation_errors,
     get_truncated_text_errors,
+    restore_property_names,
+    to_provider_safe_schema,
 )
 
 LOGGER = logging.getLogger(__name__)
@@ -332,6 +334,11 @@ async def generate_structured_with_schema_retries(
     matching the overflow-mitigation behavior from structured generation with validate_schema.
     """
     max_validation_loops = max(1, validate_schema_max_loop_count)
+    sent_schema = getattr(response_format, "json_schema", None)
+    if isinstance(sent_schema, dict):
+        response_format = response_format.model_copy(
+            update={"json_schema": to_provider_safe_schema(sent_schema)}
+        )
     working_messages: list[Message] = list(messages)
 
     for validation_attempt in range(max_validation_loops):
@@ -363,6 +370,9 @@ async def generate_structured_with_schema_retries(
                 status_code=400,
                 detail="LLM did not return any content",
             )
+
+        if isinstance(sent_schema, dict):
+            content = restore_property_names(content, sent_schema)
 
         if not validate_schema:
             return content
