@@ -1,11 +1,15 @@
 import asyncio
+import importlib
+import pkgutil
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, inspect, text
+from sqlmodel import SQLModel
 
+import models.sql
 from utils.db_utils import get_database_url_and_connect_args, to_sync_sqlalchemy_url
 from utils.get_env import get_migrate_database_on_startup_env
 
@@ -72,7 +76,8 @@ def _run_migrations() -> None:
     database_url = to_sync_sqlalchemy_url(database_url)
 
     config.set_main_option("sqlalchemy.url", database_url)
-    _repair_orphan_alembic_revision(config, database_url)
+    if not _repair_orphan_alembic_revision(config, database_url):
+        return
     _stamp_legacy_database_if_needed(config, database_url)
 
     try:
@@ -86,16 +91,20 @@ def _run_migrations() -> None:
         raise
 
 
-def _repair_orphan_alembic_revision(config: Config, database_url: str) -> None:
+def _repair_orphan_alembic_revision(config: Config, database_url: str) -> bool:
     """
     If alembic_version points at a revision id that no longer exists in alembic/versions
     (removed branch, old image, etc.), re-stamp from the live schema so upgrade can run.
+
+    Returns False when upgrade must be skipped: the database already has every
+    table and column this code uses, so it comes from a newer release (image
+    rollback). The stamp is left as is, for that release to start again later.
     """
     script = ScriptDirectory.from_config(config)
     known = {rev.revision for rev in script.walk_revisions()}
     heads = script.get_heads()
     if len(heads) != 1:
-        return
+        return True
     head = heads[0]
 
     engine = create_engine(database_url)
@@ -104,12 +113,19 @@ def _repair_orphan_alembic_revision(config: Config, database_url: str) -> None:
             inspector = inspect(connection)
             tables = set(inspector.get_table_names())
             if "alembic_version" not in tables:
-                return
+                return True
             version_num = connection.execute(
                 text("SELECT version_num FROM alembic_version LIMIT 1")
             ).scalar_one_or_none()
             if not version_num or version_num in known:
-                return
+                return True
+            if _schema_covers_models(inspector, tables):
+                print(
+                    f"Alembic revision {version_num!r} is newer than this codebase "
+                    "and the schema has everything it needs; skipping migrations.",
+                    flush=True,
+                )
+                return False
             print(
                 f"Alembic revision {version_num!r} is missing from the codebase; "
                 "inferring applied migrations from schema and re-stamping.",
@@ -120,8 +136,20 @@ def _repair_orphan_alembic_revision(config: Config, database_url: str) -> None:
                 text("UPDATE alembic_version SET version_num = :revision"),
                 {"revision": target},
             )
+            return True
     finally:
         engine.dispose()
+
+
+def _schema_covers_models(inspector, tables: set[str]) -> bool:
+    for module in pkgutil.iter_modules(models.sql.__path__):
+        importlib.import_module(f"models.sql.{module.name}")
+    return all(
+        table.name in tables
+        and {column.name for column in table.columns}
+        <= {column["name"] for column in inspector.get_columns(table.name)}
+        for table in SQLModel.metadata.tables.values()
+    )
 
 
 def _infer_revision_from_schema(
