@@ -86,3 +86,21 @@ def test_regras_de_geracao_pedem_encerramento_dentro_da_contagem():
         block = generation_rules_block(application)
         assert "includes both" in block
         assert "appends the brand closing slide" not in block
+
+
+def test_requested_count_is_kept_when_the_closing_is_missing():
+    """IA-1F, item 1: com 6 pedidos, saem 6; o agradecimento entra no último slide."""
+    outline = PresentationOutlineModel(
+        slides=[SlideOutlineModel(content=f"# Tema {n}") for n in range(6)]
+    )
+    ensure_closing_outline(outline, "Portuguese", requested=6)
+    assert len(outline.slides) == 6
+    assert outline.slides[-1].content.startswith("# Tema 5")
+    assert "Obrigado!" in outline.slides[-1].content
+
+    with_kit = PresentationOutlineModel(
+        slides=[SlideOutlineModel(content=f"# Tema {n}") for n in range(6)]
+    )
+    ensure_closing_outline(with_kit, "Portuguese", app_adds_closing=True, requested=6)
+    assert len(with_kit.slides) == 5
+    assert "Tema 5" in with_kit.slides[-1].content

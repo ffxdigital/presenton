@@ -38,6 +38,7 @@ from utils.sse import safe_sse_stream
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
 from utils.brand_kit import brand_closing_slide_ui
 from utils.closing_slide import ensure_closing_outline
+from utils.content_rules import SLIDE_CONTENT_RULES, closing_rule
 
 OUTLINES_ROUTER = APIRouter(prefix="/outlines", tags=["Outlines"])
 LOGGER = logging.getLogger(__name__)
@@ -141,6 +142,17 @@ async def stream_outlines(
         else:
             n_slides_to_generate = None
 
+        # IA-1F: capa e encerramento dentro da conta, e as regras de conteúdo valem no Padrão também.
+        outline_instructions = "\n".join(
+            part
+            for part in (
+                presentation.instructions,
+                closing_rule(n_slides_to_generate or 0, presentation.include_title_slide),
+                SLIDE_CONTENT_RULES,
+            )
+            if part
+        )
+
         outline_messages = get_outline_messages(
             presentation.content,
             n_slides_to_generate,
@@ -148,7 +160,7 @@ async def stream_outlines(
             additional_context,
             presentation.tone,
             presentation.verbosity,
-            presentation.instructions,
+            outline_instructions,
             presentation.include_title_slide,
             presentation.include_table_of_contents,
         )
@@ -176,7 +188,7 @@ async def stream_outlines(
             additional_context,
             presentation.tone,
             presentation.verbosity,
-            presentation.instructions,
+            outline_instructions,
             presentation.include_title_slide,
             presentation.web_search,
             presentation.include_table_of_contents,
@@ -252,6 +264,7 @@ async def stream_outlines(
             presentation_outlines,
             presentation.language,
             app_adds_closing=brand_closing_slide_ui(presentation.theme) is not None,
+            requested=presentation.n_slides if presentation.n_slides > 0 else None,
         )
 
         if presentation.n_slides <= 0:
