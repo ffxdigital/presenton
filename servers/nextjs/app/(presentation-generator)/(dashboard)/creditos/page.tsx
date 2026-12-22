@@ -136,7 +136,7 @@ export default function CreditosPage() {
             <a href="#historico" className="inline-flex items-center gap-1 text-sm font-medium text-brand-blue hover:underline">
               Ver histórico de créditos <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </a>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" asChild>
                 <Link href="/plano">Ver planos</Link>
               </Button>

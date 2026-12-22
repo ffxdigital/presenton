@@ -138,7 +138,10 @@ export default function PlanoPage() {
               onClick={() => setAnnual(true)}
               className={`rounded-lg px-5 py-2 font-medium ${annual ? "bg-brand-blue/10 text-brand-blue" : "text-[#2C2B37]"}`}
             >
-              Anual <span className="ml-1 text-xs font-semibold text-brand-green">· economize 30%</span>
+              Anual{" "}
+              <span className="block whitespace-nowrap text-xs font-semibold text-brand-green sm:ml-1 sm:inline">
+                <span className="hidden sm:inline">· </span>economize 30%
+              </span>
             </button>
           </div>
         </div>

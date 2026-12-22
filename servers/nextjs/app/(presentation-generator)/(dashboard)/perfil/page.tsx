@@ -206,19 +206,20 @@ export default function PerfilPage() {
           <span className="relative -mt-10 flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-brand-blue text-3xl font-bold text-white">
             {(profile.username[0] ?? "?").toUpperCase()}
           </span>
-          <div className="min-w-0 flex-1 space-y-1 pt-3">
+          <div className="w-full min-w-0 space-y-1 sm:w-auto sm:flex-1 sm:pt-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display truncate text-xl font-bold tracking-[-0.02em] text-[#0E1116]">{profile.username}</h2>
+              <h2 className="font-display min-w-0 truncate text-xl font-bold tracking-[-0.02em] text-[#0E1116]">{profile.username}</h2>
               <span className="rounded-full bg-[#F3F3F6] px-2.5 py-0.5 text-xs font-medium text-[#2C2B37]">
                 {profile.role === "admin" ? "Administrador" : planName ?? "Usuário"}
               </span>
             </div>
             {profile.email ? (
               <p className="flex items-center gap-1.5 text-sm text-[#6B6B6B]">
-                <Mail className="h-3.5 w-3.5" aria-hidden="true" /> {profile.email}
+                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-all">{profile.email}</span>
               </p>
             ) : null}
-            <p className="flex items-center gap-1.5 text-xs text-[#6B6B6B]">
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-[#6B6B6B]">
               ID do usuário: <span className="font-mono">{profile.id.slice(0, 8)}…</span>
               <button
                 type="button"

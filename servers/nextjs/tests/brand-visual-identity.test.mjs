@@ -66,3 +66,14 @@ test("a barra lateral mostra o logotipo do site e o item ativo em azul claro", (
     assert.doesNotMatch(source, /bg-\[#F6F6F9\]/);
   }
 });
+
+test("conta, planos e créditos cabem na tela do celular", () => {
+  // A barra da conta deixa cerca de 220px para o conteúdo em um celular de 390px.
+  const credits = read(`${dashboard}/creditos/page.tsx`);
+  assert.match(credits, /flex flex-wrap items-center gap-2">\s*<Button variant="outline" asChild>\s*<Link href="\/plano">/);
+  const plan = read(`${dashboard}/plano/page.tsx`);
+  assert.match(plan, /block whitespace-nowrap [^"]*sm:inline">[\s\S]{0,80}economize 30%/);
+  const profile = read(`${dashboard}/perfil/page.tsx`);
+  assert.match(profile, /w-full min-w-0 [^"]*sm:flex-1/);
+  assert.match(profile, /min-w-0 break-all">\{profile\.email\}/);
+});
