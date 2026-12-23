@@ -73,3 +73,9 @@ test("IA-1F item 10: com anexo, some o link de seguir sem anexo e o botão muda 
   assert.match(doc, /"Anexar outro arquivo"/);
   assert.doesNotMatch(doc, /Anexar mais/);
 });
+
+test("a espera da geração automática não lê ref durante o render", async () => {
+  const outline = await read("app/(presentation-generator)/outline/components/OutlinePage.tsx");
+  const [, waiting] = outline.match(/const autoWaiting = ([^\n]+)/);
+  assert.doesNotMatch(waiting, /\.current/);
+});

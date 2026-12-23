@@ -42,3 +42,10 @@ def test_headline_number_does_not_wrap():
     assert ">R$&nbsp;4,82&nbsp;mi<" in fixed
     assert "A receita de R$ 4 mi cresceu" in fixed
     assert "<script>a > 1 < 2</script>" in fixed
+
+
+def test_script_fechado_com_espacos_e_atributos_continua_intocado():
+    html = '<script>const a = "<b>R$ 4,82 mi</b>";</script\t\n bar><p>R$ 4,82 mi</p>'
+    result = keep_numbers_on_one_line(html)
+    assert '<b>R$ 4,82 mi</b>' in result
+    assert "<p>R$&nbsp;4,82&nbsp;mi</p>" in result

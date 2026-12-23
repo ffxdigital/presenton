@@ -39,7 +39,7 @@ def slide_count_for_content(content: Optional[str], source_context: Optional[str
 _HEADLINE_NUMBER = re.compile(
     r"(>)(\s*[+\-−]?(?:(?:R|US)\$|€)?\s*\d[\d.,]*\s*(?:%|mil|mi|bi|milh(?:ão|ões)|k|M)?\s*)(<)"
 )
-_SCRIPT_BLOCK = re.compile(r"(<script\b.*?</script\s*>)", re.IGNORECASE | re.DOTALL)
+_SCRIPT_BLOCK = re.compile(r"(<script\b.*?</script\b[^>]*>)", re.IGNORECASE | re.DOTALL)
 
 
 def keep_numbers_on_one_line(html: str) -> str:

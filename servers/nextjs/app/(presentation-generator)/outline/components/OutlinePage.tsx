@@ -144,6 +144,7 @@ const OutlinePage: React.FC = () => {
     autoRequested ? suggestedTemplate : null
   );
   const autoSubmitted = useRef(false);
+  const [hasAutoSubmitted, setHasAutoSubmitted] = useState(false);
   const [draftConfig, setDraftConfig] = useState<PresentationConfig>(
     savedConfig ? normalizeOutlineConfig(savedConfig) : DEFAULT_OUTLINE_CONFIG
   );
@@ -203,10 +204,11 @@ const OutlinePage: React.FC = () => {
   useEffect(() => {
     if (!autoReady || autoSubmitted.current) return;
     autoSubmitted.current = true;
+    setHasAutoSubmitted(true);
     void handleSubmit();
   }, [autoReady, handleSubmit]);
   // Enquanto a estrutura é montada, a espera é a mesma da conversa. Se algo falhar, a tela aparece.
-  const autoWaiting = autoRequested && !autoSubmitted.current && (outlineControlsBusy || outlines.length === 0 && !hasOutlineStreamFinished);
+  const autoWaiting = autoRequested && !hasAutoSubmitted && (outlineControlsBusy || outlines.length === 0 && !hasOutlineStreamFinished);
   const outlineStreamFinished =
     !isTemplateStage &&
     !outlineControlsBusy &&
