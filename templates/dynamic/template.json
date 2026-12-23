@@ -4828,9 +4828,9 @@
                         }
                       ],
                       "decorative": false,
-                      "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "name": "item_description",
+                      "max_length": 80,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",
@@ -12227,9 +12227,9 @@
                         }
                       ],
                       "decorative": false,
-                      "name": "item_heading",
-                      "max_length": 7,
-                      "min_length": 4
+                      "name": "item_description",
+                      "max_length": 80,
+                      "min_length": 40
                     }
                   ],
                   "name": "summary_item_top",
