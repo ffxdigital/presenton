@@ -7432,9 +7432,9 @@
                           }
                         ],
                         "decorative": false,
-                        "name": "card_title",
-                        "max_length": 9,
-                        "min_length": 5
+                        "name": "card_description",
+                        "max_length": 110,
+                        "min_length": 40
                       }
                     ],
                     "name": "card_text_stack",
@@ -7569,9 +7569,9 @@
                           }
                         ],
                         "decorative": false,
-                        "name": "metric_value",
-                        "max_length": 4,
-                        "min_length": 2
+                        "name": "metric_description",
+                        "max_length": 100,
+                        "min_length": 30
                       }
                     ],
                     "name": "metric_card_content",
@@ -10188,8 +10188,8 @@
               ],
               "decorative": false,
               "name": "main_heading_start",
-              "max_length": 25,
-              "min_length": 27
+              "max_length": 60,
+              "min_length": 20
             }
           ]
         }
@@ -19537,8 +19537,8 @@
               ],
               "decorative": false,
               "name": "main_heading_start",
-              "max_length": 25,
-              "min_length": 27
+              "max_length": 60,
+              "min_length": 20
             }
           ]
         },
@@ -20550,9 +20550,9 @@
                           }
                         ],
                         "decorative": false,
-                        "name": "card_title",
-                        "max_length": 9,
-                        "min_length": 5
+                        "name": "card_description",
+                        "max_length": 110,
+                        "min_length": 40
                       }
                     ],
                     "name": "card_text_stack",
@@ -21613,9 +21613,9 @@
                           }
                         ],
                         "decorative": false,
-                        "name": "metric_value",
-                        "max_length": 4,
-                        "min_length": 2
+                        "name": "metric_description",
+                        "max_length": 100,
+                        "min_length": 30
                       }
                     ],
                     "name": "metric_card_content",
