@@ -39,10 +39,10 @@ def _theme(light="/app_data/l.png", dark=None, background="#FFFFFF", sizes=None)
 @pytest.mark.parametrize(
     "size,expected",
     [
-        ((480, 140), (180, 52)),  # largura limita
+        ((480, 140), (192, 56)),  # altura limita
         ((100, 100), (56, 56)),  # altura limita
         ((90, 28), (90, 28)),  # pequeno: não amplia
-        ((0, 0), (180, 56)),  # inválido: caixa padrão
+        ((0, 0), (320, 56)),  # inválido: caixa padrão
     ],
 )
 def test_fit_logo_box_keeps_aspect_and_never_upscales(size, expected):
@@ -54,7 +54,7 @@ def test_read_logo_size_png_and_svg_and_missing(tmp_path):
     buffer = BytesIO()
     Image.new("RGBA", (480, 140)).save(buffer, "PNG")
     png.write_bytes(buffer.getvalue())
-    assert read_logo_size(str(png)) == (180, 52)
+    assert read_logo_size(str(png)) == (192, 56)
 
     svg = tmp_path / "l.svg"
     svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"/>')
@@ -86,14 +86,14 @@ def test_logo_element_is_a_decorative_bottom_right_image():
     assert element["data"] == "/app_data/l.png"
     assert element["decorative"] is True  # o conteúdo gerado nunca o sobrescreve
     assert element["fit"] == "contain"
-    assert element["size"] == {"width": 180, "height": 52}
+    assert element["size"] == {"width": 125, "height": 36}
     # a 32 px das bordas direita e inferior de um slide 1280x720
-    assert element["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    assert element["position"] == {"x": 1280 - 32 - 125, "y": 720 - 32 - 36}
 
 
 def test_logo_element_uses_default_box_without_known_size():
     element = brand_logo_element(_theme())
-    assert element["size"] == {"width": 180, "height": 56}
+    assert element["size"] == {"width": 206, "height": 36}
 
 
 def test_logo_element_picks_dark_logo_on_dark_background():
@@ -123,7 +123,7 @@ def test_attach_adds_a_component_once_and_keeps_the_rest():
     # como componente (o editor ignora elementos da raiz quando há components)
     assert [c["id"] for c in once["components"]] == ["c", "brand_logo"]
     logo = once["components"][-1]
-    assert logo["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 56}
+    assert logo["position"] == {"x": 1280 - 32 - 206, "y": 720 - 32 - 36}
     assert logo["elements"][0]["position"] == {"x": 0, "y": 0}
     assert logo["elements"][0]["name"] == BRAND_LOGO_ELEMENT_NAME
     assert once["elements"] == [{"type": "rectangle", "name": "bg"}]

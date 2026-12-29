@@ -26,18 +26,19 @@ before(async () => {
 });
 after(async () => rm(dir, { recursive: true, force: true }));
 
-test("slides: sem briefing nem anexo não há como calcular e volta 10", () => {
-  assert.equal(flow.suggestSlideCount("", []), 10);
-  assert.equal(flow.suggestSlideCount("pitch curto", []), 10);
+test("IA-1F item 1: o número pedido no briefing vale exatamente", () => {
+  for (const count of [6, 8, 10]) {
+    assert.equal(flow.suggestSlideCount(`Crie uma apresentação de resultados com ${count} slides.`), count);
+  }
+  assert.equal(flow.suggestSlideCount("quero seis slides sobre o trimestre"), 6);
+  assert.deepEqual(flow.requestedSlides("faça de 8 a 10 slides"), { count: 10, from: 8 });
+  assert.match(flow.sizeQuestion("faça de 8 a 10 slides", "português"), /Você pediu de 8 a 10 slides: vou fazer 10/);
 });
 
-test("slides: cresce com o briefing e com os anexos, dentro de 6 a 20", () => {
-  const longBrief = Array(600).fill("palavra").join(" ");
-  assert.equal(flow.suggestSlideCount(Array(300).fill("palavra").join(" "), []), 14);
-  assert.equal(flow.suggestSlideCount("x ".repeat(20), [{ size: 150 * 1024 * 4 }]), 12);
-  assert.equal(flow.suggestSlideCount("pitch com mais de quinze palavras ".repeat(4), []), 8);
-  assert.equal(flow.suggestSlideCount(longBrief, [{ size: 50 * 1024 * 1024 }]), 20);
-  assert.ok(flow.suggestSlideCount("uma frase com mais de quinze palavras " + "a ".repeat(15), []) >= 6);
+test("IA-1F item 1: sem pedido, não há número fixo", () => {
+  assert.equal(flow.suggestSlideCount(""), null);
+  assert.equal(flow.suggestSlideCount("Resultados do 3º trimestre de 2026 para a diretoria"), null);
+  assert.match(flow.sizeQuestion("resultados", "português"), /vou decidir pelo tamanho do conteúdo/);
 });
 
 test("índice (IA-1C, D2): regra provisória, só vem marcado acima de 12 slides", () => {
@@ -303,7 +304,7 @@ test("IA-1D item 1: /upload sempre começa do zero; só continua ao voltar do Ki
   assert.match(conversation, /params\.delete\(RESUME_PARAM\)/);
   // Os dois caminhos de volta do Kit levam o parâmetro.
   assert.match(marca, /href="\/upload\?retomar=1"/);
-  assert.match(marca, /router\.push\("\/upload\?visual=empresa"\)/);
+  assert.match(marca, /router\.push\(fromConversation \? "\/upload\?visual=empresa" : "\/upload"\)/);
   // O Kit já salvo nunca é apagado por esse recomeço.
   assert.doesNotMatch(conversation, /BrandKitApi|brand-kit/);
 });

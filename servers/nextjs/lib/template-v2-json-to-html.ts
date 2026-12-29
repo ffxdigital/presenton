@@ -16,6 +16,7 @@ import { buildSvgUpdateUrl } from "@/lib/svg-color";
 import { normalizeInfographicIcon } from "@/components/slide-editor/infographics/infographic-editing";
 import {
   CHART_BROWSER_SCRIPT_URL,
+  CHART_FORMAT_SCRIPT_URL,
   CHART_DATALABELS_SCRIPT_URL,
 } from "@/lib/chart-browser";
 import {
@@ -3166,7 +3167,7 @@ function hasChartItem(item: JsonRecord): boolean {
 function renderChartScripts(): string {
   return `<script src="${escapeAttribute(CHART_BROWSER_SCRIPT_URL)}"></script><script src="${escapeAttribute(
     CHART_DATALABELS_SCRIPT_URL,
-  )}"></script><script>${escapeScriptText(
+  )}"></script><script src="${escapeAttribute(CHART_FORMAT_SCRIPT_URL)}"></script><script>${escapeScriptText(
     chartRendererScript()
   )}</script>`;
 }

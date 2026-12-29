@@ -161,6 +161,23 @@ def _label_position(chart: dict[str, Any], labels: dict[str, Any]):
     return None
 
 
+def _values(chart: dict[str, Any]) -> list[float]:
+    numbers = []
+    for item in chart.get("series") or []:
+        for value in item.get("data") or []:
+            number = _number(value.get("y") if isinstance(value, dict) else value)
+            if number is not None:
+                numbers.append(number)
+    return numbers
+
+
+def _number_format(chart: dict[str, Any]) -> str:
+    """Formato brasileiro (IA-1F): o código de local pt-BR fixa milhar e decimal no PowerPoint."""
+    if all(value == int(value) for value in _values(chart)):
+        return "[$-416]#,##0"
+    return "[$-416]#,##0.0#"
+
+
 def _style_data_labels(native_chart, chart: dict[str, Any]) -> None:
     labels = chart.get("dataLabels")
     if not isinstance(labels, dict) or chart["type"] == "scatter":
@@ -170,9 +187,8 @@ def _style_data_labels(native_chart, chart: dict[str, Any]) -> None:
     data_labels = plot.data_labels
     data_labels.show_value = True
     prefix, suffix = str(labels.get("prefix") or ""), str(labels.get("suffix") or "")
-    if prefix or suffix:
-        data_labels.number_format = f"{_quoted(prefix)}General{_quoted(suffix)}"
-        data_labels.number_format_is_linked = False
+    data_labels.number_format = f"{_quoted(prefix)}{_number_format(chart)}{_quoted(suffix)}"
+    data_labels.number_format_is_linked = False
     size = _number(labels.get("size"))
     if size:
         data_labels.font.size = Pt(round(size * 0.75, 1))  # 1280 px = 13,333 pol
@@ -186,14 +202,20 @@ def _style_data_labels(native_chart, chart: dict[str, Any]) -> None:
 
 
 def _style_value_axis(native_chart, chart: dict[str, Any]) -> None:
-    axis = chart.get("valueAxis")
-    if not isinstance(axis, dict) or chart["type"] in ("pie", "doughnut", "scatter"):
+    if chart["type"] in ("pie", "doughnut", "scatter"):
         return
+    axis = chart.get("valueAxis") if isinstance(chart.get("valueAxis"), dict) else {}
     try:
         value_axis = native_chart.value_axis
     except Exception:
         return
     low, high, step = _number(axis.get("min")), _number(axis.get("max")), _number(axis.get("step"))
+    values = _values(chart)
+    if values and min(values) >= 0 and (low is None or low < 0):
+        low, step = 0.0, None
+    if chart["type"] != "radar":
+        value_axis.tick_labels.number_format = _number_format(chart)
+        value_axis.tick_labels.number_format_is_linked = False
     if low is not None:
         value_axis.minimum_scale = low
     if high is not None:

@@ -34,6 +34,7 @@ from models.create_presentation_from_json import CreatePresentationFromJsonReque
 from utils.from_json import validate_from_json_slides
 from utils.brand_kit import attach_brand_elements, brand_closing_slide_ui
 from utils.closing_slide import build_smart_closing_slide, smart_last_is_closing
+from utils.content_rules import slide_count_for_content
 from utils.text_contrast import ensure_text_contrast
 from utils.brand_identity import BrandIdentity
 from utils.text_fit import slide_text_fit_validator
@@ -2457,10 +2458,12 @@ async def stream_smart_presentation(
 ) -> StreamingResponse:
     presentation_id = presentation.id
     requested_slide_count = resolve_smart_slide_count(presentation.n_slides)
+    auto_slide_count = not presentation.n_slides or presentation.n_slides <= 0
 
     async def inner():
         slide_count = requested_slide_count
-        presentation.n_slides = slide_count
+        if not auto_slide_count:
+            presentation.n_slides = slide_count
         existing_slides = list(
             await sql_session.scalars(
                 select(SlideModel)
@@ -2557,6 +2560,11 @@ async def stream_smart_presentation(
         source_context = "\n\n".join(source_parts)
         if len(source_context) > 90_000:
             source_context = source_context[:90_000]
+
+        # IA-1F, item 1: sem quantidade pedida, o total acompanha o material lido.
+        if auto_slide_count and not existing_slides:
+            slide_count = slide_count_for_content(presentation.content, source_context)
+            presentation.n_slides = slide_count
 
         presentation.fonts = {
             **(
@@ -2818,7 +2826,7 @@ async def stream_smart_presentation(
                 status_code in {408, 429} or status_code >= 500
             ),
             "completed_slides": completed_slides,
-            "total_slides": requested_slide_count,
+            "total_slides": slide_count,
         }
 
     return StreamingResponse(

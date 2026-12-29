@@ -251,3 +251,7 @@ Cuidados:
 - Roda a geração do Modo Inteligente com os mesmos temas para cada candidato e grava tempo, tokens, custo, tentativas extras e variedade de layouts: `docker exec -e ANTHROPIC_API_KEY -e OPENAI_API_KEY presentor-development-1 sh -c 'cd /app/servers/fastapi && python scripts/benchmark_models.py scripts/benchmark_candidates.json --decks 5 --slides 8 --out /tmp/bench'`.
 - As chaves vêm do ambiente do comando, nunca do arquivo de candidatos. Preencha `price` (`input_per_mtok`, `output_per_mtok`, em US$) por candidato; sem preço o custo sai `n/d`.
 - Cada execução consome a API do provedor (custo real, poucos dólares com 5 decks por modelo). Use chaves de teste ou de um projeto separado e não coloque chave em documento ou log.
+
+## Alerta de saldo do provedor de IA
+
+Quando o provedor recusa por falta de saldo, o log registra `Provedor de IA sem saldo` com data e hora de Brasília e sai um e-mail para `PRESENTON_ALERT_EMAIL` (vazio: `SMTP_FROM`). Recarregue no console do provedor; não é preciso reiniciar. Para testar fora de produção, simule a resposta 400 com `credit balance is too low` (`tests/unit/test_provider_balance.py`).

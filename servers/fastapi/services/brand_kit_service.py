@@ -23,10 +23,15 @@ from utils.brand_kit import (
     BRAND_NAME_KEY,
     BrandColors,
     BrandFont,
+    LOGO_BOX_HEIGHT,
+    LOGO_BOX_WIDTH,
+    LOGO_CONTENT_HEIGHT,
+    LOGO_MARGIN,
+    LOGO_SIZE_SCALE,
     brand_font_map,
+    brand_guidelines_lines,
     brand_slide_fonts,
     brand_slide_options,
-    brand_guidelines_lines,
     brand_theme_payload,
     build_brand_theme,
     read_logo_size,
@@ -253,33 +258,24 @@ _THEME_COLOR_ROLES = (
     ("stroke", "Strokes and dividers"),
 )
 _PROMPT_FONT_NAME = re.compile(r"^[\w .\-]{1,100}$")
-# Área que o editor reserva ao logo (``BrandLogoOverlay``): caixa de 180x56 px
-# (escalada pelo tamanho do kit; 1,5x na capa e no último slide) a 32 px das bordas,
-# no canto escolhido no kit.
-_LOGO_BOX = (180, 56)
-_LOGO_MARGIN = 32
-_LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 4 / 3}
-_LOGO_HIGHLIGHT_SCALE = 1.5
-
-
 def _logo_reserved_area(theme: dict[str, Any]) -> Optional[str]:
     """Descrição da área do logo para o prompt, ou None quando o kit desliga o logo."""
     options = brand_slide_options(theme)
     if options.logo_scope == "none":
         return None
     corner = options.logo_position.replace("_", "-")
-    scale = _LOGO_SIZE_SCALE[options.logo_size]
+    scale = LOGO_SIZE_SCALE[options.logo_size]
 
-    def area(factor: float) -> str:
-        width = round(_LOGO_BOX[0] * scale * factor) + _LOGO_MARGIN
-        height = round(_LOGO_BOX[1] * scale * factor) + _LOGO_MARGIN
-        return f"{width}x{height} px"
+    def area(height: int) -> str:
+        width = round(LOGO_BOX_WIDTH * scale) + LOGO_MARGIN
+        return f"{width}x{round(height * scale) + LOGO_MARGIN} px"
 
+    cover = f"top-left corner of the FIRST slide (about {area(LOGO_BOX_HEIGHT)} from the edges)"
     if options.logo_scope == "first":
-        return f"{corner} corner of the FIRST slide only (about {area(_LOGO_HIGHLIGHT_SCALE)} from the edges)"
+        return f"{cover} only"
     return (
-        f"{corner} corner of every slide (about {area(1.0)} from the edges; "
-        f"about {area(_LOGO_HIGHLIGHT_SCALE)} on the first and the last slide)"
+        f"{cover}; {corner} corner of the other slides (about {area(LOGO_CONTENT_HEIGHT)}; "
+        f"{area(LOGO_BOX_HEIGHT)} on the last slide)"
     )
 
 
@@ -309,6 +305,11 @@ def brand_identity_prompt_block(theme: Any) -> str:
             "typography of any style or template reference. Use only these "
             "colors for brand surfaces, text, shapes and charts; neutral "
             "tints of them are fine, new brand hues are not."
+        ),
+        (
+            "Cover: a clean light canvas with one vertical block or one band in the "
+            "primary color. Never add circles, bubbles, blobs or other ornamental "
+            "shapes to any slide."
         ),
     ]
     palette = [

@@ -69,7 +69,7 @@ def test_value_labels_carry_suffix_size_bold_and_position():
     out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
     xml = _xml(out)
     assert "<c:dLbls>" in xml and '<c:showVal val="1"/>' in xml
-    assert 'formatCode="General&quot; GW&quot;"' in xml
+    assert 'formatCode="[$-416]#,##0&quot; GW&quot;"' in xml
     assert '<c:dLblPos val="outEnd"/>' in xml
     assert 'sz="1200"' in xml and 'b="1"' in xml  # 16 px = 12 pt
 
@@ -217,3 +217,13 @@ def test_export_from_url_wires_native_charts_only_for_pptx(tmp_path, monkeypatch
         monkeypatch.setattr(service, "_ensure_output_readable", lambda p: None)
         result = asyncio.run(service.export_from_url("https://h/pdf-maker", "Deck", fmt))
         assert (result.native_charts or {}).get("replaced") == expect
+
+
+def test_brazilian_number_format_and_zero_based_axis():
+    """IA-1F, itens 4 e 5: eixo em zero, sem degraus herdados de um começo negativo."""
+    chart = _chart(valueAxis={"min": -200, "max": 2000, "step": 500}, dataLabels={},
+                   series=[{"label": "S", "data": [1920, 10.1, 300]}])
+    out, _ = apply_native_charts(_deck([(48, 127, 1000, 480)]), [chart])
+    xml = _xml(out)
+    assert '<c:min val="0.0"/>' in xml and "<c:majorUnit" not in xml
+    assert 'formatCode="[$-416]#,##0.0#"' in xml

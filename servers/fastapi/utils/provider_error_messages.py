@@ -8,6 +8,18 @@ IMAGE_MODERATION_MESSAGE = (
     "An image request was blocked by the provider's safety system. "
     "Try a different prompt."
 )
+PROVIDER_BALANCE_CODE = "provider_balance_exhausted"
+PROVIDER_INSTABILITY_MESSAGE = (
+    "Estamos com instabilidade momentânea. Tente de novo em alguns minutos."
+)
+_BALANCE_MARKERS = ("credit balance is too low", "billing_error")
+
+
+def looks_like_provider_balance_error(message: Any) -> bool:
+    text = _stringify_for_detection(message).lower()
+    return any(marker in text for marker in _BALANCE_MARKERS)
+
+
 GENERIC_PROVIDER_ERROR_MESSAGE = (
     "The AI provider returned an error. Please try again."
 )
@@ -111,6 +123,9 @@ def safe_provider_error_detail(
     error_type: Any = None,
     message: Any = None,
 ) -> str:
+    if looks_like_provider_balance_error(message):
+        return PROVIDER_INSTABILITY_MESSAGE
+
     if looks_like_invalid_api_key_error(
         status_code=status_code,
         code=code,

@@ -722,10 +722,10 @@ export default function MarcaPage() {
       setPendingLogos({});
       touched.current.clear();
       flash("ok", "Kit de marca salvo.");
-      // Veio da conversa de criação: volta para ela com o visual da empresa escolhido.
-      if (new URLSearchParams(window.location.search).get("retorno") === "upload") {
-        router.push("/upload?visual=empresa");
-      }
+      // IA-1F, item 11: salvar leva de volta à conversa sozinho. Vindo dela, continua de onde parou;
+      // vindo do menu, começa uma nova, já com o visual da empresa.
+      const fromConversation = new URLSearchParams(window.location.search).get("retorno") === "upload";
+      router.push(fromConversation ? "/upload?visual=empresa" : "/upload");
     });
 
   const remove = () =>
@@ -911,7 +911,7 @@ export default function MarcaPage() {
           Kit de marca
         </h1>
         <p className="mt-1 font-manrope text-sm text-[#667085]">
-          Cores, fonte, logo e tom de voz da sua empresa para as novas apresentações.
+          O visual da sua empresa nas apresentações.
         </p>
       </div>
     </div>
@@ -929,11 +929,6 @@ export default function MarcaPage() {
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           Você pode salvar o kit, mas este servidor ainda não o aplica ao gerar apresentações
           (recurso desligado por <code>PRESENTON_BRAND_KIT</code>).
-        </p>
-      ) : null}
-      {returningToConversation ? (
-        <p role="status" data-testid="brand-return-note" className="mb-4 rounded-lg border border-[#B8DAF5] bg-[#F5F9FD] p-3 text-sm text-[#0064B0]">
-          Monte o visual da sua empresa e salve o kit: você volta para a conversa com ele já escolhido.
         </p>
       ) : null}
       {notice ? (
@@ -965,11 +960,6 @@ export default function MarcaPage() {
               />
             </button>
             <div id="identidade-body" hidden={!sectionOpen("identidade")} className="space-y-4">
-          <p data-testid="brand-intro" className="font-manrope text-sm text-[#475467]">
-            Coloque o que você tiver. Quanto mais você colocar, melhor fica o visual da sua marca. Se não
-            tiver tudo, sem problema.
-          </p>
-
           <Card className="bg-[#F5F9FD] space-y-2 p-5">
             <label htmlFor="brand-name" className="block text-sm font-semibold text-[#1F1D2A]">
               Nome da marca <span className="font-normal text-[#6B6B6B]">(obrigatório)</span>
@@ -996,48 +986,10 @@ export default function MarcaPage() {
             </Button>
           ) : (
             <>
-              <Card data-testid="brand-import-site" className="bg-[#F5F9FD] space-y-3 p-5">
-                <div className="flex items-start gap-3">
-                  <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F1D2A]">Pelo site da empresa</p>
-                    <p className="text-xs text-[#6B6B6B]">Eu leio nome, cores, fontes e logo do site.</p>
-                  </div>
-                </div>
-                <form
-                  className="flex flex-col gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void importFromSite();
-                  }}
-                >
-                  <Input
-                    ref={importUrlInput}
-                    aria-label="Endereço do site"
-                    placeholder="www.suaempresa.com.br"
-                    inputMode="url"
-                    value={importUrl}
-                    onChange={(event) => setImportUrl(event.target.value)}
-                    className="min-h-11 bg-white"
-                  />
-                  <Button
-                    type="submit"
-                    data-testid="brand-import-submit"
-                    className="min-h-11"
-                    disabled={busy || !importUrl.trim() || Boolean(planNotice)}
-                  >
-                    {siteStatus === "reading" ? "Importando…" : "Importar"}
-                  </Button>
-                </form>
-                <ImportStatusLine testId="brand-import-site-status" status={siteStatus} kind="site" />
-              </Card>
               <Card data-testid="brand-import-deck" className="bg-[#F5F9FD] space-y-3 p-5">
                 <div className="flex items-start gap-3">
                   <Paperclip className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1F1D2A]">Por uma apresentação da empresa</p>
-                    <p className="text-xs text-[#6B6B6B]">Anexe um arquivo .pptx e eu começo a ler na hora.</p>
-                  </div>
+                  <p className="text-sm font-semibold text-[#1F1D2A]">Anexar um .pptx da empresa</p>
                 </div>
                 <input
                   ref={importDeckInput}
@@ -1070,6 +1022,45 @@ export default function MarcaPage() {
                 </div>
                 <ImportStatusLine testId="brand-import-deck-status" status={deckStatus} kind="deck" />
               </Card>
+              <Card data-testid="brand-import-site" className="bg-[#F5F9FD] space-y-3 p-5">
+                <div className="flex items-start gap-3">
+                  <Globe className="mt-0.5 h-5 w-5 text-[#0064B0]" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-[#1F1D2A]">Colar o site da empresa</p>
+                </div>
+                <form
+                  className="flex flex-col gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void importFromSite();
+                  }}
+                >
+                  <Input
+                    ref={importUrlInput}
+                    aria-label="Endereço do site"
+                    placeholder="www.suaempresa.com.br"
+                    inputMode="url"
+                    value={importUrl}
+                    onChange={(event) => setImportUrl(event.target.value)}
+                    className="min-h-11 bg-white"
+                  />
+                  <Button
+                    type="submit"
+                    data-testid="brand-import-submit"
+                    className="min-h-11"
+                    disabled={busy || !importUrl.trim() || Boolean(planNotice)}
+                  >
+                    {siteStatus === "reading" ? "Importando…" : "Importar"}
+                  </Button>
+                </form>
+                <ImportStatusLine testId="brand-import-site-status" status={siteStatus} kind="site" />
+              </Card>
+              <Button variant="outline" className="min-h-11 w-full justify-start"
+                type="button"
+                data-testid="brand-manual"
+                onClick={() => colorsCard.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              >
+                Montar na mão
+              </Button>
             </>
           )}
 

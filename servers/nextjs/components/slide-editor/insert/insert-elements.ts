@@ -5,7 +5,7 @@ import {
   rawFont,
 } from "@/components/slide-editor/text/template-v2-text";
 import { measureMathLatex } from "@/lib/math";
-import { pickBrandLogoVariant } from "@/lib/brand-kit";
+import { BRAND_LOGO_CONTENT_HEIGHT, pickBrandLogoVariant } from "@/lib/brand-kit";
 import type {
   BorderRadius,
   ChartType,
@@ -3368,10 +3368,14 @@ export function createBrandLogoInsertContent(
   const logo = theme?.brandLogo;
   const variant = pickBrandLogoVariant(theme?.background, logo);
   if (!logo || !variant) return {};
-  const [width, height] = logo.size?.[variant] ?? [
+  const [storedWidth, storedHeight] = logo.size?.[variant] ?? [
     BRAND_LOGO_BOX.width,
     BRAND_LOGO_BOX.height,
   ];
+  // IA-1G: slide interno, altura até 5% (36 px), sem distorcer nem ampliar.
+  const fit = Math.min(1, BRAND_LOGO_CONTENT_HEIGHT / storedHeight);
+  const width = Math.max(1, Math.round(storedWidth * fit));
+  const height = Math.max(1, Math.round(storedHeight * fit));
   const src = logo[variant] as string;
   return {
     components: [

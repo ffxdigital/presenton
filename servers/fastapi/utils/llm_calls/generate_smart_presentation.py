@@ -23,6 +23,7 @@ from llmai.shared import (
 
 from constants.presentation import MAX_NUMBER_OF_SLIDES
 from services.configured_llm import resolve_configured_llm
+from utils.content_rules import SLIDE_CONTENT_RULES, closing_rule, keep_numbers_on_one_line
 from utils.llm_client_error_handler import handle_llm_client_exceptions
 from services.billing.rates import smart_mode_billing
 from utils.get_env import get_smart_model_env
@@ -455,6 +456,11 @@ def get_smart_messages(
         if completed_slides
         else f"Generate exactly {n_slides} total slides."
     )
+    count_instruction = "\n".join(
+        part
+        for part in (count_instruction, closing_rule(n_slides, include_title_slide), SLIDE_CONTENT_RULES)
+        if part
+    )
     additional_instructions = "\n".join(
         part
         for part in (
@@ -630,7 +636,7 @@ def _validate_smart_slide_layout_safety(html: str) -> None:
 
 
 def _slide_from_html(value: Any, index: int) -> dict[str, str]:
-    html = normalize_smart_slide_html(value)
+    html = keep_numbers_on_one_line(normalize_smart_slide_html(value))
     attributes = _SECTION_OPEN.match(html).group(1)  # type: ignore[union-attr]
     title = _attribute(attributes, "data-slide-title").strip()
     if not title:

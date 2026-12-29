@@ -50,7 +50,8 @@ def test_defaults_keep_the_previous_behaviour_and_are_not_stored():
     assert BrandSlideOptions().to_storage() is None
     ui = attach_brand_elements({"components": []}, _theme(), 0)
     logo = _logo(ui)
-    assert logo["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 56}
+    # Capa: canto superior esquerdo, até 56 px de altura (IA-1G).
+    assert logo["position"] == {"x": 32, "y": 32}
     assert logo["size"] == {"width": 180, "height": 56}
     assert _component(ui, BRAND_FOOTER_COMPONENT_ID) is None
     # O encerramento não é mais escolha: existe mesmo com as opções padrão.
@@ -61,9 +62,9 @@ def test_defaults_keep_the_previous_behaviour_and_are_not_stored():
     "position, expected",
     [
         ("top_left", {"x": 32, "y": 32}),
-        ("top_right", {"x": 1280 - 32 - 180, "y": 32}),
-        ("bottom_left", {"x": 32, "y": 720 - 32 - 56}),
-        ("bottom_right", {"x": 1280 - 32 - 180, "y": 720 - 32 - 56}),
+        ("top_right", {"x": 1280 - 32 - 116, "y": 32}),
+        ("bottom_left", {"x": 32, "y": 720 - 32 - 36}),
+        ("bottom_right", {"x": 1280 - 32 - 116, "y": 720 - 32 - 36}),
     ],
 )
 def test_logo_goes_to_the_chosen_corner(position, expected):
@@ -72,7 +73,7 @@ def test_logo_goes_to_the_chosen_corner(position, expected):
 
 
 @pytest.mark.parametrize(
-    "size, expected", [("small", (120, 37)), ("medium", (180, 56)), ("large", (240, 75))]
+    "size, expected", [("small", (120, 37)), ("medium", (180, 56)), ("large", (180, 56))]
 )
 def test_logo_size_scales_the_fitted_box(size, expected):
     ui = attach_brand_elements({}, _theme({"logo_size": size}), 0)
