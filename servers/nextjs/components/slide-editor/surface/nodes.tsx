@@ -1,5 +1,6 @@
 "use client";
 
+import { drawRoundedImageClip } from "@/components/slide-editor/surface/image-clip";
 import {
   Fragment,
   createContext,
@@ -3470,32 +3471,6 @@ function imageCornerRadii(
     clamp(values[3] ?? 0, 0, maxRadius),
   ];
 }
-
-function drawRoundedImageClip(
-  context: Konva.Context,
-  width: number,
-  height: number,
-  [topLeft, topRight, bottomRight, bottomLeft]: [
-    number,
-    number,
-    number,
-    number,
-  ],
-) {
-  context.beginPath();
-  context.moveTo(topLeft, 0);
-  context.lineTo(width - topRight, 0);
-  context.quadraticCurveTo(width, 0, width, topRight);
-  context.lineTo(width, height - bottomRight);
-  context.quadraticCurveTo(width, height, width - bottomRight, height);
-  context.lineTo(bottomLeft, height);
-  context.quadraticCurveTo(0, height, 0, height - bottomLeft);
-  context.lineTo(0, topLeft);
-  context.quadraticCurveTo(0, 0, topLeft, 0);
-  context.closePath();
-}
-
-
 
 function RawInfographicElement({
   element,
