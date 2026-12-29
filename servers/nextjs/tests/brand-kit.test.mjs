@@ -231,17 +231,17 @@ test("validateBrandForm blocks slide options the backend would refuse", () => {
 });
 
 test("preview logo and footer use the backend geometry on the 1280x720 canvas", () => {
-  // Mesmos números de utils/brand_kit.py: margem 32, caixa 180x56, escala do tamanho.
-  assert.deepEqual(lib.previewLogoBox("bottom_right", "medium"), { left: 1068, top: 632, width: 180, height: 56 });
-  assert.deepEqual(lib.previewLogoBox("top_left", "small"), { left: 32, top: 32, width: 120, height: 37 });
-  assert.deepEqual(lib.previewLogoBox("top_right", "large"), { left: 1008, top: 32, width: 240, height: 75 });
+  // Mesmos números de utils/brand_kit.py: margem 32, caixa 320x36 nos internos e 320x56 na capa (IA-1G).
+  assert.deepEqual(lib.previewLogoBox("bottom_right", "medium"), { left: 928, top: 652, width: 320, height: 36 });
+  assert.deepEqual(lib.previewLogoBox("top_left", "small"), { left: 32, top: 32, width: 213, height: 24 });
+  assert.deepEqual(lib.previewLogoBox("top_right", "large"), { left: 928, top: 32, width: 320, height: 36 });
 
   // Rodapé fica do lado oposto ao logo quando ele está embaixo.
   assert.deepEqual(lib.previewFooterBox("bottom_left", "medium", "all"), {
-    left: 228, top: 668, width: 1020, height: 20, align: "right",
+    left: 368, top: 668, width: 880, height: 20, align: "right",
   });
   assert.deepEqual(lib.previewFooterBox("bottom_right", "medium", "all"), {
-    left: 32, top: 668, width: 1020, height: 20, align: "left",
+    left: 32, top: 668, width: 880, height: 20, align: "left",
   });
   // Logo em cima ou desligado: rodapé ocupa a largura toda.
   assert.equal(lib.previewFooterBox("top_left", "large", "all").width, 1216);
@@ -511,7 +511,7 @@ test("the editor hook, the sidebar and the page are wired to the brand kit", asy
   assert.match(preview, /grid-cols-2/);
   assert.ok(page.indexOf("brand-preview-caption") < page.indexOf("<BrandPreview form"), "legenda acima da prévia");
   assert.match(preview, /role="tablist"/);
-  assert.match(preview, /previewLogoBox\(form\.logoPosition, form\.logoSize\)/);
+  assert.match(preview, /previewLogoBox\(form\.logoPosition, form\.logoSize, "content"\)/);
   assert.match(preview, /previewFooterBox\(form\.logoPosition, form\.logoSize, form\.logoScope\)/);
   assert.match(preview, /previewShowsLogo\(form\.logoScope, kind\)/);
   assert.match(preview, /var\(--graph-\$\{index\}\)/);
@@ -635,16 +635,16 @@ test("shouldDrawBrandLogoOverlay: only where the logo is not a slide element", (
 
 test("brandLogoPlacement: sem opções vale o padrão, igual ao overlay antigo", () => {
   const old = { source: "brand_kit", logo: { light: "/l.png", dark: null } };
-  assert.deepEqual(lib.brandLogoPlacement(old, 2, 5), { position: "bottom_right", maxWidth: 180, maxHeight: 56 });
+  assert.deepEqual(lib.brandLogoPlacement(old, 2, 5), { position: "bottom_right", maxWidth: 320, maxHeight: 36 });
 });
 
 test("brandLogoPlacement: respeita posição, tamanho e escopo do kit", () => {
   const kit = (options) => ({ source: "brand_kit", logo: { light: "/l.png", dark: null }, slide_options: options });
   assert.deepEqual(
     lib.brandLogoPlacement(kit({ logo_position: "top_left", logo_size: "large" }), 2, 5),
-    { position: "top_left", maxWidth: 240, maxHeight: 75 },
+    { position: "top_left", maxWidth: 320, maxHeight: 36 },
   );
-  assert.equal(lib.brandLogoPlacement(kit({ logo_size: "small" }), 2, 5).maxWidth, 120);
+  assert.equal(lib.brandLogoPlacement(kit({ logo_size: "small" }), 2, 5).maxWidth, 213);
   assert.equal(lib.brandLogoPlacement(kit({ logo_scope: "none" }), 0, 5), null);
   // só na capa: o miolo e o último slide ficam sem logo
   assert.ok(lib.brandLogoPlacement(kit({ logo_scope: "first" }), 0, 5));
@@ -654,17 +654,18 @@ test("brandLogoPlacement: respeita posição, tamanho e escopo do kit", () => {
   assert.equal(lib.brandLogoPlacement(kit({ logo_position: "middle" }), 2, 5).position, "bottom_right");
 });
 
-test("brandLogoPlacement: capa e último slide levam o logo 1,5x maior", () => {
+test("brandLogoPlacement: capa no canto superior esquerdo; capa e último slide até 56 px", () => {
   const theme = { source: "brand_kit", logo: { light: "/l.png", dark: null } };
   const middle = lib.brandLogoPlacement(theme, 2, 5);
   const cover = lib.brandLogoPlacement(theme, 0, 5);
   const closing = lib.brandLogoPlacement(theme, 4, 5);
-  assert.equal(cover.maxWidth, Math.round(middle.maxWidth * 1.5));
-  assert.deepEqual(closing, cover);
+  assert.deepEqual(cover, { position: "top_left", maxWidth: 320, maxHeight: 56 });
+  assert.deepEqual(closing, { position: "bottom_right", maxWidth: 320, maxHeight: 56 });
+  assert.equal(middle.maxHeight, 36);
   // deck de um slide só não conta o único slide como encerramento extra
-  assert.equal(lib.brandLogoPlacement(theme, 0, 1).maxWidth, cover.maxWidth);
+  assert.deepEqual(lib.brandLogoPlacement(theme, 0, 1), cover);
   // sem saber o total, só a capa é maior
-  assert.equal(lib.brandLogoPlacement(theme, 4, null).maxWidth, middle.maxWidth);
+  assert.equal(lib.brandLogoPlacement(theme, 4, null).maxHeight, 36);
 });
 
 test("tema normalizado do Redux leva as opções do logo (posição, tamanho, escopo)", () => {
@@ -676,7 +677,7 @@ test("tema normalizado do Redux leva as opções do logo (posição, tamanho, es
   };
   const normalized = lib.normalizeTemplateTheme(raw);
   assert.deepEqual(normalized.brandLogoOptions, { position: "bottom_left", size: "small", scope: "first" });
-  assert.deepEqual(lib.brandLogoPlacement(normalized, 0, 4), { position: "bottom_left", maxWidth: 180, maxHeight: 56 });
+  assert.deepEqual(lib.brandLogoPlacement(normalized, 0, 4), { position: "top_left", maxWidth: 213, maxHeight: 37 });
 });
 
 test("the Logo da marca panel item inserts a movable image at the bottom-right", () => {
@@ -687,20 +688,20 @@ test("the Logo da marca panel item inserts a movable image at the bottom-right",
   assert.equal(image.name, "brand-logo");
   assert.equal(image.data, "/app_data/l.png");
   assert.equal(image.decorative, true);
-  assert.deepEqual(image.size, { width: 180, height: 52 });
-  assert.deepEqual(component.position, { x: 1280 - 32 - 180, y: 720 - 32 - 52 });
+  assert.deepEqual(image.size, { width: 125, height: 36 });
+  assert.deepEqual(component.position, { x: 1280 - 32 - 125, y: 720 - 32 - 36 });
   // fundo escuro: logo escuro, com o próprio tamanho
   const dark = lib.createImageInsertContent(
     "brand-logo",
     reduceTheme(elementTheme({ data: { colors: { primary: "#112233", background: "#101010" } } })),
   ).components[0];
   assert.equal(dark.elements[0].data, "/app_data/d.png");
-  assert.deepEqual(dark.position, { x: 1280 - 32 - 56, y: 720 - 32 - 56 });
-  // sem tamanho conhecido: caixa padrão 180x56
+  assert.deepEqual(dark.position, { x: 1280 - 32 - 36, y: 720 - 32 - 36 });
+  // sem tamanho conhecido: caixa padrão, na altura dos internos
   const noSize = lib.createBrandLogoInsertContent(
     reduceTheme({ source: "brand_kit", logo: { light: "/l.png", dark: null, mode: "element" }, data: { colors: { primary: "#112233" } } }),
   ).components[0];
-  assert.deepEqual(noSize.elements[0].size, { width: 180, height: 56 });
+  assert.deepEqual(noSize.elements[0].size, { width: 116, height: 36 });
   // sem logo no tema: nada a inserir
   assert.deepEqual(lib.createImageInsertContent("brand-logo", reduceTheme(null)), {});
   assert.deepEqual(lib.createImageInsertContent("brand-logo", lib.DEFAULT_TEMPLATE_THEME), {});

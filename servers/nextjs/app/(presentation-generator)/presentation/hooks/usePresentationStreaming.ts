@@ -664,7 +664,7 @@ export const usePresentationStreaming = (
             const completedSlides = Number(data.completed_slides);
             const totalSlides = Number(data.total_slides);
             const detail = extractApiErrorMessage(data, "Não foi possível gerar a apresentação. Tente novamente.", data.status_code);
-            const message = generationFailureMessage(completedSlides, totalSlides);
+            const message = generationFailureMessage(completedSlides, totalSlides, data.code);
             if (data.retryable === false) {
               finalizeFailure(detail, { message });
               break;

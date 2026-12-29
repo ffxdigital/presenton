@@ -487,17 +487,22 @@ def brand_theme_payload(
 BRAND_LOGO_ELEMENT_NAME = "brand-logo"
 SLIDE_WIDTH = 1280
 SLIDE_HEIGHT = 720
-LOGO_BOX_WIDTH = 180
+# IA-1G: largura até 25% do slide; altura até 8% na capa e no encerramento e 5% nos internos.
+LOGO_BOX_WIDTH = 320
 LOGO_BOX_HEIGHT = 56
+LOGO_CONTENT_HEIGHT = 36
 LOGO_MARGIN = 32
-LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 4 / 3}
+# "large" não passa do limite.
+LOGO_SIZE_SCALE = {"small": 2 / 3, "medium": 1.0, "large": 1.0}
 
 
-def fit_logo_box(width: float, height: float) -> tuple[int, int]:
-    """Ajusta (width, height) à caixa 180x56 mantendo a proporção; nunca amplia."""
+def fit_logo_box(
+    width: float, height: float, max_height: int = LOGO_BOX_HEIGHT
+) -> tuple[int, int]:
+    """Ajusta (width, height) à caixa 320x``max_height`` mantendo a proporção; nunca amplia."""
     if width <= 0 or height <= 0:
-        return LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
-    scale = min(LOGO_BOX_WIDTH / width, LOGO_BOX_HEIGHT / height, 1.0)
+        return LOGO_BOX_WIDTH, max_height
+    scale = min(LOGO_BOX_WIDTH / width, max_height / height, 1.0)
     return max(1, round(width * scale)), max(1, round(height * scale))
 
 
@@ -544,11 +549,11 @@ def pick_logo_variant(
     return second if chosen[second] else None
 
 
-def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
+def brand_logo_element(theme: Any, cover: bool = False) -> Optional[dict[str, Any]]:
     """Elemento ``image`` do logo para o ``ui`` de um slide, ou None.
 
-    Só para tema ``source: brand_kit`` com ``logo.mode == "element"``. Posição
-    padrão: canto inferior direito, a 32 px das bordas, como a camada antiga.
+    Só para tema ``source: brand_kit`` com ``logo.mode == "element"``. Na capa fica no
+    canto superior esquerdo; nos internos, no canto do kit (padrão: inferior direito).
     ``decorative: true`` impede que o conteúdo gerado sobrescreva a imagem.
     """
     if not isinstance(theme, dict) or theme.get("source") != "brand_kit":
@@ -571,8 +576,9 @@ def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
         width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
     options = brand_slide_options(theme)
     scale = LOGO_SIZE_SCALE[options.logo_size]
+    width, height = fit_logo_box(width, height, LOGO_BOX_HEIGHT if cover else LOGO_CONTENT_HEIGHT)
     width, height = max(1, round(width * scale)), max(1, round(height * scale))
-    vertical, horizontal = options.logo_position.split("_")
+    vertical, horizontal = ("top_left" if cover else options.logo_position).split("_")
     return {
         "type": "image",
         "name": BRAND_LOGO_ELEMENT_NAME,
@@ -592,14 +598,14 @@ def brand_logo_element(theme: Any) -> Optional[dict[str, Any]]:
 BRAND_LOGO_COMPONENT_ID = "brand_logo"
 
 
-def brand_logo_component(theme: Any) -> Optional[dict[str, Any]]:
+def brand_logo_component(theme: Any, cover: bool = False) -> Optional[dict[str, Any]]:
     """O logo embrulhado em um componente (mesmo formato que o painel Imagens insere).
 
     O editor (Konva) só lê os ``elements`` da raiz quando o slide não tem
     ``components``; os slides de template têm, então um elemento solto na raiz
     some do canvas. Como componente, o logo aparece e se move como os demais.
     """
-    element = brand_logo_element(theme)
+    element = brand_logo_element(theme, cover)
     if element is None:
         return None
     return {
@@ -731,7 +737,7 @@ def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None
     # A capa sempre leva o logo (IA-1B); nos demais vale o escopo salvo no kit.
     wants_logo = slide_index == 0 or options.logo_scope == "all"
     if wants_logo:
-        ui = attach_brand_logo(ui, theme)
+        ui = attach_brand_logo(ui, theme, cover=slide_index == 0)
     footer = brand_footer_component(theme)
     if footer is not None and not _has_component(ui, BRAND_FOOTER_COMPONENT_ID):
         components = ui.get("components")
@@ -741,7 +747,6 @@ def attach_brand_elements(ui: Any, theme: Any, slide_index: Optional[int] = None
 
 
 BRAND_CLOSING_SLIDE_NAME = "brand-closing"
-CLOSING_LOGO_SCALE = 2.0
 
 
 def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
@@ -785,8 +790,7 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
             width, height = int(size[0]), int(size[1])
         except (TypeError, ValueError, IndexError):
             width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
-        width = round(width * CLOSING_LOGO_SCALE)
-        height = round(height * CLOSING_LOGO_SCALE)
+        width, height = fit_logo_box(width, height)
         elements.append(
             {
                 "type": "image",
@@ -843,7 +847,7 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
     }
 
 
-def attach_brand_logo(ui: Any, theme: Any) -> Any:
+def attach_brand_logo(ui: Any, theme: Any, cover: bool = False) -> Any:
     """Acrescenta o logo como componente do ``ui`` (só na criação do slide).
 
     Idempotente: se o slide já tem o logo, não duplica. Não chamar ao
@@ -851,7 +855,7 @@ def attach_brand_logo(ui: Any, theme: Any) -> Any:
     """
     if not isinstance(ui, dict):
         return ui
-    component = brand_logo_component(theme)
+    component = brand_logo_component(theme, cover)
     if component is None or _has_brand_logo(ui):
         return ui
     components = ui.get("components")

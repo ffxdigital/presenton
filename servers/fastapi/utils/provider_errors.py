@@ -11,8 +11,12 @@ from fastapi import HTTPException
 from openai import APIConnectionError, APITimeoutError
 from llmai.shared.errors import LLMConnectionError
 
+from services.operator_alerts import alert_provider_balance
 from utils.provider_error_messages import (
+    PROVIDER_BALANCE_CODE,
+    PROVIDER_INSTABILITY_MESSAGE,
     looks_like_invalid_api_key_error,
+    looks_like_provider_balance_error,
     safe_provider_error_detail,
 )
 
@@ -77,6 +81,14 @@ def normalize_provider_error(
     code = "provider_error"
     retryable = False
     detection_code: str | None = None
+
+    # Falta de saldo é problema da operação, não de quem está gerando (IA-1G).
+    if looks_like_provider_balance_error(text):
+        alert_provider_balance()
+        return ProviderHTTPException(
+            status_code=503, detail=PROVIDER_INSTABILITY_MESSAGE,
+            code=PROVIDER_BALANCE_CODE, retryable=False, source=source,
+        )
 
     if any(marker in text for marker in (
         "context_length_exceeded", "maximum context length", "prompt is too long",

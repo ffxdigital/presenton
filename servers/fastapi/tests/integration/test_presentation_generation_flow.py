@@ -558,7 +558,7 @@ def test_generate_presentation_handler_applies_brand_kit_theme_fonts_and_voice(
     assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
     assert logos[0]["decorative"] is True
     assert logos[0]["size"] == {"width": 180, "height": 52}
-    assert logo_components[0]["position"] == {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
+    assert logo_components[0]["position"] == {"x": 32, "y": 32}
     instructions_sent_to_llm = outline_calls[0][6]
     assert instructions_sent_to_llm.startswith("Foque em dados.")
     assert f"{BRAND_VOICE_HEADING}\n{expected_block}" in instructions_sent_to_llm
@@ -1952,12 +1952,8 @@ def test_stream_presentation_adds_brand_logo_element_and_keeps_generated_content
     assert len(logo_components) == 1
     logos = logo_components[0]["elements"]
     assert logos[0]["data"] == "/app_data/images/brand/logo-light.png"
-    expected_position = (
-        {"x": 32, "y": 32}
-        if slide_options
-        else {"x": 1280 - 32 - 180, "y": 720 - 32 - 52}
-    )
-    assert logo_components[0]["position"] == expected_position
+    # IA-1G: a capa leva o logo no canto superior esquerdo, com ou sem opções salvas.
+    assert logo_components[0]["position"] == {"x": 32, "y": 32}
     assert logos[0]["decorative"] is True
     footers = [c for c in ui["components"] if c.get("id") == "brand_footer"]
     if slide_options:
