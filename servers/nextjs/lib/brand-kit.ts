@@ -490,8 +490,7 @@ function slideOptionsToForm(options: BrandSlideOptions) {
 export const PREVIEW_SLIDE_WIDTH = 1280;
 export const PREVIEW_SLIDE_HEIGHT = 720;
 const PREVIEW_MARGIN = 32;
-const PREVIEW_LOGO_BOX = { width: 180, height: 56 };
-const PREVIEW_LOGO_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 4 / 3 };
+const PREVIEW_LOGO_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 1 };
 const PREVIEW_FOOTER_HEIGHT = 20;
 const PREVIEW_FOOTER_GAP = 16;
 
@@ -504,11 +503,16 @@ export function previewShowsLogo(scope: LogoScope, kind: PreviewSlideKind): bool
   return scope === "all" || (scope === "first" && kind === "cover");
 }
 
-/** Caixa do logo no canvas 1280x720: canto, margem de 32 px e escala do tamanho. */
-export function previewLogoBox(position: LogoPosition, size: LogoSize): PreviewBox {
-  const width = Math.round(PREVIEW_LOGO_BOX.width * PREVIEW_LOGO_SCALE[size]);
-  const height = Math.round(PREVIEW_LOGO_BOX.height * PREVIEW_LOGO_SCALE[size]);
-  const [vertical, horizontal] = position.split("_");
+/** Caixa do logo no canvas 1280x720: canto, margem de 32 px e limites da IA-1G. */
+export function previewLogoBox(
+  position: LogoPosition,
+  size: LogoSize,
+  kind: PreviewSlideKind = "content",
+): PreviewBox {
+  const maxHeight = kind === "content" ? BRAND_LOGO_CONTENT_HEIGHT : BRAND_LOGO_MAX_HEIGHT;
+  const width = Math.round(BRAND_LOGO_MAX_WIDTH * PREVIEW_LOGO_SCALE[size]);
+  const height = Math.round(maxHeight * PREVIEW_LOGO_SCALE[size]);
+  const [vertical, horizontal] = (kind === "cover" ? "top_left" : position).split("_");
   return {
     left: horizontal === "left" ? PREVIEW_MARGIN : PREVIEW_SLIDE_WIDTH - PREVIEW_MARGIN - width,
     top: vertical === "top" ? PREVIEW_MARGIN : PREVIEW_SLIDE_HEIGHT - PREVIEW_MARGIN - height,
@@ -525,7 +529,7 @@ export function previewFooterBox(
 ): PreviewBox & { align: "left" | "right" } {
   const logoAtBottom = scope !== "none" && position.startsWith("bottom");
   const logoSpace = logoAtBottom
-    ? Math.round(PREVIEW_LOGO_BOX.width * PREVIEW_LOGO_SCALE[size]) + PREVIEW_FOOTER_GAP
+    ? Math.round(BRAND_LOGO_MAX_WIDTH * PREVIEW_LOGO_SCALE[size]) + PREVIEW_FOOTER_GAP
     : 0;
   const logoLeft = logoAtBottom && position === "bottom_left";
   return {
@@ -586,14 +590,13 @@ export function pickLogoForBackground(background: string, logos: LogoPair): stri
 
 /** Margem (px do canvas 1280x720) entre o logo e a borda do slide. */
 export const BRAND_LOGO_MARGIN = 32;
-/** Caixa máxima do logo no canvas 1280x720. */
-export const BRAND_LOGO_MAX_WIDTH = 180;
+/** IA-1G: largura até 25% do slide; altura até 8% na capa e no encerramento e 5% nos internos. */
+export const BRAND_LOGO_MAX_WIDTH = 320;
 export const BRAND_LOGO_MAX_HEIGHT = 56;
+export const BRAND_LOGO_CONTENT_HEIGHT = 36;
 
 /** Fator do tamanho escolhido no kit (mesma escala do servidor e da prévia). */
-const OVERLAY_SIZE_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 4 / 3 };
-/** A capa e o encerramento mostram o logo maior (o slide de encerramento do kit usa 2x). */
-export const BRAND_LOGO_HIGHLIGHT_SCALE = 1.5;
+const OVERLAY_SIZE_SCALE: Record<LogoSize, number> = { small: 2 / 3, medium: 1, large: 1 };
 
 export type BrandLogoPlacement = {
   position: LogoPosition;
@@ -604,7 +607,7 @@ export type BrandLogoPlacement = {
 /**
  * Onde e quão grande o logo vai na camada fixa do modo Inteligente, ou null quando não
  * deve aparecer. Respeita `logo_position`, `logo_size` e `logo_scope` do kit; a capa
- * (índice 0) e o último slide saem maiores. Escopo `none` desliga tudo; `first` só a capa.
+ * (índice 0) vai no canto superior esquerdo; ela e o último slide saem maiores. Escopo `none` desliga tudo; `first` só a capa.
  * Sem opções no tema (deck antigo), vale o padrão: canto inferior direito, médio, todos.
  */
 export function brandLogoPlacement(
@@ -623,12 +626,12 @@ export function brandLogoPlacement(
     index !== null && typeof slideCount === "number" && slideCount > 1 && index === slideCount - 1;
   if (options.scope === "none") return null;
   if (options.scope === "first" && !isCover) return null;
-  const scale =
-    OVERLAY_SIZE_SCALE[options.size] * (isCover || isClosing ? BRAND_LOGO_HIGHLIGHT_SCALE : 1);
+  const scale = OVERLAY_SIZE_SCALE[options.size];
+  const height = isCover || isClosing ? BRAND_LOGO_MAX_HEIGHT : BRAND_LOGO_CONTENT_HEIGHT;
   return {
-    position: options.position,
+    position: isCover ? "top_left" : options.position,
     maxWidth: Math.round(BRAND_LOGO_MAX_WIDTH * scale),
-    maxHeight: Math.round(BRAND_LOGO_MAX_HEIGHT * scale),
+    maxHeight: Math.round(height * scale),
   };
 }
 

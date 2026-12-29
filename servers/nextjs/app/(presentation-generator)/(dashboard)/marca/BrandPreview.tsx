@@ -94,7 +94,7 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
   // Na capa o logo é sempre obrigatório (IA-1B); nos demais, a regra do kit.
   const showLogo = kind === "cover" ? false : kind !== "closing" && previewShowsLogo(form.logoScope, kind);
   const logoSrc = pickLogoForBackground(theme.background, logos);
-  const logoBox = previewLogoBox(form.logoPosition, form.logoSize);
+  const logoBox = previewLogoBox(form.logoPosition, form.logoSize, "content");
   const [vertical, horizontal] = form.logoPosition.split("_");
   const logoAtTop = showLogo && Boolean(logoSrc) && vertical === "top";
   const top = logoAtTop ? logoBox.top + logoBox.height + 32 : 64;
@@ -116,7 +116,7 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
           <img
             src={closingLogo}
             alt=""
-            style={{ position: "absolute", left: 460, top: 144, width: 360, height: 112, objectFit: "contain" }}
+            style={{ position: "absolute", left: 480, top: 172, width: 320, height: 56, objectFit: "contain" }}
           />
         ) : null}
         <p
@@ -162,18 +162,12 @@ function SlideCanvas({ kind, form, theme, logos }: SlideProps) {
       {kind === "cover" ? (
         <>
           <div style={{ position: "absolute", right: 0, top: 0, width: 440, height: PREVIEW_SLIDE_HEIGHT, background: "var(--primary-color)" }} />
-          <div
-            style={{ position: "absolute", right: 120, top: 360, width: 420, height: 420, borderRadius: 999, background: "var(--graph-1, var(--primary-color))", opacity: 0.35 }}
-          />
-          <div
-            style={{ position: "absolute", right: 40, top: -80, width: 260, height: 260, borderRadius: 999, background: "var(--graph-2, var(--primary-color))", opacity: 0.45 }}
-          />
           {logoSrc ? (
             <img
               src={logoSrc}
               alt=""
               data-testid="brand-preview-logo"
-              style={{ position: "absolute", left: 96, top: 64, width: 260, height: 80, objectFit: "contain", objectPosition: "left center" }}
+              style={{ ...boxStyle(previewLogoBox(form.logoPosition, form.logoSize, "cover")), objectFit: "contain", objectPosition: "left top" }}
             />
           ) : null}
           <p

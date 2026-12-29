@@ -14,7 +14,7 @@ from models.presentation_outline_model import PresentationOutlineModel, SlideOut
 # Palavras de título de um slide de encerramento, nos idiomas do app.
 _CLOSING_TITLE = re.compile(
     r"\b(obrigad[oa]s?|agradecimentos?|encerramento|encerrando|fechamento|considera[cç][õo]es finais|"
-    r"conclus[ãa]o|conclus[õo]es|pr[óo]ximos passos|vamos conversar|perguntas|d[úu]vidas|contato|"
+    r"conclus[ãa]o|conclus[õo]es|pr[óo]ximos? passos?|vamos conversar|perguntas|d[úu]vidas|contato|"
     r"thank you|thanks|closing|conclusion|next steps|questions|q&a|contact us|let'?s talk|"
     r"gracias|agradecimiento|cierre|conclusi[óo]n|pr[óo]ximos pasos|preguntas|"
     r"merci|remerciements|cl[ôo]ture|conclusion|prochaines [ée]tapes|questions)\b",
@@ -70,7 +70,11 @@ def closing_outline_content(language: Optional[str]) -> str:
 
 
 def ensure_closing_outline(
-    outline: PresentationOutlineModel, language: Optional[str], *, app_adds_closing: bool = False
+    outline: PresentationOutlineModel,
+    language: Optional[str],
+    *,
+    app_adds_closing: bool = False,
+    requested: Optional[int] = None,
 ) -> bool:
     """Garante o encerramento no esboço (modo Padrão). Devolve True quando mexeu.
 
@@ -81,13 +85,23 @@ def ensure_closing_outline(
     if not outline.slides:
         return False
     has_closing = outline_has_closing(outline)
+    # IA-1F, item 1: com quantidade pedida, o total não muda.
+    full = requested is not None and len(outline.slides) >= requested
     if app_adds_closing:
         if has_closing and len(outline.slides) > 2:
             outline.slides.pop()
             return True
+        if not has_closing and full and len(outline.slides) > 2:
+            last = outline.slides.pop()
+            outline.slides[-1].content += f"\n\n{last.content}"
+            return True
         return False
     if has_closing:
         return False
+    if full:
+        thanks, next_step = closing_message(language)
+        outline.slides[-1].content += f"\n\n**{thanks}** {next_step}"
+        return True
     outline.slides.append(SlideOutlineModel(content=closing_outline_content(language)))
     return True
 

@@ -180,6 +180,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   const [isRightPanelOpen, setIsRightPanelOpen] = useState(false);
   const [showNavigationHint, setShowNavigationHint] = useState(false);
   const [error, setError] = useState(false);
+  const [failureMessage, setFailureMessage] = useState("");
   const mobileAssistantTriggerRef = useRef<HTMLButtonElement | null>(null);
   const mobileAssistantCloseRef = useRef<HTMLButtonElement | null>(null);
   const presentationCanvasRef = useRef<HTMLDivElement | null>(null);
@@ -316,6 +317,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
     {
       preloadPresentationData: shouldPreloadTemplateV2Presentation,
       generationMode: isSmartPresentation ? "smart" : "standard",
+      onFailureMessage: setFailureMessage,
     }
   );
 
@@ -823,7 +825,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
           <AlertCircle className="w-16 h-16 mb-4 text-red-500" />
           <h2 className="text-xl font-semibold mb-2">Algo deu errado</h2>
           <p className="text-center mb-4">
-            Não foi possível carregar sua apresentação. Tente novamente.
+            {failureMessage || "Não foi possível carregar sua apresentação."}
           </p>
           <div className="flex gap-2 justify-center items-center">
             <Button
@@ -835,7 +837,7 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
                 window.location.reload();
               }}
             >
-              Atualizar página
+              Tentar de novo
             </Button>
             <Button
               onClick={() => {

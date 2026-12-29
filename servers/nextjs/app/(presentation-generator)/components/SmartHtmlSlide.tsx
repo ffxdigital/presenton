@@ -10,6 +10,7 @@ import {
 } from "@/components/slide-editor/text/local-fonts";
 import {
   CHART_BROWSER_SCRIPT_URL,
+  CHART_FORMAT_SCRIPT_URL,
   CHART_DATALABELS_SCRIPT_URL,
 } from "@/lib/chart-browser";
 import { TAILWIND_BROWSER_SCRIPT_URL } from "@/lib/tailwind-browser";
@@ -61,6 +62,7 @@ function previewDocument(html: string, fonts: unknown) {
           window.Chart.register(window.ChartDataLabels);
         }
       </script>
+      <script src="${CHART_FORMAT_SCRIPT_URL}"></script>
       <style>
         html,body{width:1280px;height:720px;min-width:1280px;min-height:720px;margin:0;overflow:hidden;background:#fff}
         *{box-sizing:border-box}
