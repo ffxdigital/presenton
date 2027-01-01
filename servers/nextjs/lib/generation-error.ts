@@ -11,3 +11,10 @@ export function generationFailureMessage(completed?: number, total?: number, cod
   const of = total && Number.isFinite(total) && total > 0 ? ` de ${total}` : "";
   return `Parei no slide ${completed}${of}. Os slides prontos foram salvos.`;
 }
+
+/** IA-1I: só vale quando o servidor confirma que devolveu os créditos da tentativa. */
+export const NO_CHARGE_NOTE = "Não descontamos créditos desta tentativa.";
+
+export function withChargeNote(message: string, refunded?: unknown): string {
+  return refunded === true ? `${message} ${NO_CHARGE_NOTE}` : message;
+}

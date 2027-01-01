@@ -155,6 +155,7 @@ const GRANT_LABELS: Record<string, string> = {
   topup: "Compra avulsa",
   admin: "Ajuste da administração",
   overdraft: "Consumo acima do saldo",
+  refund: "Devolução",
 };
 
 export function grantLabel(source: string): string {

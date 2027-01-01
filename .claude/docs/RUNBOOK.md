@@ -257,3 +257,15 @@ Cuidados:
 ## Alerta de saldo do provedor de IA
 
 Quando o provedor recusa por falta de saldo, o log registra `Provedor de IA sem saldo` com data e hora de Brasília e sai um e-mail para `PRESENTON_ALERT_EMAIL` (vazio: `SMTP_FROM`). Recarregue no console do provedor; não é preciso reiniciar. Para testar fora de produção, simule a resposta 400 com `credit balance is too low` (`tests/unit/test_provider_balance.py`).
+
+## Testar a devolução de créditos (IA-1I)
+
+Só em ambiente de teste, com `BILLING_ENABLED=true` e uma conta com saldo:
+
+1. Anote o saldo em `/creditos` e gere o roteiro de uma apresentação.
+2. Antes de gerar os slides, troque a chave do provedor de IA por uma inválida (configurações do admin).
+3. Gere os slides: a falha aparece com "Não descontamos créditos desta tentativa.", o saldo volta ao anotado e o histórico ganha uma linha "Devolução" com o id da apresentação.
+4. Tente de novo sem corrigir a chave: nenhuma linha nova com o mesmo consumo.
+5. Restaure a chave.
+
+Consulta para conferir: `select generation_id, generation_outcome, sum(credits) from usage_events group by 1, 2`.

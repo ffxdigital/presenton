@@ -124,6 +124,14 @@ from utils.process_slides import (
 )
 from utils.icon_weights import DEFAULT_ICON_TYPE, extract_icon_type_from_settings
 from utils.llm_utils import TextGenerationMetrics, message_content_to_text
+from services.billing.metering import GenerationAttempt, current_generation
+from services.billing.refunds import (
+    NO_CHARGE_NOTE,
+    billed_generation,
+    billed_stream,
+    refund_generation,
+    settle_generation,
+)
 from utils.sse import safe_sse_stream
 from api.v1.auth.config import SESSION_COOKIE_NAME
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
@@ -2390,14 +2398,15 @@ async def prepare_presentation(
         # Todos os slides com layout escolhido: a chamada de estrutura é dispensada.
         presentation_structure = PresentationStructureModel(slides=list(chosen_layouts))
     else:
-        presentation_structure: PresentationStructureModel = (
-            await generate_presentation_structure(
-                presentation_outline=presentation_outline_model,
-                presentation_layout=structure_layout,
-                instructions=presentation.instructions,
-                source_content=presentation.content,
+        async with billed_generation(presentation_id, delivers=False):
+            presentation_structure: PresentationStructureModel = (
+                await generate_presentation_structure(
+                    presentation_outline=presentation_outline_model,
+                    presentation_layout=structure_layout,
+                    instructions=presentation.instructions,
+                    source_content=presentation.content,
+                )
             )
-        )
 
     presentation_structure = _normalize_presentation_structure(
         presentation_structure,
@@ -2830,12 +2839,16 @@ async def stream_smart_presentation(
         }
 
     return StreamingResponse(
-        safe_sse_stream(
-            inner(),
-            logger=logger,
-            error_detail="Failed to generate the Smart presentation. Please try again.",
-            on_error=rollback_stream_session,
-            error_metadata=smart_error_metadata,
+        billed_stream(
+            safe_sse_stream(
+                inner(),
+                logger=logger,
+                error_detail="Failed to generate the Smart presentation. Please try again.",
+                on_error=rollback_stream_session,
+                error_metadata=smart_error_metadata,
+            ),
+            presentation_id,
+            delivers=True,
         ),
         media_type="text/event-stream",
     )
@@ -3118,11 +3131,15 @@ async def stream_presentation(
         await sql_session.rollback()
 
     return StreamingResponse(
-        safe_sse_stream(
-            inner(),
-            logger=logger,
-            error_detail="Failed to generate presentation slides. Please try again.",
-            on_error=rollback_stream_session,
+        billed_stream(
+            safe_sse_stream(
+                inner(),
+                logger=logger,
+                error_detail="Failed to generate presentation slides. Please try again.",
+                on_error=rollback_stream_session,
+    ),
+            id,
+            delivers=True,
         ),
         media_type="text/event-stream",
     )
@@ -3293,6 +3310,9 @@ async def generate_presentation_handler(
     request_http: Optional[Request] = None,
     sql_session: AsyncSession = Depends(get_async_session),
 ):
+    # IA-1I: falhou, os créditos desta geração voltam.
+    attempt = GenerationAttempt(str(presentation_id))
+    current_generation.set(attempt)
     try:
         disconnect_checker = (
             request_http.is_disconnected if request_http is not None else None
@@ -3770,6 +3790,7 @@ async def generate_presentation_handler(
             response.model_dump(mode="json"),
         )
 
+        await settle_generation(str(presentation_id))
         return response
 
     except Exception as e:
@@ -3777,6 +3798,8 @@ async def generate_presentation_handler(
             traceback.print_exc()
             e = HTTPException(status_code=500, detail="Presentation generation failed")
 
+        if await refund_generation(attempt) and isinstance(e.detail, str):
+            e.detail = f"{e.detail} {NO_CHARGE_NOTE}"
         api_error_model = APIErrorModel.from_exception(e)
 
         # Triggering webhook on failure

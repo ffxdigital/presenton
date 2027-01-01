@@ -11,10 +11,11 @@ em log.
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import functools
 import logging
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Iterator, Optional
 
 from api.v1.auth.context import get_current_owner_id
@@ -29,6 +30,28 @@ logger = logging.getLogger(__name__)
 
 _main_loop: Optional[asyncio.AbstractEventLoop] = None
 _pending_tasks: set[asyncio.Task] = set()
+# Gravações pedidas por threads de trabalho.
+_pending_futures: set = set()
+
+
+@dataclass
+class GenerationAttempt:
+    """Uma etapa da geração em andamento; ver `services.billing.refunds`."""
+
+    generation_id: str
+    refunded: bool = False
+
+
+current_generation: contextvars.ContextVar[Optional[GenerationAttempt]] = (
+    contextvars.ContextVar("current_generation", default=None)
+)
+
+
+async def flush_usage() -> None:
+    """Espera os consumos já agendados chegarem ao banco."""
+    pending = [*_pending_tasks, *map(asyncio.wrap_future, list(_pending_futures))]
+    if pending:
+        await asyncio.wait(pending, timeout=10)
 
 
 def bind_event_loop(loop: Optional[asyncio.AbstractEventLoop] = None) -> None:
@@ -48,6 +71,9 @@ class UsageRecord:
     images: int = 0
     estimated: bool = False
     smart: bool = False
+    attempt: Optional[GenerationAttempt] = field(
+        default_factory=current_generation.get, compare=False
+    )
 
     @property
     def credits(self) -> float:
@@ -60,6 +86,9 @@ async def _persist(record: UsageRecord) -> None:
     from models.sql.usage_event import UsageEvent
     from services.database import async_session_maker
 
+    attempt = record.attempt
+    # Chegou depois da devolução: fica no histórico, sem descontar.
+    refunded = bool(attempt and attempt.refunded)
     try:
         async with async_session_maker() as session:
             session.add(
@@ -73,11 +102,13 @@ async def _persist(record: UsageRecord) -> None:
                     images=record.images,
                     estimated=record.estimated,
                     credits=record.credits,
+                    generation_id=attempt.generation_id if attempt else None,
+                    generation_outcome="refunded" if refunded else None,
                 )
             )
             crossing = None
             balance_after = 0.0
-            if record.owner_id is not None and record.credits > 0:
+            if not refunded and record.owner_id is not None and record.credits > 0:
                 from services.billing import notifications, wallet
 
                 balance_before = await wallet.get_balance(session, record.owner_id)
@@ -129,7 +160,9 @@ def record_usage(record: UsageRecord) -> None:
             _pending_tasks.add(task)
             task.add_done_callback(_pending_tasks.discard)
         else:
-            asyncio.run_coroutine_threadsafe(coroutine, target)
+            future = asyncio.run_coroutine_threadsafe(coroutine, target)
+            _pending_futures.add(future)
+            future.add_done_callback(_pending_futures.discard)
     except Exception:
         logger.warning("Falha ao agendar o registro de consumo", exc_info=True)
 

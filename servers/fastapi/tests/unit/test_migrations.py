@@ -1031,7 +1031,7 @@ def test_upgrade_adds_terms_acceptance_to_user_and_downgrade_removes_it(tmp_path
             row = connection.execute(
                 text('SELECT username, terms_accepted_at, terms_version FROM "user"')
             ).one()
-        assert version == migrations.REVISION_HEAD == migrations.REVISION_USER_TERMS_ACCEPTANCE
+        assert version == migrations.REVISION_HEAD
         assert {"terms_accepted_at", "terms_version"} <= columns
         assert tuple(row) == ("ana", None, None)
 
@@ -1070,5 +1070,30 @@ def test_rollback_keeps_a_newer_database_untouched(tmp_path, monkeypatch):
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
         assert version == "ffffffffffff"
+    finally:
+        engine.dispose()
+
+
+def test_upgrade_adds_generation_tracking_to_usage_events_and_downgrade_removes_it(
+    tmp_path, monkeypatch
+):
+    database_url = f"sqlite:///{tmp_path / 'usage.db'}"
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    migrations._run_migrations()
+    engine = create_engine(database_url)
+
+    def columns():
+        with engine.connect() as connection:
+            return {
+                row[1]
+                for row in connection.execute(text("PRAGMA table_info(usage_events)"))
+            }
+
+    try:
+        assert {"generation_id", "generation_outcome"} <= columns()
+        command.downgrade(
+            _alembic_config(database_url), migrations.REVISION_USER_TERMS_ACCEPTANCE
+        )
+        assert not {"generation_id", "generation_outcome"} & columns()
     finally:
         engine.dispose()

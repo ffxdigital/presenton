@@ -146,3 +146,15 @@ Não aplique `font-display` em `h1`/`h2` globais nem troque a cor do `body` pelo
 `normalize_provider_error` reconhece a falta de saldo antes das demais classificações: devolve 503 `provider_balance_exhausted` (não repetível) e chama `services/operator_alerts.py`, que envia o e-mail numa thread, no máximo um por hora por processo. A tela da apresentação usa o `code` do evento para mostrar a frase de instabilidade.
 
 Limites do logo, iguais no servidor (`utils/brand_kit.py`), na prévia e na camada do modo Inteligente (`lib/brand-kit.ts`): largura até 320 px; altura até 56 px na capa e no encerramento e 36 px nos internos (canvas 1280×720); a capa usa sempre o canto superior esquerdo.
+
+## Devolução de créditos de geração que falhou (IA-1I)
+
+`services/billing/refunds.py`. Cada `usage_event` guarda `generation_id` (id da apresentação) e `generation_outcome` (nulo em andamento, `delivered` ou `refunded`). Os fluxos SSE de roteiro e de slides passam por `billed_stream`; o preparo e a geração pela API, por `billed_generation` ou pelas mesmas funções. Falha: o que está em aberto é marcado num único `UPDATE ... RETURNING` (por isso não duplica) e vira um lote `refund`, que primeiro abate dívida de consumo acima do saldo e herda a validade do lote mais próximo de vencer. O evento de erro ganha `credits_refunded` só quando a devolução deu certo; se ela falhar, `operator_alerts` manda e-mail. Entrega completa marca `delivered`.
+
+Decisões e lacunas:
+
+- Conexão encerrada pelo navegador conta como cancelamento: nada volta na hora. O consumo fica em aberto e só volta se uma etapa seguinte da mesma apresentação falhar.
+- Reinício do servidor no meio da geração tem o mesmo efeito.
+- A tela tenta de novo sozinha. Se uma tentativa falha e a seguinte entrega, a pessoa paga só a última (o roteiro e a tentativa que falhou ficam de graça).
+- No modo Inteligente, os slides já salvos são reaproveitados na nova tentativa, sem novo custo.
+- Edições por chat, regeneração de um slide e templates personalizados ficam fora: não são geração de apresentação.

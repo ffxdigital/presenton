@@ -36,6 +36,26 @@ def _send(to: str, subject: str, body: str) -> None:
             _last_alert = None
 
 
+def alert_refund_failure(generation_id: str) -> Optional[threading.Thread]:
+    """IA-1I: a devolução de créditos falhou; alguém precisa acertar à mão."""
+    to = _recipient()
+    if not to:
+        logger.error("Alerta não enviado: defina PRESENTON_ALERT_EMAIL ou SMTP_FROM")
+        return None
+    body = (
+        f"A geração {generation_id} falhou e os créditos não foram devolvidos. "
+        "Confira o consumo dela e ajuste o saldo da conta.\n"
+    )
+    thread = threading.Thread(
+        target=lambda: asyncio.run(
+            mailer.send_email(to, "Rainha IA: devolução de créditos falhou", body)
+        ),
+        daemon=True,
+    )
+    thread.start()
+    return thread
+
+
 def alert_provider_balance() -> Optional[threading.Thread]:
     """Avisa por e-mail sem atrasar nem derrubar a requisição que falhou."""
     global _last_alert
