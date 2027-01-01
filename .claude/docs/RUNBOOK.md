@@ -12,7 +12,7 @@ Procedimentos recorrentes de operação, manutenção e diagnóstico. Documente 
 
 E-mails da homologação aparecem em `http://127.0.0.1:8025` (Mailpit). Nenhum `.env` é versionado.
 
-Para abrir a homologação de outra máquina da rede, ponha o IP do Mac em `PRESENTON_PUBLIC_URL` e `BILLING_PUBLIC_URL` no `.env.local` (ex.: `http://192.168.1.25:5001`; veja o IP com `ipconfig getifaddr en1`) e recrie o container com `--force-recreate development`. O host de `PRESENTON_PUBLIC_URL` entra no `allowedDevOrigins` do Next; sem isso, a página trava na tela azul inicial (log: `Blocked cross-origin request to Next.js dev resource`). O Mailpit continua só no loopback.
+Para abrir a homologação de outra máquina da rede, ponha o IP do Mac em `PRESENTON_PUBLIC_URL` e `BILLING_PUBLIC_URL` no `.env.local` (ex.: `http://192.168.1.25:5001`; veja o IP com `ipconfig getifaddr en1`) e recrie o container com `--force-recreate development`. O host de `PRESENTON_PUBLIC_URL` entra no `allowedDevOrigins` do Next; sem isso, a página trava na tela azul inicial (log: `Blocked cross-origin request to Next.js dev resource`). Se o IP do Mac mudar, a tela azul volta: atualize as duas variáveis e recrie o container. Logo após recriar, a tela "O serviço está iniciando" é esperada até o backend subir e some sozinha. O Mailpit continua só no loopback.
 
 ## Deploy e rollback
 
