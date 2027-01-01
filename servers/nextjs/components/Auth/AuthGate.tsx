@@ -29,6 +29,9 @@ type AuthStatus = {
   turnstile_site_key?: string | null;
 };
 
+// Intervalo entre as consultas enquanto o serviço de login não responde.
+const UNAVAILABLE_RECHECK_MS = 5000;
+
 const initialStatus: AuthStatus = {
   configured: false,
   authenticated: false,
@@ -39,6 +42,10 @@ const initialStatus: AuthStatus = {
 export default function AuthGate() {
   const [status, setStatus] = useState<AuthStatus>(initialStatus);
   const [isLoading, setIsLoading] = useState(true);
+  // Sem resposta do backend não sabemos se já existe administrador: nesse caso
+  // mostramos a indisponibilidade, nunca o cadastro inicial.
+  const [isUnavailable, setIsUnavailable] = useState(false);
+  const [isRechecking, setIsRechecking] = useState(false);
   const [isRedirecting, setIsRedirecting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasMetSplashDuration, setHasMetSplashDuration] = useState(false);
@@ -92,7 +99,7 @@ export default function AuthGate() {
   }, [isLoading, isRedirecting, status.authenticated]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || isLoading) {
+    if (typeof window === "undefined" || isLoading || isUnavailable) {
       return;
     }
     const params = new URLSearchParams(window.location.search);
@@ -108,10 +115,14 @@ export default function AuthGate() {
       }
       window.history.replaceState({}, "", window.location.pathname);
     }
-  }, [isLoading, status.authenticated, status.configured]);
+  }, [isLoading, isUnavailable, status.authenticated, status.configured]);
 
-  const refreshStatus = async () => {
-    setIsLoading(true);
+  const refreshStatus = async (isRecheck = false) => {
+    if (isRecheck) {
+      setIsRechecking(true);
+    } else {
+      setIsLoading(true);
+    }
 
     try {
       const response = await fetchWithStartupRetry(() =>
@@ -120,6 +131,8 @@ export default function AuthGate() {
           cache: "no-store",
           credentials: "include",
         }),
+        // A tela de indisponibilidade já repete a consulta por conta própria.
+        isRecheck ? [] : undefined,
       );
 
       if (!response.ok) {
@@ -127,6 +140,9 @@ export default function AuthGate() {
       }
 
       const data = (await response.json()) as AuthStatus;
+      if (typeof data?.configured !== "boolean") {
+        throw new Error("Could not load login state (unexpected response)");
+      }
       trackEvent(MixpanelEvent.Auth_Status_Checked, {
         configured: Boolean(data.configured),
         authenticated: Boolean(data.authenticated),
@@ -141,10 +157,15 @@ export default function AuthGate() {
         signup_enabled: Boolean(data.signup_enabled),
         turnstile_site_key: data.turnstile_site_key ?? null,
       });
+      setIsUnavailable(false);
     } catch (fetchError) {
+      setIsUnavailable(true);
+      if (isRecheck) {
+        return;
+      }
       console.warn(fetchError);
       trackEvent(MixpanelEvent.Auth_Status_Checked, {
-        configured: false,
+        configured: null,
         authenticated: false,
         auth_disabled: false,
         error_message: sanitizeAnalyticsError(
@@ -152,18 +173,28 @@ export default function AuthGate() {
           "Could not load login state"
         ),
       });
-      notify.error(
-        "Não foi possível carregar o login",
-        "Não foi possível conectar ao serviço de login. Atualize a página e tente novamente."
-      );
     } finally {
       setIsLoading(false);
+      setIsRechecking(false);
     }
   };
 
   useEffect(() => {
+    if (!isUnavailable || isRechecking) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      void refreshStatus(true);
+    }, UNAVAILABLE_RECHECK_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [isRechecking, isUnavailable]);
+
+  useEffect(() => {
     if (
       isLoading ||
+      isUnavailable ||
       isRedirecting ||
       status.authenticated ||
       !hasMetSplashDuration
@@ -177,6 +208,7 @@ export default function AuthGate() {
   }, [
     hasMetSplashDuration,
     isLoading,
+    isUnavailable,
     isRedirecting,
     status.authenticated,
     status.configured,
@@ -346,6 +378,28 @@ export default function AuthGate() {
     !hasMetSplashDuration
   ) {
     return <PresentonSplashLoader message="Preparando seu espaço de trabalho..." />;
+  }
+
+  if (isUnavailable) {
+    return (
+      <AuthLayout
+        title="O serviço está iniciando"
+        description={
+          <p role="status">
+            Ainda não conseguimos conectar ao serviço de login. Vamos tentar de
+            novo automaticamente em alguns segundos.
+          </p>
+        }
+      >
+        <Button size="lg" className="w-full"
+          type="button"
+          onClick={() => void refreshStatus(true)}
+          disabled={isRechecking}
+        >
+          {isRechecking ? "Verificando…" : "Tentar novamente"}
+        </Button>
+      </AuthLayout>
+    );
   }
 
   if (showForgot && status.signup_enabled && status.configured) {
