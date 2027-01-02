@@ -92,3 +92,10 @@ def test_review_route_is_blocked_without_credits_but_status_is_not():
 
     assert billable("/api/v1/ppt/review/91688d0d-db90-42d8-aad2-8042083573c0")
     assert not billable("/api/v1/ppt/review/status")
+
+
+def test_response_schema_is_accepted_by_strict_providers():
+    schema = reviewer._ReviewAnswer.model_json_schema()
+    for node in [schema, *schema["$defs"].values()]:
+        assert node["additionalProperties"] is False
+        assert sorted(node["required"]) == sorted(node["properties"])

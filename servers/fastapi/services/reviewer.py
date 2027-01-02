@@ -14,7 +14,7 @@ from html import unescape
 from typing import Optional
 
 from llmai.shared import JSONSchemaResponse, SystemMessage, UserMessage
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from services.configured_llm import resolve_configured_llm
 from utils.get_env import get_reviewer_env, get_reviewer_model_env
@@ -89,17 +89,22 @@ def slide_text(slide) -> str:
     return "\n".join(parts)
 
 
-class _Value(BaseModel):
+class _Strict(BaseModel):
+    # Saída estruturada estrita exige additionalProperties=false em todo objeto.
+    model_config = ConfigDict(extra="forbid")
+
+
+class _Value(_Strict):
     file: str
     value: str
 
 
-class _Difference(BaseModel):
+class _Difference(_Strict):
     item: str = Field(description="O que difere, em poucas palavras. Ex.: Arujá")
     values: list[_Value]
 
 
-class _ReviewAnswer(BaseModel):
+class _ReviewAnswer(_Strict):
     differences: list[_Difference]
     unsupported: list[str] = Field(
         description="Nomes ou datas dos slides que não estão nos arquivos nem no pedido"
