@@ -3,7 +3,7 @@
 O export só escreve o nome da fonte (`typeface="Poppins"`); quem abre o arquivo sem a
 fonte instalada vê uma substituição. Aqui cada fonte usada que existe no catálogo
 (`templates/assets/fonts.json`, famílias Google com licença OFL) vira um `.fntdata`
-(EOT v2.2 sem compressão, o mesmo cabeçalho que o PowerPoint grava) em `ppt/fonts/`,
+(EOT v2.1 sem compressão) em `ppt/fonts/`,
 registrado em `<p:embeddedFontLst>`. Normal e negrito vão sempre; itálico e negrito itálico só
 quando os slides os usam. Famílias variáveis ganham instâncias estáticas
 (400 e 700) via fontTools, porque o PowerPoint não entende eixos variáveis.
@@ -66,7 +66,7 @@ def _utf16(text: str) -> bytes:
 
 
 def ttf_to_eot(ttf_bytes: bytes) -> bytes:
-    """Envolve um TTF em EOT v2.2 sem compressão (cabeçalho igual ao que o PowerPoint grava)."""
+    """Envolve um TTF em EOT v2.1 sem compressão (cabeçalho igual ao que o PowerPoint grava)."""
     font = TTFont(io.BytesIO(ttf_bytes))
     os2, head = font["OS/2"], font["head"]
     panose = os2.panose
@@ -92,9 +92,8 @@ def ttf_to_eot(ttf_bytes: bytes) -> bytes:
         encoded = _utf16(text)
         body += b"\x00\x00" + struct.pack("<H", len(encoded)) + encoded
     body += b"\x00\x00" + struct.pack("<H", 0)  # RootString vazio
-    body += b"BSGP" + struct.pack("<I", 0x4E4) + b"\x00\x00" + struct.pack("<H", 0)  # RootStringCheckSum, EUDCCodePage, padding, assinatura
-    body += struct.pack("<II", 0, 0)  # EUDCFlags, EUDCFontSize
-    fixed = struct.pack("<I", 0x00020002) + struct.pack("<I", 0)  # versão 2.2, flags 0 = sem compressão
+    # 2.1 (receita que a Ana testou no PowerPoint): termina no RootString, sem os campos da 2.2.
+    fixed = struct.pack("<I", 0x00020001) + struct.pack("<I", 0)  # flags 0 = sem compressão
     total = 8 + len(fixed) + len(body) + len(ttf_bytes)
     return struct.pack("<II", total, len(ttf_bytes)) + fixed + bytes(body) + ttf_bytes
 
@@ -170,6 +169,17 @@ def _family_files(catalog_url: str, public_dir: Path) -> dict[str, bytes]:
     return files
 
 
+def _cannot_embed(data: bytes) -> str | None:
+    """Só TrueType cuja licença (OS/2 fsType) deixa incorporar."""
+    font = TTFont(io.BytesIO(data))
+    if "glyf" not in font:
+        return "not-truetype"
+    # 0x0002: licença restrita; 0x0200: só bitmap.
+    if font["OS/2"].fsType & 0x0202:
+        return "license-forbids-embedding"
+    return None
+
+
 def embed_fonts(
     pptx_bytes: bytes,
     catalog: dict[str, tuple[str, str]],
@@ -193,6 +203,10 @@ def embed_fonts(
             files = _family_files(entry[1], public_dir)
         except Exception as error:  # fonte ruim não pode derrubar o export
             skipped.append({"font": typeface, "reason": f"error:{type(error).__name__}"})
+            continue
+        reason = next(filter(None, map(_cannot_embed, files.values())), None)
+        if reason:
+            skipped.append({"font": typeface, "reason": reason})
             continue
         # Normal e negrito entram sempre, mesmo sem uso nos slides: quem negritar um
         # texto no PowerPoint recebe o negrito real da família, não um simulado.
@@ -251,7 +265,7 @@ def embed_fonts(
     else:
         anchor.addnext(font_list)
     presentation.set("embedTrueTypeFonts", "1")
-    presentation.set("saveSubsetFonts", "1")
+    presentation.set("saveSubsetFonts", "0")
 
     types = etree.fromstring(entries["[Content_Types].xml"])
     if not any(el.get("Extension", "").lower() == "fntdata" for el in types):

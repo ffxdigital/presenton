@@ -55,7 +55,7 @@ def test_eot_wraps_the_ttf_untouched_with_a_readable_header():
     eot = ttf_to_eot(ttf)
     header = parse_eot_header(eot)
     assert header["total"] == len(eot) and header["magic"] == 0x504C
-    assert header["version"] == 0x00020002 and header["flags"] == 0  # sem compressão
+    assert header["version"] == 0x00020001 and header["flags"] == 0  # sem compressão
     assert header["weight"] == 700 and header["names"][0] == "Poppins"
     assert header["font_data"] == ttf
 
@@ -179,3 +179,22 @@ def test_service_keeps_export_when_file_is_not_a_pptx(tmp_path, monkeypatch):
     summary = asyncio.run(_service()._embed_fonts(str(path)))
     assert summary["embedded"] == {} and "error" in summary
     assert path.read_bytes() == b"not a pptx"
+
+
+def test_restricted_license_and_non_truetype_are_not_embedded(monkeypatch):
+    from utils import font_embed
+
+    class Font(dict):
+        def __init__(self, fs_type, glyf=True):
+            super().__init__({"OS/2": type("OS2", (), {"fsType": fs_type})()})
+            if glyf:
+                self["glyf"] = object()
+
+    for font, expected in (
+        (Font(0), None),
+        (Font(0x0008), None),
+        (Font(0x0002), "license-forbids-embedding"),
+        (Font(0, glyf=False), "not-truetype"),
+    ):
+        monkeypatch.setattr(font_embed, "TTFont", lambda _data, font=font: font)
+        assert font_embed._cannot_embed(b"") == expected
