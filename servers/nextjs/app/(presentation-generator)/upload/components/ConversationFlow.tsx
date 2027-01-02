@@ -4,6 +4,9 @@
 // pergunta já traz a resposta sugerida marcada. O estado (UploadPage) continua
 // sendo o mesmo de antes; aqui só muda COMO o usuário informa cada parâmetro.
 
+import { RoleMessage } from "@/components/team/RoleMessage";
+import { TeamBar } from "@/components/team/TeamBar";
+import { useTeam } from "@/components/team/useTeam";
 import {
   useCallback,
   useEffect,
@@ -454,7 +457,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                 </div>
                 {briefError && (
                   <div role="alert">
-                    <AnaBubble testId="ana-bubble-error">{briefError}</AnaBubble>
+                    <RoleMessage role="atendimento" testId="ana-bubble-error">{briefError}</RoleMessage>
                   </div>
                 )}
                 <div className="sm:ml-[52px]">
@@ -474,10 +477,10 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       case "attachments":
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble testId="ana-bubble-attachments">
+            <RoleMessage role="atendimento" testId="ana-bubble-attachments">
               Tem algum material que me ajude a criar o conteúdo? Word, planilha, PDF
               ou outra apresentação. Pode anexar aqui.
-            </AnaBubble>
+            </RoleMessage>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
                 <SupportingDoc files={files} onFilesChange={onFilesChange} />
@@ -508,9 +511,9 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         const languageList = Object.values(LanguageType);
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>
+            <RoleMessage role="atendimento">
               {sizeQuestion(config.prompt, formatLanguageLabel(isActive || !sizeConfirmed ? suggestedLanguage : languageNow).toLowerCase())}
-            </AnaBubble>
+            </RoleMessage>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
                 {adjustingSize ? (
@@ -584,7 +587,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
       case "tone":
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>Que tom combina mais com essa apresentação?</AnaBubble>
+            <RoleMessage role="atendimento">Que tom combina mais com essa apresentação?</RoleMessage>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]">
                 <div className="grid gap-2" role="group" aria-label="Tom da apresentação">
@@ -645,7 +648,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         const kit = visualData.kit;
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>Agora o visual. Quer usar o da sua empresa ou escolher um pronto?</AnaBubble>
+            <RoleMessage role="atendimento">Agora o visual. Quer usar o da sua empresa ou escolher um pronto?</RoleMessage>
             {isActive ? (
               <div className="space-y-3 sm:ml-[52px]" data-testid="flow-visual">
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -739,7 +742,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
         const reason = visualBlock ?? blockReason;
         return (
           <div className="space-y-4" key={name} ref={isActive ? activeRef : undefined}>
-            <AnaBubble>Pronto. Confere se está tudo certo.</AnaBubble>
+            <RoleMessage role="atendimento">Pronto. Confere se está tudo certo.</RoleMessage>
             {isActive && (
               <div className="space-y-3 sm:ml-[52px]" data-testid="flow-summary">
                 <ul className="divide-y divide-[#E3E6EB] rounded-2xl border border-[#E3E6EB] bg-white">
@@ -766,7 +769,7 @@ export default function ConversationFlow(props: ConversationFlowProps) {
                 </ul>
                 {reason && (
                   <div role="alert">
-                    <AnaBubble testId="ana-bubble-block">{reason}</AnaBubble>
+                    <RoleMessage role="atendimento" testId="ana-bubble-block">{reason}</RoleMessage>
                   </div>
                 )}
                 <Button size="lg" className="w-full min-h-14"
@@ -785,8 +788,13 @@ export default function ConversationFlow(props: ConversationFlowProps) {
     }
   };
 
+  const team = useTeam();
+
   return (
     <div className="relative mx-auto w-full max-w-[600px] px-4 font-manrope" data-testid="conversation-flow">
+      <div className="sticky top-2 z-30 mb-6">
+        <TeamBar reviewer={team.reviewer === true} color={team.color} done={0} active="atendimento" />
+      </div>
       <div role="log" aria-live="polite" className="space-y-6">
         {steps.slice(0, reached + 1).map((name, index) => renderStep(name, index))}
       </div>

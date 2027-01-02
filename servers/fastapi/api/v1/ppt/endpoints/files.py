@@ -152,8 +152,10 @@ async def decompose_files(
 
     response = []
     for index, parsed_doc in enumerate(parsed_documents):
+        # O nome original fica no caminho: o Revisor cita o arquivo.
         file_path = TEMP_FILE_SERVICE.create_temp_file_path(
-            f"{uuid.uuid4()}.txt", temp_dir
+            f"{os.path.basename(other_files[index])}.txt",
+            TEMP_FILE_SERVICE.create_temp_dir(str(uuid.uuid4())),
         )
         parsed_doc = parsed_doc.replace("<br>", "\n")
         with open(file_path, "w", encoding="utf-8") as text_file:

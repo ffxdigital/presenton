@@ -570,3 +570,11 @@ def get_welcome_credits_days() -> int:
         return max(int((_getenv("WELCOME_CREDITS_DAYS") or "7").strip()), 1)
     except ValueError:
         return 7
+
+
+def get_reviewer_env():
+    return os.getenv("PRESENTON_REVIEWER")
+
+
+def get_reviewer_model_env():
+    return os.getenv("PRESENTON_REVIEWER_MODEL")
