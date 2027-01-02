@@ -67,3 +67,7 @@ test("IA-1H: as telas mostram a equipe", async () => {
 test("IA-1H: roteiro vazio não marca o Redator como concluído", async () => {
   assert.match(await read("components/team/OutlineTeam.tsx"), /ready \? 3 : 1/);
 });
+
+test("IA-1H: no celular os nomes da barra não encostam um no outro", async () => {
+  assert.match(await read("components/team/TeamBar.tsx"), /max-w-full truncate text-\[10px\]/);
+});

@@ -50,7 +50,7 @@ export function TeamBar({
                 <Check aria-label="concluído" className="absolute -right-3 -top-1 h-3 w-3" strokeWidth={3} />
               )}
             </span>
-            <span className={`truncate text-[11px] ${state === "active" ? "font-bold" : "font-medium"}`}>
+            <span className={`max-w-full truncate text-[10px] tracking-tight sm:text-[11px] sm:tracking-normal ${state === "active" ? "font-bold" : "font-medium"}`}>
               {role.short}
             </span>
           </li>
