@@ -161,6 +161,6 @@ Decisões e lacunas:
 
 ## Equipe de agentes no chat e Revisor (IA-1H)
 
-A equipe é apresentação na tela (`lib/team.ts`, `components/team/`): o estado de cada agente vem do andamento que o app já conhece (arquivos e roteiro, slides recebidos sobre os pedidos, Kit aplicado). Passagens são texto pronto, sem chamada de IA. Etapa só aparece concluída com resultado: roteiro vazio não marca o Redator.
+A equipe é apresentação na tela (`lib/team.ts`, `components/team/`): o estado de cada agente vem do andamento que o app já conhece (arquivos e roteiro, slides recebidos sobre os pedidos, Kit aplicado). Passagens são texto pronto, sem chamada de IA. Etapa só aparece concluída com resultado: roteiro vazio não marca o Redator. No celular os nomes não são cortados.
 
 O Revisor é real e separado: `POST /api/v1/ppt/review/{id}`, chamado pela tela quando os slides terminam (`services/reviewer.py`). A contagem e a conferência de números são feitas em código; uma chamada de IA, com esquema estrito, aponta diferenças entre arquivos, e só ficam as que têm cada valor no texto do arquivo citado. A chamada é medida e cobrada como as outras; se falhar, é devolvida. O resultado não é salvo: ao recarregar a página ele não volta. A geração pela API não é revisada. Os anexos vivem em pasta temporária: depois de um reinício o Revisor avisa que não conseguiu abri-los.

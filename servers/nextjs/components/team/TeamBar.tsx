@@ -29,8 +29,7 @@ export function TeamBar({
     <ol
       aria-label="Equipe de agentes"
       data-testid="team-bar"
-      className="grid w-full rounded-2xl border border-[#E3E6EB] bg-white/95 px-1 py-2 shadow-sm backdrop-blur"
-      style={{ gridTemplateColumns: `repeat(${roles.length}, minmax(0, 1fr))` }}
+      className="flex w-full justify-between rounded-2xl border border-[#E3E6EB] bg-white/95 px-2 py-2 shadow-sm backdrop-blur"
     >
       {roles.map((role, index) => {
         const Icon = ROLE_ICONS[role.id];
@@ -41,7 +40,7 @@ export function TeamBar({
             key={role.id}
             data-state={state}
             aria-current={state === "active" ? "step" : undefined}
-            className="flex min-w-0 flex-col items-center gap-1"
+            className="flex flex-col items-center gap-1"
             style={{ color: tint }}
           >
             <span className="relative">
@@ -50,7 +49,7 @@ export function TeamBar({
                 <Check aria-label="concluído" className="absolute -right-3 -top-1 h-3 w-3" strokeWidth={3} />
               )}
             </span>
-            <span className={`max-w-full truncate text-[10px] tracking-tight sm:text-[11px] sm:tracking-normal ${state === "active" ? "font-bold" : "font-medium"}`}>
+            <span className={`whitespace-nowrap text-[10px] tracking-tight sm:text-[11px] sm:tracking-normal ${state === "active" ? "font-bold" : "font-medium"}`}>
               {role.short}
             </span>
           </li>
