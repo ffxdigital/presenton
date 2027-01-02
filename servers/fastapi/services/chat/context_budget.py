@@ -14,14 +14,11 @@ from pydantic import BaseModel
 
 
 CONTEXT_ERROR_DETAIL = (
-    "The AI editor could not fit this request within the model's context window. "
-    "Try a smaller edit or a model with a larger context window. For a custom "
-    "deployment, set LLM_CONTEXT_WINDOW to its deployed token limit."
+    "O pedido ficou grande demais para o editor de IA. Tente uma alteração menor."
 )
 TRUNCATED_ERROR_DETAIL = (
-    "The AI response was incomplete, so edits from that response were not applied. "
-    "Try a smaller edit or increase Max output tokens in Advanced Settings. "
-    "Earlier successful edits in this turn are still saved."
+    "A resposta da IA veio incompleta e as alterações dela não foram aplicadas. "
+    "Tente uma alteração menor. As anteriores continuam salvas."
 )
 
 

@@ -1,30 +1,6 @@
 import type { ChatStreamTrace } from "../../../services/api/chat";
 import type { AssistantActivity } from "./chat-types";
 
-const TOOL_LABELS: Record<string, string> = {
-  addOutline: "Adição de estrutura",
-  updateOutline: "Edição de estrutura",
-  deleteOutline: "Remoção de estrutura",
-  addNewSlide: "Adição de slide em branco",
-  addNewSlideLayout: "Adição de slide com layout",
-  getAvailableLayouts: "Busca de layouts",
-  getTemplateSummary: "Leitura do template",
-  readSourceDocuments: "Leitura dos documentos de origem",
-  searchSlide: "Busca de slides",
-  getSlideAtIndex: "Leitura do slide",
-  saveSlide: "Salvamento do slide",
-  updateSlide: "Atualização do slide",
-  deleteSlide: "Remoção do slide",
-  addElement: "Adição de elemento",
-  updateElement: "Atualização de elemento",
-  deleteElement: "Remoção de elemento",
-  addComponent: "Adição de componente",
-  createComponent: "Criação de componente",
-  updateComponent: "Atualização de componente",
-  deleteComponent: "Remoção de componente",
-  generateAssets: "Geração de recursos",
-};
-
 export const MUTATING_TOOLS = new Set([
   "addOutline",
   "updateOutline",
@@ -62,16 +38,10 @@ export const SLIDE_FOCUS_TOOLS = new Set([
 export const SLIDE_FOCUS_STATUSES = new Set(["start"]);
 export const MIN_SLIDE_FOCUS_DWELL_MS = 700;
 
-const getToolLabel = (tool?: string) => {
-  if (!tool) return "";
-  return TOOL_LABELS[tool] ?? tool;
-};
-
-const humanizeTraceMessage = (message: string, tool?: string) => {
-  const trimmed = message.trim();
-  if (!trimmed) return "";
-
-  const lower = trimmed.toLowerCase();
+// IA-1L: a tela só mostra texto conhecido, em português. Mensagem nova ou
+// técnica do servidor nunca é repetida para o cliente.
+const translateTraceMessage = (message: string): string | undefined => {
+  const lower = message.trim().toLowerCase();
   const exactMessages: Record<string, string> = {
     "reading deck context": "Revisando o contexto da apresentação.",
     "reading the presentation outline": "Lendo a estrutura da apresentação.",
@@ -96,27 +66,14 @@ const humanizeTraceMessage = (message: string, tool?: string) => {
     "updating template content": "Atualizando o conteúdo do template.",
     "deleting the template component": "Excluindo o componente selecionado.",
     "swapping component variant": "Trocando a variante do componente.",
+    "finalizing response": "Finalizando a resposta.",
+    "saving chat": "Salvando a conversa.",
   };
-  if (exactMessages[lower]) return exactMessages[lower];
-
-  if (lower.startsWith("using tools:")) {
-    const toolNames = trimmed
-      .slice("using tools:".length)
-      .split(",")
-      .map((entry) => entry.trim())
-      .filter(Boolean)
-      .map((entry) => getToolLabel(entry));
-    return toolNames.length === 0
-      ? "Planejando o próximo passo."
-      : "Escolhendo a melhor forma de ajudar.";
-  }
-  if (lower.includes("found requested data")) {
-    return tool === "getSlideAtIndex"
-      ? "Detalhes do slide solicitado encontrados."
-      : "Informações solicitadas encontradas.";
-  }
-  return trimmed;
+  return exactMessages[lower];
 };
+
+export const humanizeStatus = (status: string) =>
+  translateTraceMessage(status) ?? "Trabalhando nisso.";
 
 export const inferStatusState = (
   status: string,
@@ -193,61 +150,40 @@ const humanActivityForTool = (
   }
 };
 
+const traceLabel = (trace: ChatStreamTrace): string | null => {
+  // Resumo do raciocínio do modelo: texto livre, fica fora da tela.
+  if (trace.kind === "model_note") return null;
+  if (trace.kind === "limit") return "Finalizando a resposta.";
+  if (trace.kind === "tool_plan") return "Escolhendo a melhor forma de ajudar.";
+  if (trace.status === "error") return "Não consegui concluir essa etapa.";
+  const known = translateTraceMessage(trace.message ?? "");
+  if (known) return known;
+  if (!trace.tool) return null;
+  return humanActivityForTool(
+    trace.tool,
+    trace.status === "success" ? "success" : "start",
+  );
+};
+
 export const formatTraceActivity = (
   trace: ChatStreamTrace,
 ): Omit<AssistantActivity, "id"> | null => {
-  if (typeof trace.message === "string" && trace.message.trim().length > 0) {
-    return {
-      label: humanizeTraceMessage(trace.message, trace.tool),
-      kind: trace.kind,
-      round: trace.round,
-      tool: trace.tool,
-      state:
-        trace.status === "error"
-          ? "error"
-          : trace.status === "success"
-            ? "success"
-            : trace.status === "ready" || trace.status === "info"
-              ? "info"
-              : "running",
-    };
-  }
-  if (trace.tool && trace.status === "start") {
-    return {
-      label: humanActivityForTool(trace.tool, "start"),
-      kind: trace.kind,
-      round: trace.round,
-      tool: trace.tool,
-      state: "running",
-    };
-  }
-  if (trace.tool && trace.status === "success") {
-    return {
-      label: humanActivityForTool(trace.tool, "success"),
-      kind: trace.kind,
-      round: trace.round,
-      tool: trace.tool,
-      state: "success",
-    };
-  }
-  if (trace.tool && trace.status === "error") {
-    return {
-      label: "Não consegui concluir essa etapa.",
-      kind: trace.kind,
-      round: trace.round,
-      tool: trace.tool,
-      state: "error",
-    };
-  }
-  if (trace.kind === "tool_plan" && Array.isArray(trace.tools) && trace.tools.length) {
-    return {
-      label: "Planejando o próximo passo.",
-      kind: trace.kind,
-      round: trace.round,
-      state: "info",
-    };
-  }
-  return null;
+  const label = traceLabel(trace);
+  if (!label) return null;
+  return {
+    label,
+    kind: trace.kind,
+    round: trace.round,
+    tool: trace.tool,
+    state:
+      trace.status === "error"
+        ? "error"
+        : trace.status === "success"
+          ? "success"
+          : trace.status === "start"
+            ? "running"
+            : "info",
+  };
 };
 
 export const readTraceSlideIndex = (trace: ChatStreamTrace) => {

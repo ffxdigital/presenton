@@ -58,7 +58,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LLM_PROVIDERS } from "@/utils/providerConstants";
 import type { AppDispatch, RootState } from "@/store/store";
 import {
   clearChatHtmlSelection,
@@ -69,7 +68,6 @@ import {
 
 import {
   editorQuickPrompts,
-  getSelectedTextModel,
   outlineEditorQuickPrompts,
   outlineQuickPromptGroups,
   outlineQuickPrompts,
@@ -113,6 +111,7 @@ import {
 } from "./chat/chat-utils";
 import {
   formatTraceActivity,
+  humanizeStatus,
   inferStatusState,
   isAbortError,
   MIN_SLIDE_FOCUS_DWELL_MS,
@@ -496,14 +495,6 @@ const Chat = ({
   onBlankSlidePromptConsumed,
 }: ChatProps) => {
   const dispatch = useDispatch<AppDispatch>();
-  const llmConfig = useSelector(
-    (state: RootState) => state.userConfig.llm_config,
-  );
-  const selectedTextModel =
-    getSelectedTextModel(llmConfig)?.trim() ||
-    LLM_PROVIDERS[llmConfig.LLM || "openai"]?.label ||
-    llmConfig.LLM ||
-    "AI model";
   const chatHtmlSelection = useSelector(
     (state: RootState) => state.presentationGeneration.chatHtmlSelection,
   );
@@ -1791,7 +1782,7 @@ const Chat = ({
           },
           onStatus: (status) => {
             appendAssistantActivity(assistantMessageId, {
-              label: status,
+              label: humanizeStatus(status),
               state: inferStatusState(status),
             });
           },
@@ -2388,11 +2379,8 @@ const Chat = ({
                     className="flex flex-col gap-[10px] px-3 py-4 font-manrope [overflow-wrap:anywhere] [word-break:break-word]"
                   >
                     <div className="flex min-h-[17px] items-center">
-                      <p
-                        className="min-w-0 max-w-full truncate text-xs font-bold leading-[normal] text-[#333333]"
-                        title={selectedTextModel}
-                      >
-                        {selectedTextModel}
+                      <p className="min-w-0 max-w-full truncate text-xs font-bold leading-[normal] text-[#333333]">
+                        Rainha IA
                       </p>
                     </div>
 
