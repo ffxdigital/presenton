@@ -162,7 +162,7 @@ Use the available tools to inspect and edit the current presentation.
 # Final Reply Rules:
 - Final replies should be one or two short human-facing sentences.
 - Mention what changed and where.
-- Do not include raw tool names unless needed for an error.
+- Never mention AI model or provider names, tool names or internal indexes; refer to slides by their number, starting at 1.
 - If blocked, say exactly what blocked the work and what information is needed.
 """
 
@@ -220,6 +220,7 @@ slide.html_content; they are not template JSON slides.
 - Use one or two short sentences stating what changed and on which slide(s).
 - Do not claim success unless the save/delete tool confirmed it.
 - If blocked, state the exact validation or missing-information problem.
+- Never mention AI model or provider names, tool names or internal indexes; refer to slides by their number, starting at 1.
 
 The deck cannot exceed {MAX_NUMBER_OF_SLIDES} slides.
 """

@@ -76,6 +76,11 @@ class ChatTurnResult:
 ChatStreamEventType = Literal["chunk", "complete", "status", "trace"]
 ChatStreamEventValue = str | ChatTurnResult | dict[str, Any]
 
+NO_RESPONSE_MESSAGE = "Não consegui gerar uma resposta para esse pedido."
+TOOL_LIMIT_MESSAGE = (
+    "Fiz várias alterações, mas não consegui fechar a resposta. "
+    "Confira os slides e, se faltar algo, me peça de novo."
+)
 
 class PresentationChatService:
     def __init__(
@@ -234,7 +239,7 @@ class PresentationChatService:
             if not response_text and completion_chunk:
                 response_text = extract_text(getattr(completion_chunk, "content", None))
             if not response_text:
-                response_text = "I could not generate a response for that request."
+                response_text = NO_RESPONSE_MESSAGE
 
             if not round_content_chunks:
                 yield "chunk", response_text
@@ -259,7 +264,7 @@ class PresentationChatService:
                 response_text = self._build_tool_limit_fallback(last_tool_results)
             yield "chunk", response_text
 
-        final_response_text = response_text or "I could not generate a response for that request."
+        final_response_text = response_text or NO_RESPONSE_MESSAGE
         if response_text is None:
             yield "chunk", final_response_text
 
@@ -278,11 +283,11 @@ class PresentationChatService:
         attachments: list[ChatAttachment] | None = None,
     ) -> tuple[uuid.UUID, list[Message], str]:
         if not (user_message or "").strip():
-            raise HTTPException(status_code=400, detail="Message is required")
+            raise HTTPException(status_code=400, detail="Escreva uma mensagem.")
 
         presentation = await self._sql_session.get(PresentationModel, self._presentation_id)
         if not presentation:
-            raise HTTPException(status_code=404, detail="Presentation not found")
+            raise HTTPException(status_code=404, detail="Apresentação não encontrada.")
         if presentation.generation_mode != self._presentation_type:
             raise HTTPException(
                 status_code=400,
@@ -389,9 +394,7 @@ class PresentationChatService:
                 pass
 
             if not response.tool_calls:
-                response_text = extract_text(response.content) or (
-                    "I could not generate a response for that request."
-                )
+                response_text = extract_text(response.content) or NO_RESPONSE_MESSAGE
                 return response_text, called_tools
 
             called_tools.extend([tool_call.name for tool_call in response.tool_calls])
@@ -599,7 +602,7 @@ class PresentationChatService:
         attachment_list = ", ".join(
             cls._attachment_display_name(attachment) for attachment in attachments
         )
-        return f"{display_message}\n\nAttached files: {attachment_list}"
+        return f"{display_message}\n\nArquivos anexados: {attachment_list}"
 
     async def _build_attachment_context(
         self,
@@ -847,22 +850,9 @@ class PresentationChatService:
 
     @staticmethod
     def _build_tool_limit_fallback(last_tool_results: list[dict[str, Any]]) -> str:
-        for entry in reversed(last_tool_results):
-            if not isinstance(entry, dict):
-                continue
-            if not entry.get("ok"):
-                continue
-            result = entry.get("result")
-            if not isinstance(result, dict):
-                continue
-            message = result.get("message")
-            if isinstance(message, str) and message.strip():
-                return message.strip()
-
-        return (
-            "I completed several tool operations but could not finalize the response "
-            "within the tool limit. Please ask a follow-up and I will continue."
-        )
+        # A mensagem da ferramenta é técnica ("Slide at index 4...") e não vai
+        # para o cliente (IA-1L).
+        return TOOL_LIMIT_MESSAGE
 
     @staticmethod
     def _summarize_tool_result(tool_name: str, tool_result: dict[str, Any]) -> str:
