@@ -63,3 +63,7 @@ test("IA-1H: as telas mostram a equipe", async () => {
   assert.match(await read("app/(presentation-generator)/outline/components/OutlinePage.tsx"), /<OutlineTeam/);
   assert.match(await read("app/(presentation-generator)/presentation/components/PresentationPage.tsx"), /<GenerationTeam/);
 });
+
+test("IA-1H: roteiro vazio não marca o Redator como concluído", async () => {
+  assert.match(await read("components/team/OutlineTeam.tsx"), /ready \? 3 : 1/);
+});

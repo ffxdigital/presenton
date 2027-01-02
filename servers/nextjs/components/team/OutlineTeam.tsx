@@ -6,7 +6,7 @@ import { useTeam } from "@/components/team/useTeam";
 import { handoffsUpTo } from "@/lib/team";
 
 /** Roteiro: o Analista prepara o material e o Redator escreve. */
-export function OutlineTeam({ streaming, slide }: { streaming: boolean; slide: number }) {
+export function OutlineTeam({ streaming, slide, ready }: { streaming: boolean; slide: number; ready: boolean }) {
   const { reviewer, color } = useTeam();
   if (reviewer === null) return null;
   const writing = slide >= 0;
@@ -16,7 +16,7 @@ export function OutlineTeam({ streaming, slide }: { streaming: boolean; slide: n
       <TeamBar
         reviewer={reviewer}
         color={color}
-        done={streaming ? (writing ? 2 : 1) : 3}
+        done={streaming ? (writing ? 2 : 1) : ready ? 3 : 1}
         active={streaming ? role : undefined}
       />
       {streaming && (

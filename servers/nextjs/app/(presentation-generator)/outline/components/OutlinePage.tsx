@@ -505,6 +505,7 @@ const OutlinePage: React.FC = () => {
               <OutlineTeam
                 streaming={streamState.isLoading || streamState.isStreaming}
                 slide={streamState.highestActiveIndex}
+                ready={(outlines?.length ?? 0) > 0}
               />
               <div className="motion-enter">
                 <OutlinePromptBar
