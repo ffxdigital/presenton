@@ -1,4 +1,5 @@
 "use client";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import { Button } from "@/components/ui/button";
 import {
   Play,
@@ -119,6 +120,7 @@ const PresentationHeader = ({
   const titleBlurIntentRef = useRef<"none" | "save" | "cancel">("none");
 
   const pathname = usePathname();
+  const isAdmin = useIsAdmin();
   const dispatch = useDispatch();
 
   const {
@@ -621,7 +623,7 @@ const PresentationHeader = ({
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
-          {generationMode === "smart" && generationMetrics ? (
+          {isAdmin && generationMode === "smart" && generationMetrics ? (
             <StreamingGenerationMetrics metrics={generationMetrics} />
           ) : null}
           {isPresentationSaving && (
