@@ -6,7 +6,7 @@ from sqlmodel import select
 
 from models.sql.presentation import PresentationModel
 from models.sql.slide import SlideModel
-from services.billing.refunds import billed_generation
+from services.billing.metering import free_of_charge
 from services.database import get_async_session
 from services.reviewer import is_reviewer_enabled, review_presentation
 
@@ -34,6 +34,6 @@ async def review(id: uuid.UUID, sql_session: AsyncSession = Depends(get_async_se
     )
     if not slides:
         raise HTTPException(409, "A apresentação ainda não tem slides")
-    # Revisão que falha não é cobrada; os slides já entregues continuam pagos.
-    async with billed_generation(id, delivers=True):
+    # IA-1J: o Revisor não desconta créditos; os tokens ficam registrados para medir o custo.
+    with free_of_charge():
         return await review_presentation(presentation, slides)

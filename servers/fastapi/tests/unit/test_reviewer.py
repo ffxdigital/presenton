@@ -2,7 +2,6 @@ import asyncio
 from types import SimpleNamespace
 
 from services import reviewer
-from services.billing.enforcement import _BILLABLE_PATTERNS
 
 SOURCES = [
     ("relatorio.docx", "Arujá atingiu 84% da meta. Receita de 1.250 mil em 2026."),
@@ -86,16 +85,25 @@ def test_names_and_flag(monkeypatch):
     assert reviewer.is_reviewer_enabled() is True
 
 
-def test_review_route_is_blocked_without_credits_but_status_is_not():
-    def billable(path):
-        return any(p.match(path) for p in _BILLABLE_PATTERNS)
-
-    assert billable("/api/v1/ppt/review/91688d0d-db90-42d8-aad2-8042083573c0")
-    assert not billable("/api/v1/ppt/review/status")
-
-
 def test_response_schema_is_accepted_by_strict_providers():
     schema = reviewer._ReviewAnswer.model_json_schema()
     for node in [schema, *schema["$defs"].values()]:
         assert node["additionalProperties"] is False
         assert sorted(node["required"]) == sorted(node["properties"])
+
+
+def test_review_records_usage_without_charging():
+    from services.billing import metering
+    from services.billing.enforcement import is_billable_path
+
+    def record():
+        return metering.UsageRecord(
+            kind="llm", owner_id=None, provider="anthropic", model="m",
+            input_tokens=9000, output_tokens=1000,
+        )
+
+    with metering.free_of_charge():
+        free = record()
+    assert free.credits == 0 and free.input_tokens == 9000
+    assert record().credits > 0
+    assert not is_billable_path("/api/v1/ppt/review/00000000-0000-0000-0000-000000000000")

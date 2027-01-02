@@ -23,7 +23,6 @@ _BILLABLE_PATTERNS = tuple(
         r"^/api/v1/ppt/presentation/[^/]+/regenerate$",
         r"^/api/v1/ppt/presentation/stream/[^/]+$",
         r"^/api/v1/ppt/outlines/stream/[^/]+$",
-        r"^/api/v1/ppt/review/[0-9a-fA-F-]{36}$",
         r"^/api/v1/ppt/slide/edit(-html)?$",
         r"^/api/v1/ppt/chat/message(/stream)?$",
         r"^/api/v1/ppt/template/(async|layouts/generate|generate-blocks)$",

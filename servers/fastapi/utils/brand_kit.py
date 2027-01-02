@@ -549,6 +549,22 @@ def pick_logo_variant(
     return second if chosen[second] else None
 
 
+def pick_closing_logo(
+    background: str, light: Optional[str], dark: Optional[str]
+) -> tuple[Optional[str], bool]:
+    """(variante, precisa de base clara) para o encerramento (IA-1J).
+
+    Fundo escuro ou colorido pede o logo claro; sem ele, o logo escuro vai sobre uma base.
+    Só fundo quase branco recebe o logo escuro direto.
+    """
+    hex_color = _normalize_hex(background) or DEFAULT_BACKGROUND
+    if contrast_ratio(hex_color, "#FFFFFF") < 1.5:
+        return ("light" if light else "dark" if dark else None), False
+    if dark:
+        return "dark", False
+    return ("light", True) if light else (None, False)
+
+
 def brand_logo_element(theme: Any, cover: bool = False) -> Optional[dict[str, Any]]:
     """Elemento ``image`` do logo para o ``ui`` de um slide, ou None.
 
@@ -782,7 +798,7 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
         }
     ]
     logo = theme.get("logo") if isinstance(theme.get("logo"), dict) else {}
-    variant = pick_logo_variant(primary, logo.get("light"), logo.get("dark"))
+    variant, plate = pick_closing_logo(primary, logo.get("light"), logo.get("dark"))
     top = 250
     if variant is not None:
         size = (logo.get("size") or {}).get(variant)
@@ -791,6 +807,25 @@ def brand_closing_slide_ui(theme: Any) -> Optional[dict[str, Any]]:
         except (TypeError, ValueError, IndexError):
             width, height = LOGO_BOX_WIDTH, LOGO_BOX_HEIGHT
         width, height = fit_logo_box(width, height)
+        if plate:
+            left = (SLIDE_WIDTH - width) / 2 - 24
+            upper = 200 - height / 2 - 16
+            right, lower = left + width + 48, upper + height + 32
+            elements.append(
+                {
+                    "type": "vector",
+                    "shape": "polygon",
+                    "points": [
+                        {"x": left, "y": upper},
+                        {"x": right, "y": upper},
+                        {"x": right, "y": lower},
+                        {"x": left, "y": lower},
+                    ],
+                    "closed": True,
+                    "fill": {"color": "#FFFFFF"},
+                    "decorative": True,
+                }
+            )
         elements.append(
             {
                 "type": "image",
