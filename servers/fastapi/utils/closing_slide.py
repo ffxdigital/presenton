@@ -119,7 +119,7 @@ def build_smart_closing_slide(theme: Any, language: Optional[str]) -> dict[str, 
     Usa a cor principal do tema quando existe e escolhe o texto pelo contraste; o logo do kit
     entra quando há um que contraste com o fundo. Acabamento visual fica para a etapa 2.
     """
-    from utils.brand_kit import _theme_colors, _theme_font_name, pick_logo_variant
+    from utils.brand_kit import _theme_colors, _theme_font_name, pick_closing_logo
 
     from utils.text_contrast import readable_text_on
 
@@ -132,12 +132,13 @@ def build_smart_closing_slide(theme: Any, language: Optional[str]) -> dict[str, 
     logo_markup = ""
     if isinstance(theme, dict) and isinstance(theme.get("logo"), dict):
         logo = theme["logo"]
-        variant = pick_logo_variant(background, logo.get("light"), logo.get("dark"))
+        variant, plate = pick_closing_logo(background, logo.get("light"), logo.get("dark"))
         source = logo.get(variant) if variant else None
         if isinstance(source, str) and source:
+            base = "background:#FFFFFF;padding:16px 24px;border-radius:12px;" if plate else ""
             logo_markup = (
                 f'<img src="{html_module.escape(source, quote=True)}" alt="" '
-                'style="max-height:96px;max-width:320px;object-fit:contain;margin-bottom:40px">'
+                f'style="{base}max-height:96px;max-width:320px;object-fit:contain;margin-bottom:40px">'
             )
 
     safe_family = family.replace("'", "").replace('"', "").replace(";", "")

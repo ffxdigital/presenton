@@ -161,7 +161,7 @@ Decisões e lacunas:
 
 ## Geração Inteligente sem travar e Revisor sem cobrança (IA-1J)
 
-`generate_smart_presentation` define o teto de saída no Claude (`SMART_ANTHROPIC_MAX_OUTPUT_TOKENS`, salvo `LLM_MAX_OUTPUT_TOKENS`), encerra após `SMART_MAX_EMPTY_ATTEMPTS` tentativas sem slide novo e após `SMART_STALL_SECONDS` sem slide. A falha é 422: a tela não repete sozinha e a IA-1I devolve os créditos. O Revisor roda em `free_of_charge()`: grava os tokens em `usage_events` com 0 créditos. A incorporação de fontes segue a receita testada pela Ana: EOT 2.1, `saveSubsetFonts="0"`, só TrueType com `fsType` que permite; fontes enviadas pelo cliente, fora do catálogo, ainda não entram.
+`generate_smart_presentation` define o teto de saída no Claude (`SMART_ANTHROPIC_MAX_OUTPUT_TOKENS`, salvo `LLM_MAX_OUTPUT_TOKENS`), encerra após `SMART_MAX_EMPTY_ATTEMPTS` tentativas sem slide novo e após `SMART_STALL_SECONDS` sem slide. A falha é 422: a tela não repete sozinha e a IA-1I devolve os créditos. O Revisor roda em `free_of_charge()`: grava os tokens em `usage_events` com 0 créditos. A incorporação de fontes segue a receita testada pela Ana: EOT 2.1, `saveSubsetFonts="0"`, só TrueType com `fsType` que permite; fontes enviadas pelo cliente, fora do catálogo, ainda não entram. No encerramento, `pick_closing_logo` usa o logo claro em fundo escuro ou colorido; sem ele, o logo escuro vai sobre base branca (o encerramento escrito pela própria IA no modo Inteligente não passa por essa regra).
 
 ## Equipe de agentes no chat e Revisor (IA-1H)
 
