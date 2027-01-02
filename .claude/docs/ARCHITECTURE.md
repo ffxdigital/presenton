@@ -159,6 +159,10 @@ Decisões e lacunas:
 - No modo Inteligente, os slides já salvos são reaproveitados na nova tentativa, sem novo custo.
 - Edições por chat, regeneração de um slide e templates personalizados ficam fora: não são geração de apresentação.
 
+## Geração Inteligente sem travar e Revisor sem cobrança (IA-1J)
+
+`generate_smart_presentation` define o teto de saída no Claude (`SMART_ANTHROPIC_MAX_OUTPUT_TOKENS`, salvo `LLM_MAX_OUTPUT_TOKENS`), encerra após `SMART_MAX_EMPTY_ATTEMPTS` tentativas sem slide novo e após `SMART_STALL_SECONDS` sem slide. A falha é 422: a tela não repete sozinha e a IA-1I devolve os créditos. O Revisor roda em `free_of_charge()`: grava os tokens em `usage_events` com 0 créditos.
+
 ## Equipe de agentes no chat e Revisor (IA-1H)
 
 A equipe é apresentação na tela (`lib/team.ts`, `components/team/`): o estado de cada agente vem do andamento que o app já conhece (arquivos e roteiro, slides recebidos sobre os pedidos, Kit aplicado). Passagens são texto pronto, sem chamada de IA. Etapa só aparece concluída com resultado: roteiro vazio não marca o Redator. No celular os nomes não são cortados.

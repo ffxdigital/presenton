@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+from contextlib import contextmanager
 import functools
 import logging
 import uuid
@@ -47,6 +48,19 @@ current_generation: contextvars.ContextVar[Optional[GenerationAttempt]] = (
 )
 
 
+_free: contextvars.ContextVar[bool] = contextvars.ContextVar("usage_free", default=False)
+
+
+@contextmanager
+def free_of_charge() -> Iterator[None]:
+    """O consumo feito dentro do bloco é registrado (custo), sem descontar créditos."""
+    token = _free.set(True)
+    try:
+        yield
+    finally:
+        _free.reset(token)
+
+
 async def flush_usage() -> None:
     """Espera os consumos já agendados chegarem ao banco."""
     pending = [*_pending_tasks, *map(asyncio.wrap_future, list(_pending_futures))]
@@ -74,9 +88,12 @@ class UsageRecord:
     attempt: Optional[GenerationAttempt] = field(
         default_factory=current_generation.get, compare=False
     )
+    free: bool = field(default_factory=_free.get)
 
     @property
     def credits(self) -> float:
+        if self.free:
+            return 0.0
         if self.kind == "image":
             return credits_for_images(self.images)
         return credits_for_llm(self.input_tokens, self.output_tokens, self.smart)

@@ -99,3 +99,20 @@ def test_response_schema_is_accepted_by_strict_providers():
     for node in [schema, *schema["$defs"].values()]:
         assert node["additionalProperties"] is False
         assert sorted(node["required"]) == sorted(node["properties"])
+
+
+def test_review_records_usage_without_charging():
+    from services.billing import metering
+    from services.billing.enforcement import is_billable_path
+
+    def record():
+        return metering.UsageRecord(
+            kind="llm", owner_id=None, provider="anthropic", model="m",
+            input_tokens=9000, output_tokens=1000,
+        )
+
+    with metering.free_of_charge():
+        free = record()
+    assert free.credits == 0 and free.input_tokens == 9000
+    assert record().credits > 0
+    assert not is_billable_path("/api/v1/ppt/review/00000000-0000-0000-0000-000000000000")

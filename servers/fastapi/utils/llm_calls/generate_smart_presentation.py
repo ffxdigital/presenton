@@ -49,6 +49,14 @@ DEFAULT_SMART_SLIDE_COUNT = 8
 # Keep this alias for callers that imported the older Smart-specific constant.
 MAX_SMART_SLIDE_COUNT = MAX_NUMBER_OF_SLIDES
 SMART_GENERATION_MAX_ATTEMPTS = 8
+# IA-1J: sem esse teto, a biblioteca corta em 8.192 tokens os modelos que não
+# conhece, e o deck nunca termina.
+SMART_ANTHROPIC_MAX_OUTPUT_TOKENS = 32_000
+# Tentativas seguidas sem nenhum slide novo antes de desistir (cada uma é cobrada).
+SMART_MAX_EMPTY_ATTEMPTS = 2
+# Tempo máximo sem um slide novo antes de tratar como falha.
+SMART_STALL_SECONDS = 120.0
+SMART_STALLED_MESSAGE = "A geração parou de avançar."
 SMART_GENERATION_METRICS_INTERVAL_SECONDS = 5.0
 SMART_TITLE_MAX_VISIBLE_CHARACTERS = 800
 SMART_TITLE_MAX_VISIBLE_WORDS = 80
@@ -907,6 +915,7 @@ async def _generate_smart_presentation(
         None,
     )
     reasoning, configured_thinking_support = get_smart_reasoning_config(model, client)
+    output_token_limit = smart_output_token_limit(configured_output_token_limit)
     accepted_slides: list[dict[str, str]] = []
     for index, saved_slide in enumerate(existing_slides or []):
         normalized_slide = _slide_from_html(saved_slide.get("html"), index)
@@ -932,6 +941,7 @@ async def _generate_smart_presentation(
         }
     last_exception: Exception | None = None
     retry_error: str | None = None
+    empty_attempts = 0
 
     for _attempt in range(SMART_GENERATION_MAX_ATTEMPTS):
         if _attempt > 0 and on_retry is not None:
@@ -1027,7 +1037,7 @@ async def _generate_smart_presentation(
                     model,
                     messages,
                     handle_chunk,
-                    max_output_tokens=configured_output_token_limit,
+                    max_output_tokens=output_token_limit,
                     reasoning=reasoning,
                     on_thinking_chunk=handle_thinking_chunk,
                     model_supports_thinking=model_supports_thinking,
@@ -1072,6 +1082,12 @@ async def _generate_smart_presentation(
                     "title": title or accepted_slides[0]["title"],
                     "slides": accepted_slides[:n_slides],
                 }
+            empty_attempts = 0 if attempt_slides else empty_attempts + 1
+            if empty_attempts >= SMART_MAX_EMPTY_ATTEMPTS:
+                if not isinstance(exc, HTTPException):
+                    break
+                # 422: a tela não repete sozinha uma geração que não avança.
+                raise HTTPException(status_code=422, detail=SMART_STALLED_MESSAGE) from exc
 
     if last_exception is not None and not isinstance(last_exception, HTTPException):
         raise handle_llm_client_exceptions(last_exception)
@@ -1089,4 +1105,43 @@ async def _generate_smart_presentation(
 async def generate_smart_presentation(**kwargs: Any) -> dict[str, Any]:
     """Gera o deck Inteligente; o consumo de texto sai com o multiplicador do modo."""
     with smart_mode_billing():
-        return await _generate_smart_presentation(**kwargs)
+        return await _generate_while_advancing(**kwargs)
+
+
+def smart_output_token_limit(configured: int | None) -> int | None:
+    if configured:
+        return configured
+    try:
+        provider = get_llm_provider().value
+    except HTTPException:
+        return None
+    return SMART_ANTHROPIC_MAX_OUTPUT_TOKENS if provider == "anthropic" else None
+
+
+async def _generate_while_advancing(**kwargs: Any) -> dict[str, Any]:
+    """Falha a geração que passa SMART_STALL_SECONDS sem entregar um slide."""
+    loop = asyncio.get_running_loop()
+    last_progress = loop.time()
+    on_slide = kwargs.get("on_slide")
+
+    async def track_slide(index: int, slide: dict[str, str]) -> None:
+        nonlocal last_progress
+        last_progress = loop.time()
+        if on_slide is not None:
+            await on_slide(index, slide)
+
+    task = asyncio.create_task(
+        _generate_smart_presentation(**{**kwargs, "on_slide": track_slide})
+    )
+    try:
+        while True:
+            remaining = last_progress + SMART_STALL_SECONDS - loop.time()
+            if remaining <= 0:
+                raise HTTPException(status_code=422, detail=SMART_STALLED_MESSAGE)
+            done, _ = await asyncio.wait({task}, timeout=remaining)
+            if done:
+                return task.result()
+    finally:
+        if not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
