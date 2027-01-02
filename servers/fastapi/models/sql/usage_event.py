@@ -33,6 +33,10 @@ class UsageEvent(SQLModel, table=True):
     # True quando o provedor não informou o uso e os tokens foram estimados.
     estimated: bool = Field(default=False)
     credits: float = Field(default=0.0)
+    # IA-1I: geração (id da apresentação) e seu desfecho: nulo em andamento,
+    # "delivered" ou "refunded".
+    generation_id: Optional[str] = Field(default=None, max_length=36, index=True)
+    generation_outcome: Optional[str] = Field(default=None, max_length=16)
     created_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False, index=True),
         default_factory=get_current_utc_datetime,

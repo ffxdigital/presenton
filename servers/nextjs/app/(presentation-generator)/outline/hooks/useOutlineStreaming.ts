@@ -7,6 +7,7 @@ import { RootState } from "@/store/store";
 import { getApiUrl } from "@/utils/api";
 import { extractApiErrorMessage } from "@/utils/apiErrorMessages";
 import { limitOutlines } from "@/utils/presentationLimits";
+import { withChargeNote } from "@/lib/generation-error";
 import {
   isChatGptAuthRequiredMessage,
   requestChatGptReauth,
@@ -225,7 +226,10 @@ export const useOutlineStreaming = (
               isClosed = true;
               notify.error(
                 "Falha no fluxo da estrutura",
-                extractApiErrorMessage(data, "Não foi possível gerar a estrutura. Tente novamente.", data.status_code)
+                withChargeNote(
+                  extractApiErrorMessage(data, "Não foi possível gerar a estrutura. Tente novamente.", data.status_code),
+                  data.credits_refunded
+                )
               );
             }
             break;

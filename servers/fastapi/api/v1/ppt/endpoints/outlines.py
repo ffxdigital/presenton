@@ -34,6 +34,7 @@ from utils.llm_calls.generate_presentation_outlines import (
     generate_ppt_outline,
     get_messages as get_outline_messages,
 )
+from services.billing.refunds import billed_stream
 from utils.sse import safe_sse_stream
 from utils.web_search import get_selected_web_search_provider, get_web_search_route
 from utils.brand_kit import brand_closing_slide_ui
@@ -291,11 +292,15 @@ async def stream_outlines(
         await sql_session.rollback()
 
     return StreamingResponse(
-        safe_sse_stream(
-            inner(),
-            logger=LOGGER,
-            error_detail="Failed to generate presentation outlines. Please try again.",
-            on_error=rollback_stream_session,
+        billed_stream(
+            safe_sse_stream(
+                inner(),
+                logger=LOGGER,
+                error_detail="Failed to generate presentation outlines. Please try again.",
+                on_error=rollback_stream_session,
+            ),
+            id,
+            delivers=False,
         ),
         media_type="text/event-stream",
     )
