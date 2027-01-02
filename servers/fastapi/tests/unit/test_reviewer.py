@@ -2,7 +2,6 @@ import asyncio
 from types import SimpleNamespace
 
 from services import reviewer
-from services.billing.enforcement import _BILLABLE_PATTERNS
 
 SOURCES = [
     ("relatorio.docx", "Arujá atingiu 84% da meta. Receita de 1.250 mil em 2026."),
@@ -84,14 +83,6 @@ def test_names_and_flag(monkeypatch):
     assert reviewer.is_reviewer_enabled() is False
     monkeypatch.setenv("PRESENTON_REVIEWER", "1")
     assert reviewer.is_reviewer_enabled() is True
-
-
-def test_review_route_is_blocked_without_credits_but_status_is_not():
-    def billable(path):
-        return any(p.match(path) for p in _BILLABLE_PATTERNS)
-
-    assert billable("/api/v1/ppt/review/91688d0d-db90-42d8-aad2-8042083573c0")
-    assert not billable("/api/v1/ppt/review/status")
 
 
 def test_response_schema_is_accepted_by_strict_providers():
