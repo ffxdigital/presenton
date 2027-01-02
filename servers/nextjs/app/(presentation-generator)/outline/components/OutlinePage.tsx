@@ -1,5 +1,6 @@
 "use client";
 
+import { OutlineTeam } from "@/components/team/OutlineTeam";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AUTO_GENERATE_PARAM } from "@/utils/presentationVisual";
 import { CREATING_MESSAGE } from "@/utils/conversationFlow";
@@ -501,6 +502,11 @@ const OutlinePage: React.FC = () => {
         <>
           <div className="lg:mr-[369px]">
             <main className="mx-auto w-[calc(100%-2.5rem)] max-w-[967px] pb-28 pt-10 sm:w-[calc(100%-5rem)]">
+              <OutlineTeam
+                streaming={streamState.isLoading || streamState.isStreaming}
+                slide={streamState.highestActiveIndex}
+                ready={(outlines?.length ?? 0) > 0}
+              />
               <div className="motion-enter">
                 <OutlinePromptBar
                   config={draftConfig}

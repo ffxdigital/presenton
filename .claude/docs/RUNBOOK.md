@@ -269,3 +269,7 @@ Só em ambiente de teste, com `BILLING_ENABLED=true` e uma conta com saldo:
 5. Restaure a chave.
 
 Consulta para conferir: `select generation_id, generation_outcome, sum(credits) from usage_events group by 1, 2`.
+
+## Revisor (IA-1H)
+
+Desligado por padrão. `PRESENTON_REVIEWER=1` liga; `PRESENTON_REVIEWER_MODEL` troca só o modelo da conferência (ignorado no provedor Codex). Antes de ligar em produção, a Ana precisa saber o custo por apresentação. Conferir o consumo em `usage_events` pelo `generation_id` da apresentação.

@@ -1,3 +1,4 @@
+from api.v1.ppt.endpoints.review import REVIEW_ROUTER
 from fastapi import APIRouter
 
 from api.v1.ppt.endpoints.anthropic import ANTHROPIC_ROUTER
@@ -24,6 +25,7 @@ from api.v1.ppt.endpoints.presentation import PRESENTATION_ROUTER
 API_V1_PPT_ROUTER = APIRouter(prefix="/api/v1/ppt")
 
 API_V1_PPT_ROUTER.include_router(FILES_ROUTER)
+API_V1_PPT_ROUTER.include_router(REVIEW_ROUTER)
 API_V1_PPT_ROUTER.include_router(EXPORT_POSTPROCESS_ROUTER)
 API_V1_PPT_ROUTER.include_router(FONTS_ROUTER)
 API_V1_PPT_ROUTER.include_router(BRAND_KIT_ROUTER)

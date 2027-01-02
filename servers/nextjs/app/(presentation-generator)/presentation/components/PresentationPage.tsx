@@ -1,4 +1,5 @@
 "use client";
+import { GenerationTeam } from "@/components/team/GenerationTeam";
 import { CREATING_EXTRA, CREATING_MESSAGE, CREATING_PROGRESS_KEY } from "@/utils/conversationFlow";
 import React, {
   useCallback,
@@ -859,6 +860,14 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   return (
     <BrandRecolorProvider theme={presentationData?.theme}>
     <div className="h-dvh overflow-hidden font-syne">
+      <GenerationTeam
+        presentationId={presentation_id}
+        streaming={isStreaming === true}
+        failed={error}
+        received={presentationData?.slides?.length ?? 0}
+        total={presentationData?.n_slides ?? 0}
+        brandKit={(presentationData?.theme as { source?: string } | null | undefined)?.source === "brand_kit"}
+      />
       <OverlayLoader
         show={loadingState.isLoading}
         text={loadingState.message}
